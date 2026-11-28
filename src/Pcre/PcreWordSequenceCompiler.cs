@@ -69,6 +69,7 @@ internal static class PcreWordSequenceCompiler {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
 			AltExtendedClass = options.AltExtendedClass,
 			CaselessRestricted = options.CaselessRestricted,
+			NotEmpty = options.Policy.NotEmpty, NotEmptyAtStart = options.Policy.NotEmptyAtStart,
 			AsciiBsD = options.AsciiBsD, AsciiBsS = options.AsciiBsS, AsciiBsW = options.AsciiBsW,
 			AsciiPosix = options.AsciiPosix, AsciiDigit = options.AsciiDigit,
 			AllowLookaroundBackslashK = options.AllowLookaroundBackslashK
@@ -76,8 +77,12 @@ internal static class PcreWordSequenceCompiler {
 		var settings = PcreByteStartSettings.Parse( grammarSource, grammarOptions, cancellationToken, codeUnitWidth: 16 );
 		// The ASCII prefix selects the mode of the complete owned source.
 		// Preserve every original code-unit index, including the prefix itself.
-		if ( options.Utf16 != settings.Utf8 || options.Ucp != settings.Ucp ) {
-			options = options with { Utf16 = settings.Utf8, Ucp = settings.Ucp };
+		if ( options.Utf16 != settings.Utf8 || options.Ucp != settings.Ucp
+			|| options.Policy.NotEmpty != settings.NotEmpty || options.Policy.NotEmptyAtStart != settings.NotEmptyAtStart ) {
+			options = options with {
+				Utf16 = settings.Utf8, Ucp = settings.Ucp,
+				Policy = options.Policy with { NotEmpty = settings.NotEmpty, NotEmptyAtStart = settings.NotEmptyAtStart }
+			};
 		}
 		if ( options.Utf16 ) {
 			for ( var offset = 0; offset < source.Length; ) {

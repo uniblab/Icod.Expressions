@@ -90,5 +90,13 @@ internal static class PcreWordSmokeCases {
 		new( 80, @"(*UTF)\A(a)\z", "\ud800", new(), 0, new( "X", Diagnostic: "InvalidUtf16Subject" ) ),
 		new( 81, "(*UTF16)\ud800", "", new(), 0, new( "C", Diagnostic: "InvalidUtf16Pattern", DiagnosticOffset: 8 ) ),
 		new( 82, "(*UTF16)(a)", "😀a", new(), 1, new( "X", Diagnostic: "InvalidStartOffset", DiagnosticOffset: 1 ) ),
+		new( 83, "(*UTF)(*CASELESS_RESTRICT)(?i)(k)", "K", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 84, "(*UTF)(*CASELESS_RESTRICT)(?i)(k)", "K", new(), 0, new( "N" ) ),
+		new( 85, "(*UCP)(*CASELESS_RESTRICT)(?i)(?-r)(k)", "K", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 86, "(*NOTEMPTY)(a*?)", "aa", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 87, "(*NOTEMPTY_ATSTART)()", "a", new(), 0, new( "M", "1:0,1:0" ) ),
+		new( 88, @"(*NOTEMPTY)(a)\K|(a)", "a", new(), 0, new( "M", "0:1,-,0:1" ) ),
+		new( 89, "(*UTF16)(*NOTEMPTY)(.)", "😀", new(), 0, new( "M", "0:2,0:2" ) ),
+		new( 90, "(*NOTEMPTY)(*ACCEPT)X|a", "a", new(), 0, new( "M", "0:1" ) ),
 	};
 }
