@@ -187,6 +187,18 @@ internal static class PcreWordSequenceCompiler {
 			if ( settings.NoStartOptimize ) { startLiteral = null; }
 			// THEN needs the original root alternative owner inside the retry stack.
 			var branches = parser.HasThen ? new PcreByteNode[][] { [compiled[root]] } : compiled[root].Alternatives;
+			var dotStarAnchored = !settings.NoDotStarAnchor && targets.Count == 0
+				&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true );
+			var lineStartSearch = !settings.NoDotStarAnchor && !settings.NoStartOptimize && settings.Newline != PcreByteNewline.Any && targets.Count == 0
+				&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true, lineStart: true );
+			// Native hosts disagree on JIT start-line retries after ACCEPT under
+			// compiled ENDANCHORED (Windows x64 CRLF; Windows ARM64 more broadly).
+			// Require
+			// an explicit stable policy until that native distinction is qualified.
+			if ( lineStartSearch && hasAccept
+				&& options.Policy.EndAnchored && !options.Policy.Anchored && !settings.NoJit && !parser.HasNonAtomicAccept ) {
+				return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 );
+			}
 			return new( new( branches, options, validationLookbehind, settings.Newline,
 				settings.BsrAnyCrLf, parser.CreateCaptureInfo(), targets, parser.HasNonAtomicAccept,
 				cutTargets, startLiteral, parser.HasThen, parser.HasNamedSkip,
@@ -194,7 +206,8 @@ internal static class PcreWordSequenceCompiler {
 				pairNewline && PcreByteProgramCompiler.HasExplicitNewline( root ),
 				pairNewline && !settings.NoStartOptimize && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
 				pairNewline && !settings.NoStartOptimize ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
-				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess ), null );
+				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess,
+				dotStarAnchored: dotStarAnchored, lineStartSearch: lineStartSearch ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );

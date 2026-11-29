@@ -143,15 +143,15 @@ public sealed class PcreWordNewlineProfileTests {
 	}
 
 	[Theory]
-	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)^a$" )]
-	[InlineData( "(*ANYCRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)^a$" )]
-	[InlineData( "(*ANY)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)^a$" )]
-	[InlineData( "(*CR)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
-	[InlineData( "(*UTF)(*CR)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
-	[InlineData( "(*NUL)(*UCP)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
-	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
-	[InlineData( "(*LF)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
-	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a" )]
+	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)^a$" )]
+	[InlineData( "(*ANYCRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)^a$" )]
+	[InlineData( "(*ANY)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)^a$" )]
+	[InlineData( "(*CR)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
+	[InlineData( "(*UTF)(*CR)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
+	[InlineData( "(*NUL)(*UCP)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
+	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
+	[InlineData( "(*LF)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
+	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a" )]
 	[InlineData( "a(*CR)" )]
 	public void BroaderProfilesAndOtherDirectivesRemainExplicit( string source ) {
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,

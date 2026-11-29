@@ -140,7 +140,7 @@ internal static class PcreFourModeAdmissionCases {
 		new( "prefix-NO_JIT", "Directives", "(*NO_JIT)(a)", "a", "S S S S" ),
 		new( "prefix-NO_AUTO_POSSESS", "Directives", "(*NO_AUTO_POSSESS)(a)", "a", "S S S S" ),
 		new( "prefix-NO_START_OPT", "Directives", "(*NO_START_OPT)(a)", "a", "S S S S" ),
-		new( "prefix-NO_DOTSTAR_ANCHOR", "Directives", "(*NO_DOTSTAR_ANCHOR)(a)", "a", "S S U0 U0" ),
+		new( "prefix-NO_DOTSTAR_ANCHOR", "Directives", "(*NO_DOTSTAR_ANCHOR)(a)", "a", "S S S S" ),
 		new( "prefix-NOTEMPTY", "Directives", "(*NOTEMPTY)(a)", "a", "S S S S" ),
 		new( "prefix-NOTEMPTY_ATSTART", "Directives", "(*NOTEMPTY_ATSTART)(a)", "a", "S S S S" ),
 		new( "prefix-UTF8", "Directives", "(*UTF8)(a)", "a", "S S U0 U0", NativeModes: "YYNN" ),

@@ -140,7 +140,7 @@ public sealed class PcreWordGlobalPolicyTests {
 	public void RawUnitsAndIndependentAdmissionGatesRemainUnchanged( string prefix ) {
 		CompareNative( String.Concat( prefix, "(\ud800)" ), "\ud800", false );
 		CompareNative( String.Concat( prefix, "(.)" ), "😀", false );
-		foreach ( var body in new[] { "(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*TURKISH_CASING)a",
+		foreach ( var body in new[] { "(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a", "(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a", "(*TURKISH_CASING)a",
 			@"\A(?(DEFINE)(?<x>(a)(*ACCEPT:N)b))(?&x(2))\2", "(*COMMIT:N)(?=a).", "(*ACCEPT)(?:a){65}" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 				PcreWordSequenceCompiler.CompileSequence( String.Concat( prefix, body ).AsMemory() ).Diagnostic?.Code );

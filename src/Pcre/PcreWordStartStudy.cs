@@ -8,6 +8,52 @@ internal static class PcreWordStartStudy {
 
 	private readonly record struct First( bool Known, bool Empty, bool Cr, bool Lf );
 
+	internal static bool IsUniversalExpression( PcreByteScalarExpression expression, bool utf, ref int remainingVisits,
+		CancellationToken cancellationToken ) {
+		// Constant range/Any algebra has a finite partition. Other properties
+		// retain native XCLASS provenance and need separate qualification.
+		var maximum = utf ? 0x10ffff : 0xffff;
+		var boundaries = new SortedSet<int> { 0 };
+		var terms = expression.Terms.Span;
+		if ( terms.Length == 3 && terms[0].Operand is { } left && terms[1].Operand is { } right
+			&& terms[2].Operation is PcreScalarSetOperation.Or or PcreScalarSetOperation.Xor
+			&& left.Predicates.IsEmpty && right.Predicates.IsEmpty && left.Negated != right.Negated
+			&& left.Caseless == right.Caseless && left.CaselessRestricted == right.CaselessRestricted
+			&& left.Ranges.Span.SequenceEqual( right.Ranges.Span ) ) { return true; }
+		foreach ( var term in expression.Terms.Span ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			if ( remainingVisits-- <= 0 ) { return false; }
+			if ( term.Operand is not { } operand ) { continue; }
+			if ( operand.Caseless ) { return false; }
+			foreach ( var predicate in operand.Predicates.Span ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( remainingVisits-- <= 0 || predicate.Category is not null || predicate.PropertyValue != 0 ) { return false; }
+				if ( predicate.Kind == PcreByteScalarClassKind.AnyScalar ) { continue; }
+				if ( predicate.Kind is not ( PcreByteScalarClassKind.AsciiDigit or PcreByteScalarClassKind.AsciiWord or PcreByteScalarClassKind.AsciiSpace
+					or PcreByteScalarClassKind.Ascii or PcreByteScalarClassKind.AsciiAlnum or PcreByteScalarClassKind.AsciiAlpha
+					or PcreByteScalarClassKind.AsciiBlank or PcreByteScalarClassKind.AsciiControl or PcreByteScalarClassKind.AsciiGraph
+					or PcreByteScalarClassKind.AsciiLower or PcreByteScalarClassKind.AsciiPrintable or PcreByteScalarClassKind.AsciiPunctuation
+					or PcreByteScalarClassKind.AsciiUpper or PcreByteScalarClassKind.AsciiHexDigit ) ) { return false; }
+				for ( var value = 0; value <= 128; value++ ) { boundaries.Add( value ); }
+			}
+			foreach ( var range in operand.Ranges.Span ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( remainingVisits-- <= 0 ) { return false; }
+				if ( range.Start <= maximum ) { boundaries.Add( range.Start ); }
+				if ( range.End < maximum ) { boundaries.Add( range.End + 1 ); }
+			}
+		}
+		var stack = new bool[expression.StackDepth];
+		var work = 0;
+		foreach ( var value in boundaries ) {
+			var matched = PcreScalarClassExpression.Evaluate( expression.Terms, value, stack, false, false,
+				ref work, remainingVisits, null, cancellationToken );
+			if ( matched != 1 ) { remainingVisits -= work; return false; }
+		}
+		remainingVisits -= work;
+		return true;
+	}
+
 	internal static bool HasLfStartClass( PcreByteAlternatives root, IEnumerable<PcreByteAlternatives> bodies,
 		CancellationToken cancellationToken ) {
 		var known = new Dictionary<PcreByteAlternatives, First>( ReferenceEqualityComparer.Instance );
