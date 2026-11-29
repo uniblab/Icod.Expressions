@@ -202,5 +202,17 @@ internal static class PcreWordSmokeCases {
 		new( 191, "(?(?=a)a\\R(*SKIP)b|c)", "a\nc", new() { FirstLine = true }, 0, new( "M", "2:1" ) ),
 		new( 192, "(*UTF16)(?<x>é)\\R😀\\K字", "é\n😀字", new() { FirstLine = true }, 0, new( "M", "4:1,0:1" ) ),
 		new( 193, "literal", "literal", new() { FirstLine = true, Multiline = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 194, @"(?=(A\K))A?", "A", new() { NoAutoPossess = true, AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 195, "(*COMMIT)(a)", "ba", new() { NoStartOptimize = true }, 0, new( "N" ) ),
+		new( 196, "(*COMMIT)(a)", "ba", new() { NoAutoPossess = true, NoDotStarAnchor = true }, 0, new( "M", "1:1,1:1" ) ),
+		new( 197, "(?s).*?(*ACCEPT)", "ba", new() { NoDotStarAnchor = true, Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
+		new( 198, @"a\R(*SKIP)b|c", "a\nc", new() { NoStartOptimize = true, FirstLine = true }, 0, new( "M", "2:1" ) ),
+		new( 199, @"a\R(*MARK:N)(*SKIP:N)b|c", "a\nc", new() { NoStartOptimize = true, FirstLine = true }, 0, new( "M", "2:1" ) ),
+		new( 200, "b", "B\nb", new() { Utf16 = true, NoStartOptimize = true, FirstLine = true, Caseless = true }, 0, new( "M", "0:1" ), Literal: true ),
+		new( 201, "literal", "literal", new() { NoAutoPossess = true, NoStartOptimize = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 202, "literal", "literal", new() { NoDotStarAnchor = true, FirstLine = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 203, @"(*UTF16)(?^)(?=(😀\K))😀?", "😀", new() { NoAutoPossess = true, NoStartOptimize = true, NoDotStarAnchor = true, AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
+		new( 204, @"(*CRLF)([\n])", "\r\n", new() { NoStartOptimize = true }, 0, new( "M", "1:1,1:1" ) ),
+		new( 205, @"(*NUL)(?<x>b)", "a\0b", new() { NoAutoPossess = true, NoStartOptimize = true, NoDotStarAnchor = true, FirstLine = true }, 2, new( "M", "2:1,2:1" ) ),
 	};
 }
