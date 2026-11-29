@@ -838,7 +838,7 @@ internal static class PcreWordSequenceCompiler {
 				members += operand.Ranges.Length + operand.Predicates.Length;
 				foreach ( var predicate in operand.Predicates.Span ) {
 					cancellationToken.ThrowIfCancellationRequested();
-					if ( predicate.Kind is not ( PcreByteScalarClassKind.AnyScalar or PcreByteScalarClassKind.UniversalCharacterName ) && !IsWordClassPredicate( predicate.Kind ) ) { return false; }
+					if ( !IsWordClassPredicate( predicate.Kind ) ) { return false; }
 				}
 				maximum = Math.Max( maximum, ++depth );
 			} else if ( term.Operation == PcreScalarSetOperation.Not ) {
@@ -853,7 +853,8 @@ internal static class PcreWordSequenceCompiler {
 	}
 
 	private static bool IsWordClassPredicate( PcreByteScalarClassKind kind ) => kind is
-		PcreByteScalarClassKind.AsciiDigit or PcreByteScalarClassKind.AsciiWord or PcreByteScalarClassKind.AsciiSpace
+		PcreByteScalarClassKind.AnyScalar or PcreByteScalarClassKind.UniversalCharacterName
+		or PcreByteScalarClassKind.AsciiDigit or PcreByteScalarClassKind.AsciiWord or PcreByteScalarClassKind.AsciiSpace
 		or PcreByteScalarClassKind.Ascii or PcreByteScalarClassKind.AsciiAlnum or PcreByteScalarClassKind.AsciiAlpha
 		or PcreByteScalarClassKind.AsciiBlank or PcreByteScalarClassKind.AsciiControl
 		or PcreByteScalarClassKind.AsciiGraph or PcreByteScalarClassKind.AsciiLower

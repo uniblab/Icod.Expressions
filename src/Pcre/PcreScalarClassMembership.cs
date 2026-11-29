@@ -12,8 +12,10 @@ internal static class PcreScalarClassMembership {
 		if ( kind is PcreByteScalarClassKind.BinaryProperty or PcreByteScalarClassKind.BidiClass ) {
 			return PcreUnicodeProperties.Contains( scalar, propertyValue, kind == PcreByteScalarClassKind.BidiClass );
 		}
-		if ( kind == PcreByteScalarClassKind.AnyScalar ) { return true; } // Decoder admits valid scalars only.
-		if ( kind == PcreByteScalarClassKind.UniversalCharacterName ) { return scalar is '$' or '@' or '`' or >= 0xA0; }
+		if ( kind == PcreByteScalarClassKind.AnyScalar ) { return true; } // Decoded scalar or raw word unit.
+		if ( kind == PcreByteScalarClassKind.UniversalCharacterName ) {
+			return scalar is '$' or '@' or '`' or >= 0xA0 and < 0xD800 or > 0xDFFF;
+		}
 		if ( kind == PcreByteScalarClassKind.Letter && scalar <= 0x7F ) {
 			return scalar is >= 'A' and <= 'Z' or >= 'a' and <= 'z';
 		}

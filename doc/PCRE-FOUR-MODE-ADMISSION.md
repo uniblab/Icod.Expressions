@@ -27,8 +27,8 @@ These counts describe the named representatives, not a percentage of PCRE comple
 |---|---:|---:|---:|
 | Raw8 | 138 | 5 | 9 |
 | UTF8 | 140 | 6 | 6 |
-| Raw16 | 129 | 15 | 8 |
-| UTF16 | 130 | 16 | 6 |
+| Raw16 | 131 | 13 | 8 |
+| UTF16 | 132 | 14 | 6 |
 
 ## Atoms
 
@@ -77,8 +77,8 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `binary` | `(\p{Alphabetic})` | S | S | S | S |
 | `bidi` | `(\p{bc=L})` | S | S | S | S |
 | `ucp-shorthand` | `(\w+)`; caller UCP | S | S | S | S |
-| `any-property` | `(\p{Any})` | S | S | D/U0 | D/U0 |
-| `xuc-property` | `(\p{Xuc})` | S | S | D/U0 | D/U0 |
+| `any-property` | `(\p{Any})` | S | S | S | S |
+| `xuc-property` | `(\p{Xuc})` | S | S | S | S |
 | `perl-algebra` | `((?[[a-z] - [aeiou]]))` | S | S | S | S |
 | `uts-algebra` | `([a-z--[aeiou]])`; caller AltExtendedClass | S | S | S | S |
 
@@ -343,7 +343,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | Word source and expansion | At most 4,096 source units, 64 source group levels, 64 branches/choice products, 64 finite copies, 64 unbounded repeats and 4,096 expanded nodes. These are bounded-profile limits, not general PCRE2 syntax errors. [Compiler](../src/Pcre/PcreWordSequenceCompiler.cs) and the admission-bound rows pin representative exclusions, including uncalled definitions. |
 | Word classes | Ordinary leaves retain the 64-member admission rule and their existing stored-member limit. Extended classes cap source members at 64 per leaf and aggregate folded members and terms independently at 4,096. Erased and uncalled bodies are validated. [Algebra evidence](PCRE-WORD-CLASS-ALGEBRA.md) |
 | Shared parser/resources | Parser depth/capture limits remain separate from word lowering. Both execution paths bound frames, journals, work and cancellation; word retries/calls/history share 1,024 frames. Native LIMIT_MATCH/DEPTH/HEAP directives remain deferred; managed work units must not be relabeled as native counters. [Resource contract](PCRE-RESOURCE-ERROR-CONTRACT.md) |
-| Standalone Any/Xuc on words | Deferred by the ordinary word predicate gate. Both predicates already work as extended-class operands. Admit ordinary forms only with their own raw/UTF, negation, repeat, search and native-width cases. |
+| Ordinary Any/Xuc on words | Supported through the shared property gate for direct, class and extended-class forms. Exhaustive native raw16 membership and strict/caller/resource/package cases qualify the profiles. Xuc excludes raw surrogate units; Any matches each raw unit. [Property evidence](PCRE-WORD-ANY-XUC.md) |
 | Code-unit escapes | Raw8 execution is admitted. Raw16 and UTF code-unit execution remain deferred. Raw16 is a separate, smaller increment; UTF requires split-scalar capture, restart, validation and JIT/interpreter decisions. [Byte evidence](PCRE-BYTE-CODE-UNIT-DESIGN.md) |
 | ACCEPT with selected returns | Explicitly deferred on words, including erased definitions. The pinned word interpreter can return INTERNAL (-44) where JIT succeeds. Preserve the exclusion until dispatch and capture-return behavior have a contract. [Word ACCEPT](PCRE-WORD-ACCEPT.md) |
 | Compiled-EndAnchored ordinary-dot star/ACCEPT | Deferred when default JIT line-start inference would apply: Windows native JIT differs from the other pinned hosts (x64 CRLF; ARM64 additional newline conventions). NO_DOTSTAR_ANCHOR, NO_START_OPT and NO_JIT provide stable qualified forms. [Star-policy evidence](PCRE-WORD-NO-DOTSTAR-ANCHOR.md) |
@@ -367,9 +367,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: source NO_DOTSTAR_ANCHOR and bounded star inference.** Shared source analysis qualifies default DotAll/ALLANY anchoring through mandatory groups and alternatives, reference/cut exclusions and ordinary-dot JIT line-start search. The directive restores candidate retries; explicit anchors and other policies stay independent. [Implementation evidence](PCRE-WORD-NO-DOTSTAR-ANCHOR.md)
 
-1. **Qualify ordinary word Any/Xuc properties.** Their extended-class operands already exist. Add direct predicates with raw/UTF, negation, repeats, search, validation and native-width package fixtures. Broader automatic possession and other optimizer provenance remain separate.
-2. **Close caller exposure and small primitive gaps.** Start with ordinary Any/Xuc and raw16 code-unit matching, then expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
+**Completed: ordinary word Any/Xuc properties.** Direct/class forms share pinned scalar membership with extended classes; Xuc raw-surrogate exclusion has exhaustive native16 evidence. [Implementation evidence](PCRE-WORD-ANY-XUC.md)
+
+1. **Qualify raw16 code-unit execution.** Admit raw16 `\C` with original-unit captures, repeats, search, controls and package fixtures. Keep UTF code-unit execution and split-scalar semantics independent.
+2. **Close caller exposure and context gaps.** After raw16 code-unit matching, expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies ordinary word Any/Xuc properties. The required word package gate is now 123 protocols.
+The next implementation PR qualifies raw16 code-unit execution. The required word package gate is now 131 protocols.

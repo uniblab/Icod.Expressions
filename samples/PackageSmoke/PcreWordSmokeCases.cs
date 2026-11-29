@@ -131,5 +131,13 @@ internal static class PcreWordSmokeCases {
 		new( 121, "(*UTF16)(*NO_DOTSTAR_ANCHOR)(?s)(?<x>.*?)(*ACCEPT:N)", "😀", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0,2:0", "004E" ) ),
 		new( 122, @"(*NO_DOTSTAR_ANCHOR)(*NO_JIT)[\x{0}-\x{ffff}]*?(*ACCEPT)", "\ud800a", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
 		new( 123, "(*CRLF).*?(*ACCEPT)", "\r\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "C", Diagnostic: "UnsupportedSyntax" ) ),
+		new( 124, @"(\p{Any})", "\ud800", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 125, @"(*UTF16)(\p{Any})", "😀", new(), 0, new( "M", "0:2,0:2" ) ),
+		new( 126, @"(\p{Xuc})", "\ud800@\udfff", new(), 0, new( "M", "1:1,1:1" ) ),
+		new( 127, @"(\P{Xuc})", "\ud800", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 128, @"(*UTF16)(\p{Xuc}+)", "A@😀", new(), 0, new( "M", "1:3,1:3" ) ),
+		new( 129, @"([^\P{Any}])", "\0", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 130, @"\P{Any}", "a", new(), 0, new( "N" ) ),
+		new( 131, @"(*UTF16)(*NO_AUTO_POSSESS)(?=(\p{Any}\K))\p{Xuc}?", "😀", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
 	};
 }

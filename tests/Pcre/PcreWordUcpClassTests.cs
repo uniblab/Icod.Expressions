@@ -136,15 +136,14 @@ public sealed class PcreWordUcpClassTests {
 	}
 
 	[Fact]
-	public void UnicodeBracketBoundAndUnsupportedSpecialRemainExplicit() {
+	public void UnicodeBracketBoundAndSpecialPropertyAdmissionRemainExplicit() {
 		var allowed = "[" + new string( 'a', 63 ) + @"\p{XWD}]";
 		var rejected = "[" + new string( 'a', 64 ) + @"\p{XWD}]";
 		Assert.Equal( new PcreWordCapture( 0, 1 ),
 			PcreWordSequenceCompiler.CompileSequence( allowed.AsMemory(), new() { Ucp = true } ).Pattern!.Match( "Ω".AsMemory() ).Match?.Captures[0] );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 			PcreWordSequenceCompiler.CompileSequence( rejected.AsMemory(), new() { Ucp = true } ).Diagnostic?.Code );
-		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
-			PcreWordSequenceCompiler.CompileSequence( @"\p{XUC}".AsMemory(), new() { Utf16 = true, Ucp = true } ).Diagnostic?.Code );
+		Assert.True( PcreWordSequenceCompiler.CompileSequence( @"\p{XUC}".AsMemory(), new() { Utf16 = true, Ucp = true } ).IsSuccess );
 	}
 
 	private static ushort[] Words( string source ) => source.Select( unit => (ushort)unit ).ToArray();

@@ -85,8 +85,7 @@ public sealed class PcreWordPatternSourceTests {
 		var pattern = PcreWordSequenceCompiler.CompileSequence( source, new() { Utf16 = true } ).Pattern!;
 		Array.Fill( source, 'x' );
 		Assert.Equal( new PcreWordCapture( 0, 3 ), pattern.Match( "é😀".AsMemory() ).Match?.Captures[0] );
-		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
-			PcreWordSequenceCompiler.CompileSequence( @"[\p{XUC}]".AsMemory(), new() { Utf16 = true } ).Diagnostic?.Code );
+		Assert.True( PcreWordSequenceCompiler.CompileSequence( @"[\p{XUC}]".AsMemory(), new() { Utf16 = true } ).IsSuccess );
 		Assert.Equal( PcreWordDiagnosticCode.InvalidUtf16Pattern,
 			PcreWordSequenceCompiler.CompileSequence( "😀\uD800".AsMemory(), new() { Utf16 = true } ).Diagnostic?.Code );
 		Assert.Equal( new PcreWordCapture( 0, 1 ),

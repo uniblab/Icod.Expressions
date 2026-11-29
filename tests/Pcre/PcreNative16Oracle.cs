@@ -40,8 +40,18 @@ internal static class PcreNative16Oracle {
 		return results;
 	}
 
+	internal static PcreNative16Protocol[] ExecuteSequenceStarts( ushort[] pattern, ushort[] subject, bool utf,
+		int defaults = 0, int mask = 0, bool ucp = false ) {
+		ArgumentNullException.ThrowIfNull( subject );
+		if ( subject.Length > MaximumUnits ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
+		var results = new PcreNative16Protocol[subject.Length + 1];
+		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), 0, false, defaults, mask,
+			results, everyStart: true );
+		return results;
+	}
+
 	private static PcreNative16Protocol ExecuteCore( ushort[] pattern, ushort[] subject, int mode, uint offset,
-		bool literal, int defaults, int mask, PcreNative16Protocol[]? policies = null, bool altExtendedClass = false ) {
+		bool literal, int defaults, int mask, PcreNative16Protocol[]? policies = null, bool altExtendedClass = false, bool everyStart = false ) {
 		ArgumentNullException.ThrowIfNull( pattern );
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( mode < 0 || ( mode & ~7 ) != 0 ) { throw new ArgumentOutOfRangeException( nameof( mode ) ); }
@@ -81,17 +91,19 @@ internal static class PcreNative16Oracle {
 			CheckInfo( module, compiled.Code, 10, info.Pointer );
 			var jitSize = checked( (nuint)unchecked( (ulong)Marshal.ReadInt64( info.Pointer ) ) );
 			using var vector = new NativeMemory( checked( ( (int)compiled.Captures + 1 ) * 2 * IntPtr.Size ) );
-			// Keep one native code/module/subject lifetime for the complete policy row.
+			// Keep one native code/module/subject lifetime for the complete query row.
 			// Each call still owns its match state and materializes captures and labels
 			// before the next call; no cross-test cache or shared native session exists.
-			if ( policies is null ) { return Match( mask ); }
-			for ( var current = 0; current < policies.Length; current++ ) { policies[current] = Match( current ); }
-			return policies[mask];
+			if ( policies is null ) { return Match( mask, offset ); }
+			for ( var current = 0; current < policies.Length; current++ ) {
+				policies[current] = Match( everyStart ? mask : current, everyStart ? (uint)current : offset );
+			}
+			return policies[everyStart ? 0 : mask];
 
-			PcreNative16Protocol Match( int currentMask ) {
+			PcreNative16Protocol Match( int currentMask, uint currentOffset ) {
 				var matchInput = new MatchInput {
 					Code = compiled.Code, Subject = subjectMemory.Pointer, Length = (uint)subject.Length,
-					Start = offset, Options = (uint)PcreNativeMatchPolicy.Options( defaults, currentMask ),
+					Start = currentOffset, Options = (uint)PcreNativeMatchPolicy.Options( defaults, currentMask ),
 					Settings = new MatchSettings { Limit = 1_000_000, Depth = 1024, Heap = 65536, OffsetLimit = 0, JitStack = 0 },
 					Vector = vector.Pointer, Callout = 0, CalloutData = 0
 				};
