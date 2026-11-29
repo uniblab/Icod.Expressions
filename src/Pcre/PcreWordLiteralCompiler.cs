@@ -9,6 +9,7 @@ internal sealed record PcreWordOptions {
 	public bool Multiline { get; init; }
 	public bool DollarEndOnly { get; init; }
 	public bool AltCircumflex { get; init; }
+	public bool FirstLine { get; init; }
 	public bool NoAutoCapture { get; init; }
 	public bool Ungreedy { get; init; }
 	public bool Extended { get; init; }
@@ -77,7 +78,7 @@ internal static class PcreWordLiteralCompiler {
 			if ( !PcreUtf16.TryRead( source, offset, options.Utf16, out var value, out var width ) ) {
 				return new( null, new( PcreWordDiagnosticCode.InvalidUtf16Pattern, offset ) );
 			}
-			literals.Add( new( value ) );
+			literals.Add( new( value ) { Caseless = options.Caseless, CaselessRestricted = options.CaselessRestricted } );
 			offset += width;
 		}
 		cancellationToken.ThrowIfCancellationRequested();

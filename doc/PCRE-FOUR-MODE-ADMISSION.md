@@ -289,7 +289,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NotEmptyAtStart` | `Policy.NotEmptyAtStart` | [PcreCallerEmptyMatchReferenceTests](../tests/Pcre/PcreCallerEmptyMatchReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `NotBol` | `Policy.NotBol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `NotEol` | `Policy.NotEol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
-| `FirstLine` | `-` | [PcreFirstLineCompileReferenceTests](../tests/Pcre/PcreFirstLineCompileReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
+| `FirstLine` | `FirstLine` | [PcreWordCallerFirstLineTests](../tests/Pcre/PcreWordCallerFirstLineTests.cs) | Candidate limit relative to the search offset; matches may cross newlines. Literal entry accepts FirstLine; JIT/interpreter SKIP windows are qualified. |
 | `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy/Extended/ExtendedMore/DuplicateNames/MatchUnsetBackreference/DollarEndOnly/AltCircumflex conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
 | `NoAutoPossess` | `-` | [PcreNoAutoPossessReferenceTests](../tests/Pcre/PcreNoAutoPossessReferenceTests.cs) | Word source NO_AUTO_POSSESS is qualified; caller exposure remains separate. [Word evidence](PCRE-WORD-NO-AUTO-POSSESS.md) |
 | `NoStartOptimize` | `-` | [PcreNoStartOptimizeReferenceTests](../tests/Pcre/PcreNoStartOptimizeReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
@@ -381,9 +381,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller DollarEndOnly and AltCircumflex.** Direct flags qualify final-newline anchors, multiline/reset scopes, policies and literal conflicts. Bounded interpreter start-line analysis preserves CRLF candidate search, direct starts and NO_START_OPT controls. [Implementation evidence](PCRE-WORD-CALLER-ANCHORS.md)
 
-1. **Expose caller FirstLine.** Qualify newline-limited candidate search relative to the search offset, six newline conventions, source/dispatch and SKIP controls, policies, validation, resources, accepted literal entry and conflict compositions with direct native flags.
-2. **Close remaining caller and context gaps.** Follow with caller NoAutoPossess/NoStartOptimize/NoDotStarAnchor, lexical flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
+**Completed: caller FirstLine.** Native flags qualify original-unit candidate windows, spanning matches, accepted literal entry/casing, source/dispatch and SKIP restarts, policies, validation and resources. [Implementation evidence](PCRE-WORD-CALLER-FIRSTLINE.md)
+
+1. **Expose caller optimization controls.** Qualify NoAutoPossess, NoStartOptimize and NoDotStarAnchor with source equivalents, candidate studies, captures/cuts, policies, literal entry, resources and package delivery.
+2. **Close remaining caller and context gaps.** Follow with lexical flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies caller FirstLine. The required word package gate is now 182 protocols.
+The next implementation PR qualifies caller NoAutoPossess, NoStartOptimize and NoDotStarAnchor. The required word package gate is now 193 protocols.

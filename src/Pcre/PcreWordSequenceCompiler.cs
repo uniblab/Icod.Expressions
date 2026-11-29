@@ -218,6 +218,8 @@ internal static class PcreWordSequenceCompiler {
 				interpreterLineStart: caretLineStart,
 				markedLineStartSearch: caretLineStart && root.Branches.Count == 1 && root.Branches[0].Count > 0
 					&& root.Branches[0][0] is PcreBytePathMark,
+				firstLineSkipBypassesWindow: options.FirstLine && ( settings.NoStartOptimize
+					|| PcreWordStartStudy.HasUnfilteredFirstLineSkipEntry( root, options.Utf16, cancellationToken ) ),
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
 					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ) ), null );
 		} catch ( PcreByteParseException error ) {

@@ -19,13 +19,14 @@ public sealed class PcreWordPackageConsumerTests {
 					noAutoCapture: item.Options.NoAutoCapture, ungreedy: item.Options.Ungreedy,
 					extended: item.Options.Extended, extendedMore: item.Options.ExtendedMore,
 					duplicateNames: item.Options.DuplicateNames, matchUnsetBackreference: item.Options.MatchUnsetBackreference,
-					dollarEndOnly: item.Options.DollarEndOnly, altCircumflex: item.Options.AltCircumflex )
+					dollarEndOnly: item.Options.DollarEndOnly, altCircumflex: item.Options.AltCircumflex,
+					firstLine: item.Options.FirstLine, caseless: item.Options.Caseless )
 				: PcreNative16Oracle.ExecuteSequencePolicies( source, subject, item.Options.Utf16, (uint)item.Start,
 					item.Options.Policy.EndAnchored ? 2 : item.Options.Policy.NotEmpty ? 4 : 0,
 					item.Options.Ucp, item.Options.AllowLookaroundBackslashK, item.Options.AltExtendedClass,
 					item.Options.DotAll, item.Options.Multiline, item.Options.NoAutoCapture, item.Options.Ungreedy,
 					item.Options.Extended, item.Options.ExtendedMore, item.Options.DuplicateNames, item.Options.MatchUnsetBackreference,
-					item.Options.DollarEndOnly, item.Options.AltCircumflex )[0];
+					item.Options.DollarEndOnly, item.Options.AltCircumflex, item.Options.FirstLine, item.Options.Caseless )[0];
 			Assert.Equal( item.Expected.Kind, native.Kind );
 			Assert.Equal( item.Expected.Captures, native.Captures );
 			Assert.Equal( item.Expected.Mark, native.Mark );

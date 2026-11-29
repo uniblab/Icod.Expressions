@@ -20,6 +20,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool lineStartSearch;
 	private readonly bool interpreterLineStart;
 	private readonly bool markedLineStartSearch;
+	private readonly bool firstLineSkipBypassesWindow;
 	private readonly PcreByteRepeat? lazyLiteralRetry;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
@@ -33,7 +34,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
 		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
-		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false ) {
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -51,6 +52,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.lineStartSearch = lineStartSearch;
 		this.interpreterLineStart = interpreterLineStart;
 		this.markedLineStartSearch = markedLineStartSearch;
+		this.firstLineSkipBypassesWindow = firstLineSkipBypassesWindow;
 		this.lazyLiteralRetry = lazyLiteralRetry;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
@@ -809,6 +811,8 @@ internal sealed partial class PcreCompiledWordPattern {
 				if ( !resumed ) { return 0; }
 			}
 		}
+		var firstLinePosition = startOffset;
+		var forcedFirstLineStart = -1;
 		for ( var candidate = startOffset; ; ) {
 			skipRestart = -1;
 			var replayNamedSkip = false;
@@ -817,6 +821,17 @@ internal sealed partial class PcreCompiledWordPattern {
 			acceptedMarks?.Clear();
 			cutCaptures?.Clear();
 			if ( !Step() ) { return Exhausted(); } // Candidate admission.
+			if ( options.FirstLine && !anchored && !( candidate == forcedFirstLineStart && firstLineSkipBypassesWindow ) ) {
+				while ( firstLinePosition < candidate ) {
+					if ( !Step() ) { return Exhausted(); } // Inspect an intervening original unit/scalar.
+					if ( PcreWordNewline.LengthAt( newline, input, firstLinePosition ) > 0 ) { return new( null, null ); }
+					if ( !PcreUtf16.TryRead( input, firstLinePosition, options.Utf16, out _, out var firstLineWidth ) ) {
+						return new( null, new( PcreWordDiagnosticCode.InvalidUtf16Subject, firstLinePosition ) );
+					}
+					firstLinePosition += firstLineWidth;
+				}
+			}
+			forcedFirstLineStart = -1;
 			var eligible = true;
 			// Native JIT's ordinary-dot start-line shortcut is absent on the
 			// interpreter paths, including match-time anchoring dispatch.
@@ -871,9 +886,12 @@ internal sealed partial class PcreCompiledWordPattern {
 			// Native JIT permits explicit forward SKIP entry even with compiled
 			// anchoring. Interpreter anchoring stops before any forced restart.
 			if ( skipRestart > candidate && !( interpreted && anchored ) ) {
+				if ( interpreted && options.FirstLine && PcreWordNewline.LengthAt( newline, input, candidate ) > 0 ) { return new( null, null ); }
 				if ( !Step() ) { return Exhausted(); } // Enter an original-unit SKIP target.
 				candidate = skipRestart;
 				if ( interpreted && skipCrLfTail && PcreWordNewline.IsCrLf( input, candidate - 1 ) ) { candidate++; }
+				if ( interpreted ) { firstLinePosition = candidate; }
+				forcedFirstLineStart = candidate;
 				continue;
 			}
 			if ( !interpreted && lazyLiteralEnd > candidate ) {

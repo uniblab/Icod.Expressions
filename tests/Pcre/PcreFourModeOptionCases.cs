@@ -13,7 +13,7 @@ internal static class PcreFourModeOptionCases {
 		new( "NotEmptyAtStart", "Policy.NotEmptyAtStart", "PcreCallerEmptyMatchReferenceTests", "Word defaults use Policy; both widths also accept per-call policy." ),
 		new( "NotBol", "Policy.NotBol", "PcreCallerLineBoundaryReferenceTests", "Word defaults use Policy; both widths also accept per-call policy." ),
 		new( "NotEol", "Policy.NotEol", "PcreCallerLineBoundaryReferenceTests", "Word defaults use Policy; both widths also accept per-call policy." ),
-		new( "FirstLine", "-", "PcreFirstLineCompileReferenceTests", "" ),
+		new( "FirstLine", "FirstLine", "PcreWordCallerFirstLineTests", "Candidate limit relative to the search offset; matches may cross newlines. Literal entry accepts FirstLine; JIT/interpreter SKIP windows are qualified." ),
 		new( "Literal", "@CompileLiteral", "PcreLiteralCompileReferenceTests", "Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy/Extended/ExtendedMore/DuplicateNames/MatchUnsetBackreference/DollarEndOnly/AltCircumflex conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred." ),
 		new( "NoAutoPossess", "-", "PcreNoAutoPossessReferenceTests", "" ),
 		new( "NoStartOptimize", "-", "PcreNoStartOptimizeReferenceTests", "" ),

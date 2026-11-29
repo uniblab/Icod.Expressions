@@ -191,5 +191,16 @@ internal static class PcreWordSmokeCases {
 		new( 180, "literal", "literal", new() { DollarEndOnly = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 181, "literal", "literal", new() { Utf16 = true, AltCircumflex = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 182, "(*ANYCRLF)(*MARK:N)^\n", "\r\n", new() { DollarEndOnly = true, AltCircumflex = true, Multiline = true }, 0, new( "N" ) ),
+		new( 183, "b", "a\nb", new() { FirstLine = true }, 0, new( "N" ) ),
+		new( 184, "b", "a\nb", new() { FirstLine = true }, 2, new( "M", "2:1" ) ),
+		new( 185, "(?s)(?<x>a.*b)", "a\nb", new() { FirstLine = true }, 0, new( "M", "0:3,0:3" ) ),
+		new( 186, "b", "a\nb", new() { FirstLine = true }, 0, new( "N" ), Literal: true ),
+		new( 187, "b", "B\nb", new() { Utf16 = true, FirstLine = true, Caseless = true }, 0, new( "M", "0:1" ), Literal: true ),
+		new( 188, "(*NO_JIT)a\\n(*SKIP)b|c", "a\nc", new() { FirstLine = true }, 0, new( "M", "2:1" ) ),
+		new( 189, "a\\n(*SKIP)b|c", "a\nc", new() { FirstLine = true }, 0, new( "N" ) ),
+		new( 190, "(*NO_START_OPT)a\\n(*SKIP)b|c", "a\nc", new() { FirstLine = true }, 0, new( "M", "2:1" ) ),
+		new( 191, "(?(?=a)a\\R(*SKIP)b|c)", "a\nc", new() { FirstLine = true }, 0, new( "M", "2:1" ) ),
+		new( 192, "(*UTF16)(?<x>é)\\R😀\\K字", "é\n😀字", new() { FirstLine = true }, 0, new( "M", "4:1,0:1" ) ),
+		new( 193, "literal", "literal", new() { FirstLine = true, Multiline = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 	};
 }
