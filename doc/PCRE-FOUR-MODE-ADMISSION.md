@@ -27,8 +27,8 @@ These counts describe the named representatives, not a percentage of PCRE comple
 |---|---:|---:|---:|
 | Raw8 | 138 | 5 | 9 |
 | UTF8 | 140 | 6 | 6 |
-| Raw16 | 127 | 17 | 8 |
-| UTF16 | 128 | 18 | 6 |
+| Raw16 | 128 | 16 | 8 |
+| UTF16 | 129 | 17 | 6 |
 
 ## Atoms
 
@@ -229,7 +229,7 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `prefix-CASELESS_RESTRICT` | `(*CASELESS_RESTRICT)(a)` | S | S | S | S |
 | `prefix-NO_JIT` | `(*NO_JIT)(a)` | S | S | S | S |
 | `prefix-NO_AUTO_POSSESS` | `(*NO_AUTO_POSSESS)(a)` | S | S | S | S |
-| `prefix-NO_START_OPT` | `(*NO_START_OPT)(a)` | S | S | D/U0 | D/U0 |
+| `prefix-NO_START_OPT` | `(*NO_START_OPT)(a)` | S | S | S | S |
 | `prefix-NO_DOTSTAR_ANCHOR` | `(*NO_DOTSTAR_ANCHOR)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NOTEMPTY` | `(*NOTEMPTY)(a)` | S | S | S | S |
 | `prefix-NOTEMPTY_ATSTART` | `(*NOTEMPTY_ATSTART)(a)` | S | S | S | S |
@@ -362,9 +362,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: source NO_AUTO_POSSESS and bounded terminal commits.** Word compilation commits greedy terminal scalar repeats at the source end through ordinary trailing groups when no call targets are present. The source directive retains finite and terminal runtime retries. Original admission costs and explicit possession remain qualified. [Implementation evidence](PCRE-WORD-NO-AUTO-POSSESS.md)
 
-1. **Qualify remaining word optimizer policies separately.** NO_START_OPT is next, then NO_DOTSTAR_ANCHOR. Broader automatic possession across calls, assertion boundaries, following atoms and other control flow needs separate qualification. Turkish casing remains independent.
+**Completed: source NO_START_OPT.** Word compilation disables qualified COMMIT candidate study, PRUNE literal scan caching and CRLF start-class/fixed-prefix proofs. Explicit newline entry, NO_JIT dispatch, automatic possession and independent admission gates remain qualified. [Implementation evidence](PCRE-WORD-NO-START-OPT.md)
+
+1. **Qualify the remaining word search policy.** NO_DOTSTAR_ANCHOR is next. Broader automatic possession across calls, assertion boundaries, following atoms and other control flow needs separate qualification. Turkish casing remains independent.
 2. **Close caller exposure and small primitive gaps.** Start with ordinary Any/Xuc and raw16 code-unit matching, then expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies word NO_START_OPT. The required word package gate is now 106 protocols.
+The next implementation PR qualifies word NO_DOTSTAR_ANCHOR. The required word package gate is now 114 protocols.

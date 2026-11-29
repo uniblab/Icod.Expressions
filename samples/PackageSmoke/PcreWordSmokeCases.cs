@@ -114,5 +114,13 @@ internal static class PcreWordSmokeCases {
 		new( 104, @"(*NO_AUTO_POSSESS)(?=(A\K))(A?)", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1,0:0" ) ),
 		new( 105, @"(*NO_AUTO_POSSESS)(?=(A\K))\p{L}{0,2}", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
 		new( 106, @"(*NO_AUTO_POSSESS)(?=(A\K))A?+", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "N" ) ),
+		new( 107, "(*COMMIT)(a)", "ba", new(), 0, new( "M", "1:1,1:1" ) ),
+		new( 108, "(*NO_START_OPT)(*COMMIT)(a)", "ba", new(), 0, new( "N" ) ),
+		new( 109, "a+(*PRUNE)b|(a)", "aa", new(), 0, new( "M", "1:1,1:1" ) ),
+		new( 110, "(*NO_START_OPT)a+(*PRUNE)b|(a)", "aa", new(), 0, new( "N" ) ),
+		new( 111, @"(*CRLF)([\t-\f])", "\r\n", new() { Utf16 = true }, 0, new( "M", "1:1,1:1" ) ),
+		new( 112, @"(*NO_START_OPT)(*CRLF)([\t-\f])", "\r\n", new() { Utf16 = true }, 0, new( "N" ) ),
+		new( 113, @"(*NO_START_OPT)(*UTF16)(*CRLF)(\n)", "\r\n", new(), 0, new( "M", "1:1,1:1" ) ),
+		new( 114, @"(*NO_START_OPT)(*NO_AUTO_POSSESS)(*NO_JIT)(*UTF16)(?=(😀\K))😀?", "😀", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
 	};
 }

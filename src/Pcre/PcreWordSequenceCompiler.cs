@@ -104,7 +104,7 @@ internal static class PcreWordSequenceCompiler {
 			if ( root.Branches.Count is < 1 or > 64 ) {
 				return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 );
 			}
-			var pruneScan = PcrePruneLiteralScan.Find( root, cancellationToken );
+			var pruneScan = settings.NoStartOptimize ? null : PcrePruneLiteralScan.Find( root, cancellationToken );
 			var compiled = new Dictionary<PcreByteAlternatives, PcreWordGroup>( ReferenceEqualityComparer.Instance );
 			var pending = new Stack<(PcreByteAlternatives Body, int Depth, bool Complete, PcreByteLookbehind? Behind)>();
 			var validationLookbehind = 0;
@@ -183,6 +183,8 @@ internal static class PcreWordSequenceCompiler {
 			var assertedOnly = false;
 			var startLiteral = hasCommit ? FindCommitStart( root, compiled.Keys, options, cancellationToken, out assertedOnly ) : null;
 			if ( hasCommit && assertedOnly ) { return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 ); }
+			// Keep admission analysis independent of optional native candidate study.
+			if ( settings.NoStartOptimize ) { startLiteral = null; }
 			// THEN needs the original root alternative owner inside the retry stack.
 			var branches = parser.HasThen ? new PcreByteNode[][] { [compiled[root]] } : compiled[root].Alternatives;
 			return new( new( branches, options, validationLookbehind, settings.Newline,
@@ -190,8 +192,8 @@ internal static class PcreWordSequenceCompiler {
 				cutTargets, startLiteral, parser.HasThen, parser.HasNamedSkip,
 				parser.HasNamedSkip && PcreSourceStartAnchor.HasAlternativeStartAnchor( root, cancellationToken ),
 				pairNewline && PcreByteProgramCompiler.HasExplicitNewline( root ),
-				pairNewline && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
-				pairNewline ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
+				pairNewline && !settings.NoStartOptimize && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
+				pairNewline && !settings.NoStartOptimize ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
 				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
