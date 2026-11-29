@@ -22,7 +22,7 @@ The #371 word corpus exercised 1,128 fixtures under eight compiled defaults and 
 1. **Qualify ordinary word Any/Xuc properties.** Reuse the existing pinned scalar predicates and extended-class evidence. Compare direct positive/negative forms, repetition, search starts, captures, raw surrogates and strict validation against native16; add package and independent cross-width fixtures. [Star-policy evidence](PCRE-WORD-NO-DOTSTAR-ANCHOR.md)
 2. **Close raw16 code-unit and caller gaps.** Raw16 code-unit execution, missing caller flags and newline/BSR contexts follow as bounded increments. Keep Turkish casing, tolerant UTF-16, UTF `\C`, native resource directives and executable callouts independent.
 
-Two admission decisions can proceed independently of those changes. Keep word `ACCEPT` with selected-capture returns explicitly rejected until a fixture and contract address the native interpreter error and JIT result. For `COMMIT` whose first-unit proof comes only from a positive assertion, qualify the interactions with required-unit and start-bitmap searches before admitting the shape. Test each retained rejection as well as each newly accepted form. [ACCEPT evidence](PCRE-WORD-ACCEPT.md) · [COMMIT evidence](PCRE-WORD-CUTS.md)
+Three admission decisions can proceed independently of those changes. Keep word `ACCEPT` with selected-capture returns explicitly rejected until a fixture and contract address the native interpreter error and JIT result. For `COMMIT` whose first-unit proof comes only from a positive assertion, qualify the interactions with required-unit and start-bitmap searches before admitting the shape. Keep compiled-EndAnchored ordinary-dot star/ACCEPT inference deferred until the Windows native JIT disagreements has a cross-host contract; explicit disabling/interpreter policies remain available. Test each retained rejection as well as each newly accepted form. [ACCEPT evidence](PCRE-WORD-ACCEPT.md) · [COMMIT evidence](PCRE-WORD-CUTS.md)
 
 ### From internal engines to a release
 
@@ -43,8 +43,8 @@ The records below describe the scope and next steps at the time of each change. 
 The [star-policy record](PCRE-WORD-NO-DOTSTAR-ANCHOR.md) admits the source
 directive and qualifies bounded default DotAll/ALLANY anchoring and ordinary-dot
 JIT line-start search. Native ACCEPT counter-oracles distinguish restored retries
-from default inference and pin NO_START_OPT/NO_JIT composition. Eight package
-cases bring the word gate to 122 protocols. Ordinary word Any/Xuc properties
+from default inference and pin NO_START_OPT/NO_JIT composition. Nine package
+cases bring the word gate to 123 protocols. Ordinary word Any/Xuc properties
 are next.
 
 ## Native 16-bit NO_START_OPT

@@ -124,11 +124,12 @@ internal static class PcreWordSmokeCases {
 		new( 114, @"(*NO_START_OPT)(*NO_AUTO_POSSESS)(*NO_JIT)(*UTF16)(?=(😀\K))😀?", "😀", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
 		new( 115, "(?s).*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
 		new( 116, "(*NO_DOTSTAR_ANCHOR)(?s).*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
-		new( 117, ".*?(*ACCEPT)", "b\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
+		new( 117, ".*?(*ACCEPT)", "b\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "C", Diagnostic: "UnsupportedSyntax" ) ),
 		new( 118, "(*NO_DOTSTAR_ANCHOR).*?(*ACCEPT)", "b\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "3:0" ) ),
 		new( 119, "(*NO_START_OPT).*?(*ACCEPT)", "b\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "3:0" ) ),
 		new( 120, "(*NO_JIT).*?(*ACCEPT)", "b\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "3:0" ) ),
 		new( 121, "(*UTF16)(*NO_DOTSTAR_ANCHOR)(?s)(?<x>.*?)(*ACCEPT:N)", "😀", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0,2:0", "004E" ) ),
 		new( 122, @"(*NO_DOTSTAR_ANCHOR)(*NO_JIT)[\x{0}-\x{ffff}]*?(*ACCEPT)", "\ud800a", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
+		new( 123, "(*CRLF).*?(*ACCEPT)", "\r\na", new() { Policy = new() { EndAnchored = true } }, 0, new( "C", Diagnostic: "UnsupportedSyntax" ) ),
 	};
 }

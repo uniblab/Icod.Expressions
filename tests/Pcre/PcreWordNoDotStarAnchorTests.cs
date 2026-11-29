@@ -163,7 +163,7 @@ public sealed class PcreWordNoDotStarAnchorTests {
 	[Theory]
 	[InlineData( "(?s).*?(*ACCEPT)", "ba" )]
 	[InlineData( "(*NO_DOTSTAR_ANCHOR)(?s).*?(*ACCEPT)", "ba" )]
-	[InlineData( ".*?(*ACCEPT)", "b\na" )]
+	[InlineData( ".*?a", "b\na" )]
 	[InlineData( "(*NO_START_OPT).*?(*ACCEPT)", "b\na" )]
 	[InlineData( "(*NO_JIT).*?(*ACCEPT)", "b\na" )]
 	[InlineData( "(*NO_DOTSTAR_ANCHOR).*?(*ACCEPT)", "b\na" )]
@@ -272,12 +272,45 @@ public sealed class PcreWordNoDotStarAnchorTests {
 		CompareNative( source, "\r\na", true, allowLookaroundBackslashK: true );
 	}
 
+	[Theory]
+	[InlineData( false )]
+	[InlineData( true )]
+	public void CompiledEndAnchoredStarAcceptHasAnExplicitCrossHostGate( bool utf ) {
+		var options = new PcreWordOptions { Utf16 = utf, Policy = new() { EndAnchored = true } };
+		var windows = OperatingSystem.IsWindows();
+		var arm64 = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64;
+		foreach ( var (source, subject) in new[] {
+			(".*?(*ACCEPT)", "b\na"), ("(*CR).*?(*ACCEPT)", "b\ra"), ("(*NUL).*?(*ACCEPT)", "b\0a"),
+			("(*CRLF).*?(*ACCEPT)", "\r\na"), ("(*ANYCRLF).*?(*ACCEPT)", "b\r\na")
+		} ) {
+			var native = PcreNative16Oracle.ExecuteSequencePolicies( Words( source ), Words( subject ), utf, 0, 2 )[0];
+			var nativeMatch = windows && ( arm64 || source.StartsWith( "(*CRLF)", StringComparison.Ordinal ) );
+			Assert.Equal( nativeMatch ? "M" : "N", native.Kind );
+			var spans = FormattableString.Invariant( $"{subject.Length}:0" );
+			Assert.Equal( nativeMatch ? spans : "", native.Captures ); Assert.True( native.JitSize > 0 );
+			Assert.Equal( new PcreWordDiagnostic( PcreWordDiagnosticCode.UnsupportedSyntax, 0 ),
+				PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), options ).Diagnostic );
+			foreach ( var prefix in new[] { "(*NO_DOTSTAR_ANCHOR)", "(*NO_START_OPT)", "(*NO_JIT)" } ) {
+				var stable = String.Concat( prefix, source );
+				var expected = PcreNative16Oracle.ExecuteSequencePolicies( Words( stable ), Words( subject ), utf, 0, 2 )[0];
+				Assert.Equal( "M", expected.Kind ); Assert.Equal( spans, expected.Captures );
+				var actual = Compile( stable, options ).Match( subject.AsMemory() );
+				Assert.True( actual.IsSuccess ); Assert.Equal( spans, Spans( actual.Match ) );
+			}
+		}
+	}
+
 	private static void CompareNative( string source, string subject, bool utf, bool ucp = false, bool allDefaults = true,
 		bool? effectiveUtf = null, bool requireNoJit = false, bool allowLookaroundBackslashK = false ) {
 		foreach ( var defaults in allDefaults ? new[] { 0, 1, 2, 4, 8, 16, 32, 63 } : new[] { 0 } ) {
 			var compiled = PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), new() {
 				Utf16 = utf, Ucp = ucp, Policy = PcreMatchPolicyConsumer.Policy( defaults ), AllowLookaroundBackslashK = allowLookaroundBackslashK
 			} );
+			if ( defaults == 2 && source is ".*?(*ACCEPT)" or @".*?(*ACCEPT)(\n)?"
+				or "(*CR).*?(*ACCEPT)" or "(*NUL).*?(*ACCEPT)" or "(*CRLF).*?(*ACCEPT)" or "(*ANYCRLF).*?(*ACCEPT)" ) {
+				Assert.Equal( new PcreWordDiagnostic( PcreWordDiagnosticCode.UnsupportedSyntax, 0 ), compiled.Diagnostic );
+				continue; // The cross-host native disagreement is pinned separately.
+			}
 			Assert.True( compiled.IsSuccess, String.Concat( source, ": ", compiled.Diagnostic ) );
 			for ( var start = 0; start <= subject.Length; start++ ) {
 				if ( ( effectiveUtf ?? utf ) && start < subject.Length && Char.IsLowSurrogate( subject[start] ) ) { continue; }

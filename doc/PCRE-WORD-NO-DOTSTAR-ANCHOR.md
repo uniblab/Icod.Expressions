@@ -41,7 +41,7 @@ otherwise. Each native result uses original 16-bit units.
 | Source and subject | Default result | With NO_DOTSTAR_ANCHOR |
 |---|---|---|
 | `(?s).*?(*ACCEPT)` on `ba` | No match | Match `2:0` |
-| `.*?(*ACCEPT)` on `b` + LF + `a` | JIT no match | Match `3:0` |
+| `.*?(*ACCEPT)` on `b` + LF + `a` | Explicitly deferred (native host variance) | Match `3:0` |
 | `(*UTF16)(?s)(?<x>.*?)(*ACCEPT:N)` on an emoji | No match | Match `2:0,2:0`, mark N |
 
 The DotAll result remains anchored under NO_START_OPT and NO_JIT. Native
@@ -52,7 +52,7 @@ prevent either prefix admission or a no-op flag from passing qualification.
 
 ## Qualification
 
-`PcreWordNoDotStarAnchorTests` adds 2,187 focused cases. Native comparisons
+`PcreWordNoDotStarAnchorTests` adds 2,189 focused cases. Native comparisons
 cover four caller UTF/UCP profiles, eight prefix compositions, every valid
 original-unit start, eight compiled defaults and all 64 call masks. Fixtures
 include greedy/lazy/possessive/count spelling, mandatory/nullable/atomic groups,
@@ -68,13 +68,22 @@ and signed captures, sliced views, named results and concurrent matching.
 Independent byte/word coordinate comparisons retain supplementary endpoints.
 Managed work units are separate from native resource counters.
 
+One cross-host combination is explicitly deferred: compiled EndAnchored with
+an inferred ordinary-dot start-line search and lexical ACCEPT, without explicit
+anchoring or interpreter dispatch. Windows x64 native JIT differs for CRLF;
+Windows ARM64 differs for LF, CR, NUL and ANYCRLF as well. On CRLF plus `a`,
+Windows returns `3:0` while Linux/macOS return no match. Managed compilation
+uniformly reports UnsupportedSyntax at offset 0. NO_DOTSTAR_ANCHOR, NO_START_OPT
+or NO_JIT provide stable native/managed results. Test-only platform witnesses
+pin the discrepancy; production has no OS-dependent matching branch.
+
 Former prefix rejection shapes now have native-result fixtures. Their earlier
 rejection suites retain LIMIT_MATCH as a separate deferred policy. The
 four-mode inventory moves only the source NO_DOTSTAR_ANCHOR representative;
 word caller exposure remains separate.
 
-Eight package cases bring the required word gate to **122 protocols: 107 native
-match/no-match results and 15 managed diagnostics**, plus two view, six
+Nine package cases bring the required word gate to **123 protocols: 106 native
+match/no-match results and 17 managed diagnostics**, plus two view, six
 cancellation and two reuse controls. All earlier package gates remain required
 through isolated restore. The pinned reference is PCRE.NET 1.6.0 / PCRE2 10.48;
 see [provenance](../tests/Pcre/Native/README.md).
