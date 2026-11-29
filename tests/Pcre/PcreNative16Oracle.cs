@@ -19,17 +19,19 @@ internal static class PcreNative16Oracle {
 		ExecuteCore( pattern, subject, mode, offset, false, 0, 0 );
 
 	internal static PcreNative16Protocol ExecuteLiteral( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0 ) => ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask );
+		int defaults = 0, int mask = 0, bool dotAll = false, bool multiline = false ) =>
+		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask, callerFlags: CallerFlags( dotAll, multiline ) );
 
 	internal static PcreNative16Protocol ExecuteSequence( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false ) => ExecuteCore( pattern, subject,
-		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass );
+		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false, bool dotAll = false, bool multiline = false ) => ExecuteCore( pattern, subject,
+		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline ) );
 
 	internal static PcreNative16Protocol[] ExecuteSequencePolicies( ushort[] pattern, ushort[] subject, bool utf,
-		uint offset, int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool altExtendedClass = false ) {
+		uint offset, int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool altExtendedClass = false,
+		bool dotAll = false, bool multiline = false ) {
 		var results = new PcreNative16Protocol[64];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
-			offset, false, defaults, 0, results, altExtendedClass );
+			offset, false, defaults, 0, results, altExtendedClass, callerFlags: CallerFlags( dotAll, multiline ) );
 		return results;
 	}
 
@@ -50,8 +52,21 @@ internal static class PcreNative16Oracle {
 		return results;
 	}
 
+	internal static PcreNative16Protocol[] ExecuteSequenceStartPolicies( ushort[] pattern, ushort[] subject, bool utf,
+		int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool dotAll = false, bool multiline = false ) {
+		ArgumentNullException.ThrowIfNull( subject );
+		if ( subject.Length > 64 ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
+		var results = new PcreNative16Protocol[(subject.Length + 1) * 64];
+		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
+			0, false, defaults, 0, results, callerFlags: CallerFlags( dotAll, multiline ), startPolicies: true );
+		return results;
+	}
+
+	private static uint CallerFlags( bool dotAll, bool multiline ) => ( dotAll ? 0x20u : 0u ) | ( multiline ? 0x400u : 0u );
+
 	private static PcreNative16Protocol ExecuteCore( ushort[] pattern, ushort[] subject, int mode, uint offset,
-		bool literal, int defaults, int mask, PcreNative16Protocol[]? policies = null, bool altExtendedClass = false, bool everyStart = false ) {
+		bool literal, int defaults, int mask, PcreNative16Protocol[]? policies = null, bool altExtendedClass = false, bool everyStart = false,
+		uint callerFlags = 0, bool startPolicies = false ) {
 		ArgumentNullException.ThrowIfNull( pattern );
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( mode < 0 || ( mode & ~7 ) != 0 ) { throw new ArgumentOutOfRangeException( nameof( mode ) ); }
@@ -69,7 +84,7 @@ internal static class PcreNative16Oracle {
 			Pattern = patternMemory.Pointer, Length = (uint)pattern.Length,
 			Flags = ( ( mode & 1 ) != 0 ? 0x80000u : 0u ) | ( ( mode & 2 ) != 0 ? 0x20000u : 0u )
 				| ( altExtendedClass ? 0x08000000u : 0u ) | ( literal ? 0x02000000u : 0u ) | ( ( defaults & 1 ) != 0 ? 0x80000000u : 0u )
-				| ( ( defaults & 2 ) != 0 ? 0x20000000u : 0u ),
+				| ( ( defaults & 2 ) != 0 ? 0x20000000u : 0u ) | callerFlags,
 			JitFlags = 1, Newline = 2, Bsr = 1, NestLimit = 512, MaxPatternLength = MaximumUnits,
 			ExtraOptions = ( mode & 4 ) != 0 ? 64u : 0u, MaxLookbehind = 255,
 			MaxCompiledLength = 1_048_576, OptimizationCount = 0, Optimizations = 0
@@ -96,9 +111,10 @@ internal static class PcreNative16Oracle {
 			// before the next call; no cross-test cache or shared native session exists.
 			if ( policies is null ) { return Match( mask, offset ); }
 			for ( var current = 0; current < policies.Length; current++ ) {
-				policies[current] = Match( everyStart ? mask : current, everyStart ? (uint)current : offset );
+				policies[current] = Match( startPolicies ? current % 64 : everyStart ? mask : current,
+					startPolicies ? (uint)(current / 64) : everyStart ? (uint)current : offset );
 			}
-			return policies[everyStart ? 0 : mask];
+			return policies[everyStart || startPolicies ? 0 : mask];
 
 			PcreNative16Protocol Match( int currentMask, uint currentOffset ) {
 				var matchInput = new MatchInput {

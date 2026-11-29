@@ -147,5 +147,13 @@ internal static class PcreWordSmokeCases {
 		new( 137, @"\C*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
 		new( 138, @"(*NO_DOTSTAR_ANCHOR)\C*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
 		new( 139, @"(*NO_AUTO_POSSESS)(?=(\C\K))\C?", "\ud800", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 140, "(.)", "\n", new() { DotAll = true }, 0, new( "M", "0:1,0:1" ) ),
+		new( 141, "(?-s:.)", "\n", new() { DotAll = true }, 0, new( "N" ) ),
+		new( 142, "(^a$)", "x\na\n", new() { Multiline = true }, 0, new( "M", "2:1,2:1" ) ),
+		new( 143, "(?-m:^a$)", "x\na\n", new() { Multiline = true }, 0, new( "N" ) ),
+		new( 144, "(*UTF16)(?<x>^.$)", "\n😀\n", new() { DotAll = true, Multiline = true }, 0, new( "M", "1:2,1:2" ) ),
+		new( 145, @"(*NO_AUTO_POSSESS)(?=(.\K)).?", "\n", new() { DotAll = true, AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 146, "literal", "literal", new() { DotAll = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 147, "literal", "literal", new() { Utf16 = true, Multiline = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 	};
 }

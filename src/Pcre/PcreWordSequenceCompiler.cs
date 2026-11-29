@@ -68,6 +68,7 @@ internal static class PcreWordSequenceCompiler {
 		}
 		var grammarOptions = new PcreByteOptions {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
+			DotAll = options.DotAll, Multiline = options.Multiline,
 			AltExtendedClass = options.AltExtendedClass,
 			CaselessRestricted = options.CaselessRestricted,
 			NotEmpty = options.Policy.NotEmpty, NotEmptyAtStart = options.Policy.NotEmptyAtStart,

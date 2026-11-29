@@ -14,10 +14,12 @@ public sealed class PcreWordPackageConsumerTests {
 			var source = item.Pattern.Select( unit => (ushort)unit ).ToArray();
 			var subject = item.Subject.Select( unit => (ushort)unit ).ToArray();
 			var native = item.Literal
-				? PcreNative16Oracle.ExecuteLiteral( source, subject, item.Options.Utf16, (uint)item.Start )
+				? PcreNative16Oracle.ExecuteLiteral( source, subject, item.Options.Utf16, (uint)item.Start,
+					dotAll: item.Options.DotAll, multiline: item.Options.Multiline )
 				: PcreNative16Oracle.ExecuteSequencePolicies( source, subject, item.Options.Utf16, (uint)item.Start,
 					item.Options.Policy.EndAnchored ? 2 : item.Options.Policy.NotEmpty ? 4 : 0,
-					item.Options.Ucp, item.Options.AllowLookaroundBackslashK, item.Options.AltExtendedClass )[0];
+					item.Options.Ucp, item.Options.AllowLookaroundBackslashK, item.Options.AltExtendedClass,
+					item.Options.DotAll, item.Options.Multiline )[0];
 			Assert.Equal( item.Expected.Kind, native.Kind );
 			Assert.Equal( item.Expected.Captures, native.Captures );
 			Assert.Equal( item.Expected.Mark, native.Mark );
