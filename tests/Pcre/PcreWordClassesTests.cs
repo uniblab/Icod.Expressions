@@ -84,15 +84,14 @@ public sealed class PcreWordClassesTests {
 	}
 
 	[Fact]
-	public void ClassAdmissionBoundsRangeScanningAndRejectsOtherProperties() {
+	public void ClassAdmissionBoundsRangeScanningAndAdmitsSpecialProperties() {
 		var sixtyFour = "[" + new string( 'a', 64 ) + "]";
 		var sixtyFive = "[" + new string( 'a', 65 ) + "]";
 		Assert.Equal( new PcreWordCapture( 0, 1 ),
 			PcreWordSequenceCompiler.CompileSequence( sixtyFour.AsMemory() ).Pattern!.Match( "a".AsMemory() ).Match?.Captures[0] );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 			PcreWordSequenceCompiler.CompileSequence( sixtyFive.AsMemory() ).Diagnostic?.Code );
-		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
-			PcreWordSequenceCompiler.CompileSequence( @"[\p{XUC}]".AsMemory(), new() { Utf16 = true } ).Diagnostic?.Code );
+		Assert.True( PcreWordSequenceCompiler.CompileSequence( @"[\p{XUC}]".AsMemory(), new() { Utf16 = true } ).IsSuccess );
 	}
 
 	private static ushort[] Words( string source ) => source.Select( unit => (ushort)unit ).ToArray();

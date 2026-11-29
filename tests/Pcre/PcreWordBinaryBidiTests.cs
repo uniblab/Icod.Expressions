@@ -131,8 +131,7 @@ public sealed class PcreWordBinaryBidiTests {
 			PcreWordSequenceCompiler.CompileSequence( allowed.AsMemory() ).Pattern!.Match( "#".AsMemory() ).Match?.Captures[0] );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 			PcreWordSequenceCompiler.CompileSequence( rejected.AsMemory() ).Diagnostic?.Code );
-		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
-			PcreWordSequenceCompiler.CompileSequence( @"\p{XUC}".AsMemory(), new() { Utf16 = true } ).Diagnostic?.Code );
+		Assert.True( PcreWordSequenceCompiler.CompileSequence( @"\p{XUC}".AsMemory(), new() { Utf16 = true } ).IsSuccess );
 	}
 
 	private static ushort[] Words( string source ) => source.Select( unit => (ushort)unit ).ToArray();
