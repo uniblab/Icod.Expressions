@@ -165,5 +165,13 @@ internal static class PcreWordSmokeCases {
 		new( 155, "literal", "literal", new() { Utf16 = true, Ungreedy = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 156, "(a+)(*PRUNE)(?<x>a)", "aaa", new() { NoAutoCapture = true, Ungreedy = true, Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
 		new( 157, "(a+)(?<x>a?)(*ACCEPT:N)", "aaa", new() { Utf16 = true, Ungreedy = true, Policy = new() { EndAnchored = true } }, 1, new( "N" ) ),
+		new( 158, "(?<x> a #c\n b )", "ab", new() { Extended = true }, 0, new( "M", "0:2,0:2" ) ),
+		new( 159, "(?<x>[ a \t]+)", " a", new() { ExtendedMore = true }, 0, new( "M", "1:1,1:1" ) ),
+		new( 160, "(?x:(?<x>[ a \t]))", " a", new() { ExtendedMore = true }, 0, new( "M", "0:1,0:1" ) ),
+		new( 161, "(?^)(?<x> a b )", " a b ", new() { Extended = true, ExtendedMore = true }, 0, new( "M", "0:5,0:5" ) ),
+		new( 162, "(*UTF16)( . + ? ) (?<x> . + )", "😀ab", new() { ExtendedMore = true, NoAutoCapture = true, Ungreedy = true, DotAll = true }, 0, new( "M", "0:4,3:1" ) ),
+		new( 163, "(*ANY)(?<x>a)# c\u2028(?<y>b)", "ab", new() { Extended = true }, 0, new( "M", "0:2,0:1,1:1" ) ),
+		new( 164, "literal", "literal", new() { Extended = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 165, "literal", "literal", new() { Utf16 = true, ExtendedMore = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 	};
 }

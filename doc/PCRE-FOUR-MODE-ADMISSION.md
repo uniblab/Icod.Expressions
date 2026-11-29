@@ -290,7 +290,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NotBol` | `Policy.NotBol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `NotEol` | `Policy.NotEol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `FirstLine` | `-` | [PcreFirstLineCompileReferenceTests](../tests/Pcre/PcreFirstLineCompileReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
-| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
+| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy/Extended/ExtendedMore conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
 | `NoAutoPossess` | `-` | [PcreNoAutoPossessReferenceTests](../tests/Pcre/PcreNoAutoPossessReferenceTests.cs) | Word source NO_AUTO_POSSESS is qualified; caller exposure remains separate. [Word evidence](PCRE-WORD-NO-AUTO-POSSESS.md) |
 | `NoStartOptimize` | `-` | [PcreNoStartOptimizeReferenceTests](../tests/Pcre/PcreNoStartOptimizeReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `NoDotStarAnchor` | `-` | [PcreNoDotStarAnchorReferenceTests](../tests/Pcre/PcreNoDotStarAnchorReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
@@ -305,8 +305,8 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `Ungreedy` | `Ungreedy` | [PcreWordCallerCaptureGreedTests](../tests/Pcre/PcreWordCallerCaptureGreedTests.cs) | Direct caller flags qualify capture metadata, repeat priority and source overrides; literal entry rejects this flag with InvalidSyntax at 0. |
 | `DuplicateNames` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
 | `MatchUnsetBackreference` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
-| `Extended` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
-| `ExtendedMore` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
+| `Extended` | `Extended` | [PcreWordCallerExtendedTests](../tests/Pcre/PcreWordCallerExtendedTests.cs) | Direct caller flags qualify lexical trivia, source scopes and original-unit offsets; literal entry rejects this flag with InvalidSyntax at 0. |
+| `ExtendedMore` | `ExtendedMore` | [PcreWordCallerExtendedTests](../tests/Pcre/PcreWordCallerExtendedTests.cs) | Direct caller flags qualify lexical trivia, source scopes and original-unit offsets; literal entry rejects this flag with InvalidSyntax at 0. |
 | `MatchWord` | `-` | [PcreWordLineModeReferenceTests](../tests/Pcre/PcreWordLineModeReferenceTests.cs) | Implicit word/line wrappers are not word-engine caller options. |
 | `MatchLine` | `-` | [PcreWordLineModeReferenceTests](../tests/Pcre/PcreWordLineModeReferenceTests.cs) | Implicit word/line wrappers are not word-engine caller options. |
 | `Utf8` | `Utf16` | [PcreUtfStartDirectiveReferenceTests](../tests/Pcre/PcreUtfStartDirectiveReferenceTests.cs) | Width-native mode selector; not a subject conversion. |
@@ -375,9 +375,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller NoAutoCapture and Ungreedy.** Direct flags qualify anonymous suppression, named capture numbering, source scopes, repeat priority, literal conflicts and bounded lazy-literal JIT candidate retries. [Implementation evidence](PCRE-WORD-CALLER-CAPTURE-GREED.md)
 
-1. **Expose caller Extended and ExtendedMore.** Qualify source whitespace/comments, class rules, lexical overrides, whole-source UTF validation, original syntax offsets, literal conflicts, policies, resources and package delivery through direct native flags.
+**Completed: caller Extended and ExtendedMore.** Both flags initialize the shared lexical parser directly. Native caller bits qualify Unicode whitespace, comments, class spacing, source resets, validation, policies and literal conflicts. [Implementation evidence](PCRE-WORD-CALLER-EXTENDED.md)
+
+1. **Expose caller DuplicateNames and MatchUnsetBackreference.** Qualify duplicate-name metadata and lookup order, participating/unset references, source J overrides, captures/conditions/calls, policies, validation, resources, literal conflicts and package delivery with direct native flags.
 2. **Close remaining caller and context gaps.** Follow with lexical flags, source-supported global policies and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies caller Extended and ExtendedMore. The required word package gate is now 157 protocols.
+The next implementation PR qualifies caller DuplicateNames and MatchUnsetBackreference. The required word package gate is now 165 protocols.
