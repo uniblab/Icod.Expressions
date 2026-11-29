@@ -85,8 +85,9 @@ The reference remains PCRE.NET 1.6.0 / PCRE2 10.48; see
 
 ## Remaining work
 
-NO_AUTO_POSSESS is next, followed by independent NO_START_OPT and
-NO_DOTSTAR_ANCHOR qualification. Turkish casing and other caller/primitive gaps
+The subsequent [NO_AUTO_POSSESS increment](PCRE-WORD-NO-AUTO-POSSESS.md)
+adds disabled repeat retry and bounded default terminal commits. NO_START_OPT
+and NO_DOTSTAR_ANCHOR qualification follow independently. Turkish casing and other caller/primitive gaps
 remain separately scoped. Selected-return ACCEPT still rejects the native
 interpreter INTERNAL (-44) shape, including unused definitions. Asserted-only
 COMMIT retains its qualification gate. Tolerant UTF16, UTF code-unit execution,

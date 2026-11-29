@@ -106,5 +106,13 @@ internal static class PcreWordSmokeCases {
 		new( 96, "(*NO_JIT)(*NOTEMPTY)(a*?)", "aa", new(), 0, new( "M", "0:1,0:1" ) ),
 		new( 97, "(*NO_JIT)(a)(*SKIP:missing)X|(ab)", "ab", new(), 0, new( "M", "0:2,-,0:2" ) ),
 		new( 98, @"(*NO_JIT)(?=a\K(*ACCEPT))a", "a", new() { AllowLookaroundBackslashK = true }, 0, new( "M", "0:1" ) ),
+		new( 99, "(*NO_AUTO_POSSESS)(a)", "a", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 100, @"(?=(A\K))A?", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "N" ) ),
+		new( 101, @"(*NO_AUTO_POSSESS)(?=(A\K))A?", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 102, @"(*NO_AUTO_POSSESS)(*UTF16)(?=(😀\K))😀{0,1}", "😀", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
+		new( 103, @"(*NO_JIT)(*NO_AUTO_POSSESS)(?=(A\K))A*", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 104, @"(*NO_AUTO_POSSESS)(?=(A\K))(A?)", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1,0:0" ) ),
+		new( 105, @"(*NO_AUTO_POSSESS)(?=(A\K))\p{L}{0,2}", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
+		new( 106, @"(*NO_AUTO_POSSESS)(?=(A\K))A?+", "A", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "N" ) ),
 	};
 }

@@ -1,6 +1,6 @@
 # PCRE four-mode admission inventory
 
-This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md), [global casing/empty policies](PCRE-WORD-GLOBAL-POLICIES.md) and [NO_JIT dispatch](PCRE-WORD-NO-JIT.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
+This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md), [global casing/empty policies](PCRE-WORD-GLOBAL-POLICIES.md), [NO_JIT dispatch](PCRE-WORD-NO-JIT.md) and [NO_AUTO_POSSESS](PCRE-WORD-NO-AUTO-POSSESS.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
 
 ## Reading the decisions
 
@@ -27,8 +27,8 @@ These counts describe the named representatives, not a percentage of PCRE comple
 |---|---:|---:|---:|
 | Raw8 | 138 | 5 | 9 |
 | UTF8 | 140 | 6 | 6 |
-| Raw16 | 126 | 18 | 8 |
-| UTF16 | 127 | 19 | 6 |
+| Raw16 | 127 | 17 | 8 |
+| UTF16 | 128 | 18 | 6 |
 
 ## Atoms
 
@@ -228,7 +228,7 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `prefix-UCP` | `(*UCP)(a)` | S | S | S | S |
 | `prefix-CASELESS_RESTRICT` | `(*CASELESS_RESTRICT)(a)` | S | S | S | S |
 | `prefix-NO_JIT` | `(*NO_JIT)(a)` | S | S | S | S |
-| `prefix-NO_AUTO_POSSESS` | `(*NO_AUTO_POSSESS)(a)` | S | S | D/U0 | D/U0 |
+| `prefix-NO_AUTO_POSSESS` | `(*NO_AUTO_POSSESS)(a)` | S | S | S | S |
 | `prefix-NO_START_OPT` | `(*NO_START_OPT)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NO_DOTSTAR_ANCHOR` | `(*NO_DOTSTAR_ANCHOR)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NOTEMPTY` | `(*NOTEMPTY)(a)` | S | S | S | S |
@@ -291,7 +291,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NotEol` | `Policy.NotEol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `FirstLine` | `-` | [PcreFirstLineCompileReferenceTests](../tests/Pcre/PcreFirstLineCompileReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. Some flags (e.g. AltExtendedClass) are inert there; native LITERAL conflict parity remains deferred. |
-| `NoAutoPossess` | `-` | [PcreNoAutoPossessReferenceTests](../tests/Pcre/PcreNoAutoPossessReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
+| `NoAutoPossess` | `-` | [PcreNoAutoPossessReferenceTests](../tests/Pcre/PcreNoAutoPossessReferenceTests.cs) | Word source NO_AUTO_POSSESS is qualified; caller exposure remains separate. [Word evidence](PCRE-WORD-NO-AUTO-POSSESS.md) |
 | `NoStartOptimize` | `-` | [PcreNoStartOptimizeReferenceTests](../tests/Pcre/PcreNoStartOptimizeReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `NoDotStarAnchor` | `-` | [PcreNoDotStarAnchorReferenceTests](../tests/Pcre/PcreNoDotStarAnchorReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `Caseless` | `Caseless` | [PcreCallerCasePolicyReferenceTests](../tests/Pcre/PcreCallerCasePolicyReferenceTests.cs) | Retain the existing width-specific contract and qualification. |
@@ -360,9 +360,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: source NO_JIT dispatch.** The owned prefix selects interpreter semantics for validation windows, captures, marks, grapheme retries and named-SKIP replay. Native JIT/interpreter witnesses and package cases distinguish dispatch from prefix admission. [Implementation evidence](PCRE-WORD-NO-JIT.md)
 
-1. **Qualify remaining word optimizer policies separately.** Start with NO_AUTO_POSSESS, then NO_START_OPT and NO_DOTSTAR_ANCHOR, preserving native search and repeat distinctions. Turkish casing needs its own scalar-comparison work.
+**Completed: source NO_AUTO_POSSESS and bounded terminal commits.** Word compilation commits greedy terminal scalar repeats at the source end through ordinary trailing groups when no call targets are present. The source directive retains finite and terminal runtime retries. Original admission costs and explicit possession remain qualified. [Implementation evidence](PCRE-WORD-NO-AUTO-POSSESS.md)
+
+1. **Qualify remaining word optimizer policies separately.** NO_START_OPT is next, then NO_DOTSTAR_ANCHOR. Broader automatic possession across calls, assertion boundaries, following atoms and other control flow needs separate qualification. Turkish casing remains independent.
 2. **Close caller exposure and small primitive gaps.** Start with ordinary Any/Xuc and raw16 code-unit matching, then expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies word NO_AUTO_POSSESS before other optimizer policies. The required word package gate is now 98 protocols.
+The next implementation PR qualifies word NO_START_OPT. The required word package gate is now 106 protocols.
