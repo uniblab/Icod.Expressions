@@ -92,7 +92,9 @@ comparisons forward the actual flags; all 38 package records stay required.
 
 The four-mode inventory retains 152 source representatives and 55 caller rows,
 now binding both options and recording ten literal conflicts. Next, qualify
-caller FirstLine, including newline-limited candidate search, source/dispatch
-controls, policies, validation, resources and package delivery. Caller
+caller FirstLine, including newline-limited candidate search relative to the
+search offset, source/dispatch and SKIP controls, policies, validation, resources
+and package delivery. Native FirstLine permits literal entry; qualify that
+behavior and compositions with incompatible flags. Caller
 optimization flags and newline/BSR contexts follow as separate increments.
 See the [roadmap](PCRE-ROADMAP-STATUS.md).

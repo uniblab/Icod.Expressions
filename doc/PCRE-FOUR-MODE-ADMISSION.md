@@ -381,7 +381,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller DollarEndOnly and AltCircumflex.** Direct flags qualify final-newline anchors, multiline/reset scopes, policies and literal conflicts. Bounded interpreter start-line analysis preserves CRLF candidate search, direct starts and NO_START_OPT controls. [Implementation evidence](PCRE-WORD-CALLER-ANCHORS.md)
 
-1. **Expose caller FirstLine.** Qualify newline-limited candidate search, six newline conventions, source/dispatch controls, policies, validation, resources, literal conflicts and package delivery with direct native flags.
+1. **Expose caller FirstLine.** Qualify newline-limited candidate search relative to the search offset, six newline conventions, source/dispatch and SKIP controls, policies, validation, resources, accepted literal entry and conflict compositions with direct native flags.
 2. **Close remaining caller and context gaps.** Follow with caller NoAutoPossess/NoStartOptimize/NoDotStarAnchor, lexical flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
