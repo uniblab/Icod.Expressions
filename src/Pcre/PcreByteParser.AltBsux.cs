@@ -20,7 +20,7 @@ internal sealed partial class PcreByteParser {
 		}
 		// Incomplete tokens leave every following byte to the ordinary grammar.
 		index = cursor;
-		if ( !utf8 && scalar > 0xFF ) {
+		if ( scalar > maximumCharacterValue ) {
 			throw Invalid( offset, "alternate hex escape exceeds the supported character range" );
 		}
 		if ( utf8 && !allowSurrogateEscapes && scalar is >= 0xD800 and <= 0xDFFF ) {
@@ -48,7 +48,7 @@ internal sealed partial class PcreByteParser {
 			return new ParsedAltBsuxLiteralBrace();
 		}
 		index = cursor + 1;
-		if ( scalar > ( utf8 ? 0x10FFFFu : 0xFFu ) ) {
+		if ( scalar > (uint)maximumCharacterValue ) {
 			throw Invalid( offset, "alternate hex escape exceeds the supported character range" );
 		}
 		if ( utf8 && !allowSurrogateEscapes && scalar is >= 0xD800u and <= 0xDFFFu ) {
