@@ -69,6 +69,7 @@ internal static class PcreWordSequenceCompiler {
 		var grammarOptions = new PcreByteOptions {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
 			DotAll = options.DotAll, Multiline = options.Multiline,
+			DollarEndOnly = options.DollarEndOnly, AltCircumflex = options.AltCircumflex,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
 			DuplicateNames = options.DuplicateNames, MatchUnsetBackreference = options.MatchUnsetBackreference,
@@ -195,6 +196,8 @@ internal static class PcreWordSequenceCompiler {
 				&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true );
 			var lineStartSearch = !settings.NoDotStarAnchor && !settings.NoStartOptimize && settings.Newline != PcreByteNewline.Any && targets.Count == 0
 				&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true, lineStart: true );
+			var caretLineStart = pairNewline && !settings.NoStartOptimize
+				&& PcreWordStartStudy.HasLeadingLineAnchor( root, compiled.Keys, cancellationToken );
 			// Native hosts disagree on JIT start-line retries after ACCEPT under
 			// compiled ENDANCHORED (Windows x64 CRLF; Windows ARM64 more broadly).
 			// Require
@@ -212,6 +215,9 @@ internal static class PcreWordSequenceCompiler {
 				pairNewline && !settings.NoStartOptimize ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
 				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess,
 				dotStarAnchored: dotStarAnchored, lineStartSearch: lineStartSearch,
+				interpreterLineStart: caretLineStart,
+				markedLineStartSearch: caretLineStart && root.Branches.Count == 1 && root.Branches[0].Count > 0
+					&& root.Branches[0][0] is PcreBytePathMark,
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
 					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ) ), null );
 		} catch ( PcreByteParseException error ) {

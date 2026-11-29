@@ -181,5 +181,15 @@ internal static class PcreWordSmokeCases {
 		new( 171, @"(*UTF16)(?<x>😀)?\k<x>", "😀😀", new() { DuplicateNames = true, MatchUnsetBackreference = true, NoAutoCapture = true, ExtendedMore = true }, 0, new( "M", "0:4,0:2" ) ),
 		new( 172, "literal", "literal", new() { DuplicateNames = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 173, "literal", "literal", new() { Utf16 = true, MatchUnsetBackreference = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 174, "$", "a\n", new() { DollarEndOnly = true }, 0, new( "M", "2:0" ) ),
+		new( 175, "(?m)^", "a\n", new() { AltCircumflex = true }, 1, new( "M", "2:0" ) ),
+		new( 176, "(*NO_JIT)(*ANYCRLF)^\n", "\r\n", new() { DollarEndOnly = true, AltCircumflex = true, Multiline = true }, 0, new( "N" ) ),
+		new( 177, "(?m)(?^)$", "a\n", new() { DollarEndOnly = true, Multiline = true }, 0, new( "M", "2:0" ) ),
+		new( 178, "(*ANYCRLF)(?<x>^)$", "a\r\n", new() { DollarEndOnly = true, AltCircumflex = true, Multiline = true }, 1, new( "M", "3:0,3:0" ) ),
+		new( 179, "(*UTF16)(?m:(?<x>😀)$)", "😀\n", new() { DollarEndOnly = true, AltCircumflex = true, DotAll = true, Multiline = true,
+			NoAutoCapture = true, Ungreedy = true, Extended = true, ExtendedMore = true, DuplicateNames = true, MatchUnsetBackreference = true }, 0, new( "M", "0:2,0:2" ) ),
+		new( 180, "literal", "literal", new() { DollarEndOnly = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 181, "literal", "literal", new() { Utf16 = true, AltCircumflex = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 182, "(*ANYCRLF)(*MARK:N)^\n", "\r\n", new() { DollarEndOnly = true, AltCircumflex = true, Multiline = true }, 0, new( "N" ) ),
 	};
 }
