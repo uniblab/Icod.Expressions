@@ -290,7 +290,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NotBol` | `Policy.NotBol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `NotEol` | `Policy.NotEol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `FirstLine` | `FirstLine` | [PcreWordCallerFirstLineTests](../tests/Pcre/PcreWordCallerFirstLineTests.cs) | Candidate limit relative to the search offset; matches may cross newlines. Literal entry accepts FirstLine; JIT/interpreter SKIP windows are qualified. |
-| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy/Extended/ExtendedMore/DuplicateNames/MatchUnsetBackreference/DollarEndOnly/AltCircumflex/NoAutoPossess/NoDotStarAnchor/AltBsux/ExtraAltBsux conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
+| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline/NoAutoCapture/Ungreedy/Extended/ExtendedMore/DuplicateNames/MatchUnsetBackreference/DollarEndOnly/AltCircumflex/NoAutoPossess/NoDotStarAnchor/AltBsux/ExtraAltBsux/AltVerbNames conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
 | `NoAutoPossess` | `NoAutoPossess` | [PcreWordCallerOptimizationTests](../tests/Pcre/PcreWordCallerOptimizationTests.cs) | Direct flags share the qualified source controls; literal entry rejects this flag at InvalidSyntax 0. |
 | `NoStartOptimize` | `NoStartOptimize` | [PcreWordCallerOptimizationTests](../tests/Pcre/PcreWordCallerOptimizationTests.cs) | Direct flags share the qualified source controls; literal entry accepts this flag. |
 | `NoDotStarAnchor` | `NoDotStarAnchor` | [PcreWordCallerOptimizationTests](../tests/Pcre/PcreWordCallerOptimizationTests.cs) | Direct flags share the qualified source controls; literal entry rejects this flag at InvalidSyntax 0. |
@@ -320,7 +320,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `AltExtendedClass` | `AltExtendedClass` | [PcreUtsClassAlgebraReferenceTests](../tests/Pcre/PcreUtsClassAlgebraReferenceTests.cs) | Retain the existing width-specific contract and qualification. |
 | `AltBsux` | `AltBsux` | [PcreWordCallerEscapeTests](../tests/Pcre/PcreWordCallerEscapeTests.cs) | Width-aware alternate escapes preserve incomplete-token/brace ownership; literal entry rejects this flag at InvalidSyntax 0. |
 | `ExtraAltBsux` | `ExtraAltBsux` | [PcreWordCallerEscapeTests](../tests/Pcre/PcreWordCallerEscapeTests.cs) | Width-aware alternate escapes preserve incomplete-token/brace ownership; literal entry rejects this flag at InvalidSyntax 0. |
-| `AltVerbNames` | `-` | [PcreAltVerbNameReferenceTests](../tests/Pcre/PcreAltVerbNameReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
+| `AltVerbNames` | `AltVerbNames` | [PcreWordCallerVerbNameTests](../tests/Pcre/PcreWordCallerVerbNameTests.cs) | Word-native decoded names preserve quoting/trivia, NUL identity and named SKIP replay; literal entry rejects this flag at InvalidSyntax 0. |
 | `AllowSurrogateEscapes` | `-` | [PcreSurrogateEscapeReferenceTests](../tests/Pcre/PcreSurrogateEscapeReferenceTests.cs) | Escaped surrogate policy is independent of malformed UTF subject recovery. |
 | `BadEscapeIsLiteral` | `-` | [PcreBadEscapeLiteralReferenceTests](../tests/Pcre/PcreBadEscapeLiteralReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `AsciiBsD` | `AsciiBsD` | [PcreCallerAsciiPolicyReferenceTests](../tests/Pcre/PcreCallerAsciiPolicyReferenceTests.cs) | Retain the existing width-specific contract and qualification. |
@@ -387,9 +387,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller alternate escapes.** AltBsux and ExtraAltBsux qualify width-aware units/scalars, token fallback, brace ownership, classes, captures/cuts, policies, original diagnostics, literal conflicts and resources. [Implementation evidence](PCRE-WORD-CALLER-ESCAPES.md)
 
-1. **Expose caller verb-name policy.** Qualify AltVerbNames with escaped MARK/SKIP labels, word-name identity, source/reset interactions, literal entry, resources and package delivery.
+**Completed: caller alternate verb names.** AltVerbNames qualifies word-native decoded labels, quoting/trivia, exact/NUL identity, empty decoded arguments, all verbs and SKIP history, original diagnostics, literal conflicts and resources. [Implementation evidence](PCRE-WORD-CALLER-VERB-NAMES.md)
+
+1. **Expose caller malformed-syntax policies.** Qualify BadEscapeIsLiteral and AllowEmptyClass with native flags/context, literalization/rejection policy, empty classes, diagnostics, literal entry, resources and package delivery.
 2. **Close remaining caller and context gaps.** Follow with lexical flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies caller AltVerbNames. The required word package gate is now 219 protocols.
+The next implementation PR qualifies caller BadEscapeIsLiteral and AllowEmptyClass. The required word package gate is now 235 protocols.
