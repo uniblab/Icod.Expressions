@@ -70,8 +70,9 @@ cases and three controlled diagnostics. All earlier package records and controls
 remain required. PCRE.NET 1.6.0 with PCRE2 10.48 remains the reference; see the
 [oracle provenance](../tests/Pcre/Native/README.md).
 
-CASELESS_RESTRICT, NOTEMPTY/ATSTART, NO_JIT, optimizer policies and Turkish casing
-remain separate word global-policy increments. Native LIMIT directives, tolerant
+The subsequent [global-policy increment](PCRE-WORD-GLOBAL-POLICIES.md) adds
+CASELESS_RESTRICT and NOTEMPTY/ATSTART. NO_JIT, optimizer policies and Turkish
+casing remain separate word increments. Native LIMIT directives, tolerant
 UTF16, NO_UTF_CHECK, UTF code-unit execution and callouts also remain deferred.
 The word admission/resource caps and public delivery gates are unchanged.
 See the [inventory](PCRE-FOUR-MODE-ADMISSION.md) and

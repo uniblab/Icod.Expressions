@@ -1,6 +1,6 @@
 # PCRE four-mode admission inventory
 
-This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
+This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md) and [global casing/empty policies](PCRE-WORD-GLOBAL-POLICIES.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
 
 ## Reading the decisions
 
@@ -27,8 +27,8 @@ These counts describe the named representatives, not a percentage of PCRE comple
 |---|---:|---:|---:|
 | Raw8 | 138 | 5 | 9 |
 | UTF8 | 140 | 6 | 6 |
-| Raw16 | 122 | 22 | 8 |
-| UTF16 | 123 | 23 | 6 |
+| Raw16 | 125 | 19 | 8 |
+| UTF16 | 126 | 20 | 6 |
 
 ## Atoms
 
@@ -226,13 +226,13 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `prefix-BSR_ANYCRLF` | `(*BSR_ANYCRLF)(a)` | S | S | S | S |
 | `prefix-UTF` | `(*UTF)(a)` | S | S | S | S |
 | `prefix-UCP` | `(*UCP)(a)` | S | S | S | S |
-| `prefix-CASELESS_RESTRICT` | `(*CASELESS_RESTRICT)(a)` | S | S | D/U0 | D/U0 |
+| `prefix-CASELESS_RESTRICT` | `(*CASELESS_RESTRICT)(a)` | S | S | S | S |
 | `prefix-NO_JIT` | `(*NO_JIT)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NO_AUTO_POSSESS` | `(*NO_AUTO_POSSESS)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NO_START_OPT` | `(*NO_START_OPT)(a)` | S | S | D/U0 | D/U0 |
 | `prefix-NO_DOTSTAR_ANCHOR` | `(*NO_DOTSTAR_ANCHOR)(a)` | S | S | D/U0 | D/U0 |
-| `prefix-NOTEMPTY` | `(*NOTEMPTY)(a)` | S | S | D/U0 | D/U0 |
-| `prefix-NOTEMPTY_ATSTART` | `(*NOTEMPTY_ATSTART)(a)` | S | S | D/U0 | D/U0 |
+| `prefix-NOTEMPTY` | `(*NOTEMPTY)(a)` | S | S | S | S |
+| `prefix-NOTEMPTY_ATSTART` | `(*NOTEMPTY_ATSTART)(a)` | S | S | S | S |
 | `prefix-UTF8` | `(*UTF8)(a)` | S | S | R/U0 | R/U0 |
 | `prefix-UTF16` | `(*UTF16)(a)` | R/U0 | R/U0 | S | S |
 | `prefix-UTF32` | `(*UTF32)(a)` | R/U0 | R/U0 | R/U0 | R/U0 |
@@ -355,9 +355,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 ## Implementation sequence from this audit
 
 **Completed: word global mode resolution before validation.** Native UTF/UTF16 and UCP prefixes now select the effective word mode using the owned original source. Width-inappropriate aliases remain rejected; validation, literal-entry independence, original offsets and caller/source behavior have native fixtures. [Implementation evidence](PCRE-WORD-MODE-DIRECTIVES.md)
-1. **Add remaining word global policies in bounded groups.** CASELESS_RESTRICT and NOTEMPTY/ATSTART can use existing comparisons and acceptance policy. Treat NO_JIT and optimizer directives as separate dispatch/search qualification, with the existing JIT/interpreter capture, label and restart distinctions. Turkish casing needs its own scalar-comparison work.
+**Completed: global casing and empty-match policies.** CASELESS_RESTRICT initializes lexical casing and NOTEMPTY/ATSTART accumulate with caller defaults. Native policy comparisons, source/subject ownership, resources and package cases qualify these admissions. [Implementation evidence](PCRE-WORD-GLOBAL-POLICIES.md)
+
+1. **Qualify remaining word dispatch/search policies.** Treat NO_JIT and optimizer directives as separate dispatch/search qualification, with the existing JIT/interpreter capture, label and restart distinctions. Turkish casing needs its own scalar-comparison work.
 2. **Close caller exposure and small primitive gaps.** Start with ordinary Any/Xuc and raw16 code-unit matching, then expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR adds word CASELESS_RESTRICT and NOTEMPTY/ATSTART. The required word package gate is now 82 protocols.
+The next implementation PR qualifies word NO_JIT dispatch before optimizer policies. The required word package gate is now 90 protocols.

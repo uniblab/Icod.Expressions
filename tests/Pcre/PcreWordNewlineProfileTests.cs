@@ -149,9 +149,9 @@ public sealed class PcreWordNewlineProfileTests {
 	[InlineData( "(*CR)(*UTF)(*NO_JIT)a" )]
 	[InlineData( "(*UTF)(*CR)(*NO_JIT)a" )]
 	[InlineData( "(*NUL)(*UCP)(*NO_JIT)a" )]
-	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)a" )]
+	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)(*NO_JIT)a" )]
 	[InlineData( "(*LF)(*NO_START_OPT)a" )]
-	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)a" )]
+	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)(*NO_JIT)a" )]
 	[InlineData( "a(*CR)" )]
 	public void BroaderProfilesAndOtherDirectivesRemainExplicit( string source ) {
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
