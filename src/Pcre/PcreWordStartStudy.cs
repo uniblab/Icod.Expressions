@@ -2,9 +2,44 @@ namespace Icod.Expressions.Pcre;
 
 internal readonly record struct PcreWordPrefix( int Width, ReadOnlyMemory<PcreByteLiteral> Literals, bool RequiresComparison );
 
-// Bounded source proofs for native width-16 search entry around CRLF.
+// Bounded source proofs for native width-16 candidate search.
 internal static class PcreWordStartStudy {
 	private const int MaximumVisits = 1000;
+
+	internal static PcreByteRepeat? FindLazyLiteralRetry( PcreByteAlternatives root, CancellationToken cancellationToken ) {
+		// Native JIT detect_early_fail caches the initial endpoint of a leading
+		// MINPLUS iterator. Bumpalong resumes one character beyond that endpoint,
+		// even when PRUNE or an end-anchored ACCEPT abandons the lazy choices.
+		// Qualify only these two linear shapes; groups retain their normal capture
+		// boundaries, and calls, assertions, atomic/repeated groups and alternatives
+		// do not participate in this proof.
+		var nodes = new List<PcreByteNode>( 3 );
+		var pending = new Stack<(PcreByteNode Node, int Depth)>();
+		if ( root.Branches.Count != 1 ) { return null; }
+		for ( var index = root.Branches[0].Count - 1; index >= 0; index-- ) { pending.Push( (root.Branches[0][index], 0) ); }
+		while ( pending.TryPop( out var item ) ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			var body = item.Node switch {
+				PcreByteGroup group => group.Body,
+				PcreByteNoncapturingGroup group => group.Body,
+				_ => null
+			};
+			if ( body is not null ) {
+				if ( item.Depth >= 4 || body.Branches.Count != 1 ) { return null; }
+				for ( var index = body.Branches[0].Count - 1; index >= 0; index-- ) { pending.Push( (body.Branches[0][index], item.Depth + 1) ); }
+			} else {
+				if ( nodes.Count == 3 ) { return null; }
+				nodes.Add( item.Node );
+			}
+		}
+		if ( nodes.Count != 3 || nodes[0] is not PcreByteRepeat {
+			Minimum: 1, Maximum: int.MaxValue, Greedy: false, Offset: -1,
+			Child: PcreByteLiteral { Caseless: false } literal
+		} repeat ) { return null; }
+		return nodes[1] is PcreBytePrune && nodes[2] is PcreByteLiteral { Caseless: false } tail && tail.Value == literal.Value
+			|| nodes[1] is PcreByteRepeat { Minimum: 0, Maximum: 1, Child: PcreByteLiteral { Caseless: false } optional }
+				&& optional.Value == literal.Value && nodes[2] is PcreByteAccept ? repeat : null;
+	}
 
 	private readonly record struct First( bool Known, bool Empty, bool Cr, bool Lf );
 

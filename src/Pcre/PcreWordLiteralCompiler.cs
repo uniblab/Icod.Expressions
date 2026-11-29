@@ -7,6 +7,8 @@ internal sealed record PcreWordOptions {
 	public bool Caseless { get; init; }
 	public bool DotAll { get; init; }
 	public bool Multiline { get; init; }
+	public bool NoAutoCapture { get; init; }
+	public bool Ungreedy { get; init; }
 	public bool CaselessRestricted { get; init; }
 	public bool AsciiBsD { get; init; }
 	public bool AsciiBsS { get; init; }
@@ -55,7 +57,9 @@ internal static class PcreWordLiteralCompiler {
 		cancellationToken.ThrowIfCancellationRequested();
 		options ??= new();
 		if ( options.MatchWorkLimit <= 0 ) { return new( null, new( PcreWordDiagnosticCode.InvalidWorkLimit, 0 ) ); }
-		if ( options.DotAll || options.Multiline ) { return new( null, new( PcreWordDiagnosticCode.InvalidSyntax, 0 ) ); }
+		if ( options.DotAll || options.Multiline || options.NoAutoCapture || options.Ungreedy ) {
+			return new( null, new( PcreWordDiagnosticCode.InvalidSyntax, 0 ) );
+		}
 		if ( pattern.Length > MaximumPatternUnits || (uint)pattern.Length > options.MaxPatternLength ) {
 			return new( null, new( PcreWordDiagnosticCode.PatternLengthLimitExceeded, 0 ) );
 		}
