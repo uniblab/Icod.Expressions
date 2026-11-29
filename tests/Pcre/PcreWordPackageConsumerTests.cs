@@ -15,11 +15,12 @@ public sealed class PcreWordPackageConsumerTests {
 			var subject = item.Subject.Select( unit => (ushort)unit ).ToArray();
 			var native = item.Literal
 				? PcreNative16Oracle.ExecuteLiteral( source, subject, item.Options.Utf16, (uint)item.Start,
-					dotAll: item.Options.DotAll, multiline: item.Options.Multiline )
+					dotAll: item.Options.DotAll, multiline: item.Options.Multiline,
+					noAutoCapture: item.Options.NoAutoCapture, ungreedy: item.Options.Ungreedy )
 				: PcreNative16Oracle.ExecuteSequencePolicies( source, subject, item.Options.Utf16, (uint)item.Start,
 					item.Options.Policy.EndAnchored ? 2 : item.Options.Policy.NotEmpty ? 4 : 0,
 					item.Options.Ucp, item.Options.AllowLookaroundBackslashK, item.Options.AltExtendedClass,
-					item.Options.DotAll, item.Options.Multiline )[0];
+					item.Options.DotAll, item.Options.Multiline, item.Options.NoAutoCapture, item.Options.Ungreedy )[0];
 			Assert.Equal( item.Expected.Kind, native.Kind );
 			Assert.Equal( item.Expected.Captures, native.Captures );
 			Assert.Equal( item.Expected.Mark, native.Mark );

@@ -155,5 +155,15 @@ internal static class PcreWordSmokeCases {
 		new( 145, @"(*NO_AUTO_POSSESS)(?=(.\K)).?", "\n", new() { DotAll = true, AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
 		new( 146, "literal", "literal", new() { DotAll = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 147, "literal", "literal", new() { Utf16 = true, Multiline = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 148, "(a)(?<x>b)", "ab", new() { NoAutoCapture = true }, 0, new( "M", "0:2,1:1" ) ),
+		new( 149, @"(a)(?<x>b)\1", "abaabb", new() { NoAutoCapture = true }, 0, new( "M", "3:3,4:1" ) ),
+		new( 150, "(a+)(?<x>a?)", "aaa", new() { Ungreedy = true }, 0, new( "M", "0:1,0:1,1:0" ) ),
+		new( 151, "(a+?)(?<x>a?)", "aaa", new() { Ungreedy = true }, 0, new( "M", "0:3,0:3,3:0" ) ),
+		new( 152, "(?-n)(a)(?<x>b)", "ab", new() { NoAutoCapture = true }, 0, new( "M", "0:2,0:1,1:1" ) ),
+		new( 153, "(*UTF16)(.+?)(?<x>.+)", "😀ab", new() { NoAutoCapture = true, Ungreedy = true, DotAll = true }, 0, new( "M", "0:4,3:1" ) ),
+		new( 154, "literal", "literal", new() { NoAutoCapture = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 155, "literal", "literal", new() { Utf16 = true, Ungreedy = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 156, "(a+)(*PRUNE)(?<x>a)", "aaa", new() { NoAutoCapture = true, Ungreedy = true, Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
+		new( 157, "(a+)(?<x>a?)(*ACCEPT:N)", "aaa", new() { Utf16 = true, Ungreedy = true, Policy = new() { EndAnchored = true } }, 1, new( "N" ) ),
 	};
 }

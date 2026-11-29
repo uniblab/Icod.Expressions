@@ -69,6 +69,7 @@ internal static class PcreWordSequenceCompiler {
 		var grammarOptions = new PcreByteOptions {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
 			DotAll = options.DotAll, Multiline = options.Multiline,
+			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			AltExtendedClass = options.AltExtendedClass,
 			CaselessRestricted = options.CaselessRestricted,
 			NotEmpty = options.Policy.NotEmpty, NotEmptyAtStart = options.Policy.NotEmptyAtStart,
@@ -208,7 +209,9 @@ internal static class PcreWordSequenceCompiler {
 				pairNewline && !settings.NoStartOptimize && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
 				pairNewline && !settings.NoStartOptimize ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
 				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess,
-				dotStarAnchored: dotStarAnchored, lineStartSearch: lineStartSearch ), null );
+				dotStarAnchored: dotStarAnchored, lineStartSearch: lineStartSearch,
+				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
+					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ) ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );

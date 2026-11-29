@@ -18,6 +18,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool noAutoPossess;
 	private readonly bool dotStarAnchored;
 	private readonly bool lineStartSearch;
+	private readonly PcreByteRepeat? lazyLiteralRetry;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
 	private readonly bool hasThen;
@@ -29,7 +30,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		PcreByteNewline newline = PcreByteNewline.Lf, bool bsrAnyCrLf = false, PcreCaptureInfo? captureInfo = null,
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
-		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false ) {
+		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false, PcreByteRepeat? lazyLiteralRetry = null ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -45,6 +46,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.noAutoPossess = noAutoPossess;
 		this.dotStarAnchored = dotStarAnchored;
 		this.lineStartSearch = lineStartSearch;
+		this.lazyLiteralRetry = lazyLiteralRetry;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
 		this.hasThen = hasThen;
@@ -160,6 +162,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		var captures = new PcreWordCapture?[CaptureInfo.CaptureCount + 1];
 		Dictionary<int, PcreWordCapture?>? cutCaptures = null;
 		var pruneLiteralEnd = -1;
+		var lazyLiteralEnd = -1;
 		var skipRestart = -1;
 		var namedSkipCount = 0;
 		var ignoredNamedSkips = 0;
@@ -655,6 +658,7 @@ internal sealed partial class PcreCompiledWordPattern {
 								if ( count == repeat.Minimum ) { minimumEnd = position; }
 							}
 							matched = count >= repeat.Minimum;
+							if ( matched && !interpreted && ReferenceEquals( repeat, lazyLiteralRetry ) ) { lazyLiteralEnd = position; }
 							if ( matched && !possessive && ( !repeat.Greedy && count < repeat.Maximum || repeat.Greedy && count > repeat.Minimum
 								&& ( noAutoPossess || index < nodes.Length - 1 || continuation is not null ) ) ) {
 								if ( !PushFrame( new( nodes, index, position, interpreted && repeat.Child is PcreByteGrapheme ? minimumEnd : repeatStart, count, continuation, GraphemeEnds: graphemeEnds ) ) ) { return -2; }
@@ -859,6 +863,10 @@ internal sealed partial class PcreCompiledWordPattern {
 				candidate = skipRestart;
 				if ( interpreted && skipCrLfTail && PcreWordNewline.IsCrLf( input, candidate - 1 ) ) { candidate++; }
 				continue;
+			}
+			if ( !interpreted && lazyLiteralEnd > candidate ) {
+				if ( !Step() ) { return Exhausted(); } // Native MINPLUS retry starts after its initial endpoint.
+				candidate = lazyLiteralEnd;
 			}
 			if ( anchored || candidate == input.Length ) { return new( null, null ); }
 			if ( !Step() ) { return Exhausted(); } // Advance one original unit/scalar.
