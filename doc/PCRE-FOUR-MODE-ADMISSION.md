@@ -290,15 +290,15 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NotBol` | `Policy.NotBol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `NotEol` | `Policy.NotEol` | [PcreCallerLineBoundaryReferenceTests](../tests/Pcre/PcreCallerLineBoundaryReferenceTests.cs) | Word defaults use Policy; both widths also accept per-call policy. |
 | `FirstLine` | `-` | [PcreFirstLineCompileReferenceTests](../tests/Pcre/PcreFirstLineCompileReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
-| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. Some flags (e.g. AltExtendedClass) are inert there; native LITERAL conflict parity remains deferred. |
+| `Literal` | `@CompileLiteral` | [PcreLiteralCompileReferenceTests](../tests/Pcre/PcreLiteralCompileReferenceTests.cs) | Explicit word entry point. DotAll/Multiline conflicts are qualified. Other flags (e.g. AltExtendedClass) remain inert there; broader native LITERAL conflict parity is deferred. |
 | `NoAutoPossess` | `-` | [PcreNoAutoPossessReferenceTests](../tests/Pcre/PcreNoAutoPossessReferenceTests.cs) | Word source NO_AUTO_POSSESS is qualified; caller exposure remains separate. [Word evidence](PCRE-WORD-NO-AUTO-POSSESS.md) |
 | `NoStartOptimize` | `-` | [PcreNoStartOptimizeReferenceTests](../tests/Pcre/PcreNoStartOptimizeReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `NoDotStarAnchor` | `-` | [PcreNoDotStarAnchorReferenceTests](../tests/Pcre/PcreNoDotStarAnchorReferenceTests.cs) | Retain existing byte semantics; qualify missing word caller exposure separately. |
 | `Caseless` | `Caseless` | [PcreCallerCasePolicyReferenceTests](../tests/Pcre/PcreCallerCasePolicyReferenceTests.cs) | Retain the existing width-specific contract and qualification. |
 | `CaselessRestricted` | `CaselessRestricted` | [PcreCallerCasePolicyReferenceTests](../tests/Pcre/PcreCallerCasePolicyReferenceTests.cs) | Retain the existing width-specific contract and qualification. |
 | `TurkishCasing` | `-` | [PcreTurkishCasingReferenceTests](../tests/Pcre/PcreTurkishCasingReferenceTests.cs) | Byte support requires effective UTF and excludes global restricted casing. |
-| `DotAll` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
-| `Multiline` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
+| `DotAll` | `DotAll` | [PcreWordCallerDotAllMultilineTests](../tests/Pcre/PcreWordCallerDotAllMultilineTests.cs) | Original-unit caller initialization and source overrides; literal entry rejects this flag with InvalidSyntax at 0. |
+| `Multiline` | `Multiline` | [PcreWordCallerDotAllMultilineTests](../tests/Pcre/PcreWordCallerDotAllMultilineTests.cs) | Original-unit caller initialization and source overrides; literal entry rejects this flag with InvalidSyntax at 0. |
 | `DollarEndOnly` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
 | `AltCircumflex` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
 | `NoAutoCapture` | `-` | [PcreCallerPatternOptionReferenceTests](../tests/Pcre/PcreCallerPatternOptionReferenceTests.cs) | Word inline scopes cover i/m/n/s/U/J/r/x/xx; caller exposure is a separate decision. |
@@ -371,9 +371,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: raw16 code-unit execution.** Raw16 `\C` uses the shared arbitrary-unit atom with exhaustive native membership, original-unit captures and package evidence. UTF code-unit execution remains deferred. [Implementation evidence](PCRE-WORD-CODE-UNIT.md)
 
-1. **Expose caller DotAll and Multiline.** Qualify raw/UTF word initialization, lexical source overrides, anchors/newline contexts, policies and literal entry before adding these caller flags.
+**Completed: caller DotAll and Multiline.** Caller flags initialize the existing word grammar directly; source overrides, native-width controls and literal conflicts retain their qualified contracts. [Implementation evidence](PCRE-WORD-CALLER-DOTALL-MULTILINE.md)
+
+1. **Expose caller NoAutoCapture and Ungreedy.** Qualify capture numbering, named captures/references, source overrides, repeat priority, policies, resources and literal-option errors with direct native caller flags.
 2. **Close remaining caller and context gaps.** Follow with lexical flags, source-supported global policies and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies caller DotAll and Multiline. The required word package gate is now 139 protocols.
+The next implementation PR qualifies caller NoAutoCapture and Ungreedy. The required word package gate is now 147 protocols.
