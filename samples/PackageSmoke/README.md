@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 193 word protocols include isolated
+memory and searches sliced subjects. The 205 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -208,6 +208,10 @@ accepted literal entry and caseless literals, JIT/interpreter/disabled-search
 SKIP behavior, assertion-condition prefix filtering, supplementary reset
 coordinates and retained literal conflicts.
 
+Twelve caller optimization cases qualify terminal retries, COMMIT/start studies,
+dot-star anchoring, FirstLine/SKIP, literal NoStartOptimize/casing, retained
+literal conflicts, source reset/UTF mode, CRLF and later NUL-line starts.
+
 The compiler's owned source survives overwriting the original pattern buffer.
 Two observed-view controls change the subject during matching. Two reuse
 controls retain capture ranges, names and labels across caller buffer mutation
@@ -217,11 +221,11 @@ and match calls and interruption during matching, followed by reuse.
 The word result is emitted once, after every check passes.
 
 ```json
-{"kind":"pcre-word-package-smoke","cases":193,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":205,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
-Tests link the same consumer code and compare all 165 matching/no-match
-protocols with the pinned PCRE2-16 reference. The 28 diagnostic protocols pin
+Tests link the same consumer code and compare all 175 matching/no-match
+protocols with the pinned PCRE2-16 reference. The 30 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package
 restore. The package friend assembly remains the entry point for these internal

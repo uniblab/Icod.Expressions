@@ -70,6 +70,7 @@ internal static class PcreWordSequenceCompiler {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
 			DotAll = options.DotAll, Multiline = options.Multiline,
 			DollarEndOnly = options.DollarEndOnly, AltCircumflex = options.AltCircumflex,
+			NoAutoPossess = options.NoAutoPossess, NoStartOptimize = options.NoStartOptimize, NoDotStarAnchor = options.NoDotStarAnchor,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
 			DuplicateNames = options.DuplicateNames, MatchUnsetBackreference = options.MatchUnsetBackreference,
