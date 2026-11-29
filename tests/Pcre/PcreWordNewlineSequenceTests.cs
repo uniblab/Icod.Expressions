@@ -131,8 +131,8 @@ public sealed class PcreWordNewlineSequenceTests {
 	}
 
 	[Theory]
-	[InlineData( @"(*ANYCRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)\R" )]
-	[InlineData( @"(*ANY)(*UTF)(*NO_JIT)(*NO_START_OPT)\R" )]
+	[InlineData( @"(*ANYCRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)\R" )]
+	[InlineData( @"(*ANY)(*UTF)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)\R" )]
 	[InlineData( @"\X(*sr:(?:a){65}a)" )]
 	[InlineData( @"\R{65,}+" )]
 	public void OtherNewlineProfilesAndExecutionFormsRemainExplicit( string source ) {

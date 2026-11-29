@@ -208,7 +208,7 @@ public sealed class PcreWordNoJitTests {
 		var native = PcreNative16Oracle.ExecuteSequence( Words( selected ), Words( "aa" ), true, 0 );
 		Assert.Equal( "X", native.Kind ); Assert.Equal( -44, native.ErrorCode ); Assert.Equal( (nuint)0, native.JitSize );
 		foreach ( var source in new[] { selected, "(*NO_JIT)(*COMMIT:N)(?=a).", "(*NO_JIT)(*ACCEPT)(?:a){65}",
-			"(*NO_JIT)(*NO_START_OPT)a", "(*NO_JIT)(*NO_AUTO_POSSESS)(*NO_START_OPT)a", "(*NO_JIT)(*NO_DOTSTAR_ANCHOR)a",
+			"(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*NO_JIT)(*NO_AUTO_POSSESS)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*NO_JIT)(*NO_DOTSTAR_ANCHOR)a",
 			"(*NO_JIT)(*TURKISH_CASING)a", "(*NO_JIT)\\C", "(*NO_JIT)(*UTF8)a" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 				PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Diagnostic?.Code );
