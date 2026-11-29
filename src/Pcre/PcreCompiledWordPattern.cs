@@ -18,6 +18,8 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool noAutoPossess;
 	private readonly bool dotStarAnchored;
 	private readonly bool lineStartSearch;
+	private readonly bool interpreterLineStart;
+	private readonly bool markedLineStartSearch;
 	private readonly PcreByteRepeat? lazyLiteralRetry;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
@@ -30,7 +32,8 @@ internal sealed partial class PcreCompiledWordPattern {
 		PcreByteNewline newline = PcreByteNewline.Lf, bool bsrAnyCrLf = false, PcreCaptureInfo? captureInfo = null,
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
-		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false, PcreByteRepeat? lazyLiteralRetry = null ) {
+		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -46,6 +49,8 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.noAutoPossess = noAutoPossess;
 		this.dotStarAnchored = dotStarAnchored;
 		this.lineStartSearch = lineStartSearch;
+		this.interpreterLineStart = interpreterLineStart;
+		this.markedLineStartSearch = markedLineStartSearch;
 		this.lazyLiteralRetry = lazyLiteralRetry;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
@@ -824,6 +829,13 @@ internal sealed partial class PcreCompiledWordPattern {
 			if ( !anchored && commitStart is { } first ) {
 				if ( !Step() ) { return Exhausted(); } // Native first-unit candidate proof.
 				eligible = candidate < input.Length && LiteralEquals( input[candidate], first );
+			}
+			// Native's interpreted start-line scan skips a complete CRLF during
+			// bumpalong. Direct starts and anchors reached after consumption still
+			// use the ordinary predicate, which can see the preceding CR.
+			// A single root MARK before caret also retains this scan under JIT.
+			if ( ( interpreted ? interpreterLineStart : markedLineStartSearch ) && candidate > startOffset && PcreWordNewline.IsCrLf( input, candidate - 1 ) ) {
+				eligible = false;
 			}
 			for ( var branch = 0; eligible && branch < branches.Length; branch++ ) {
 				if ( branches.Length > 1 && !Step() ) { return Exhausted(); } // Ordered branch admission.

@@ -6,6 +6,39 @@ internal readonly record struct PcreWordPrefix( int Width, ReadOnlyMemory<PcreBy
 internal static class PcreWordStartStudy {
 	private const int MaximumVisits = 1000;
 
+	internal static bool HasLeadingLineAnchor( PcreByteAlternatives root, IEnumerable<PcreByteAlternatives> bodies,
+		CancellationToken cancellationToken ) {
+		// Only mandatory leading caret paths establish this bounded start-line
+		// proof. Consuming prefixes, calls and optional groups do not qualify.
+		var known = new Dictionary<PcreByteAlternatives, bool>( ReferenceEqualityComparer.Instance );
+		var visits = 0;
+		foreach ( var body in bodies ) {
+			var anchored = body.Branches.Count > 0;
+			foreach ( var branch in body.Branches ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( ++visits > MaximumVisits ) { return false; }
+				var index = 0;
+				while ( index < branch.Count && branch[index] is PcreBytePathMark ) {
+					cancellationToken.ThrowIfCancellationRequested();
+					if ( ++visits > MaximumVisits ) { return false; }
+					index++;
+				}
+				var first = index == branch.Count ? null : branch[index];
+				if ( first is PcreByteRepeat { Minimum: > 0 } repeat ) { first = repeat.Child; }
+				var nested = first switch {
+					PcreByteGroup group => group.Body,
+					PcreByteNoncapturingGroup group => group.Body,
+					PcreByteAtomic { Child: PcreByteNoncapturingGroup group } => group.Body,
+					_ => null
+				};
+				anchored &= first is PcreByteLineAnchor { IsStart: true } or PcreByteAnchor { IsStart: true, IsLineBoundary: true }
+					|| nested is not null && known.TryGetValue( nested, out var value ) && value;
+			}
+			known.Add( body, anchored );
+		}
+		return known.TryGetValue( root, out var result ) && result;
+	}
+
 	internal static PcreByteRepeat? FindLazyLiteralRetry( PcreByteAlternatives root, CancellationToken cancellationToken ) {
 		// Native JIT detect_early_fail caches the initial endpoint of a leading
 		// MINPLUS iterator. Bumpalong resumes one character beyond that endpoint,
