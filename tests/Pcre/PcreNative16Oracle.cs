@@ -19,19 +19,19 @@ internal static class PcreNative16Oracle {
 		ExecuteCore( pattern, subject, mode, offset, false, 0, 0 );
 
 	internal static PcreNative16Protocol ExecuteLiteral( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false ) =>
-		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy ) );
+		int defaults = 0, int mask = 0, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false ) =>
+		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore ) );
 
 	internal static PcreNative16Protocol ExecuteSequence( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false ) => ExecuteCore( pattern, subject,
-		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy ) );
+		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false ) => ExecuteCore( pattern, subject,
+		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore ) );
 
 	internal static PcreNative16Protocol[] ExecuteSequencePolicies( ushort[] pattern, ushort[] subject, bool utf,
 		uint offset, int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool altExtendedClass = false,
-		bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false ) {
+		bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false ) {
 		var results = new PcreNative16Protocol[64];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
-			offset, false, defaults, 0, results, altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy ) );
+			offset, false, defaults, 0, results, altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore ) );
 		return results;
 	}
 
@@ -53,17 +53,18 @@ internal static class PcreNative16Oracle {
 	}
 
 	internal static PcreNative16Protocol[] ExecuteSequenceStartPolicies( ushort[] pattern, ushort[] subject, bool utf,
-		int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false ) {
+		int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool altExtendedClass = false ) {
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( subject.Length > 64 ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
 		var results = new PcreNative16Protocol[(subject.Length + 1) * 64];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
-			0, false, defaults, 0, results, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy ), startPolicies: true );
+			0, false, defaults, 0, results, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore ), startPolicies: true );
 		return results;
 	}
 
-	private static uint CallerFlags( bool dotAll, bool multiline, bool noAutoCapture, bool ungreedy ) =>
-		( dotAll ? 0x20u : 0u ) | ( multiline ? 0x400u : 0u ) | ( noAutoCapture ? 0x2000u : 0u ) | ( ungreedy ? 0x40000u : 0u );
+	private static uint CallerFlags( bool dotAll, bool multiline, bool noAutoCapture, bool ungreedy, bool extended, bool extendedMore ) =>
+		( dotAll ? 0x20u : 0u ) | ( multiline ? 0x400u : 0u ) | ( noAutoCapture ? 0x2000u : 0u ) | ( ungreedy ? 0x40000u : 0u )
+		| ( extended ? 0x80u : 0u ) | ( extendedMore ? 0x01000000u : 0u );
 
 	private static PcreNative16Protocol ExecuteCore( ushort[] pattern, ushort[] subject, int mode, uint offset,
 		bool literal, int defaults, int mask, PcreNative16Protocol[]? policies = null, bool altExtendedClass = false, bool everyStart = false,

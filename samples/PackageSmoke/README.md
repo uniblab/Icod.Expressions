@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 157 word protocols include isolated
+memory and searches sliced subjects. The 165 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -194,6 +194,9 @@ signed reset retry and the two literal-option conflict diagnostics.
 Ten caller NoAutoCapture/Ungreedy cases check anonymous suppression, renumbered
 references, inverted lazy suffixes, source overrides, supplementary captures,
 literal conflicts and compiled-EndAnchored PRUNE/ACCEPT candidate retries.
+Eight caller Extended/ExtendedMore cases check whitespace and comments, class
+spacing, scoped downgrade, reset, source-selected UTF16 and earlier caller
+flags, Unicode ANY comment termination and both literal conflicts.
 
 The compiler's owned source survives overwriting the original pattern buffer.
 Two observed-view controls change the subject during matching. Two reuse
@@ -204,11 +207,11 @@ and match calls and interruption during matching, followed by reuse.
 The word result is emitted once, after every check passes.
 
 ```json
-{"kind":"pcre-word-package-smoke","cases":157,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":165,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
-Tests link the same consumer code and compare all 136 matching/no-match
-protocols with the pinned PCRE2-16 reference. The 21 diagnostic protocols pin
+Tests link the same consumer code and compare all 142 matching/no-match
+protocols with the pinned PCRE2-16 reference. The 23 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package
 restore. The package friend assembly remains the entry point for these internal

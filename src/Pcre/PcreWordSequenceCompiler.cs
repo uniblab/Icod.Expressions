@@ -70,6 +70,7 @@ internal static class PcreWordSequenceCompiler {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
 			DotAll = options.DotAll, Multiline = options.Multiline,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
+			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
 			AltExtendedClass = options.AltExtendedClass,
 			CaselessRestricted = options.CaselessRestricted,
 			NotEmpty = options.Policy.NotEmpty, NotEmptyAtStart = options.Policy.NotEmptyAtStart,
