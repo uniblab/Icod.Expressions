@@ -17,11 +17,15 @@ number metadata stays sorted independently. Conditions and subsequent matches
 observe actual capture participation.
 
 The established metadata API exposes unique names in UTF-16 ordinal order.
-Native UTF name tables use scalar order, which differs for names containing
-U+10400 and U+F900. Native comparison canonicalizes name keys only, with a
+The pinned native compiler orders name keys by storage bytes, using `memcmp`
+over code units. That order depends on width and endianness and differs from
+the metadata API on the six qualified little-endian hosts. Native comparison
+canonicalizes name keys only, with a
 stable sort that preserves every per-name registration order. A separate raw
-native table witness pins the ordering distinction and the existing managed
-contract. Matching and metadata APIs are unchanged.
+native table witness distinguishes storage-byte order from ordinal/scalar
+order using A, U+00E9, U+0100, U+10400 and U+F900. It pins the existing managed
+contract independently. Matching and metadata APIs are unchanged.
+See the pinned [native name-table insertion](https://github.com/PCRE2Project/pcre2/blob/7978954dbd2efc6f2196869290553cf1871b4ce6/src/pcre2_compile_cgroup.c).
 
 Literal compilation rejects either flag, including combinations with the six
 earlier qualified incompatible caller flags, with InvalidSyntax at original

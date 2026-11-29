@@ -186,7 +186,8 @@ public sealed class PcreWordCallerDuplicateUnsetTests {
 	}
 
 	[Fact]
-	public void ManagedOrdinalNamesRemainSeparateFromNativeScalarTableOrder() {
+	public void ManagedOrdinalNamesRemainSeparateFromNativeStorageByteOrder() {
+		Assert.True( BitConverter.IsLittleEndian ); // The six qualified native hosts use this ABI.
 		const string source = "(*UTF16)(?<𐐀>a)(?<\uf900>b)(?<𐐀>c)(?<\uf900>d)";
 		var pattern = Compile( source, new() { DuplicateNames = true, MatchUnsetBackreference = true } );
 		Assert.Equal( new[] { "𐐀", "\uf900" }, pattern.CaptureInfo.Names );
@@ -194,6 +195,13 @@ public sealed class PcreWordCallerDuplicateUnsetTests {
 		Assert.Equal( "F900=2;F900=4;D801DC00=1;D801DC00=3", native.Names );
 		Assert.Equal( NativeNames( pattern.CaptureInfo ), CanonicalNativeNames( native.Names ) );
 		Assert.Equal( native.Captures, Spans( pattern.Match( "abcd".AsMemory() ).Match ) );
+		const string storageSource = "(*UTF16)(?<A>a)(?<Ā>b)(?<é>c)(?<𐐀>d)(?<\uf900>e)";
+		var storagePattern = Compile( storageSource, new() { DuplicateNames = true, MatchUnsetBackreference = true } );
+		Assert.Equal( new[] { "A", "é", "Ā", "𐐀", "\uf900" }, storagePattern.CaptureInfo.Names );
+		var storageNative = PcreNative16Oracle.ExecuteSequence( Words( storageSource ), Words( "abcde" ), false, 0, duplicateNames: true, matchUnsetBackreference: true );
+		Assert.Equal( "0100=2;F900=5;D801DC00=4;0041=1;00E9=3", storageNative.Names );
+		Assert.Equal( NativeNames( storagePattern.CaptureInfo ), CanonicalNativeNames( storageNative.Names ) );
+		Assert.Equal( storageNative.Captures, Spans( storagePattern.Match( "abcde".AsMemory() ).Match ) );
 	}
 
 	[Theory]
