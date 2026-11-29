@@ -238,7 +238,7 @@ public sealed class PcreWordNoStartOptTests {
 			var actual = Compile( source, new() { Utf16 = true, AllowLookaroundBackslashK = true } ).Match( "A".AsMemory(), new PcreMatchPolicy { NotEmpty = true } );
 			Assert.True( actual.IsSuccess ); Assert.Equal( native.Captures, Spans( actual.Match ) );
 		}
-		foreach ( var source in new[] { "(*NO_START_OPT)(*COMMIT:N)(?=a).", "(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a",
+		foreach ( var source in new[] { "(*NO_START_OPT)(*COMMIT:N)(?=a).", "(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a",
 			"(*NO_START_OPT)(*TURKISH_CASING)a", @"(*NO_START_OPT)(*UTF8)a", @"(*NO_START_OPT)\C",
 			@"(*NO_START_OPT)\A(?(DEFINE)(?<x>(a)(*ACCEPT:N)b))(?&x(2))\2", "(*NO_START_OPT)(*ACCEPT)(?:a){65}" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax, PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Diagnostic?.Code );

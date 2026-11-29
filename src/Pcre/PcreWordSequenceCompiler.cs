@@ -194,7 +194,11 @@ internal static class PcreWordSequenceCompiler {
 				pairNewline && PcreByteProgramCompiler.HasExplicitNewline( root ),
 				pairNewline && !settings.NoStartOptimize && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
 				pairNewline && !settings.NoStartOptimize ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
-				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess ), null );
+				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess,
+				dotStarAnchored: !settings.NoDotStarAnchor && targets.Count == 0
+					&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true ),
+				lineStartSearch: !settings.NoDotStarAnchor && !settings.NoStartOptimize && settings.Newline != PcreByteNewline.Any && targets.Count == 0
+					&& PcreByteProgramCompiler.HasLeadingDotStarAnchor( root, options.Utf16, cancellationToken, word: true, lineStart: true ) ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );

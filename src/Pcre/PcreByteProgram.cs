@@ -323,7 +323,10 @@ internal sealed class PcreByteProgramCompiler {
 		}
 	}
 
-	private bool HasLeadingDotStarAnchor( PcreByteAlternatives root ) {
+	private bool HasLeadingDotStarAnchor( PcreByteAlternatives root ) => HasLeadingDotStarAnchor( root, utf8, cancellationToken );
+
+	internal static bool HasLeadingDotStarAnchor( PcreByteAlternatives root, bool utf8,
+		CancellationToken cancellationToken, bool word = false, bool lineStart = false ) {
 		cancellationToken.ThrowIfCancellationRequested();
 		var entries = new Stack<PcreByteAlternatives>();
 		entries.Push( root );
@@ -336,7 +339,9 @@ internal sealed class PcreByteProgramCompiler {
 		var remainingMixedAsciiVisits = MaximumInstructions;
 		var remainingComplementVisits = MaximumInstructions;
 		var remainingFiniteAsciiVisits = MaximumInstructions;
+		var remainingExpressionVisits = MaximumInstructions * MaximumInstructions;
 		uint enclosingCaptures = 0;
+		var sawStar = false;
 		while ( entries.TryPop( out var entry ) ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			if ( entry.Branches.Count == 0 || entry.Branches.Count > MaximumInstructions - entryVisits - entries.Count ) { return false; }
@@ -345,6 +350,11 @@ internal sealed class PcreByteProgramCompiler {
 				entryVisits++;
 				if ( branch.Count == 0 ) { return false; }
 				var leading = branch[0];
+				if ( word && leading is PcreByteRepeat { Minimum: > 0, Child: PcreByteGroup or PcreByteNoncapturingGroup } copies ) {
+					leading = copies.Child;
+				}
+				if ( word && ( leading is PcreByteAnchor { IsStart: true } or PcreByteSearchStart
+					|| lineStart && leading is PcreByteLineAnchor { IsStart: true } ) ) { continue; }
 				if ( leading is PcreByteGroup capture ) {
 					enclosingCaptures |= CaptureBit( capture.Number );
 					if ( !AddEntry( capture.Body ) ) { return false; }
@@ -358,17 +368,26 @@ internal sealed class PcreByteProgramCompiler {
 				// retains its group node and stays outside this proof.
 				if ( leading is PcreByteAtomic atomic ) { leading = atomic.Child; }
 				if ( leading is not PcreByteRepeat { Minimum: 0, Maximum: int.MaxValue } star ) { return false; }
+				sawStar = true;
+				if ( lineStart ) {
+					if ( star.Child is not PcreByteAny { DotAll: false } ) { return false; }
+					continue;
+				}
 				// Extend the Any/byte proof only for source-proven UTF forms;
 				// semantic universality alone does not identify native ALLANY.
 				if ( star.Child is not PcreByteAny { DotAll: true }
 					&& !( !utf8 && star.Child is PcreByteClass { PrefixKind: PcreByteClassPrefix.Exact } bytes
 						&& bytes.Set == PcreByteSet.AllBytes )
-					&& !( utf8 && IsUtfAllAny( star.Child, ref remainingPredicateVisits, ref remainingRangeVisits,
+					&& !( word && !utf8 && IsRawWordAllAny( star.Child, ref remainingRangeUnionVisits, cancellationToken ) )
+					&& !( word && star.Child is PcreByteScalarExpression expression
+						&& PcreWordStartStudy.IsUniversalExpression( expression, utf8, ref remainingExpressionVisits, cancellationToken ) )
+					&& !( ( utf8 || word ) && IsUtfAllAny( star.Child, ref remainingPredicateVisits, ref remainingRangeVisits,
 						ref remainingRangeUnionVisits, ref remainingAsciiRangeVisits, ref remainingPosixAsciiVisits,
 						ref remainingMixedAsciiVisits, ref remainingComplementVisits, ref remainingFiniteAsciiVisits,
 						cancellationToken ) ) ) { return false; }
 			}
 		}
+		if ( word && !sawStar ) { return false; }
 		// Every leading path must pass the global native reference map, so
 		// testing their enclosing-capture union is equivalent to each path.
 		// Native anchoring is independent of start study. Its global PRUNE/SKIP
@@ -439,6 +458,23 @@ internal sealed class PcreByteProgramCompiler {
 			}
 			return true;
 		}
+	}
+
+	private static bool IsRawWordAllAny( PcreByteNode node, ref int remainingVisits, CancellationToken cancellationToken ) {
+		if ( node is not PcreByteScalarSet { Source: PcreByteScalarSetSource.Class, Negated: false } set
+			|| set.Ranges.IsEmpty ) { return false; }
+		var coveredEnd = -1;
+		while ( set.Ranges.Length <= remainingVisits ) {
+			var previousEnd = coveredEnd;
+			foreach ( var range in set.Ranges.Span ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				remainingVisits--;
+				if ( range.Start <= coveredEnd + 1 ) { coveredEnd = Math.Max( coveredEnd, range.End ); }
+			}
+			if ( coveredEnd == 0xffff ) { return true; }
+			if ( coveredEnd == previousEnd ) { return false; }
+		}
+		return false;
 	}
 
 	private static bool IsUtfAllAny( PcreByteNode node, ref int remainingPredicateVisits, ref int remainingRangeVisits,

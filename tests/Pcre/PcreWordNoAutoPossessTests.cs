@@ -275,7 +275,7 @@ public sealed class PcreWordNoAutoPossessTests {
 		var native = PcreNative16Oracle.ExecuteSequence( Words( selected ), Words( "aa" ), true, 0 );
 		Assert.Equal( "X", native.Kind ); Assert.Equal( -44, native.ErrorCode ); Assert.Equal( (nuint)0, native.JitSize );
 		foreach ( var source in new[] { selected, "(*NO_AUTO_POSSESS)(*COMMIT:N)(?=a).", "(*NO_AUTO_POSSESS)(*ACCEPT)(?:a){65}",
-			"(*NO_AUTO_POSSESS)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*NO_AUTO_POSSESS)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)a", "(*NO_AUTO_POSSESS)(*NO_DOTSTAR_ANCHOR)a",
+			"(*NO_AUTO_POSSESS)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a", "(*NO_AUTO_POSSESS)(*NO_JIT)(*NO_START_OPT)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a", "(*NO_AUTO_POSSESS)(*NO_DOTSTAR_ANCHOR)(*LIMIT_MATCH=1000000)a",
 			"(*NO_AUTO_POSSESS)(*TURKISH_CASING)a", "(*NO_AUTO_POSSESS)\\C", "(*NO_AUTO_POSSESS)(*UTF8)a" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 				PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Diagnostic?.Code );

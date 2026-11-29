@@ -16,6 +16,8 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool hasNonAtomicAccept;
 	private readonly bool noJit;
 	private readonly bool noAutoPossess;
+	private readonly bool dotStarAnchored;
+	private readonly bool lineStartSearch;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
 	private readonly bool hasThen;
@@ -27,7 +29,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		PcreByteNewline newline = PcreByteNewline.Lf, bool bsrAnyCrLf = false, PcreCaptureInfo? captureInfo = null,
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
-		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false ) {
+		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -41,6 +43,8 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.hasNonAtomicAccept = hasNonAtomicAccept;
 		this.noJit = noJit;
 		this.noAutoPossess = noAutoPossess;
+		this.dotStarAnchored = dotStarAnchored;
+		this.lineStartSearch = lineStartSearch;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
 		this.hasThen = hasThen;
@@ -104,7 +108,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			// UTF validation window, including source-selected NO_JIT.
 			if ( interpreted ) { reverseStart = validationStart; }
 		}
-		var anchored = options.Policy.Anchored || policy.Anchored;
+		var anchored = options.Policy.Anchored || policy.Anchored || dotStarAnchored;
 		var endAnchored = options.Policy.EndAnchored || policy.EndAnchored;
 		var notEmpty = options.Policy.NotEmpty || policy.NotEmpty;
 		var notEmptyAtStart = options.Policy.NotEmptyAtStart || policy.NotEmptyAtStart;
@@ -805,6 +809,14 @@ internal sealed partial class PcreCompiledWordPattern {
 			cutCaptures?.Clear();
 			if ( !Step() ) { return Exhausted(); } // Candidate admission.
 			var eligible = true;
+			// Native JIT's ordinary-dot start-line shortcut is absent on the
+			// interpreter paths, including match-time anchoring dispatch.
+			if ( lineStartSearch && !interpreted && candidate != startOffset ) {
+				if ( !Step() ) { return Exhausted(); }
+				eligible = PcreWordNewline.IsBefore( newline, input, candidate )
+					&& !( newline is PcreByteNewline.CrLf or PcreByteNewline.AnyCrLf or PcreByteNewline.Any
+						&& PcreWordNewline.IsCrLf( input, candidate - 1 ) );
+			}
 			if ( !anchored && commitStart is { } first ) {
 				if ( !Step() ) { return Exhausted(); } // Native first-unit candidate proof.
 				eligible = candidate < input.Length && LiteralEquals( input[candidate], first );
