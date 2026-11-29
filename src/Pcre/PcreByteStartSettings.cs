@@ -38,6 +38,7 @@ internal readonly record struct PcreByteStartSettings(
 			else if ( TryConsume( source, ref offset, "(*CASELESS_RESTRICT)"u8 ) ) { caselessRestricted = true; }
 			else if ( TryConsume( source, ref offset, "(*NOTEMPTY)"u8 ) ) { notEmpty = true; }
 			else if ( TryConsume( source, ref offset, "(*NOTEMPTY_ATSTART)"u8 ) ) { notEmptyAtStart = true; }
+			else if ( TryConsume( source, ref offset, "(*NO_JIT)"u8 ) ) { noJit = true; }
 			else if ( codeUnitWidth == 16 ) {
 				// Word execution admits native mode selection.
 				// Other global policies retain their explicit admission gates.
@@ -50,7 +51,6 @@ internal readonly record struct PcreByteStartSettings(
 				|| TryConsume( source, ref offset, "(*UTF8)"u8 ) ) { utf8 = true; }
 			else if ( TryConsume( source, ref offset, "(*UCP)"u8 ) ) { ucp = true; }
 			else if ( TryConsume( source, ref offset, "(*TURKISH_CASING)"u8 ) ) { turkishCasing = true; }
-			else if ( TryConsume( source, ref offset, "(*NO_JIT)"u8 ) ) { noJit = true; }
 			else if ( TryConsume( source, ref offset, "(*NO_AUTO_POSSESS)"u8 ) ) { noAutoPossess = true; }
 			else if ( TryConsume( source, ref offset, "(*NO_START_OPT)"u8 ) ) { noStartOptimize = true; }
 			else if ( TryConsume( source, ref offset, "(*NO_DOTSTAR_ANCHOR)"u8 ) ) { noDotStarAnchor = true; }

@@ -98,5 +98,13 @@ internal static class PcreWordSmokeCases {
 		new( 88, @"(*NOTEMPTY)(a)\K|(a)", "a", new(), 0, new( "M", "0:1,-,0:1" ) ),
 		new( 89, "(*UTF16)(*NOTEMPTY)(.)", "😀", new(), 0, new( "M", "0:2,0:2" ) ),
 		new( 90, "(*NOTEMPTY)(*ACCEPT)X|a", "a", new(), 0, new( "M", "0:1" ) ),
+		new( 91, "(*NO_JIT)(*MARK:before)(?(?=(?<seen>a)(*ACCEPT:inside))a|b)", "a", new(), 0, new( "M", "0:1,0:1", "006200650066006F00720065" ) ),
+		new( 92, @"(*NO_JIT)(*UTF16)(\X*)\X\z", "🇦🇧🇨🇩", new(), 0, new( "M", "4:4,4:0" ) ),
+		new( 93, "(*UTF16)(*NO_JIT)(.)", "😀", new(), 0, new( "M", "0:2,0:2" ) ),
+		new( 94, @"(*NO_JIT)(a)\K(*ACCEPT:N)", "a", new(), 0, new( "M", "1:0,0:1", "004E" ) ),
+		new( 95, "(*NO_JIT)(*UTF16)(*CASELESS_RESTRICT)(?i)(?-r)(k)", "K", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 96, "(*NO_JIT)(*NOTEMPTY)(a*?)", "aa", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 97, "(*NO_JIT)(a)(*SKIP:missing)X|(ab)", "ab", new(), 0, new( "M", "0:2,-,0:2" ) ),
+		new( 98, @"(*NO_JIT)(?=a\K(*ACCEPT))a", "a", new() { AllowLookaroundBackslashK = true }, 0, new( "M", "0:1" ) ),
 	};
 }

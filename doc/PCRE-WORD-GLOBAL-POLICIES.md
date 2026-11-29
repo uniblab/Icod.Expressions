@@ -66,7 +66,8 @@ with PCRE2 10.48; see [provenance](../tests/Pcre/Native/README.md).
 
 ## Remaining boundaries
 
-NO_JIT dispatch is next, before optimizer policies. Turkish casing, missing
+The subsequent [NO_JIT increment](PCRE-WORD-NO-JIT.md) adds source-selected
+interpreter dispatch. Optimizer policies follow separately. Turkish casing, missing
 caller flags, ordinary Any/Xuc predicates, raw16 code-unit execution, tolerant
 UTF16, native resource directives and callbacks remain separately scoped.
 Selected-return ACCEPT and asserted-only COMMIT retain explicit admission gates.

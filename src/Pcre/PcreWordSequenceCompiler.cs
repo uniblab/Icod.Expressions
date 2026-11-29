@@ -188,7 +188,8 @@ internal static class PcreWordSequenceCompiler {
 				parser.HasNamedSkip && PcreSourceStartAnchor.HasAlternativeStartAnchor( root, cancellationToken ),
 				pairNewline && PcreByteProgramCompiler.HasExplicitNewline( root ),
 				pairNewline && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
-				pairNewline ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null, expressionStack ), null );
+				pairNewline ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
+				expressionStack, noJit: settings.NoJit ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );
