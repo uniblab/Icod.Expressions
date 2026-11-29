@@ -235,7 +235,7 @@ public sealed class PcreWordNoDotStarAnchorTests {
 	[Fact]
 	public void DisablingInferenceRetainsOtherAdmissionGates() {
 		foreach ( var body in new[] { "(*COMMIT:N)(?=a).", "(*TURKISH_CASING)a", "(*LIMIT_MATCH=1000000)a",
-			@"(*LIMIT_DEPTH=1000)\p{Any}", @"(*LIMIT_HEAP=1000)\p{Xuc}", @"\C", "(*UTF8)a", "(*ACCEPT)(?:a){65}",
+			@"(*LIMIT_DEPTH=1000)\p{Any}", @"(*LIMIT_HEAP=1000)\p{Xuc}", @"(*UTF16)\C", "(*UTF8)a", "(*ACCEPT)(?:a){65}",
 			@"\A(?(DEFINE)(?<x>(a)(*ACCEPT:N)b))(?&x(2))\2" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 				PcreWordSequenceCompiler.CompileSequence( String.Concat( "(*NO_DOTSTAR_ANCHOR)", body ).AsMemory() ).Diagnostic?.Code );

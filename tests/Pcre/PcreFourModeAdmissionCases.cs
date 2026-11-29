@@ -23,7 +23,7 @@ internal static class PcreFourModeAdmissionCases {
 		new( "newline-sequence", "Escapes", "(\\R)", "\r\n", "S S S S" ),
 		new( "grapheme", "Escapes", "(\\X)", "á", "S S S S" ),
 		new( "non-newline", "Escapes", "(\\N)", "a", "S S S S" ),
-		new( "code-unit", "Escapes", "(\\C)", "a", "S U1 U1 U1" ),
+		new( "code-unit", "Escapes", "(\\C)", "a", "S U1 S U1" ),
 		new( "unicode-escape", "Escapes", "\\N{U+0061}", "a", "I0 S I0 S", NativeModes: "NYNY" ),
 		new( "wide-numeric", "Escapes", "(\\x{100})", "Ā", "I1 S S S", NativeModes: "NYYY" ),
 		new( "bad-escape", "Escapes", "\\q", "q", "U0 U0 U0 U0", NativeModes: "NNNN" ),

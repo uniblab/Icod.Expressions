@@ -139,5 +139,13 @@ internal static class PcreWordSmokeCases {
 		new( 129, @"([^\P{Any}])", "\0", new(), 0, new( "M", "0:1,0:1" ) ),
 		new( 130, @"\P{Any}", "a", new(), 0, new( "N" ) ),
 		new( 131, @"(*UTF16)(*NO_AUTO_POSSESS)(?=(\p{Any}\K))\p{Xuc}?", "😀", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "2:-2,0:2" ) ),
+		new( 132, @"(\C)", "\ud800", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 133, @"(\C)(\C)", "😀", new(), 0, new( "M", "0:2,0:1,1:1" ) ),
+		new( 134, @"(*UCP)(?i)(\C)", "\udfff", new(), 0, new( "M", "0:1,0:1" ) ),
+		new( 135, @"(*CRLF)(\C)A", "\r\nA", new(), 0, new( "M", "1:2,1:1" ) ),
+		new( 136, @"(\C)\1", "\ud800\ud800", new(), 0, new( "M", "0:2,0:1" ) ),
+		new( 137, @"\C*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "N" ) ),
+		new( 138, @"(*NO_DOTSTAR_ANCHOR)\C*?(*ACCEPT)", "ba", new() { Policy = new() { EndAnchored = true } }, 0, new( "M", "2:0" ) ),
+		new( 139, @"(*NO_AUTO_POSSESS)(?=(\C\K))\C?", "\ud800", new() { AllowLookaroundBackslashK = true, Policy = new() { NotEmpty = true } }, 0, new( "M", "1:-1,0:1" ) ),
 	};
 }

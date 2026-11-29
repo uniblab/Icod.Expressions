@@ -224,7 +224,7 @@ public sealed class PcreWordAnyXucTests {
 		Assert.True( CompileResult( String.Concat( "[\\p{Any}", new string( 'a', 63 ), "]" ) ).IsSuccess );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 			CompileResult( String.Concat( "[\\p{Any}", new string( 'a', 64 ), "]" ) ).Diagnostic?.Code );
-		foreach ( var source in new[] { @"\p{Any}{65}", @"\p{Xuc}{65}", @"\C", @"(*UTF)\C", "(*TURKISH_CASING)a",
+		foreach ( var source in new[] { @"\p{Any}{65}", @"\p{Xuc}{65}", @"(*LIMIT_MATCH=1000000)\C", @"(*UTF)\C", "(*TURKISH_CASING)a",
 			@"(*LIMIT_DEPTH=1000)\p{Any}", @"(*LIMIT_HEAP=1000)\p{Xuc}", @"(*COMMIT:N)(?=a).",
 			@"\A(?(DEFINE)(?<x>(a)(*ACCEPT:N)b))(?&x(2))\2" } ) {
 			Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax, CompileResult( source ).Diagnostic?.Code );

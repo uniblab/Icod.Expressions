@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 131 word protocols include isolated
+memory and searches sliced subjects. The 139 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -185,6 +185,10 @@ case requires an explicit diagnostic for the compiled-EndAnchored star/ACCEPT
 combination whose native JIT result differs across hosts. Eight Any/Xuc cases
 check raw surrogate membership, strict supplementary widths, positive/negative
 queries, ordinary class negation, NUL, empty-set failure and signed reset retry.
+Eight raw code-unit cases pin
+isolated surrogates, split supplementary captures, UCP/casing, CRLF entry,
+references, default/disabled ALLANY anchoring and signed reset retry. The UTF
+code-unit diagnostic remains required.
 
 The compiler's owned source survives overwriting the original pattern buffer.
 Two observed-view controls change the subject during matching. Two reuse
@@ -195,10 +199,10 @@ and match calls and interruption during matching, followed by reuse.
 The word result is emitted once, after every check passes.
 
 ```json
-{"kind":"pcre-word-package-smoke","cases":131,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":139,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
-Tests link the same consumer code and compare all 114 matching/no-match
+Tests link the same consumer code and compare all 122 matching/no-match
 protocols with the pinned PCRE2-16 reference. The 17 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package

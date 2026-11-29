@@ -667,8 +667,8 @@ internal sealed partial class PcreByteParser {
 		if ( value == (byte)'C' ) {
 			if ( inBracket ) { throw Invalid( offset, "a code-unit escape is not a character class member" ); }
 			if ( neverBackslashC ) { throw Invalid( offset, "code-unit escapes are disabled by the caller" ); }
-			if ( wordSource is not null ) { throw Unsupported( offset ); }
 			if ( utf8 ) { throw Unsupported( offset ); }
+			// Non-UTF byte and word inputs share the arbitrary-unit atom.
 			return new PcreByteAny( true );
 		}
 		if ( value == (byte)'X' ) {
