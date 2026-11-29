@@ -11,6 +11,8 @@ internal sealed record PcreWordOptions {
 	public bool Ungreedy { get; init; }
 	public bool Extended { get; init; }
 	public bool ExtendedMore { get; init; }
+	public bool DuplicateNames { get; init; }
+	public bool MatchUnsetBackreference { get; init; }
 	public bool CaselessRestricted { get; init; }
 	public bool AsciiBsD { get; init; }
 	public bool AsciiBsS { get; init; }
@@ -59,7 +61,8 @@ internal static class PcreWordLiteralCompiler {
 		cancellationToken.ThrowIfCancellationRequested();
 		options ??= new();
 		if ( options.MatchWorkLimit <= 0 ) { return new( null, new( PcreWordDiagnosticCode.InvalidWorkLimit, 0 ) ); }
-		if ( options.DotAll || options.Multiline || options.NoAutoCapture || options.Ungreedy || options.Extended || options.ExtendedMore ) {
+		if ( options.DotAll || options.Multiline || options.NoAutoCapture || options.Ungreedy || options.Extended || options.ExtendedMore
+			|| options.DuplicateNames || options.MatchUnsetBackreference ) {
 			return new( null, new( PcreWordDiagnosticCode.InvalidSyntax, 0 ) );
 		}
 		if ( pattern.Length > MaximumPatternUnits || (uint)pattern.Length > options.MaxPatternLength ) {

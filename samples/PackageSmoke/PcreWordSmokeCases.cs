@@ -173,5 +173,13 @@ internal static class PcreWordSmokeCases {
 		new( 163, "(*ANY)(?<x>a)# c\u2028(?<y>b)", "ab", new() { Extended = true }, 0, new( "M", "0:2,0:1,1:1" ) ),
 		new( 164, "literal", "literal", new() { Extended = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 		new( 165, "literal", "literal", new() { Utf16 = true, ExtendedMore = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 166, "(?^)(?<x>a)|(?<x>b)", "b", new() { DuplicateNames = true }, 0, new( "M", "0:1,-,0:1" ) ),
+		new( 167, @"(?<x>a)(?<x>b)\k<x>", "abb", new() { DuplicateNames = true }, 0, new( "N" ) ),
+		new( 168, @"(a)?\1", "", new() { MatchUnsetBackreference = true }, 0, new( "M", "0:0,-" ) ),
+		new( 169, @"(?<x>a)?(?<x>b)?\k<x>", "", new() { DuplicateNames = true, MatchUnsetBackreference = true }, 0, new( "M", "0:0,-,-" ) ),
+		new( 170, @"(?|(a)(?<x>b)|(?<x>c)(d))\k<x>", "cdd", new() { DuplicateNames = true, MatchUnsetBackreference = true }, 0, new( "M", "0:3,0:1,1:1" ) ),
+		new( 171, @"(*UTF16)(?<x>😀)?\k<x>", "😀😀", new() { DuplicateNames = true, MatchUnsetBackreference = true, NoAutoCapture = true, ExtendedMore = true }, 0, new( "M", "0:4,0:2" ) ),
+		new( 172, "literal", "literal", new() { DuplicateNames = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
+		new( 173, "literal", "literal", new() { Utf16 = true, MatchUnsetBackreference = true }, 0, new( "C", Diagnostic: "InvalidSyntax" ), Literal: true ),
 	};
 }

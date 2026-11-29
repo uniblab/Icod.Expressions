@@ -71,6 +71,7 @@ internal static class PcreWordSequenceCompiler {
 			DotAll = options.DotAll, Multiline = options.Multiline,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
+			DuplicateNames = options.DuplicateNames, MatchUnsetBackreference = options.MatchUnsetBackreference,
 			AltExtendedClass = options.AltExtendedClass,
 			CaselessRestricted = options.CaselessRestricted,
 			NotEmpty = options.Policy.NotEmpty, NotEmptyAtStart = options.Policy.NotEmptyAtStart,
