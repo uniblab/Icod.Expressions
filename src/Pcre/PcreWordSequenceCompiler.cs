@@ -5,6 +5,7 @@ internal sealed record PcreWordSuffixChoices( PcreByteNode[][] Alternatives ) : 
 internal sealed record PcreWordPathMark( string Name ) : PcreByteNode;
 internal sealed record PcreWordFailure( string? Mark = null ) : PcreByteNode;
 internal sealed record PcreWordAccept( string? Mark = null ) : PcreByteNode;
+internal sealed record PcreWordAutoPossessiveRepeat( PcreByteRepeat Repeat ) : PcreByteNode;
 internal enum PcreWordCutKind { Prune, Commit, Then, Skip }
 internal sealed record PcreWordCut( PcreWordCutKind Kind, string? Mark = null, string? SkipName = null ) : PcreByteNode;
 internal sealed record PcreWordPruneScan( bool Start ) : PcreByteNode;
@@ -97,6 +98,8 @@ internal static class PcreWordSequenceCompiler {
 			var parser = new PcreByteParser( grammarSource, grammarOptions, settings, cancellationToken,
 				codeUnitWidth: 16, wordSource: source );
 			var root = parser.Parse();
+			var terminalRepeats = settings.NoAutoPossess ? null
+				: FindTerminalRepeats( root, parser.SubroutineTargets.Count, cancellationToken );
 			var pairNewline = settings.Newline is PcreByteNewline.CrLf or PcreByteNewline.AnyCrLf or PcreByteNewline.Any;
 			if ( root.Branches.Count is < 1 or > 64 ) {
 				return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 );
@@ -159,7 +162,7 @@ internal static class PcreWordSequenceCompiler {
 					continue;
 				}
 				var body = BuildBody( item.Body, compiled, ref validationLookbehind, cancellationToken, item.Behind,
-					pruneScan is { } scan && ReferenceEquals( item.Body, scan.Body ) ? scan.Repeat : null );
+					pruneScan is { } scan && ReferenceEquals( item.Body, scan.Body ) ? scan.Repeat : null, terminalRepeats );
 				if ( body is null ) { return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 ); }
 				compiled.Add( item.Body, body );
 			}
@@ -189,7 +192,7 @@ internal static class PcreWordSequenceCompiler {
 				pairNewline && PcreByteProgramCompiler.HasExplicitNewline( root ),
 				pairNewline && PcreWordStartStudy.HasLfStartClass( root, compiled.Keys, cancellationToken ),
 				pairNewline ? PcreWordStartStudy.FindFixedPrefix( root, options.Utf16, cancellationToken ) : null,
-				expressionStack, noJit: settings.NoJit ), null );
+				expressionStack, noJit: settings.NoJit, noAutoPossess: settings.NoAutoPossess ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );
@@ -198,7 +201,8 @@ internal static class PcreWordSequenceCompiler {
 
 	private static PcreWordGroup? BuildBody( PcreByteAlternatives root,
 		Dictionary<PcreByteAlternatives, PcreWordGroup> compiled, ref int validationLookbehind,
-		CancellationToken cancellationToken, PcreByteLookbehind? behind = null, PcreByteRepeat? scanRepeat = null ) {
+		CancellationToken cancellationToken, PcreByteLookbehind? behind = null, PcreByteRepeat? scanRepeat = null,
+		IReadOnlySet<PcreByteRepeat>? terminalRepeats = null ) {
 		var branches = new List<PcreByteNode[]>();
 		var maximumNodes = 0;
 		var maximumRepeats = 0;
@@ -216,6 +220,13 @@ internal static class PcreWordSequenceCompiler {
 			for ( var original = 0; original < nodes.Length; original++ ) {
 				var node = root.Branches[branch][original];
 				cancellationToken.ThrowIfCancellationRequested();
+				if ( node is PcreByteRepeat terminal && terminalRepeats?.Contains( terminal ) == true ) {
+					if ( terminal.Minimum is < 0 or > MaximumExactRepeat || terminal.Maximum < terminal.Minimum
+						|| terminal.Maximum != int.MaxValue && terminal.Maximum > MaximumExactRepeat
+						|| !IsSupportedAtom( terminal.Child ) ) { return null; }
+					nodes[original] = new PcreWordAutoPossessiveRepeat( terminal );
+					continue;
+				}
 				if ( node is PcreByteAtomic atomic && AssertionRepeat( atomic ) is null ) {
 					// Source groups are already compiled in postorder. A possessive
 					// repeat needs one synthetic branch through the ordinary lowering;
@@ -305,6 +316,14 @@ internal static class PcreWordSequenceCompiler {
 			var nestedRepeats = 0;
 			foreach ( var node in nodes ) {
 				cancellationToken.ThrowIfCancellationRequested();
+				if ( node is PcreWordAutoPossessiveRepeat automatic ) {
+					// Retain the original finite-choice admission cost even when the
+					// committed repeat no longer needs those execution alternatives.
+					var range = IsRuntimeRepeat( automatic.Repeat ) ? 1 : automatic.Repeat.Maximum - automatic.Repeat.Minimum + 1;
+					if ( range > 64 / nestedPaths ) { return null; }
+					nestedPaths *= range;
+					continue;
+				}
 				var group = node as PcreWordGroup;
 				if ( node is PcreWordAssertion assertion ) { group = assertion.Group; }
 				if ( node is PcreWordAtomic atomic ) { group = atomic.Group; }
@@ -321,7 +340,8 @@ internal static class PcreWordSequenceCompiler {
 				nestedPaths *= group.PathCount;
 				nestedRepeats += group.UnboundedRepeats;
 			}
-			var unboundedCount = nodes.Count( node => node is PcreByteRepeat { Maximum: int.MaxValue } );
+			var unboundedCount = nodes.Count( node => node is PcreByteRepeat { Maximum: int.MaxValue }
+				or PcreWordAutoPossessiveRepeat { Repeat.Maximum: int.MaxValue } );
 			if ( unboundedCount + nestedRepeats > MaximumUnboundedRepeats ) { return null; }
 			maximumRepeats = Math.Max( maximumRepeats, unboundedCount + nestedRepeats );
 			// A group also separates finite choices: its alternatives must retry before
@@ -422,6 +442,28 @@ internal static class PcreWordSequenceCompiler {
 
 	private static bool IsRuntimeRepeat( PcreByteRepeat repeat ) => repeat.Maximum == int.MaxValue
 		|| repeat.Child is PcreByteGrapheme && repeat.Minimum != repeat.Maximum;
+
+	private static IReadOnlySet<PcreByteRepeat> FindTerminalRepeats( PcreByteAlternatives root, int targetCount,
+		CancellationToken cancellationToken ) {
+		var result = new HashSet<PcreByteRepeat>( ReferenceEqualityComparer.Instance );
+		if ( targetCount != 0 ) { return result; }
+		var pending = new Stack<PcreByteAlternatives>(); pending.Push( root );
+		while ( pending.TryPop( out var body ) ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			foreach ( var branch in body.Branches ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( branch.Count == 0 ) { continue; }
+				// Follow only ordinary trailing groups to the end of the source.
+				// Calls, assertions, group repetition and script validation retain
+				// their separately qualified retry behavior.
+				if ( branch[^1] is PcreByteGroup group ) { pending.Push( group.Body ); }
+				else if ( branch[^1] is PcreByteNoncapturingGroup noncapturing ) { pending.Push( noncapturing.Body ); }
+				else if ( branch[^1] is PcreByteRepeat { Greedy: true } repeat
+					&& repeat.Minimum < repeat.Maximum && IsSupportedAtom( repeat.Child ) ) { result.Add( repeat ); }
+			}
+		}
+		return result;
+	}
 
 	// A label write must execute once before finite suffix choices. Replaying it
 	// on every expanded branch would erase a later accepted callee's committed label.
@@ -729,6 +771,7 @@ internal static class PcreWordSequenceCompiler {
 				}
 			} else if ( IsSupportedNode( node ) && expandedNodes < MaximumExpandedNodes ) {
 				var weight = node switch {
+					PcreWordAutoPossessiveRepeat automatic => IsRuntimeRepeat( automatic.Repeat ) ? 1 : automatic.Repeat.Maximum,
 					PcreWordGroup group => group.ExpandedNodes + 1,
 					PcreWordGroupRepeat groupRepeat => groupRepeat.Group.ExpandedNodes + 2,
 					PcreWordAssertion assertion => assertion.Group.ExpandedNodes + 2,
@@ -747,7 +790,7 @@ internal static class PcreWordSequenceCompiler {
 	}
 
 	private static bool IsSupportedNode( PcreByteNode node ) => IsSupportedAtom( node )
-		|| node is PcreWordPathMark or PcreWordFailure or PcreWordAccept or PcreWordCut or PcreWordPruneScan
+		|| node is PcreWordPathMark or PcreWordFailure or PcreWordAccept or PcreWordCut or PcreWordPruneScan or PcreWordAutoPossessiveRepeat
 		|| node is PcreByteAnchor or PcreByteLineAnchor or PcreByteEndBeforeFinalLf
 			or PcreByteSearchStart or PcreByteMatchStartReset or PcreByteWordBoundary or PcreByteBackreference
 			or PcreWordGroup or PcreWordGroupRepeat or PcreWordAssertion or PcreWordAtomic or PcreWordScriptRun or PcreWordReverse or PcreByteSubroutineCall or PcreWordConditional;

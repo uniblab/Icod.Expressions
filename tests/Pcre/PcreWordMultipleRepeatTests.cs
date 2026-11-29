@@ -98,7 +98,7 @@ public sealed class PcreWordMultipleRepeatTests {
 	public void AdjacentRetryChargesEachChoice( bool utf, int required ) {
 		foreach ( var budget in new[] { required - 1, required } ) {
 			var trace = new List<int>();
-			var pattern = PcreWordSequenceCompiler.CompileSequence( "a?a?".AsMemory(), new() {
+			var pattern = PcreWordSequenceCompiler.CompileSequence( "(*NO_AUTO_POSSESS)a?a?".AsMemory(), new() {
 				Utf16 = utf, MatchWorkLimit = budget, WorkObserver = trace.Add
 			} ).Pattern!;
 			var match = pattern.Match( "a".AsMemory() );

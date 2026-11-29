@@ -15,6 +15,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly IReadOnlyDictionary<int, PcreByteNode[]>? callTargets;
 	private readonly bool hasNonAtomicAccept;
 	private readonly bool noJit;
+	private readonly bool noAutoPossess;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
 	private readonly bool hasThen;
@@ -26,7 +27,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		PcreByteNewline newline = PcreByteNewline.Lf, bool bsrAnyCrLf = false, PcreCaptureInfo? captureInfo = null,
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
-		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false ) {
+		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -39,6 +40,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.callTargets = callTargets;
 		this.hasNonAtomicAccept = hasNonAtomicAccept;
 		this.noJit = noJit;
+		this.noAutoPossess = noAutoPossess;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
 		this.hasThen = hasThen;
@@ -629,13 +631,15 @@ internal sealed partial class PcreCompiledWordPattern {
 							matched = referenceResult == 1;
 							if ( matched ) { position = referenceEnd; }
 							break;
-						case PcreByteRepeat repeat:
+						case PcreByteRepeat or PcreWordAutoPossessiveRepeat:
+							var possessive = nodes[index] is PcreWordAutoPossessiveRepeat;
+							var repeat = nodes[index] is PcreByteRepeat direct ? direct : ( (PcreWordAutoPossessiveRepeat)nodes[index] ).Repeat;
 							var count = 0;
 							var repeatStart = position;
 							// JIT-style greedy grapheme retries retain complete forward endpoints.
 							var minimumEnd = position;
-							var graphemeEnds = !interpreted && repeat.Greedy && repeat.Child is PcreByteGrapheme
-								&& ( index < nodes.Length - 1 || continuation is not null ) ? new List<int>() : null;
+							var graphemeEnds = !possessive && !interpreted && repeat.Greedy && repeat.Child is PcreByteGrapheme
+								&& ( noAutoPossess || index < nodes.Length - 1 || continuation is not null ) ? new List<int>() : null;
 							while ( count < repeat.Maximum && ( repeat.Greedy || count < repeat.Minimum ) ) {
 								if ( !Step() ) { return -1; }
 								var repeated = ConsumeAtom( repeat.Child, source[..visibleEnd], position, reverseStart, out var repeatWidth );
@@ -647,8 +651,8 @@ internal sealed partial class PcreCompiledWordPattern {
 								if ( count == repeat.Minimum ) { minimumEnd = position; }
 							}
 							matched = count >= repeat.Minimum;
-							if ( matched && ( !repeat.Greedy && count < repeat.Maximum || repeat.Greedy && count > repeat.Minimum
-								&& ( index < nodes.Length - 1 || continuation is not null ) ) ) {
+							if ( matched && !possessive && ( !repeat.Greedy && count < repeat.Maximum || repeat.Greedy && count > repeat.Minimum
+								&& ( noAutoPossess || index < nodes.Length - 1 || continuation is not null ) ) ) {
 								if ( !PushFrame( new( nodes, index, position, interpreted && repeat.Child is PcreByteGrapheme ? minimumEnd : repeatStart, count, continuation, GraphemeEnds: graphemeEnds ) ) ) { return -2; }
 							}
 							break;
