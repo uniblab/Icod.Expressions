@@ -95,8 +95,8 @@ public sealed class PcreWordModeDirectiveTests {
 	[InlineData( "(*UTF32)a", 0 )]
 	[InlineData( "a(*UTF)", 1 )]
 	[InlineData( "(?i)(*UCP)a", 4 )]
-	[InlineData( "(*UTF)(*NO_JIT)a", 6 )]
-	[InlineData( "(*UCP)(*NOTEMPTY)(*NO_JIT)a", 17 )]
+	[InlineData( "(*UTF)(*NO_JIT)(*NO_START_OPT)a", 15 )]
+	[InlineData( "(*UCP)(*NOTEMPTY)(*NO_JIT)(*NO_START_OPT)a", 26 )]
 	public void OtherWidthAliasesMisplacedAndDeferredPoliciesStayExplicit( string source, int offset ) {
 		foreach ( var utf in new[] { false, true } ) {
 			var result = PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), new() { Utf16 = utf } );

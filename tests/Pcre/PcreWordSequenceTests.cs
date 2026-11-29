@@ -61,8 +61,8 @@ public sealed class PcreWordSequenceTests {
 
 	[Theory]
 	[InlineData( "(?>(*sr:(?:a){65}a)a+)b*c*d*e*" )]
-	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)^a$" )]
-	[InlineData( "(*UTF)(*NO_JIT)a" )]
+	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)^a$" )]
+	[InlineData( "(*UTF)(*NO_JIT)(*NO_START_OPT)a" )]
 	public void UnimplementedLoweringIsExplicit( string source ) {
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
 			PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Diagnostic?.Code );

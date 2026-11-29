@@ -143,15 +143,15 @@ public sealed class PcreWordNewlineProfileTests {
 	}
 
 	[Theory]
-	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)^a$" )]
-	[InlineData( "(*ANYCRLF)(*UTF)(*NO_JIT)^a$" )]
-	[InlineData( "(*ANY)(*UTF)(*NO_JIT)^a$" )]
-	[InlineData( "(*CR)(*UTF)(*NO_JIT)a" )]
-	[InlineData( "(*UTF)(*CR)(*NO_JIT)a" )]
-	[InlineData( "(*NUL)(*UCP)(*NO_JIT)a" )]
-	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)(*NO_JIT)a" )]
+	[InlineData( "(*CRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)^a$" )]
+	[InlineData( "(*ANYCRLF)(*UTF)(*NO_JIT)(*NO_START_OPT)^a$" )]
+	[InlineData( "(*ANY)(*UTF)(*NO_JIT)(*NO_START_OPT)^a$" )]
+	[InlineData( "(*CR)(*UTF)(*NO_JIT)(*NO_START_OPT)a" )]
+	[InlineData( "(*UTF)(*CR)(*NO_JIT)(*NO_START_OPT)a" )]
+	[InlineData( "(*NUL)(*UCP)(*NO_JIT)(*NO_START_OPT)a" )]
+	[InlineData( "(*BSR_ANYCRLF)(*NOTEMPTY)(*NO_JIT)(*NO_START_OPT)a" )]
 	[InlineData( "(*LF)(*NO_START_OPT)a" )]
-	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)(*NO_JIT)a" )]
+	[InlineData( "(*BSR_UNICODE)(*CASELESS_RESTRICT)(*NO_JIT)(*NO_START_OPT)a" )]
 	[InlineData( "a(*CR)" )]
 	public void BroaderProfilesAndOtherDirectivesRemainExplicit( string source ) {
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,

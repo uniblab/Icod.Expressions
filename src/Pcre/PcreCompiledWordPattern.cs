@@ -14,6 +14,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool bsrAnyCrLf;
 	private readonly IReadOnlyDictionary<int, PcreByteNode[]>? callTargets;
 	private readonly bool hasNonAtomicAccept;
+	private readonly bool noJit;
 	private readonly IReadOnlySet<int>? cutTargets;
 	private readonly PcreByteLiteral? commitStart;
 	private readonly bool hasThen;
@@ -25,7 +26,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		PcreByteNewline newline = PcreByteNewline.Lf, bool bsrAnyCrLf = false, PcreCaptureInfo? captureInfo = null,
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
-		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0 ) {
+		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false ) {
 		this.branches = branches;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
@@ -37,6 +38,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.bsrAnyCrLf = bsrAnyCrLf;
 		this.callTargets = callTargets;
 		this.hasNonAtomicAccept = hasNonAtomicAccept;
+		this.noJit = noJit;
 		this.cutTargets = cutTargets;
 		this.commitStart = commitStart;
 		this.hasThen = hasThen;
@@ -75,7 +77,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		var input = subject.Span;
 		var visibleEnd = input.Length;
 		var reverseStart = 0;
-		var interpreted = hasNonAtomicAccept || policy.Anchored || policy.EndAnchored;
+		var interpreted = noJit || hasNonAtomicAccept || policy.Anchored || policy.EndAnchored;
 		if ( options.Utf16 ) {
 			// Retained assertion widths extend native validation to the left. Word
 			// boundaries and absolute-start assertions require at least one character.
@@ -96,8 +98,8 @@ internal sealed partial class PcreCompiledWordPattern {
 				}
 				offset += width;
 			}
-			// These call-time flags select the pinned interpreter, whose reverse
-			// reads and word boundaries stop at the UTF validation window.
+			// Interpreter dispatch limits reverse reads and word boundaries to the
+			// UTF validation window, including source-selected NO_JIT.
 			if ( interpreted ) { reverseStart = validationStart; }
 		}
 		var anchored = options.Policy.Anchored || policy.Anchored;
