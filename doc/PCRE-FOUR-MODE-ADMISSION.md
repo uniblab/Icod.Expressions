@@ -27,7 +27,7 @@ These counts describe the named representatives, not a percentage of PCRE comple
 |---|---:|---:|---:|
 | Raw8 | 138 | 5 | 9 |
 | UTF8 | 140 | 6 | 6 |
-| Raw16 | 131 | 13 | 8 |
+| Raw16 | 132 | 12 | 8 |
 | UTF16 | 132 | 14 | 6 |
 
 ## Atoms
@@ -58,7 +58,7 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `newline-sequence` | `(\R)` | S | S | S | S |
 | `grapheme` | `(\X)` | S | S | S | S |
 | `non-newline` | `(\N)` | S | S | S | S |
-| `code-unit` | `(\C)` | S | D/U1 | D/U1 | D/U1 |
+| `code-unit` | `(\C)` | S | D/U1 | S | D/U1 |
 | `unicode-escape` | `\N{U+0061}` | R/I0 | S | R/I0 | S |
 | `wide-numeric` | `(\x{100})` | R/I1 | S | S | S |
 | `bad-escape` | `\q` | R/U0 | R/U0 | R/U0 | R/U0 |
@@ -344,7 +344,7 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | Word classes | Ordinary leaves retain the 64-member admission rule and their existing stored-member limit. Extended classes cap source members at 64 per leaf and aggregate folded members and terms independently at 4,096. Erased and uncalled bodies are validated. [Algebra evidence](PCRE-WORD-CLASS-ALGEBRA.md) |
 | Shared parser/resources | Parser depth/capture limits remain separate from word lowering. Both execution paths bound frames, journals, work and cancellation; word retries/calls/history share 1,024 frames. Native LIMIT_MATCH/DEPTH/HEAP directives remain deferred; managed work units must not be relabeled as native counters. [Resource contract](PCRE-RESOURCE-ERROR-CONTRACT.md) |
 | Ordinary Any/Xuc on words | Supported through the shared property gate for direct, class and extended-class forms. Exhaustive native raw16 membership and strict/caller/resource/package cases qualify the profiles. Xuc excludes raw surrogate units; Any matches each raw unit. [Property evidence](PCRE-WORD-ANY-XUC.md) |
-| Code-unit escapes | Raw8 execution is admitted. Raw16 and UTF code-unit execution remain deferred. Raw16 is a separate, smaller increment; UTF requires split-scalar capture, restart, validation and JIT/interpreter decisions. [Byte evidence](PCRE-BYTE-CODE-UNIT-DESIGN.md) |
+| Code-unit escapes | Raw8 and raw16 execution are admitted through the arbitrary-unit atom. Raw16 consumes one original unit, including an isolated surrogate or half a pair. UTF execution remains deferred and requires split-scalar capture, restart, validation and JIT/interpreter decisions. [Word evidence](PCRE-WORD-CODE-UNIT.md) · [Byte evidence](PCRE-BYTE-CODE-UNIT-DESIGN.md) |
 | ACCEPT with selected returns | Explicitly deferred on words, including erased definitions. The pinned word interpreter can return INTERNAL (-44) where JIT succeeds. Preserve the exclusion until dispatch and capture-return behavior have a contract. [Word ACCEPT](PCRE-WORD-ACCEPT.md) |
 | Compiled-EndAnchored ordinary-dot star/ACCEPT | Deferred when default JIT line-start inference would apply: Windows native JIT differs from the other pinned hosts (x64 CRLF; ARM64 additional newline conventions). NO_DOTSTAR_ANCHOR, NO_START_OPT and NO_JIT provide stable qualified forms. [Star-policy evidence](PCRE-WORD-NO-DOTSTAR-ANCHOR.md) |
 | Asserted-only COMMIT entry | Explicitly deferred when the first-unit proof comes only from a positive assertion. Required-unit and start-bitmap interactions need separate qualification. [Word cuts](PCRE-WORD-CUTS.md) |
@@ -369,9 +369,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: ordinary word Any/Xuc properties.** Direct/class forms share pinned scalar membership with extended classes; Xuc raw-surrogate exclusion has exhaustive native16 evidence. [Implementation evidence](PCRE-WORD-ANY-XUC.md)
 
-1. **Qualify raw16 code-unit execution.** Admit raw16 `\C` with original-unit captures, repeats, search, controls and package fixtures. Keep UTF code-unit execution and split-scalar semantics independent.
-2. **Close caller exposure and context gaps.** After raw16 code-unit matching, expose the relevant source-supported caller flags and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
+**Completed: raw16 code-unit execution.** Raw16 `\C` uses the shared arbitrary-unit atom with exhaustive native membership, original-unit captures and package evidence. UTF code-unit execution remains deferred. [Implementation evidence](PCRE-WORD-CODE-UNIT.md)
+
+1. **Expose caller DotAll and Multiline.** Qualify raw/UTF word initialization, lexical source overrides, anchors/newline contexts, policies and literal entry before adding these caller flags.
+2. **Close remaining caller and context gaps.** Follow with lexical flags, source-supported global policies and newline/BSR context choices. Preserve literal option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies raw16 code-unit execution. The required word package gate is now 131 protocols.
+The next implementation PR qualifies caller DotAll and Multiline. The required word package gate is now 139 protocols.

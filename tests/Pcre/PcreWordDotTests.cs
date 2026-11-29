@@ -83,9 +83,11 @@ public sealed class PcreWordDotTests {
 	}
 
 	[Fact]
-	public void RawCodeUnitEscapeRemainsExplicitlyUnsupported() {
+	public void RawCodeUnitEscapeRequiresRawMode() {
+		Assert.Equal( new PcreWordCapture( 0, 1 ),
+			PcreWordSequenceCompiler.CompileSequence( @"\C".AsMemory() ).Pattern!.Match( "😀".AsMemory() ).Match?.Captures[0] );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedSyntax,
-			PcreWordSequenceCompiler.CompileSequence( @"\C".AsMemory() ).Diagnostic?.Code );
+			PcreWordSequenceCompiler.CompileSequence( @"\C".AsMemory(), new() { Utf16 = true } ).Diagnostic?.Code );
 	}
 
 	private static ushort[] Words( string source ) => source.Select( unit => (ushort)unit ).ToArray();
