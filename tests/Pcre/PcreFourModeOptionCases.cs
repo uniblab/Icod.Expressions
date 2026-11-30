@@ -56,8 +56,8 @@ internal static class PcreFourModeOptionCases {
 		new( "NoBackslashZero", "NoBackslashZero", "PcreWordCallerNumericEscapeTests", "Bare zero rejection preserves multi-digit/braced forms, recovery and original numeric offsets; literal entry rejects this flag at InvalidSyntax 0." ),
 		new( "EscapedCrIsLf", "EscapedCrIsLf", "PcreWordCallerEscapedCrTests", "Only the r escape remaps to LF; quoting, actual/control/numeric CR and source newline conventions retain their meanings; literal entry rejects this flag at InvalidSyntax 0." ),
 		new( "AllowEmptyClass", "AllowEmptyClass", "PcreWordCallerMalformedInputTests", "Empty/ALLANY word atoms retain original-unit membership, UTS boundaries and empty-source lookbehind errors; literal entry rejects this flag at InvalidSyntax 0." ),
-		new( "AnyCrLfNewline", "-", "PcreStartDirectiveReferenceTests", "Word source newline/BSR directives exist; caller context settings remain deferred." ),
-		new( "BsrAnyCrLf", "-", "PcreStartDirectiveReferenceTests", "Word source newline/BSR directives exist; caller context settings remain deferred." ),
+		new( "AnyCrLfNewline", "AnyCrLfNewline", "PcreWordCallerContextTests", "Caller LF/ANYCRLF context preserves source overrides, FirstLine and explicit CR/LF literal entry in original units." ),
+		new( "BsrAnyCrLf", "BsrAnyCrLf", "PcreWordCallerContextTests", "Caller Unicode/ANYCRLF backslash-R context is independent of newline selection; source overrides and literal entry retain native behavior." ),
 		new( "WorkObserver", "WorkObserver", "PcreResourceContractTests", "Internal deterministic cancellation hook, not a PCRE2 option." ),
 	};
 }

@@ -332,8 +332,8 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 | `NoBackslashZero` | `NoBackslashZero` | [PcreWordCallerNumericEscapeTests](../tests/Pcre/PcreWordCallerNumericEscapeTests.cs) | Bare zero rejection preserves multi-digit/braced forms, recovery and original numeric offsets; literal entry rejects this flag at InvalidSyntax 0. |
 | `EscapedCrIsLf` | `EscapedCrIsLf` | [PcreWordCallerEscapedCrTests](../tests/Pcre/PcreWordCallerEscapedCrTests.cs) | Only the r escape remaps to LF; quoting, actual/control/numeric CR and source newline conventions retain their meanings; literal entry rejects this flag at InvalidSyntax 0. |
 | `AllowEmptyClass` | `AllowEmptyClass` | [PcreWordCallerMalformedInputTests](../tests/Pcre/PcreWordCallerMalformedInputTests.cs) | Empty/ALLANY word atoms retain original-unit membership, UTS boundaries and empty-source lookbehind errors; literal entry rejects this flag at InvalidSyntax 0. |
-| `AnyCrLfNewline` | `-` | [PcreStartDirectiveReferenceTests](../tests/Pcre/PcreStartDirectiveReferenceTests.cs) | Word source newline/BSR directives exist; caller context settings remain deferred. |
-| `BsrAnyCrLf` | `-` | [PcreStartDirectiveReferenceTests](../tests/Pcre/PcreStartDirectiveReferenceTests.cs) | Word source newline/BSR directives exist; caller context settings remain deferred. |
+| `AnyCrLfNewline` | `AnyCrLfNewline` | [PcreWordCallerContextTests](../tests/Pcre/PcreWordCallerContextTests.cs) | Caller LF/ANYCRLF context preserves source overrides, FirstLine and explicit CR/LF literal entry in original units. |
+| `BsrAnyCrLf` | `BsrAnyCrLf` | [PcreWordCallerContextTests](../tests/Pcre/PcreWordCallerContextTests.cs) | Caller Unicode/ANYCRLF backslash-R context is independent of newline selection; source overrides and literal entry retain native behavior. |
 | `WorkObserver` | `WorkObserver` | [PcreResourceContractTests](../tests/Pcre/PcreResourceContractTests.cs) | Internal deterministic cancellation hook, not a PCRE2 option. |
 
 ## Admission limits and independent deferrals
@@ -397,9 +397,11 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller escaped-CR policy.** EscapedCrIsLf qualifies r-escape remapping, unchanged CR forms, class/range and name identity, source newline composition, original diagnostics, literal conflicts and deterministic resources. [Implementation evidence](PCRE-WORD-CALLER-ESCAPED-CR.md)
 
-1. **Expose caller newline/BSR contexts.** Qualify AnyCrLfNewline and BsrAnyCrLf against direct native context settings, source overrides, literal entry, candidates and validation, original offsets, resources and package delivery.
-2. **Close remaining caller and context gaps.** Reconcile remaining literal/lexical distinctions after the context increment; keep surrogate-escape and executable-callout policies independent. Preserve literal option-combination distinctions until their contract is qualified.
+**Completed: caller newline/BSR contexts.** AnyCrLfNewline and BsrAnyCrLf initialize shared native-width settings. Source precedence, lexical comments, atoms/anchors, FirstLine and CRLF-tail literal entry preserve original units, validation and resources. [Implementation evidence](PCRE-WORD-CALLER-CONTEXTS.md)
+
+1. **Close remaining exposed literal-option conflicts.** Qualify Ucp, AltExtendedClass, AllowLookaroundBackslashK and the five ASCII controls against native LITERAL, including conflict/validation priority and package delivery.
+2. **Audit the remaining caller and lexical distinctions.** Qualify restricted casing and source/caller combinations; keep surrogate-escape and executable-callout policies independent. Preserve option-combination distinctions until their contract is qualified.
 3. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 4. **Freeze a supported profile and public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next implementation PR qualifies caller AnyCrLfNewline and BsrAnyCrLf. The required word package gate is now 299 protocols.
+The next implementation PR qualifies the eight remaining exposed literal-option conflicts. The required word package gate is now 315 protocols.

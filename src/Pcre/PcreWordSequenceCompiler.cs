@@ -77,6 +77,7 @@ internal static class PcreWordSequenceCompiler {
 			BadEscapeIsLiteral = options.BadEscapeIsLiteral, AllowEmptyClass = options.AllowEmptyClass,
 			PythonOctal = options.PythonOctal, NoBackslashZero = options.NoBackslashZero,
 			EscapedCrIsLf = options.EscapedCrIsLf,
+			AnyCrLfNewline = options.AnyCrLfNewline, BsrAnyCrLf = options.BsrAnyCrLf,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
 			DuplicateNames = options.DuplicateNames, MatchUnsetBackreference = options.MatchUnsetBackreference,
