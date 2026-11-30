@@ -69,6 +69,9 @@
 		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="../doc/PCRE-SUPPORTED-PROFILES.json" LogicalName="Icod.Expressions.Tests.Pcre.SupportedProfiles.json" />
+	</ItemGroup>
+	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
 	</ItemGroup>
 </Project>

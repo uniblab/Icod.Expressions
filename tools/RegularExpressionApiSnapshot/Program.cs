@@ -15,7 +15,10 @@ var nullable = new NullabilityInfoContext();
 var pcreNames = new[] {
 	"PcreByteCapture", "PcreByteCompileResult", "PcreByteCompiler", "PcreByteDiagnostic",
 	"PcreByteDiagnosticCode", "PcreByteMatch", "PcreByteMatchResult", "PcreByteOptions",
-	"PcreCaptureInfo", "PcreCompiledBytePattern", "PcreMatchPolicy"
+	"PcreCaptureInfo", "PcreCompiledBytePattern", "PcreMatchPolicy",
+	"PcreWordCapture", "PcreWordCompileResult", "PcreWordDiagnostic", "PcreWordDiagnosticCode",
+	"PcreWordLiteralCompiler", "PcreWordMatch", "PcreWordMatchResult", "PcreWordOptions",
+	"PcreWordSequenceCompiler", "PcreCompiledWordPattern"
 };
 var included = pcreInternal
 	? pcreNames.OrderBy( name => name, StringComparer.Ordinal )
@@ -30,7 +33,7 @@ var included = pcreInternal
 if ( pcreInternal ) {
 	Console.WriteLine( $"# {assembly.GetName().Name} compiled internal PCRE API" );
 	Console.WriteLine( "# Consumer boundary declarations, including compiler-generated record members." );
-	Console.WriteLine( "# Internal boundary members: PcreByteMatch.MarkName, PcreByteOptions.DefaultMatchWorkLimit." );
+	Console.WriteLine( "# Internal boundary members: Byte/word Match.MarkName, word compiler/Match methods, PcreByteOptions.DefaultMatchWorkLimit." );
 	Console.WriteLine( $"# Selected types: {included.Length}" );
 	var exported = assembly.GetExportedTypes().Where( type => type.Namespace == "Icod.Expressions.Pcre"
 		|| type.Namespace?.StartsWith( "Icod.Expressions.Pcre.", StringComparison.Ordinal ) == true )
@@ -93,11 +96,19 @@ foreach ( var type in included ) {
 		var generic = method.IsGenericMethod ? $"<{string.Join( ", ", method.GetGenericArguments().Select( arg => arg.Name ) )}>" : string.Empty;
 		entries.Add( $"method {( method.IsStatic ? "static " : string.Empty )}{Format( method.ReturnType, nullable.Create( method.ReturnParameter ) )} {method.Name}{generic}({Parameters( method.GetParameters() )})" );
 	}
+	if ( pcreInternal && type.Name is "PcreWordLiteralCompiler" or "PcreWordSequenceCompiler" or "PcreCompiledWordPattern" ) {
+		// Only callable boundary methods; implementation constructors and private helpers stay excluded.
+		foreach ( var method in type.GetMethods( BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly )
+			.Where( method => method.IsAssembly && !method.IsSpecialName
+				&& !method.IsDefined( typeof( System.Runtime.CompilerServices.CompilerGeneratedAttribute ), inherit: false ) ) ) {
+			entries.Add( $"internal method {( method.IsStatic ? "static " : string.Empty )}{Format( method.ReturnType, nullable.Create( method.ReturnParameter ) )} {method.Name}({Parameters( method.GetParameters() )})" );
+		}
+	}
 	foreach ( var entry in entries.OrderBy( entry => entry, StringComparer.Ordinal ) ) Console.WriteLine( $"  {entry}" );
-	if ( pcreInternal && type.Name == "PcreByteMatch" ) {
+	if ( pcreInternal && type.Name is "PcreByteMatch" or "PcreWordMatch" ) {
 		var mark = type.GetProperty( "MarkName", BindingFlags.NonPublic | BindingFlags.Instance )!;
 		if ( mark.GetMethod is not { IsAssembly: true } || mark.SetMethod is not { IsAssembly: true } ) {
-			throw new InvalidOperationException( "PcreByteMatch.MarkName must retain internal accessors." );
+			throw new InvalidOperationException( $"{type.Name}.MarkName must retain internal accessors." );
 		}
 		var setter = mark.SetMethod!.ReturnParameter.GetRequiredCustomModifiers()
 			.Any( modifier => modifier.FullName == "System.Runtime.CompilerServices.IsExternalInit" ) ? "init" : "set";
@@ -110,7 +121,7 @@ foreach ( var type in included ) {
 		}
 		Console.WriteLine( $"  internal const {Format( limit.FieldType )} {limit.Name} = {limit.GetRawConstantValue()}" );
 	}
-	if ( pcreInternal && type.Name is "PcreByteOptions" or "PcreMatchPolicy" ) {
+	if ( pcreInternal && type.Name is "PcreByteOptions" or "PcreWordOptions" or "PcreMatchPolicy" ) {
 		var defaults = Activator.CreateInstance( type )!;
 		foreach ( var property in type.GetProperties( BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly )
 			.OrderBy( property => property.Name, StringComparer.Ordinal ) ) {

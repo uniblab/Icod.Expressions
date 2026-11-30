@@ -1,6 +1,6 @@
 # PCRE four-mode admission inventory
 
-This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md), [global casing/empty policies](PCRE-WORD-GLOBAL-POLICIES.md), [NO_JIT dispatch](PCRE-WORD-NO-JIT.md) and [NO_AUTO_POSSESS](PCRE-WORD-NO-AUTO-POSSESS.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
+This inventory began with [#379](https://github.com/uniblab/Icod.Expressions/pull/379), at merge `cd9ec2a`. The current decisions include [native word UTF/UCP directives](PCRE-WORD-MODE-DIRECTIVES.md), [global casing/empty policies](PCRE-WORD-GLOBAL-POLICIES.md), [NO_JIT dispatch](PCRE-WORD-NO-JIT.md) and [NO_AUTO_POSSESS](PCRE-WORD-NO-AUTO-POSSESS.md). It covers the existing parser's construct families, every current caller-option member, and the retained qualification gates. It does not freeze the public API or claim parity for every combination of admitted constructs. The [supported-profile freeze](PCRE-SUPPORTED-PROFILES.md) records the reviewed internal complete-match baseline and public delivery gates. The [roadmap](PCRE-ROADMAP-STATUS.md) schedules implementation from these decisions.
 
 ## Reading the decisions
 
@@ -15,7 +15,7 @@ The columns initialize raw bytes, strict UTF-8, raw 16-bit units, or strict UTF-
 
 U means UnsupportedSyntax, I means InvalidSyntax, and the number is the managed original-unit offset. Native error numbers and end-of-token error positions are not equated to managed opener diagnostics. A deferred row is an implementation or qualification gap, not a newly supported feature. S remains subject to source shape, mode and resource limits.
 
-The executable source of these 152 decisions is [PcreFourModeAdmissionCases.cs](../tests/Pcre/PcreFourModeAdmissionCases.cs). [PcreFourModeAdmissionTests.cs](../tests/Pcre/PcreFourModeAdmissionTests.cs) runs all four columns against PCRE.NET 1.6.0 / PCRE2 10.48. It checks each supplied subject, empty input, and a prefixed subject, with duplicates removed. Byte input uses UTF-8 encoding as original bytes even in raw mode; word input uses original UTF-16 units. Raw profiles therefore need not identify the same characters. Each width is compared to its own native oracle, without converting captured coordinates. Signed reset endpoints use the authoritative native end rather than the wrapper's clamped Length.
+The executable source of these 158 decisions is [PcreFourModeAdmissionCases.cs](../tests/Pcre/PcreFourModeAdmissionCases.cs). [PcreFourModeAdmissionTests.cs](../tests/Pcre/PcreFourModeAdmissionTests.cs) runs all four columns against PCRE.NET 1.6.0 / PCRE2 10.48. It checks each supplied subject, empty input, and a prefixed subject, with duplicates removed. Byte input uses UTF-8 encoding as original bytes even in raw mode; word input uses original UTF-16 units. Raw profiles therefore need not identify the same characters. Each width is compared to its own native oracle, without converting captured coordinates. Signed reset endpoints use the authoritative native end rather than the wrapper's clamped Length.
 
 The table is a compact admission audit. Broader policy, malformed-input, Unicode, coordinate, resource and package suites remain the feature-specific evidence. Reference compilation of a deferred shape is checked even when managed execution is unavailable. The selected-ACCEPT gate's native interpreter error is covered separately by the existing word ACCEPT suite.
 
@@ -25,10 +25,10 @@ These counts describe the named representatives, not a percentage of PCRE comple
 
 | Mode | Supported representatives | Native-valid deferrals | Native-invalid rejections |
 |---|---:|---:|---:|
-| Raw8 | 138 | 5 | 9 |
-| UTF8 | 140 | 6 | 6 |
-| Raw16 | 132 | 12 | 8 |
-| UTF16 | 132 | 14 | 6 |
+| Raw8 | 144 | 5 | 9 |
+| UTF8 | 146 | 6 | 6 |
+| Raw16 | 138 | 12 | 8 |
+| UTF16 | 138 | 14 | 6 |
 
 ## Atoms
 
@@ -204,13 +204,22 @@ These counts describe the named representatives, not a percentage of PCRE comple
 | `scope-r` | `(?ir:(k))` | S | S | S | S |
 | `scope-x` | `(?x) (a) #note` | S | S | S | S |
 | `scope-xx` | `(?xx)[ a ]` | S | S | S | S |
-| `scope-a` | `(?a)(w)` | S | S | S | S |
-| `scope-aD` | `(?aD)(d)` | S | S | S | S |
-| `scope-aS` | `(?aS)(s)` | S | S | S | S |
-| `scope-aW` | `(?aW)(w)` | S | S | S | S |
-| `scope-aP` | `(?aP)([[:alpha:]])` | S | S | S | S |
-| `scope-aT` | `(?aT)([[:xdigit:]])` | S | S | S | S |
+| `scope-a` | `(?a)(\w)`; caller UCP | S | S | S | S |
+| `scope-aD` | `(?aD)(\d)`; caller UCP | S | S | S | S |
+| `scope-aS` | `(?aS)(\s)`; caller UCP | S | S | S | S |
+| `scope-aW` | `(?aW)(\w)`; caller UCP | S | S | S | S |
+| `scope-aP` | `(?aP)([[:alpha:]])`; caller UCP | S | S | S | S |
+| `scope-aT` | `(?aT)([[:xdigit:]])`; caller UCP | S | S | S | S |
 | `scope-reset` | `(?is)(?^)(a)` | S | S | S | S |
+
+| `ucp-word-control` | `(\w)`; caller UCP | S | S | S | S |
+| `ucp-digit-control` | `(\d)`; caller UCP | S | S | S | S |
+| `ucp-space-control` | `(\s)`; caller UCP | S | S | S | S |
+| `ucp-alpha-control` | `([[:alpha:]])`; caller UCP | S | S | S | S |
+| `ucp-xdigit-control` | `([[:xdigit:]])`; caller UCP | S | S | S | S |
+| `ucp-reset-control` | `(?aW)(?^)(\w)`; caller UCP | S | S | S | S |
+
+The ASCII representatives distinguish non-ASCII UCP members from their ASCII followers; exact original-unit captures are frozen in [PcreSupportedProfileTests](../tests/Pcre/PcreSupportedProfileTests.cs). The reset control retains the native ASCII restriction.
 
 ## Directives
 
@@ -403,8 +412,10 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: caller restricted casing and bounded caller/source audit.** Direct native extra context qualifies raw/UTF casing, source/reset scopes, literal acceptance, classes, references, calls, cuts, original diagnostics and resources. The 55-row caller inventory retains explicit width-specific deferrals. [Implementation evidence](PCRE-WORD-CALLER-CASING.md)
 
-1. **Freeze supported release profiles.** Record supported, rejected and deferred syntax/options in all four modes, with original-coordinate fixtures and public API exit criteria. Keep surrogate-escape and executable-callout policies independent.
+**Completed: internal supported-profile freeze.** The v1 manifest pins 158 source and 55 caller decisions; the compiled API gate now covers 21 byte, word and shared types. Strong ASCII representatives and original-unit outcomes preserve native scope/reset behavior. [Profiles and public delivery gates](PCRE-SUPPORTED-PROFILES.md)
+
+1. **Pin native partial-match contracts.** Specify soft/hard partial results in both widths, complete-first precedence, original offsets, UTF validation, captures/labels and resource behavior before bounded execution changes.
 2. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 3. **Qualify public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next PR freezes the supported profiles and public delivery criteria. The required word package gate is now 347 protocols.
+The next PR pins native soft/hard partial-match contracts. The required word package gate is now 347 protocols.
