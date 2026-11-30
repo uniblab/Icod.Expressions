@@ -16,7 +16,8 @@ env:
 jobs:
   build:
     name: Linux x64
-    runs-on: ubuntu-latest
+    # The frozen Gnulib oracle requires this host; ubuntu-latest (26.04) fails in S_TYPEISTMO.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

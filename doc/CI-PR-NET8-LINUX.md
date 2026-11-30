@@ -1,7 +1,7 @@
 # PR validation on Linux x64 and .NET 8
 
-Pull requests use one Linux x64 build/test job targeting net8.0. The full test
-suite runs without filters, and its result contract still requires every
+Pull requests use one Ubuntu 24.04 Linux x64 build/test job targeting net8.0.
+The full test suite runs without filters, and its result contract still requires every
 result to pass, fresh complete identities and the frozen 214 cases from 120
 methods. The 38 distinct PCRE package records and 331 word protocols remain
 required. Frozen source/corpus, compiled APIs, Unicode regeneration, glibc,
@@ -14,6 +14,11 @@ Gnulib and component workload checks remain on the Linux PR path.
 | Release | Existing full-target package and exact-main qualification gates |
 | Compatibility | Frozen comparison, forwarding and source-pinned consumer probes on Linux, Windows and macOS after main pushes or manual dispatch |
 | Build-script checks | Linux for pull requests; all three operating systems for main pushes |
+
+The runner is pinned to Ubuntu 24.04 because the frozen Gnulib oracle uses
+S_TYPEISTMO, unavailable on the ubuntu-26.04 image now selected by
+ubuntu-latest. The existing oracle revision, runner script and strict-capture
+checks remain unchanged. See [the oracle host record](CI-GNULIB-ORACLE-HOST.md).
 
 C# 13 requires a newer compiler than SDK 8 provides. PR setup installs SDK 10
 for compilation and SDK 8 for its runtime/target support. Explicit framework
