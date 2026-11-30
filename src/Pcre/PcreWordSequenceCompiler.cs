@@ -68,6 +68,7 @@ internal static class PcreWordSequenceCompiler {
 		}
 		var grammarOptions = new PcreByteOptions {
 			Utf8 = options.Utf16, Ucp = options.Ucp, Caseless = options.Caseless,
+			NeverUtf = options.NeverUtf, NeverUcp = options.NeverUcp, NeverBackslashC = options.NeverBackslashC,
 			DotAll = options.DotAll, Multiline = options.Multiline,
 			DollarEndOnly = options.DollarEndOnly, AltCircumflex = options.AltCircumflex,
 			NoAutoPossess = options.NoAutoPossess, NoStartOptimize = options.NoStartOptimize, NoDotStarAnchor = options.NoDotStarAnchor,
@@ -85,6 +86,9 @@ internal static class PcreWordSequenceCompiler {
 			AllowLookaroundBackslashK = options.AllowLookaroundBackslashK
 		};
 		var settings = PcreByteStartSettings.Parse( grammarSource, grammarOptions, cancellationToken, codeUnitWidth: 16 );
+		if ( settings.Utf8 && options.NeverUtf ) {
+			return Error( PcreWordDiagnosticCode.InvalidSyntax, settings.BodyOffset );
+		}
 		// The ASCII prefix selects the mode of the complete owned source.
 		// Preserve every original code-unit index, including the prefix itself.
 		if ( options.Utf16 != settings.Utf8 || options.Ucp != settings.Ucp
@@ -102,6 +106,9 @@ internal static class PcreWordSequenceCompiler {
 				}
 				offset += width;
 			}
+		}
+		if ( settings.Ucp && options.NeverUcp ) {
+			return Error( PcreWordDiagnosticCode.InvalidSyntax, settings.BodyOffset );
 		}
 		try {
 			var parser = new PcreByteParser( grammarSource, grammarOptions, settings, cancellationToken,
