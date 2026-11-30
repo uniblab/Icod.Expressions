@@ -87,6 +87,11 @@ runs:
           throw 'Expected one complete 256-protocol/four-view/eight-cancellation/four-reuse atomic/cluster partial package result.'
         }
         Write-Host 'PASS: fresh atomic/cluster partial package consumer: 256 protocols, four views, eight cancellation and four reuse controls'
+        $pcreAnchorBoundaryPartialRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-anchor-boundary-partial-package-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
+        if ($pcreAnchorBoundaryPartialRecords.Count -ne 1 -or $pcreAnchorBoundaryPartialRecords[0].cases -ne 256 -or $pcreAnchorBoundaryPartialRecords[0].view -ne 4 -or $pcreAnchorBoundaryPartialRecords[0].cancellation -ne 8 -or $pcreAnchorBoundaryPartialRecords[0].reuse -ne 4 -or $pcreAnchorBoundaryPartialRecords[0].failed -ne 0) {
+          throw 'Expected one complete 256-protocol/four-view/eight-cancellation/four-reuse anchor/boundary partial package result.'
+        }
+        Write-Host 'PASS: fresh anchor/boundary partial package consumer: 256 protocols, four views, eight cancellation and four reuse controls'
         $pcreAllocationRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-allocation-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
         if ($pcreAllocationRecords.Count -ne 1 -or $pcreAllocationRecords[0].passed -ne 4 -or $pcreAllocationRecords[0].failed -ne 0 -or @($pcreAllocationRecords[0].profiles).Count -ne 4) {
           throw 'Expected one complete four-profile PCRE allocation result.'

@@ -280,7 +280,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			int ConsumeMatchAtom( PcreByteNode node, ReadOnlySpan<char> source, int at, out int width, bool suppressEmptyPartial = false, bool suppressCrPartial = false ) {
 				var result = ConsumeAtom( node, source, at, reverseStart, out width );
 				if ( result < 0 ) { return result; }
-				if ( partialState is not null && ( result == 0 && at == source.Length && ( at > candidate || partialPlan?.Nullable == true && !suppressEmptyPartial )
+				if ( partialState is not null && ( result == 0 && at == source.Length && ( at > candidate || partialPlan?.AllowsEmptyFrontier == true && !suppressEmptyPartial )
 					|| result == 1 && at + width == source.Length && ( node is PcreByteGrapheme || node is PcreByteNewlineSequence && width == 1 && source[at] == '\r' && !suppressCrPartial )
 					|| result == 1 && node is PcreByteAny { DotAll: false } && newline == PcreByteNewline.CrLf
 						&& at + width == source.Length && source[at] == '\r' ) ) {
@@ -652,6 +652,14 @@ internal sealed partial class PcreCompiledWordPattern {
 							break;
 						case PcreByteAnchor or PcreByteLineAnchor or PcreByteEndBeforeFinalLf:
 							matched = MatchAnchor( nodes[index], source[..visibleEnd], position );
+							if ( partialState is not null && ( matched && ( nodes[index] is PcreByteAnchor { IsStart: false } or PcreByteEndBeforeFinalLf
+								|| nodes[index] is PcreByteLineAnchor { IsStart: false } && position == source.Length
+									&& ( position > candidate || partialPlan?.AllowsEmptyFrontier == true ) )
+								|| !matched && newline == PcreByteNewline.CrLf && position == source.Length - 1 && source[position] == '\r'
+									&& ( nodes[index] is PcreByteLineAnchor { IsStart: false }
+										|| nodes[index] is PcreByteEndBeforeFinalLf { IsDisabled: false } partialEnd && ( !partialEnd.IsLineBoundary || !notEol ) ) ) ) {
+								if ( partialState.Record( candidate, source.Length - candidate ) ) { return 5; }
+							}
 							break;
 						case PcreByteSearchStart: matched = position == startOffset; break;
 						case PcreByteMatchStartReset:
@@ -660,6 +668,8 @@ internal sealed partial class PcreCompiledWordPattern {
 						case PcreByteWordBoundary boundary:
 							var boundaryResult = MatchBoundary( boundary, source[..visibleEnd], position );
 							if ( boundaryResult < 0 ) { return -1; }
+							if ( partialState is not null && position == source.Length && ( interpreted || position > 0 )
+								&& partialState.Record( candidate, source.Length - candidate ) ) { return 5; }
 							matched = boundaryResult == 1;
 							break;
 						case PcreByteBackreference reference:

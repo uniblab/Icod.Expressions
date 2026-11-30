@@ -211,7 +211,7 @@ public sealed class PcreAtomicClusterPartialTests {
 	[Fact]
 	public void DeferredTreesAndInvalidOptionsPrecedeSubjectAccess() {
 		using var bytes = new Unreadable<byte>(); using var words = new Unreadable<char>();
-		foreach ( var source in new[] { @"(?>a(?=b))", @"(?>\X|a$)", @"\R++\b", "(?>(?[ [a] & [b] ]))*", "(?>(?s:.{0,2}))", "(?>a*)" } ) {
+		foreach ( var source in new[] { @"(?>a(?=b))", @"(?>\X|a(?=b))", @"\R++(?=a)", "(?>(?[ [a] & [b] ]))*", "(?>(?s:.{0,2}))", "(?>a*)" } ) {
 			var firstLine = source == "(?>a*)"; var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ), new() { FirstLine = firstLine } ).Pattern!; var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), new() { FirstLine = firstLine } ).Pattern!;
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}
