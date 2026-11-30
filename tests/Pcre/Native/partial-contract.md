@@ -46,7 +46,9 @@ Output fields are the six query-key fields followed by:
 M/P/N/X/E and defined data are specified in the
 [contract](../../../doc/PCRE-NATIVE-PARTIAL-CONTRACT.md). Compile offsets are
 valid only for E. Undefined capture slots and error marks are never printed.
-JIT machine-code sizes are excluded. The accepted 19,808 lines and the
+JIT machine-code sizes are excluded. The protocol and oracle resources pin LF
+checkout; a forced core.autocrlf=true checkout preserves their accepted hashes.
+The accepted 19,808 lines and the
 manifest fingerprints require explicit review; CI does not regenerate them.
 The test dependency's width-8/16 exports reproduce these records on the
 qualified 64-bit native hosts. PR validation uses Linux x64/.NET 8.
