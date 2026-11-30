@@ -114,6 +114,8 @@ remain fixed. PR build/test uses only net8.0/Linux x64 on Ubuntu 24.04;
 main/release retain their broader matrix. Both PCRE surfaces remain internal.
 
 Finite regex sequences, groups and alternatives are now qualified by the
-[extension](PCRE-REGEX-PARTIAL.md). Next: consuming atoms and repetition before
-assertions, calls, conditions, anchors/reset and cuts. Keep iteration, substitution, public
+[extension](PCRE-REGEX-PARTIAL.md). Ordinary atoms and repeats are also covered by the
+[new extension](PCRE-ATOM-REPEAT-PARTIAL.md). Next: atomic/possessive and
+newline/grapheme partial execution before assertions, calls, conditions,
+anchors/reset and cuts. Keep iteration, substitution, public
 API publication and independent admission decisions on their existing paths.

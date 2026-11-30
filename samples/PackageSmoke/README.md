@@ -294,3 +294,17 @@ nullable EOF frontiers, later candidate completion, FirstLine policy gates,
 source policies, owned slices, cancellation and reuse. All 40 PCRE records
 remain required, including the 136 literal partial and 347 word protocols.
 [Operation contract](../../doc/PCRE-REGEX-PARTIAL.md)
+
+## Atom/repeat partial package consumer
+
+The separate required record is:
+
+```json
+{"kind":"pcre-atom-repeat-partial-package-smoke","cases":256,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+All four modes cover dot/classes/properties, greedy/lazy and group repetition,
+nullable loops, capture rollback, CRLF-dot and ALLANY boundaries, explicit
+admission guards, owned views, cancellation and reuse. All 41 PCRE records
+remain required, including 136 literal, 192 finite-regex and 347 word protocols.
+[Operation contract](../../doc/PCRE-ATOM-REPEAT-PARTIAL.md)

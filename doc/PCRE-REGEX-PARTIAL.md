@@ -1,5 +1,8 @@
 # Bounded regex partial propagation
 
+The [atom/repeat extension](PCRE-ATOM-REPEAT-PARTIAL.md) now widens the operation
+beyond this finite-regex checkpoint while preserving the same internal API.
+
 ## Admitted operation
 
 The existing internal MatchPartial methods now admit finite regex trees made
@@ -108,8 +111,7 @@ Optimized unanchored regex FirstLine remains independently deferred.
 PR validation remains .NET 8/Linux x64 on Ubuntu 24.04; main/release keep their
 broader matrix. Both PCRE surfaces remain internal.
 
-Next: bounded consuming-atom and repetition partial propagation. Qualify EOF
-attempts before repeat completion, greedy/lazy priority, nullable-loop progress,
-capture rollback and resource accounting before assertions, calls, conditions,
-anchors/reset and cuts. Iteration, substitution, public API and consumer
+Ordinary consuming atoms and repeats are now qualified by the
+[extension](PCRE-ATOM-REPEAT-PARTIAL.md). Next: atomic/possessive and newline/grapheme
+partial execution before assertions, calls, conditions, anchors/reset and cuts. Iteration, substitution, public API and consumer
 migration retain their independent delivery gates; Grep remains last.

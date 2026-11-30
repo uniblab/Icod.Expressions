@@ -68,7 +68,7 @@ shapes have explicit deferred representatives.
 | Compiled EndAnchored dot-star/ACCEPT | Cross-host inference remains gated; qualified explicit disabling/interpreter policies remain available. | Preserve reduced Windows native JIT disagreements and establish cross-host behavior. |
 | Native limits / callbacks | LIMIT_MATCH/DEPTH/HEAP, NO_UTF_CHECK and callback execution remain separate decisions. | Native counters and callback effects need their own API, resource and cancellation contracts. |
 | Wider lowering / optimizer parity | Existing admission bounds and #100/#102 qualifications remain. | Reduced native failures, original-coordinate fixtures and controlled-host evidence. |
-| Partial / iteration / substitution | v1 operations contain only complete-single-match. | Native partial contracts plus internal literal/finite-regex execution are qualified; wider regex propagation, empty-match retry/progress and bounded replacement output remain. |
+| Partial / iteration / substitution | v1 operations contain only complete-single-match. | Native partial contracts plus internal literal/finite-regex/ordinary-repeat execution are qualified; wider regex propagation, empty-match retry/progress and bounded replacement output remain. |
 
 ## Enforcement and revision
 
@@ -91,7 +91,7 @@ profile requires explicit revision review, updated fixtures/evidence and
 reviewed fingerprints/counts. CI never regenerates accepted expectations.
 
 PR validation builds/tests only net8.0 on Linux x64 with pinned Ubuntu 24.04.
-The full result contract, frozen extraction subset, all 40 package records
+The full result contract, frozen extraction subset, all 41 package records
 and 347 word protocols remain required. Main/release retain the broader
 matrix; post-merge compatibility validates frozen/old-client behavior.
 
@@ -102,7 +102,7 @@ The profile is internal. Public PCRE delivery must satisfy these gates:
 | Gate | Required result | Current state |
 |---|---|---|
 | Profile and declarations | Reviewed supported/deferred/rejected decisions and stable original-input/diagnostic/resource contracts for both widths. | v1 complete-match baseline frozen here. |
-| Remaining operations | Soft/hard partial outcomes and offsets, deterministic iteration including empty retries, and numbered/named substitution with bounded output. Complete-only behavior stays covered. | Literal and finite-regex partial execution qualified internally; wider partial propagation and remaining P13–P16 work are open. |
+| Remaining operations | Soft/hard partial outcomes and offsets, deterministic iteration including empty retries, and numbered/named substitution with bounded output. Complete-only behavior stays covered. | Literal, finite-regex and ordinary atom/repeat partial execution qualified internally; wider partial propagation and remaining P13–P16 work are open. |
 | Public API | Reviewed byte and string/word factories, options, result/diagnostic types, names and ownership; no public dependency on parser/VM internals or test-only work observers. Snapshot public signatures and cancellation semantics. | Open P18; internal snapshots are evidence for this design. |
 | Ordinary package clients | Compile and run byte and string clients using only published candidate APIs, without InternalsVisibleTo. Preserve authoritative slices, owned results, limits and all four modes. | Existing friend-assembly probes remain internal evidence. |
 | Foundation / compatibility | Strict BRE/ERE and composable GNU profiles have independent standards/Gnulib fixtures. Preserve inherited namespaces, A05 outcomes and old-client type identities. | Open N00–N05 and E03/E04. |
@@ -113,4 +113,4 @@ The [native partial contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) and
 [literal partial extension](PCRE-LITERAL-PARTIAL.md) now supply reference and
 bounded runtime evidence, now extended by [finite-regex propagation](PCRE-REGEX-PARTIAL.md). The v1 complete-match manifest remains fixed;
 original declarations/defaults are retained within the reviewed 25-type
-internal snapshot. Next: consuming atoms and repetition before wider partial propagation and the remaining operation/API gates.
+internal snapshot. The [atom/repeat extension](PCRE-ATOM-REPEAT-PARTIAL.md) now qualifies that next layer. Next: atomic/possessive and newline/grapheme partial execution before the remaining operation/API gates.

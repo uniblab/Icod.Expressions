@@ -221,6 +221,7 @@ internal static class PcreWordSequenceCompiler {
 				&& options.Policy.EndAnchored && !options.Policy.Anchored && !settings.NoJit && !parser.HasNonAtomicAccept ) {
 				return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 );
 			}
+			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken, options.Utf16, word: true );
 			return new( new( branches, options, validationLookbehind, settings.Newline,
 				settings.BsrAnyCrLf, parser.CreateCaptureInfo(), targets, parser.HasNonAtomicAccept,
 				cutTargets, startLiteral, parser.HasThen, parser.HasNamedSkip,
@@ -237,7 +238,8 @@ internal static class PcreWordSequenceCompiler {
 					|| PcreWordStartStudy.HasUnfilteredFirstLineSkipEntry( root, options.Utf16, cancellationToken ) ),
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
 					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ),
-				partialPlan: PcrePartialAdmission.Analyze( root, cancellationToken ) ), null );
+				partialPlan: partialPlan, partialBranches: partialPlan?.HasRepetition == true
+					? PcreWordPartialLowering.Compile( root, compiled, cancellationToken ) : null ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );
