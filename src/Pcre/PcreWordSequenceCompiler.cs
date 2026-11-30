@@ -238,7 +238,8 @@ internal static class PcreWordSequenceCompiler {
 					|| PcreWordStartStudy.HasUnfilteredFirstLineSkipEntry( root, options.Utf16, cancellationToken ) ),
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
 					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ),
-				partialPlan: partialPlan, partialBranches: partialPlan?.HasRepetition == true
+				partialPlan: partialPlan, partialBranches: partialPlan is not null && ( !partialPlan.HasAssertions || settings.NoStartOptimize )
+					&& ( partialPlan.HasRepetition || partialPlan.HasAssertions )
 					? PcreWordPartialLowering.Compile( root, compiled, cancellationToken ) : null ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax

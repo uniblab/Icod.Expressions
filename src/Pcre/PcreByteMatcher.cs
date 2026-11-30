@@ -27,6 +27,7 @@ internal static partial class PcreByteMatcher {
 		PcrePartialState? partialState = null
 	) {
 		cancellationToken.ThrowIfCancellationRequested();
+		if ( partialState is not null && program.PartialProgram is { } partialProgram ) { program = partialProgram; }
 		if ( startOffset < 0 || startOffset > input.Length ) {
 			return new( null, new(
 				PcreByteDiagnosticCode.InvalidStartOffset,
@@ -138,8 +139,10 @@ internal static partial class PcreByteMatcher {
 			} else {
 				fragments.Add( new( 0, input.Length ) );
 			}
-			if ( partialState is not null && interpreted && program.Utf8 && program.PartialPlan?.HasLeftContext == true && partialContextStart > 0 ) {
-				do { Step(); partialContextStart--; } while ( partialContextStart > 0 && ( input.Span[partialContextStart] & 0xC0 ) == 0x80 );
+			if ( partialState is not null && interpreted && program.Utf8 ) {
+				for ( var previous = 0; previous < ( program.PartialPlan?.MaximumLookbehind ?? 0 ) && partialContextStart > 0; previous++ ) {
+					do { Step(); partialContextStart--; } while ( partialContextStart > 0 && ( input.Span[partialContextStart] & 0xC0 ) == 0x80 );
+				}
 			}
 			var searchOffset = startOffset;
 			if ( interpretedUtfFragments ) {
@@ -658,7 +661,8 @@ internal static partial class PcreByteMatcher {
 							var reversedCount = 0;
 							while ( reversedCount < instruction.First ) {
 								Step(); // One asserted character of left context.
-								if ( reversed <= fragment.Start ) {
+								var reverseContextStart = partialState is not null && interpreted && program.Utf8 ? partialContextStart : fragment.Start;
+								if ( reversed <= reverseContextStart ) {
 									// Pinned invalid-UTF JIT fails optional rewind at malformed barriers.
 									failed = reversedCount < minimumReverse || rangedReverse && program.MatchInvalidUtf && !interpretedUtfFragments && fragment.Start > 0;
 									break;
@@ -666,7 +670,7 @@ internal static partial class PcreByteMatcher {
 								var reverseEnd = reversed;
 								reversed--;
 								if ( program.Utf8 ) {
-									while ( reversed > fragment.Start && ( input.Span[reversed] & 0xC0 ) == 0x80 ) {
+									while ( reversed > reverseContextStart && ( input.Span[reversed] & 0xC0 ) == 0x80 ) {
 										Step();
 										reversed--;
 									}

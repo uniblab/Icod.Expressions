@@ -77,6 +77,7 @@ internal sealed record PcreByteProgram(
 	internal bool LiteralPartial { get; init; }
 	internal bool RegexPartial { get; init; }
 	internal PcrePartialPlan? PartialPlan { get; init; }
+	internal PcreByteProgram? PartialProgram { get; init; }
 	internal bool HasNonAtomicAccept { get; init; }
 	internal bool NoJit { get; init; }
 	internal bool Anchored { get; init; }
@@ -116,6 +117,7 @@ internal sealed class PcreByteProgramCompiler {
 	private readonly bool noAutoPossess;
 	private readonly bool noStartOptimize;
 	private readonly bool noDotStarAnchor;
+	private readonly bool expandLiteralAssertions;
 	private readonly bool matchInvalidUtf;
 	private readonly PcreByteNewline newline;
 	private readonly bool bsrAnyCrLf;
@@ -147,7 +149,8 @@ internal sealed class PcreByteProgramCompiler {
 
 	internal PcreByteProgramCompiler( CancellationToken cancellationToken, bool utf8, bool matchInvalidUtf,
 		PcreByteNewline newline, bool bsrAnyCrLf, bool notEmpty, bool notEmptyAtStart, bool ucp, bool hasThen = false, bool hasNamedSkip = false,
-		bool turkishCasing = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false ) {
+		bool turkishCasing = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false,
+		bool expandLiteralAssertions = false ) {
 		this.cancellationToken = cancellationToken;
 		this.utf8 = utf8;
 		this.ucp = ucp;
@@ -155,6 +158,7 @@ internal sealed class PcreByteProgramCompiler {
 		this.noAutoPossess = noAutoPossess;
 		this.noStartOptimize = noStartOptimize;
 		this.noDotStarAnchor = noDotStarAnchor;
+		this.expandLiteralAssertions = expandLiteralAssertions;
 		this.hasThen = hasThen;
 		this.hasNamedSkip = hasNamedSkip;
 		this.matchInvalidUtf = matchInvalidUtf;
@@ -2292,6 +2296,19 @@ internal sealed class PcreByteProgramCompiler {
 					boundary.UnicodeWord ? 1 : 0 );
 				break;
 			case PcreByteLiteralAssertion assertion:
+				if ( expandLiteralAssertions ) {
+					var nodes = new List<PcreByteNode>();
+					for ( var offset = 0; offset < assertion.Bytes.Length; ) {
+						cancellationToken.ThrowIfCancellationRequested();
+						if ( nodes.Count == MaximumInstructions ) { throw RepeatExpansionLimit(); }
+						var value = (int)assertion.Bytes.Span[offset]; var width = 1;
+						if ( utf8 ) { PcreUtf8.TryRead( assertion.Bytes.Span, offset, out value, out width ); }
+						nodes.Add( new PcreByteLiteral( value ) { Caseless = assertion.Caseless, CaselessRestricted = assertion.CaselessRestricted } );
+						offset += width;
+					}
+					CompileAssertion( new( [nodes] ), assertion.IsPositive, assertion.IsBehind ? new[] { nodes.Count } : default );
+					break;
+				}
 				Emit( PcreByteOpcode.AssertLiteral, assertion.IsPositive ? 1 : 0,
 					assertion.IsBehind ? 1 : 0, bytes: assertion.Bytes, caseless: assertion.Caseless, caselessRestricted: assertion.CaselessRestricted );
 				break;

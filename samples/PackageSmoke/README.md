@@ -336,3 +336,19 @@ The four-profile probes check EOF and final-newline ranges, CRLF ambiguity,
 interpreter/JIT boundary behavior, reset capture vectors, explicit start-study
 admission, owned views, cancellation and reuse. All 43 distinct PCRE records
 remain required. [Operation](../../doc/PCRE-ANCHOR-BOUNDARY-PARTIAL.md)
+
+## Ordinary assertion partial package consumer
+
+The fresh package probe adds a separate required record for bounded ordinary
+positive/negative lookahead and lookbehind in all four profiles:
+
+```json
+{"kind":"pcre-assertion-partial-package-smoke","cases":256,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+It covers truncated and nullable bodies, Soft/Hard negative-assertion priority,
+captures beyond group zero, rollback, fixed/ranged lookbehind, nested forward
+assertions, repetition, outside reset, casing and supplementary scalars.
+Unqualified dispatch remains rejected. The four owned-view, eight cancellation
+and four reuse controls retain original-unit results. All 44 distinct PCRE
+records remain required. [Operation contract](../../doc/PCRE-ASSERTION-PARTIAL.md)

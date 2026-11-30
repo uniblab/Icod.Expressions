@@ -6,6 +6,7 @@ internal static class PcreWordPartialLowering {
 	internal static PcreByteNode[][] Compile( PcreByteAlternatives root,
 		IReadOnlyDictionary<PcreByteAlternatives, PcreWordGroup> complete, CancellationToken cancellationToken ) {
 		var groups = new Dictionary<PcreByteAlternatives, PcreWordGroup>( ReferenceEqualityComparer.Instance );
+		var behindBodies = new Dictionary<PcreByteAlternatives, PcreByteLookbehind>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
 		while ( pending.TryPop( out var item ) ) {
 			cancellationToken.ThrowIfCancellationRequested();
@@ -18,6 +19,8 @@ internal static class PcreWordPartialLowering {
 						var node = PcrePartialAdmission.Unwrap( source );
 						if ( node is PcreByteGroup group ) { pending.Push( (group.Body, false) ); }
 						else if ( node is PcreByteNoncapturingGroup noncapturing ) { pending.Push( (noncapturing.Body, false) ); }
+						else if ( node is PcreByteLookahead ahead ) { pending.Push( (ahead.Body, false) ); }
+						else if ( node is PcreByteLookbehind behind ) { behindBodies[behind.Body] = behind; pending.Push( (behind.Body, false) ); }
 					}
 				}
 				continue;
@@ -32,7 +35,11 @@ internal static class PcreWordPartialLowering {
 						PcreByteGroup capture => groups[capture.Body] with { CaptureNumber = capture.Number },
 						PcreByteNoncapturingGroup noncapturing => groups[noncapturing.Body], _ => null
 					};
-					node = group ?? node;
+					node = group ?? ( node switch {
+						PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive ),
+						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, VariableBehind: behind.Minimum >= 0 ),
+						_ => node
+					} );
 					var wrappers = new Stack<PcreByteNode>();
 					for ( var wrapper = source[index]; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
 						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
@@ -43,14 +50,21 @@ internal static class PcreWordPartialLowering {
 						else {
 							var count = (PcreByteRepeat)wrapper;
 							node = PcrePartialAdmission.IsAtom( node ) ? count with { Child = node }
-								: new PcreWordGroupRepeat( AsGroup( node ), count.Minimum, count.Maximum, count.Greedy, true );
+								: new PcreWordGroupRepeat( AsGroup( node ), count.Minimum, count.Maximum, count.Greedy, node is not PcreWordAssertion );
 						}
 					}
 					nodes[index] = node;
 				}
-				branches[branch] = nodes;
+				branches[branch] = behindBodies.TryGetValue( item.Body, out var behindBody )
+					? [new PcreWordReverse( behindBody.BranchLengths.Span[branch], behindBody.Minimum < 0 ? behindBody.BranchLengths.Span[branch] : behindBody.Minimum ), .. nodes] : nodes;
 			}
-			groups.Add( item.Body, complete[item.Body] with { Alternatives = branches } );
+			bool[]? checkEnds = null;
+			if ( behindBodies.TryGetValue( item.Body, out var owner ) && owner.Minimum >= 0 ) {
+				checkEnds = new bool[branches.Length];
+				for ( var branch = 0; branch < branches.Length; branch++ ) { cancellationToken.ThrowIfCancellationRequested(); checkEnds[branch] = owner.BranchLengths.Span[branch] > owner.Minimum; }
+			}
+			groups.Add( item.Body, complete[item.Body] with { Alternatives = branches,
+				SourceBranchStarts = Enumerable.Range( 0, branches.Length + 1 ).ToArray(), CheckAssertionEnds = checkEnds } );
 		}
 		return groups[root].Alternatives;
 	}
