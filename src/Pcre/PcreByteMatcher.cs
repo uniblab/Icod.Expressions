@@ -24,7 +24,7 @@ internal static partial class PcreByteMatcher {
 		int matchWorkLimit,
 		Action<int>? workObserver,
 		CancellationToken cancellationToken,
-		PcreLiteralPartialState? literalPartial = null
+		PcrePartialState? partialState = null
 	) {
 		cancellationToken.ThrowIfCancellationRequested();
 		if ( startOffset < 0 || startOffset > input.Length ) {
@@ -42,14 +42,14 @@ internal static partial class PcreByteMatcher {
 		// an ACCEPT lexically inside a non-atomic assertion. This selects semantics
 		// for the whole pattern, including fragment retries in tolerant UTF.
 		var interpreted = program.NoJit || program.HasNonAtomicAccept || policy.Anchored || policy.EndAnchored;
-		// Partial JIT omits the FIRSTLINE start study; NO_START_OPT and interpreter entry retain it.
-		var firstLine = program.FirstLine && ( literalPartial is null || program.NoStartOptimize || interpreted );
+		// Preserve the qualified literal partial-JIT window; regex optimized FIRSTLINE is gated at entry.
+		var firstLine = program.FirstLine && ( partialState is null || program.NoStartOptimize || interpreted );
 		var interpretedUtfFragments = program.MatchInvalidUtf && interpreted;
 		var retainAnchoredFragment = anchored && !interpretedUtfFragments;
 		var surrogateLiterals = program.MatchInvalidUtf && program.HasSurrogateLiterals;
 		// No candidate can reach the VM when the required first byte is absent.
 		// This is limited to unobserved, noncancellable exact byte searches.
-		var unobservedByteSearch = literalPartial is null && !program.NoStartOptimize && !anchored && !program.FirstLine && !program.Utf8 && !program.HasCaselessComparisons
+		var unobservedByteSearch = partialState is null && !program.NoStartOptimize && !anchored && !program.FirstLine && !program.Utf8 && !program.HasCaselessComparisons
 			&& !cancellationToken.CanBeCanceled && workObserver is null;
 		var leadingLiteral = -1;
 		var failedLiteralCost = 3;
@@ -84,7 +84,7 @@ internal static partial class PcreByteMatcher {
 				return new( null, null );
 			}
 		}
-		var unobservedUnicodeSearch = literalPartial is null && !program.NoStartOptimize && !anchored && !program.FirstLine && !cancellationToken.CanBeCanceled && workObserver is null
+		var unobservedUnicodeSearch = partialState is null && !program.NoStartOptimize && !anchored && !program.FirstLine && !cancellationToken.CanBeCanceled && workObserver is null
 			&& !program.RequiredLiteralSuffix.IsEmpty;
 		if ( unobservedUnicodeSearch && program.MatchInvalidUtf
 			&& MissingRequiredLiteralSuffixWithinBudget( program, input.Span, startOffset, matchWorkLimit ) ) {
@@ -434,11 +434,10 @@ internal static partial class PcreByteMatcher {
 								}
 								pc++;
 							} else {
-								// A literal has one finite path: a later candidate has fewer
-								// remaining scalars, so soft and hard share this frontier.
-								if ( literalPartial is not null && position == input.Length && position > start ) {
-									literalPartial.Start = start; literalPartial.Length = position - start;
-									return new( null, null );
+								// Keep the first soft frontier while normal failure restores
+								// captures and retries ordered paths/candidates. Hard stops here.
+								if ( partialState is not null && position == input.Length && ( position > start || program.PartialPlan?.Nullable == true ) ) {
+									if ( partialState.Record( start, position - start ) ) { return new( null, null ); }
 								}
 								failed = true;
 							}

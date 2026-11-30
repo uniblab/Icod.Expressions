@@ -280,3 +280,17 @@ partial-JIT FirstLine behavior, NoStartOptimize, cancellation and complete/parti
 reuse. Poisoned padding confirms authoritative slices. All 39 PCRE records
 remain required; the existing 347 word protocols retain their meanings.
 [Operation contract](../../doc/PCRE-LITERAL-PARTIAL.md)
+
+## Finite-regex partial package consumer
+
+The separate required result is:
+
+```json
+{"kind":"pcre-regex-partial-package-smoke","cases":192,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+All four modes cover Soft/Hard priority, full capture vectors after rollback,
+nullable EOF frontiers, later candidate completion, FirstLine policy gates,
+source policies, owned slices, cancellation and reuse. All 40 PCRE records
+remain required, including the 136 literal partial and 347 word protocols.
+[Operation contract](../../doc/PCRE-REGEX-PARTIAL.md)

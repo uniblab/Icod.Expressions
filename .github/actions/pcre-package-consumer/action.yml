@@ -72,6 +72,11 @@ runs:
           throw 'Expected one complete 136-protocol/four-view/eight-cancellation/four-reuse literal partial package result.'
         }
         Write-Host 'PASS: fresh literal partial package consumer: 136 protocols, four views, eight cancellation and four reuse controls'
+        $pcreRegexPartialRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-regex-partial-package-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
+        if ($pcreRegexPartialRecords.Count -ne 1 -or $pcreRegexPartialRecords[0].cases -ne 192 -or $pcreRegexPartialRecords[0].view -ne 4 -or $pcreRegexPartialRecords[0].cancellation -ne 8 -or $pcreRegexPartialRecords[0].reuse -ne 4 -or $pcreRegexPartialRecords[0].failed -ne 0) {
+          throw 'Expected one complete 192-protocol/four-view/eight-cancellation/four-reuse regex partial package result.'
+        }
+        Write-Host 'PASS: fresh regex partial package consumer: 192 protocols, four views, eight cancellation and four reuse controls'
         $pcreAllocationRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-allocation-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
         if ($pcreAllocationRecords.Count -ne 1 -or $pcreAllocationRecords[0].passed -ne 4 -or $pcreAllocationRecords[0].failed -ne 0 -or @($pcreAllocationRecords[0].profiles).Count -ne 4) {
           throw 'Expected one complete four-profile PCRE allocation result.'

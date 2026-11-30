@@ -54,6 +54,7 @@ internal static class PcreByteCompiler {
 		var parser = new PcreByteParser( source, options, settings, cancellationToken );
 		try {
 			var root = parser.Parse();
+			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken );
 			var program = new PcreByteProgramCompiler(
 				cancellationToken, settings.Utf8, options.MatchInvalidUtf, settings.Newline,
 				settings.BsrAnyCrLf, settings.NotEmpty, settings.NotEmptyAtStart, settings.Ucp, parser.HasThen, parser.HasNamedSkip,
@@ -62,7 +63,9 @@ internal static class PcreByteCompiler {
 			).Compile( root, parser.SubroutineTargets ) with {
 				Anchored = options.Anchored, EndAnchored = options.EndAnchored, FirstLine = options.FirstLine,
 				HasNonAtomicAccept = parser.HasNonAtomicAccept, NoJit = settings.NoJit,
-				LiteralPartial = options.Literal && !options.MatchWord && !options.MatchLine && !options.MatchInvalidUtf && !settings.TurkishCasing
+				LiteralPartial = options.Literal && !options.MatchWord && !options.MatchLine && !options.MatchInvalidUtf && !settings.TurkishCasing,
+				RegexPartial = !options.Literal && !options.MatchWord && !options.MatchLine && !options.MatchInvalidUtf
+					&& !options.AllowSurrogateEscapes && !settings.TurkishCasing && partialPlan is not null, PartialPlan = partialPlan
 			};
 			return new(
 				new PcreCompiledBytePattern( program, parser.GroupCount, options.MatchWorkLimit, options.WorkObserver, parser.CreateCaptureInfo() ),

@@ -28,6 +28,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool hasNamedSkip;
 	private readonly bool leadingStartAnchor;
 	private readonly bool literalPartial;
+	private readonly PcrePartialPlan? partialPlan;
 	public PcreCaptureInfo CaptureInfo { get; }
 	internal PcreCompiledWordPattern( PcreByteNode[] nodes, PcreWordOptions options ) : this( [nodes], options ) { }
 	internal PcreCompiledWordPattern( PcreByteNode[][] branches, PcreWordOptions options, int validationLookbehind = 0,
@@ -35,9 +36,10 @@ internal sealed partial class PcreCompiledWordPattern {
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
 		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
-		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false ) {
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false, PcrePartialPlan? partialPlan = null ) {
 		this.branches = branches;
 		this.literalPartial = literalPartial;
+		this.partialPlan = partialPlan;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
 		this.scalarExpressionStackDepth = scalarExpressionStackDepth;
@@ -71,7 +73,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		CancellationToken cancellationToken = default ) => MatchCore( subject, policy, startOffset, cancellationToken, null );
 
 	private PcreWordMatchResult MatchCore( ReadOnlyMemory<char> subject, PcreMatchPolicy policy, int startOffset,
-		CancellationToken cancellationToken, PcreLiteralPartialState? partialState ) {
+		CancellationToken cancellationToken, PcrePartialState? partialState ) {
 		cancellationToken.ThrowIfCancellationRequested();
 		if ( startOffset < 0 || startOffset > subject.Length ) {
 			return new( null, new( PcreWordDiagnosticCode.InvalidStartOffset, startOffset ) );
@@ -252,7 +254,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			}
 			return true;
 		}
-		// -2: frame limit; -1: work exhausted; 0: failed; 1: match; 2: next candidate; 3: committed failure; 4: named-SKIP replay; 5: literal partial frontier.
+		// -2: frame limit; -1: work exhausted; 0: failed; 1: match; 2: next candidate; 3: committed failure; 4: named-SKIP replay; 5: terminal partial frontier.
 		int TrySequence( PcreByteNode[] nodes, ReadOnlySpan<char> source, int candidate, out int end ) {
 			frames?.Clear();
 			changes?.Clear();
@@ -632,8 +634,8 @@ internal sealed partial class PcreCompiledWordPattern {
 							if ( atomResult < 0 ) { return -1; }
 							matched = atomResult == 1;
 							if ( matched ) { position += width; }
-							else if ( partialState is not null && position == source.Length && position > candidate ) {
-								partialState.Start = candidate; partialState.Length = position - candidate; return 5;
+							else if ( partialState is not null && position == source.Length && ( position > candidate || partialPlan?.Nullable == true ) ) {
+								if ( partialState.Record( candidate, position - candidate ) ) { return 5; }
 							}
 							break;
 						case PcreByteAnchor or PcreByteLineAnchor or PcreByteEndBeforeFinalLf:
