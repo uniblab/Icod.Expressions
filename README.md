@@ -20,6 +20,11 @@ consumer without an explicit migration plan.
 The existing CommandFramework implementation remains in place. Extraction
 does not remove it, redirect consumers, or fix its known behavior differences.
 
+The internal PCRE engines have a reviewed [four-mode complete-match profile](doc/PCRE-SUPPORTED-PROFILES.md)
+for raw bytes, UTF8, raw 16-bit units and UTF16. The profile records supported,
+deferred and rejected representatives, compiled declarations and public delivery
+exit criteria. Public PCRE APIs and remaining match operations follow those gates.
+
 ## SYNOPSIS
 
 ```csharp

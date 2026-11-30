@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "profile": "complete-single-match-v1",
+  "reviewBase": "ae0afd52692015dacfe810a5b02183c31ef91580",
+  "reference": {
+    "package": "PCRE.NET",
+    "packageVersion": "1.6.0",
+    "engine": "PCRE2",
+    "engineVersion": "10.48",
+    "unicodeVersion": "17.0.0"
+  },
+  "publicPcre": false,
+  "operations": [
+    "complete-single-match"
+  ],
+  "sourceCatalog": {
+    "rows": 158,
+    "sha256": "2F6675DBE0E4C2E13EC72A116768302821DD536270B5888DD7DF4CD7EAB02D2B"
+  },
+  "callerCatalog": {
+    "rows": 55,
+    "sha256": "ECA758E551D0412E14ACCAB087675D7C3AE7E09966CF444CD6DDB36D5785852C"
+  },
+  "profiles": [
+    {
+      "id": "raw8",
+      "mode": 0,
+      "unit": "byte",
+      "strictUtf": false,
+      "supported": 144,
+      "deferred": 5,
+      "rejected": 9
+    },
+    {
+      "id": "utf8",
+      "mode": 1,
+      "unit": "byte",
+      "strictUtf": true,
+      "supported": 146,
+      "deferred": 6,
+      "rejected": 6
+    },
+    {
+      "id": "raw16",
+      "mode": 2,
+      "unit": "utf16-unit",
+      "strictUtf": false,
+      "supported": 138,
+      "deferred": 12,
+      "rejected": 8
+    },
+    {
+      "id": "utf16",
+      "mode": 3,
+      "unit": "utf16-unit",
+      "strictUtf": true,
+      "supported": 138,
+      "deferred": 14,
+      "rejected": 6
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # Icod.Expressions compiled internal PCRE API
 # Consumer boundary declarations, including compiler-generated record members.
-# Internal boundary members: PcreByteMatch.MarkName, PcreByteOptions.DefaultMatchWorkLimit.
-# Selected types: 11
+# Internal boundary members: Byte/word Match.MarkName, word compiler/Match methods, PcreByteOptions.DefaultMatchWorkLimit.
+# Selected types: 21
 # Public PCRE types: none
 internal readonly struct Icod.Expressions.Pcre.PcreByteCapture : System.IEquatable<Icod.Expressions.Pcre.PcreByteCapture>
   ctor(int ByteIndex, int ByteLength)
@@ -210,6 +210,10 @@ internal sealed class Icod.Expressions.Pcre.PcreCompiledBytePattern
   method Icod.Expressions.Pcre.PcreByteMatchResult Match(System.ReadOnlyMemory<byte> input, Icod.Expressions.Pcre.PcreMatchPolicy policy, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   method Icod.Expressions.Pcre.PcreByteMatchResult Match(System.ReadOnlyMemory<byte> input, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   property Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo { get; }
+internal sealed class Icod.Expressions.Pcre.PcreCompiledWordPattern
+  internal method Icod.Expressions.Pcre.PcreWordMatchResult Match(System.ReadOnlyMemory<char> subject, Icod.Expressions.Pcre.PcreMatchPolicy policy, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
+  internal method Icod.Expressions.Pcre.PcreWordMatchResult Match(System.ReadOnlyMemory<char> subject, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
+  property Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo { get; }
 internal readonly struct Icod.Expressions.Pcre.PcreMatchPolicy : System.IEquatable<Icod.Expressions.Pcre.PcreMatchPolicy>
   method bool Equals(Icod.Expressions.Pcre.PcreMatchPolicy other)
   method bool Equals(object obj)
@@ -229,3 +233,175 @@ internal readonly struct Icod.Expressions.Pcre.PcreMatchPolicy : System.IEquatab
   default NotEmpty = false
   default NotEmptyAtStart = false
   default NotEol = false
+internal readonly struct Icod.Expressions.Pcre.PcreWordCapture : System.IEquatable<Icod.Expressions.Pcre.PcreWordCapture>
+  ctor(int CodeUnitIndex, int CodeUnitLength)
+  method bool Equals(Icod.Expressions.Pcre.PcreWordCapture other)
+  method bool Equals(object obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordCapture left, Icod.Expressions.Pcre.PcreWordCapture right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordCapture left, Icod.Expressions.Pcre.PcreWordCapture right)
+  method string ToString()
+  method void Deconstruct(out int CodeUnitIndex, out int CodeUnitLength)
+  property int CodeUnitIndex { get; init; }
+  property int CodeUnitLength { get; init; }
+internal sealed class Icod.Expressions.Pcre.PcreWordCompileResult : System.IEquatable<Icod.Expressions.Pcre.PcreWordCompileResult>
+  ctor(Icod.Expressions.Pcre.PcreCompiledWordPattern? Pattern, Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  method Icod.Expressions.Pcre.PcreWordCompileResult <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordCompileResult? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordCompileResult? left, Icod.Expressions.Pcre.PcreWordCompileResult? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordCompileResult? left, Icod.Expressions.Pcre.PcreWordCompileResult? right)
+  method string ToString()
+  method void Deconstruct(out Icod.Expressions.Pcre.PcreCompiledWordPattern? Pattern, out Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  property Icod.Expressions.Pcre.PcreCompiledWordPattern? Pattern { get; init; }
+  property Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic { get; init; }
+  property bool IsSuccess { get; }
+internal sealed class Icod.Expressions.Pcre.PcreWordDiagnostic : System.IEquatable<Icod.Expressions.Pcre.PcreWordDiagnostic>
+  ctor(Icod.Expressions.Pcre.PcreWordDiagnosticCode Code, int CodeUnitOffset)
+  method Icod.Expressions.Pcre.PcreWordDiagnostic <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordDiagnostic? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordDiagnostic? left, Icod.Expressions.Pcre.PcreWordDiagnostic? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordDiagnostic? left, Icod.Expressions.Pcre.PcreWordDiagnostic? right)
+  method string ToString()
+  method void Deconstruct(out Icod.Expressions.Pcre.PcreWordDiagnosticCode Code, out int CodeUnitOffset)
+  property Icod.Expressions.Pcre.PcreWordDiagnosticCode Code { get; init; }
+  property int CodeUnitOffset { get; init; }
+internal enum Icod.Expressions.Pcre.PcreWordDiagnosticCode : int, System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  InvalidStartOffset = 4
+  InvalidSyntax = 6
+  InvalidUtf16Pattern = 2
+  InvalidUtf16Subject = 3
+  InvalidWorkLimit = 0
+  MatchDepthLimitExceeded = 8
+  MatchWorkLimitExceeded = 5
+  PatternLengthLimitExceeded = 1
+  UnsupportedSyntax = 7
+internal static class Icod.Expressions.Pcre.PcreWordLiteralCompiler
+  internal method static Icod.Expressions.Pcre.PcreWordCompileResult CompileLiteral(System.ReadOnlyMemory<char> pattern, Icod.Expressions.Pcre.PcreWordOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+internal sealed class Icod.Expressions.Pcre.PcreWordMatch : System.IEquatable<Icod.Expressions.Pcre.PcreWordMatch>
+  ctor(int CodeUnitIndex, int CodeUnitLength, System.Collections.Generic.IReadOnlyList<Icod.Expressions.Pcre.PcreWordCapture?> Captures, Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo)
+  method Icod.Expressions.Pcre.PcreWordCapture? GetCapture(string name)
+  method Icod.Expressions.Pcre.PcreWordMatch <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordMatch? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordMatch? left, Icod.Expressions.Pcre.PcreWordMatch? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordMatch? left, Icod.Expressions.Pcre.PcreWordMatch? right)
+  method string ToString()
+  method void Deconstruct(out int CodeUnitIndex, out int CodeUnitLength, out System.Collections.Generic.IReadOnlyList<Icod.Expressions.Pcre.PcreWordCapture?> Captures, out Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo)
+  property Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo { get; init; }
+  property System.Collections.Generic.IReadOnlyList<Icod.Expressions.Pcre.PcreWordCapture?> Captures { get; init; }
+  property int CodeUnitIndex { get; init; }
+  property int CodeUnitLength { get; init; }
+  internal property string MarkName { get; init; }
+internal sealed class Icod.Expressions.Pcre.PcreWordMatchResult : System.IEquatable<Icod.Expressions.Pcre.PcreWordMatchResult>
+  ctor(Icod.Expressions.Pcre.PcreWordMatch? Match, Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  method Icod.Expressions.Pcre.PcreWordMatchResult <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordMatchResult? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordMatchResult? left, Icod.Expressions.Pcre.PcreWordMatchResult? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordMatchResult? left, Icod.Expressions.Pcre.PcreWordMatchResult? right)
+  method string ToString()
+  method void Deconstruct(out Icod.Expressions.Pcre.PcreWordMatch? Match, out Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  property Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic { get; init; }
+  property Icod.Expressions.Pcre.PcreWordMatch? Match { get; init; }
+  property bool IsSuccess { get; }
+internal sealed class Icod.Expressions.Pcre.PcreWordOptions : System.IEquatable<Icod.Expressions.Pcre.PcreWordOptions>
+  ctor()
+  method Icod.Expressions.Pcre.PcreWordOptions <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordOptions? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordOptions? left, Icod.Expressions.Pcre.PcreWordOptions? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordOptions? left, Icod.Expressions.Pcre.PcreWordOptions? right)
+  method string ToString()
+  property Icod.Expressions.Pcre.PcreMatchPolicy Policy { get; init; }
+  property System.Action<int>? WorkObserver { get; init; }
+  property System.UInt32 MaxPatternLength { get; init; }
+  property bool AllowEmptyClass { get; init; }
+  property bool AllowLookaroundBackslashK { get; init; }
+  property bool AltBsux { get; init; }
+  property bool AltCircumflex { get; init; }
+  property bool AltExtendedClass { get; init; }
+  property bool AltVerbNames { get; init; }
+  property bool AnyCrLfNewline { get; init; }
+  property bool AsciiBsD { get; init; }
+  property bool AsciiBsS { get; init; }
+  property bool AsciiBsW { get; init; }
+  property bool AsciiDigit { get; init; }
+  property bool AsciiPosix { get; init; }
+  property bool BadEscapeIsLiteral { get; init; }
+  property bool BsrAnyCrLf { get; init; }
+  property bool Caseless { get; init; }
+  property bool CaselessRestricted { get; init; }
+  property bool DollarEndOnly { get; init; }
+  property bool DotAll { get; init; }
+  property bool DuplicateNames { get; init; }
+  property bool EscapedCrIsLf { get; init; }
+  property bool Extended { get; init; }
+  property bool ExtendedMore { get; init; }
+  property bool ExtraAltBsux { get; init; }
+  property bool FirstLine { get; init; }
+  property bool MatchUnsetBackreference { get; init; }
+  property bool Multiline { get; init; }
+  property bool NeverBackslashC { get; init; }
+  property bool NeverUcp { get; init; }
+  property bool NeverUtf { get; init; }
+  property bool NoAutoCapture { get; init; }
+  property bool NoAutoPossess { get; init; }
+  property bool NoBackslashZero { get; init; }
+  property bool NoDotStarAnchor { get; init; }
+  property bool NoStartOptimize { get; init; }
+  property bool PythonOctal { get; init; }
+  property bool Ucp { get; init; }
+  property bool Ungreedy { get; init; }
+  property bool Utf16 { get; init; }
+  property int MatchWorkLimit { get; init; }
+  default AllowEmptyClass = false
+  default AllowLookaroundBackslashK = false
+  default AltBsux = false
+  default AltCircumflex = false
+  default AltExtendedClass = false
+  default AltVerbNames = false
+  default AnyCrLfNewline = false
+  default AsciiBsD = false
+  default AsciiBsS = false
+  default AsciiBsW = false
+  default AsciiDigit = false
+  default AsciiPosix = false
+  default BadEscapeIsLiteral = false
+  default BsrAnyCrLf = false
+  default Caseless = false
+  default CaselessRestricted = false
+  default DollarEndOnly = false
+  default DotAll = false
+  default DuplicateNames = false
+  default EscapedCrIsLf = false
+  default Extended = false
+  default ExtendedMore = false
+  default ExtraAltBsux = false
+  default FirstLine = false
+  default MatchUnsetBackreference = false
+  default MatchWorkLimit = 1000000
+  default MaxPatternLength = 4096
+  default Multiline = false
+  default NeverBackslashC = false
+  default NeverUcp = false
+  default NeverUtf = false
+  default NoAutoCapture = false
+  default NoAutoPossess = false
+  default NoBackslashZero = false
+  default NoDotStarAnchor = false
+  default NoStartOptimize = false
+  default Policy = PcreMatchPolicy { Anchored = False, EndAnchored = False, NotEmpty = False, NotEmptyAtStart = False, NotBol = False, NotEol = False }
+  default PythonOctal = false
+  default Ucp = false
+  default Ungreedy = false
+  default Utf16 = false
+  default WorkObserver = null
+internal static class Icod.Expressions.Pcre.PcreWordSequenceCompiler
+  internal method static Icod.Expressions.Pcre.PcreWordCompileResult CompileSequence(System.ReadOnlyMemory<char> pattern, Icod.Expressions.Pcre.PcreWordOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
