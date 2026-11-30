@@ -109,7 +109,8 @@ The profile is internal. Public PCRE delivery must satisfy these gates:
 | Hardening / performance | Bounded differential/reducer corpus; malformed-input and hostile resource checks; reproducible allocations/timings on controlled hosts; complete broader main/release matrix and candidate pack verification. | Existing probes are a baseline; release qualification remains open. |
 | Consumer migration | Validate ProcPs and DiffUtils, then CoreUtils and LineEditor. Migrate Grep last after command-level -P, performance and six-RID archives pass. Retire CommandFramework's production copy after known migrations pass. | Separate implementation/review milestones. |
 
-Next increment: pin the native soft/hard partial-match result contract for
-both widths, including complete-first precedence, truncated subjects, original
-partial offsets, captures/labels, UTF validation and resources. Use those
-fixtures to guide bounded execution changes before publishing API signatures.
+The [native partial contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) now pins the
+reference outcomes. Next: bounded literal partial execution in both widths,
+with separate internal mode/results and original-unit partial ranges. Keep
+v1 complete-only entry points and their frozen declarations intact; qualify
+regex propagation in later increments before publishing API signatures.

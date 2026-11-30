@@ -3,7 +3,7 @@
 ## Current implementation plan
 
 The Revision 4 stocktake used `deddee7`, the merge of [#371](https://github.com/uniblab/Icod.Expressions/pull/371). The plan below includes subsequent native 16-bit match-start reset, package delivery, newline conventions, graphemes, script runs, extended-class algebra and source global policies.
-Revision 4 calls for one library with distinct match selection rules and two native PCRE widths. The public GNU providers already search strings and bytes and select the leftmost-longest match. The internal PCRE engines search in alternative order and return the first successful path. The next PCRE change is **native soft/hard partial-match contract qualification**. The larger milestone is that a package consumer can run the same supported expression on bytes and on a .NET string and get the right captures in each input’s own coordinates.
+Revision 4 calls for one library with distinct match selection rules and two native PCRE widths. The public GNU providers already search strings and bytes and select the leftmost-longest match. The internal PCRE engines search in alternative order and return the first successful path. The next PCRE change is **bounded literal partial execution in both widths**. The larger milestone is that a package consumer can run the same supported expression on bytes and on a .NET string and get the right captures in each input’s own coordinates.
 
 PR validation now uses the full .NET 8 suite on Linux x64, including the
 347-protocol word package gate. Main/release retain the broader build and
@@ -25,7 +25,7 @@ The #371 word corpus exercised 1,128 fixtures under eight compiled defaults and 
 
 ### Next PCRE pull requests
 
-1. **Pin native soft/hard partial-match contracts.** The [v1 supported profiles](PCRE-SUPPORTED-PROFILES.md) freeze 158 source representatives, 55 caller decisions and 21 compiled byte/word/shared types, with public delivery exit criteria. Next qualify complete-first precedence, truncated subjects, original partial offsets, capture/label behavior, UTF validation and resource/cancellation behavior in both native widths. Use the fixtures for bounded execution changes while preserving the complete-match baseline.
+1. **Implement bounded literal partial matching in all four modes.** The [native contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) pins 19,808 independent C protocols over 72 definitions, policies and dispatch modes. Add separate internal partial modes/results and original-unit partial ranges while preserving the [v1 complete profile](PCRE-SUPPORTED-PROFILES.md), UTF/diagnostic priority, resources, cancellation and reuse. Qualify later regex propagation through alternatives, assertions, calls and cuts in bounded increments.
 
 Three admission decisions can proceed independently of those changes. Keep word `ACCEPT` with selected-capture returns explicitly rejected until a fixture and contract address the native interpreter error and JIT result. For `COMMIT` whose first-unit proof comes only from a positive assertion, qualify the interactions with required-unit and start-bitmap searches before admitting the shape. Keep compiled-EndAnchored ordinary-dot star/ACCEPT inference deferred until the Windows native JIT disagreements have a cross-host contract; explicit disabling/interpreter policies remain available. Test each retained rejection as well as each newly accepted form. [ACCEPT evidence](PCRE-WORD-ACCEPT.md) · [COMMIT evidence](PCRE-WORD-CUTS.md)
 
@@ -42,6 +42,18 @@ Three admission decisions can proceed independently of those changes. Keep word 
 ## Implementation history
 
 The records below describe the scope and next steps at the time of each change. Use the current implementation plan above for scheduling.
+
+## Native soft/hard partial-match contract
+
+The [native contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) freezes 19,808 direct
+PCRE2 C protocols across 72 definitions, both widths, raw/UTF modes and
+complete/soft/hard/both calls. Eight compiled defaults and all 64 call masks
+qualify the policy representative. The bridge reproduces original ranges,
+completed captures, defined partial data, full native marks, UTF/option and
+resource errors, with separate partial JIT/fallback evidence. Cancellation
+probes, input/result ownership, concurrency and complete-only controls add
+975 focused tests. Production and the v1 profile/package/API gates are
+unchanged. Next: bounded literal partial execution in all four modes.
 
 ## Supported complete-match profiles and public delivery gates
 
