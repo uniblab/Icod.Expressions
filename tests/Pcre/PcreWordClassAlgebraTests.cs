@@ -233,7 +233,9 @@ public sealed class PcreWordClassAlgebraTests {
 		}
 		const string literal = "[a&&b]";
 		var literalResult = PcreWordLiteralCompiler.CompileLiteral( literal.AsMemory(), new() { Utf16 = utf, AltExtendedClass = true } );
-		Assert.NotNull( literalResult.Pattern!.Match( literal.AsMemory() ).Match );
+		Assert.Equal( new PcreWordDiagnostic( PcreWordDiagnosticCode.InvalidSyntax, 0 ), literalResult.Diagnostic );
+		var plainLiteral = PcreWordLiteralCompiler.CompileLiteral( literal.AsMemory(), new() { Utf16 = utf } );
+		Assert.True( plainLiteral.IsSuccess ); Assert.NotNull( plainLiteral.Pattern!.Match( literal.AsMemory() ).Match );
 		CompareNative( @"\A[a&&b]\z", "&", utf, allDefaults: false );
 	}
 

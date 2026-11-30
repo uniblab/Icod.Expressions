@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 315 word protocols include isolated
+memory and searches sliced subjects. The 331 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -248,13 +248,15 @@ CR forms, quoting, ranges, assertions, decoded/raw labels, named SKIP, source
 newlines, composed extra contexts and retained syntax/literal/UTF diagnostics.
 
 ```json
-{"kind":"pcre-word-package-smoke","cases":315,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":331,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
 Sixteen caller-context cases check default/ANYCRLF dot and anchors, Unicode/ANYCRLF backslash-R, atomic CRLF, source overrides, accepted literal FirstLine and explicit LF-tail entry, literal source text, and retained syntax/UTF/literal-conflict diagnostics.
 
-Tests link the same consumer code and compare all 252 matching/no-match
-protocols with the pinned PCRE2-16 reference. The 63 diagnostic protocols pin
+Sixteen literal-option cases pair each of the eight newly qualified compile conflicts with its accepted regex behavior: UCP classes, opt-in algebra, lookaround reset, and all five ASCII class controls.
+
+Tests link the same consumer code and compare all 260 matching/no-match
+protocols with the pinned PCRE2-16 reference. The 71 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package
 restore. The package friend assembly remains the entry point for these internal

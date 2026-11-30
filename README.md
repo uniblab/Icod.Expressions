@@ -111,10 +111,19 @@ dotnet run --project tools/PosixRegexDifferential/PosixRegexDifferential.csproj 
 ```
 
 The library and parity runner target `net8.0`, `net9.0`, and `net10.0` with
-C# 13. For now, CI builds the library for all three frameworks and runs test
-cases and parity checks only on `net10.0` across all six OS/architecture
-combinations. Package smoke checks also run only on `net10.0`.
-The test project targets `net10.0` only.
+C# 13. Pull requests compile and run the complete suite only on Linux x64 targeting
+`net8.0`. The PR overrides `TargetFrameworks` for the solution, test project,
+validation tools and isolated package consumer. SDK 10 supplies the C# 13
+compiler; the PR application and test outputs target .NET 8.
+
+The test project defaults to `net10.0` for local builds and the existing main
+and release paths. Main retains all six OS/architecture combinations, library
+builds for .NET 8/9/10 and .NET 10 tests. Release validation retains its full
+existing target/package gates. The full three-platform frozen comparison and
+old-client consumer probes run after main pushes and by manual dispatch in
+[compatibility CI](https://github.com/uniblab/Icod.Expressions/actions/workflows/compatibility.yml).
+Build-script qualification runs on Linux for PRs and all three operating
+systems for main pushes. See the [PR validation policy](doc/CI-PR-NET8-LINUX.md).
 CI requires 214 focused tests: the original 193-test
 copy-time corpus, five consumer-shaped cases, and 16 A02 syntax-option cases.
 It also checks the original 44-case parity fixture on .NET 10 across

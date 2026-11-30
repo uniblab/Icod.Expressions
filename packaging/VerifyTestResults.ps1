@@ -11,8 +11,12 @@ $frameworks = @($contract.expectedFrameworks)
 if ($frameworks.Count -eq 0 -or @($frameworks | Select-Object -Unique).Count -ne $frameworks.Count) {
     throw 'The contract requires distinct expectedFrameworks.'
 }
+$selectable = @(if ($contract.ContainsKey('selectableFrameworks')) { $contract.selectableFrameworks } else { $frameworks })
+if ($selectable.Count -eq 0 -or @($selectable | Select-Object -Unique).Count -ne $selectable.Count -or
+    @($selectable | Where-Object { $_ -isnot [string] -or $_ -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$' }).Count -ne 0 -or
+    @($frameworks | Where-Object { $selectable -cnotcontains $_ }).Count -ne 0) { throw 'Invalid selectableFrameworks.' }
 if ($Framework) {
-    if ($frameworks -cnotcontains $Framework) { throw 'Selected framework is outside the result contract.' }
+    if ($selectable -cnotcontains $Framework) { throw 'Selected framework is outside the result contract.' }
     $frameworks = @($Framework)
 }
 if ($contract.minimumTests -isnot [long] -and $contract.minimumTests -isnot [int]) { throw 'minimumTests must be an integer.' }

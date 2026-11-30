@@ -210,7 +210,7 @@ public sealed class PcreWordCallerCaptureGreedTests {
 				Assert.Throws<OperationCanceledException>( () => PcreWordLiteralCompiler.CompileLiteral( "\ud800".AsMemory(), options, cancellation.Token ) );
 			}
 		}
-		Assert.True( PcreWordLiteralCompiler.CompileLiteral( "a".AsMemory(), new() { AltExtendedClass = true } ).IsSuccess );
+		Assert.Equal( new PcreWordDiagnostic( PcreWordDiagnosticCode.InvalidSyntax, 0 ), PcreWordLiteralCompiler.CompileLiteral( "a".AsMemory(), new() { AltExtendedClass = true } ).Diagnostic );
 	}
 
 	[Fact]

@@ -2,6 +2,7 @@
   "expectedFrameworks": [
     "net10.0"
   ],
+  "selectableFrameworks": ["net8.0", "net10.0"],
   "minimumTests": 25373,
   "subsets": [
     {
