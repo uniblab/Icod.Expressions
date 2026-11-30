@@ -22,7 +22,7 @@ public sealed class PcreWordPackageConsumerTests {
 					dollarEndOnly: item.Options.DollarEndOnly, altCircumflex: item.Options.AltCircumflex,
 					firstLine: item.Options.FirstLine, caseless: item.Options.Caseless,
 					noAutoPossess: item.Options.NoAutoPossess, noStartOptimize: item.Options.NoStartOptimize, noDotStarAnchor: item.Options.NoDotStarAnchor,
-					altBsux: item.Options.AltBsux, extraAltBsux: item.Options.ExtraAltBsux, altVerbNames: item.Options.AltVerbNames, badEscapeIsLiteral: item.Options.BadEscapeIsLiteral, allowEmptyClass: item.Options.AllowEmptyClass, neverUtf: item.Options.NeverUtf, neverUcp: item.Options.NeverUcp, neverBackslashC: item.Options.NeverBackslashC )
+					altBsux: item.Options.AltBsux, extraAltBsux: item.Options.ExtraAltBsux, altVerbNames: item.Options.AltVerbNames, badEscapeIsLiteral: item.Options.BadEscapeIsLiteral, allowEmptyClass: item.Options.AllowEmptyClass, neverUtf: item.Options.NeverUtf, neverUcp: item.Options.NeverUcp, neverBackslashC: item.Options.NeverBackslashC, pythonOctal: item.Options.PythonOctal, noBackslashZero: item.Options.NoBackslashZero )
 				: PcreNative16Oracle.ExecuteSequencePolicies( source, subject, item.Options.Utf16, (uint)item.Start,
 					item.Options.Policy.EndAnchored ? 2 : item.Options.Policy.NotEmpty ? 4 : 0,
 					item.Options.Ucp, item.Options.AllowLookaroundBackslashK, item.Options.AltExtendedClass,
@@ -30,7 +30,7 @@ public sealed class PcreWordPackageConsumerTests {
 					item.Options.Extended, item.Options.ExtendedMore, item.Options.DuplicateNames, item.Options.MatchUnsetBackreference,
 					item.Options.DollarEndOnly, item.Options.AltCircumflex, item.Options.FirstLine, item.Options.Caseless,
 					item.Options.NoAutoPossess, item.Options.NoStartOptimize, item.Options.NoDotStarAnchor,
-					item.Options.AltBsux, item.Options.ExtraAltBsux, item.Options.AltVerbNames, item.Options.BadEscapeIsLiteral, item.Options.AllowEmptyClass, item.Options.NeverUtf, item.Options.NeverUcp, item.Options.NeverBackslashC )[0];
+					item.Options.AltBsux, item.Options.ExtraAltBsux, item.Options.AltVerbNames, item.Options.BadEscapeIsLiteral, item.Options.AllowEmptyClass, item.Options.NeverUtf, item.Options.NeverUcp, item.Options.NeverBackslashC, item.Options.PythonOctal, item.Options.NoBackslashZero )[0];
 			Assert.Equal( item.Expected.Kind, native.Kind );
 			Assert.Equal( item.Expected.Captures, native.Captures );
 			Assert.Equal( item.Expected.Mark, native.Mark );
