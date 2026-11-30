@@ -105,6 +105,7 @@ internal static class PcreWordLiteralCompiler {
 		cancellationToken.ThrowIfCancellationRequested();
 		return new( new( [literals.ToArray()], options,
 			newline: options.AnyCrLfNewline ? PcreByteNewline.AnyCrLf : PcreByteNewline.Lf, bsrAnyCrLf: options.BsrAnyCrLf,
-			explicitNewline: literals.Any( literal => literal.Value is '\r' or '\n' ), literalPartial: true ), null );
+			explicitNewline: literals.Any( literal => literal.Value is '\r' or '\n' ), literalPartial: true,
+			partialPlan: new( literals.Count == 0 ) ), null );
 	}
 }

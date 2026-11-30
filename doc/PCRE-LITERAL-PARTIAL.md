@@ -1,5 +1,10 @@
 # Bounded literal partial execution
 
+The [finite-regex extension](PCRE-REGEX-PARTIAL.md) now widens MatchPartial admission
+to literal sequences, groups and alternatives. The literal-only contract below
+retains its original result and ownership meanings; see the extension for nullable
+EOF frontiers and the separate optimized-FirstLine regex deferral.
+
 ## Internal operation
 
 Byte Literal compilations and word CompileLiteral compilations now expose
@@ -104,13 +109,11 @@ operation is a reviewed internal extension.
 
 A fresh candidate-only package consumer adds 136 partial protocols, four
 visible-view controls, eight cancellation controls and four reuse controls.
-The required PCRE package records now total 39; the existing 347 word protocols
+The literal checkpoint brought the required PCRE package records to 39; the existing 347 word protocols
 remain fixed. PR build/test uses only net8.0/Linux x64 on Ubuntu 24.04;
 main/release retain their broader matrix. Both PCRE surfaces remain internal.
 
-Next: bounded regex partial propagation through literal sequences, capturing
-groups and ordered alternatives. Soft mode must retain the first partial
-frontier while seeking a complete result; Hard must stop at that frontier.
-Preserve capture rollback and original candidate order before extending to
-assertions, calls, conditions and cuts. Keep iteration, substitution, public
+Finite regex sequences, groups and alternatives are now qualified by the
+[extension](PCRE-REGEX-PARTIAL.md). Next: consuming atoms and repetition before
+assertions, calls, conditions, anchors/reset and cuts. Keep iteration, substitution, public
 API publication and independent admission decisions on their existing paths.

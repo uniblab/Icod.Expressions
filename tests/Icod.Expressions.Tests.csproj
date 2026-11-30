@@ -63,6 +63,7 @@
 		<Compile Include="../samples/PackageSmoke/PcreAllocationCases.cs" Link="PackageSmoke/PcreAllocationCases.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationProbe.cs" Link="PackageSmoke/PcreAllocationProbe.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationConsumer.cs" Link="PackageSmoke/PcreAllocationConsumer.cs" />
+		<Compile Include="../samples/PackageSmoke/PcreRegexPartialSmoke.cs" Link="PackageSmoke/PcreRegexPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreLiteralPartialSmoke.cs" Link="PackageSmoke/PcreLiteralPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreWordSmoke.cs" Link="PackageSmoke/PcreWordSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreWordSmokeCases.cs" Link="PackageSmoke/PcreWordSmokeCases.cs" />

@@ -95,9 +95,10 @@ internal static class PcreWordSequenceCompiler {
 		// The ASCII prefix selects the mode of the complete owned source.
 		// Preserve every original code-unit index, including the prefix itself.
 		if ( options.Utf16 != settings.Utf8 || options.Ucp != settings.Ucp
-			|| options.Policy.NotEmpty != settings.NotEmpty || options.Policy.NotEmptyAtStart != settings.NotEmptyAtStart ) {
+			|| options.Policy.NotEmpty != settings.NotEmpty || options.Policy.NotEmptyAtStart != settings.NotEmptyAtStart
+			|| options.NoStartOptimize != settings.NoStartOptimize ) {
 			options = options with {
-				Utf16 = settings.Utf8, Ucp = settings.Ucp,
+				Utf16 = settings.Utf8, Ucp = settings.Ucp, NoStartOptimize = settings.NoStartOptimize,
 				Policy = options.Policy with { NotEmpty = settings.NotEmpty, NotEmptyAtStart = settings.NotEmptyAtStart }
 			};
 		}
@@ -235,7 +236,8 @@ internal static class PcreWordSequenceCompiler {
 				firstLineSkipBypassesWindow: options.FirstLine && ( settings.NoStartOptimize
 					|| PcreWordStartStudy.HasUnfilteredFirstLineSkipEntry( root, options.Utf16, cancellationToken ) ),
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
-					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ) ), null );
+					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ),
+				partialPlan: PcrePartialAdmission.Analyze( root, cancellationToken ) ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );

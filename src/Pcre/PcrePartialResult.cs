@@ -15,7 +15,12 @@ internal sealed record PcreWordPartialMatchResult( PcreWordMatch? Match, PcreWor
 }
 
 // Call-local frontier only: no subject/span, captures or mutable pattern state is retained.
-internal sealed class PcreLiteralPartialState {
-	internal int Start { get; set; } = -1;
-	internal int Length { get; set; }
+internal sealed class PcrePartialState( PcrePartialMode mode, bool fixedLiteral ) {
+	internal int Start { get; private set; } = -1;
+	internal int Length { get; private set; }
+	internal bool Record( int start, int length ) {
+		if ( Start < 0 ) { Start = start; Length = length; }
+		// A fixed literal has no alternative with which to complete a soft prefix.
+		return fixedLiteral || mode == PcrePartialMode.Hard;
+	}
 }
