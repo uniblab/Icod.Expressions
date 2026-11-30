@@ -67,8 +67,7 @@ internal sealed partial class PcreByteParser {
 	private ReadOnlyMemory<byte> ReadControlVerbName( string verb, bool requireName, out string? wordName ) {
 		wordName = null;
 		if ( altVerbNames ) {
-			// Alternate-name escapes are not yet part of the word options profile.
-			if ( wordSource is not null ) { throw Unsupported( index ); }
+			if ( wordSource is not null ) { return ReadAlternateWordControlVerbName( verb, requireName, out wordName ); }
 			return ReadAlternateControlVerbName( verb, requireName );
 		}
 		var start = index;

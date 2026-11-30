@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 219 word protocols include isolated
+memory and searches sliced subjects. The 235 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -217,6 +217,11 @@ surrogates, supplementary UTF16/reset captures, literal-brace ownership,
 standard/extra token distinctions, FirstLine/SKIP, combined extra options,
 strict escaped-value errors and retained literal conflicts.
 
+Sixteen alternate verb-name cases qualify raw/decoded labels, wide units and
+supplementary scalars, quoted delimiters, extended trivia, empty/NUL names,
+named versus bare SKIP, decoded identity, escape-policy composition, strict
+escaped-value errors and retained literal conflicts.
+
 The compiler's owned source survives overwriting the original pattern buffer.
 Two observed-view controls change the subject during matching. Two reuse
 controls retain capture ranges, names and labels across caller buffer mutation
@@ -226,11 +231,11 @@ and match calls and interruption during matching, followed by reuse.
 The word result is emitted once, after every check passes.
 
 ```json
-{"kind":"pcre-word-package-smoke","cases":219,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":235,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
-Tests link the same consumer code and compare all 185 matching/no-match
-protocols with the pinned PCRE2-16 reference. The 34 diagnostic protocols pin
+Tests link the same consumer code and compare all 198 matching/no-match
+protocols with the pinned PCRE2-16 reference. The 37 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package
 restore. The package friend assembly remains the entry point for these internal
