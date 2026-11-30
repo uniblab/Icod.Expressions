@@ -55,11 +55,11 @@ internal static class PcreByteCompiler {
 		try {
 			var root = parser.Parse();
 			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken, settings.Utf8 );
-			var program = new PcreByteProgramCompiler(
+			PcreByteProgram CompileProgram( bool expandAssertions ) => new PcreByteProgramCompiler(
 				cancellationToken, settings.Utf8, options.MatchInvalidUtf, settings.Newline,
 				settings.BsrAnyCrLf, settings.NotEmpty, settings.NotEmptyAtStart, settings.Ucp, parser.HasThen, parser.HasNamedSkip,
 				settings.TurkishCasing, noAutoPossess: settings.NoAutoPossess, noStartOptimize: settings.NoStartOptimize,
-				noDotStarAnchor: settings.NoDotStarAnchor
+				noDotStarAnchor: settings.NoDotStarAnchor, expandLiteralAssertions: expandAssertions
 			).Compile( root, parser.SubroutineTargets ) with {
 				Anchored = options.Anchored, EndAnchored = options.EndAnchored, FirstLine = options.FirstLine,
 				HasNonAtomicAccept = parser.HasNonAtomicAccept, NoJit = settings.NoJit,
@@ -67,6 +67,15 @@ internal static class PcreByteCompiler {
 				RegexPartial = !options.Literal && !options.MatchWord && !options.MatchLine && !options.MatchInvalidUtf
 					&& !options.AllowSurrogateEscapes && !settings.TurkishCasing && partialPlan is not null, PartialPlan = partialPlan
 			};
+			var program = CompileProgram( false );
+			if ( partialPlan?.HasAssertions == true && settings.NoStartOptimize ) {
+				try { program = program with { PartialProgram = CompileProgram( true ) }; }
+				catch ( PcreByteParseException error ) when ( error.Diagnostic.Code == PcreByteDiagnosticCode.PatternRepeatLimitExceeded ) {
+					// Expanded assertion EOF attempts retain the existing bytecode cap.
+					// Complete-mode compilation and its fast literal form stay available.
+					program = program with { RegexPartial = false, PartialPlan = null };
+				}
+			}
 			return new(
 				new PcreCompiledBytePattern( program, parser.GroupCount, options.MatchWorkLimit, options.WorkObserver, parser.CreateCaptureInfo() ),
 				null

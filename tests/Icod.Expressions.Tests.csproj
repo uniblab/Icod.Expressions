@@ -63,6 +63,7 @@
 		<Compile Include="../samples/PackageSmoke/PcreAllocationCases.cs" Link="PackageSmoke/PcreAllocationCases.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationProbe.cs" Link="PackageSmoke/PcreAllocationProbe.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationConsumer.cs" Link="PackageSmoke/PcreAllocationConsumer.cs" />
+		<Compile Include="../samples/PackageSmoke/PcreAssertionPartialSmoke.cs" Link="PackageSmoke/PcreAssertionPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAnchorBoundaryPartialSmoke.cs" Link="PackageSmoke/PcreAnchorBoundaryPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAtomicClusterPartialSmoke.cs" Link="PackageSmoke/PcreAtomicClusterPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAtomRepeatPartialSmoke.cs" Link="PackageSmoke/PcreAtomRepeatPartialSmoke.cs" />
@@ -74,6 +75,8 @@
 		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="Pcre/Native/assertion-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AssertionQueries" />
+		<EmbeddedResource Include="Pcre/Native/assertion-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AssertionProtocols" />
 		<EmbeddedResource Include="Pcre/Native/anchor-boundary-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AnchorBoundaryQueries" />
 		<EmbeddedResource Include="Pcre/Native/anchor-boundary-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AnchorBoundaryProtocols" />
 		<EmbeddedResource Include="Pcre/Native/atomic-cluster-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AtomicClusterQueries" />

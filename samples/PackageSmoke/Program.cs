@@ -110,6 +110,13 @@ foreach ( var item in PcreAnchorBoundaryPartialSmoke.All ) {
 foreach ( var profile in Enumerable.Range( 0, 4 ) ) { PcreAnchorBoundaryPartialSmoke.VerifyCancellationAndReuse( profile ); }
 Console.WriteLine( JsonSerializer.Serialize( new { kind = "pcre-anchor-boundary-partial-package-smoke", cases = PcreAnchorBoundaryPartialSmoke.All.Count, view = 4, cancellation = 8, reuse = 4, failed = 0 } ) );
 
+foreach ( var item in PcreAssertionPartialSmoke.All ) {
+	var actual = PcreAssertionPartialSmoke.Run( item );
+	if ( actual != item.Expected ) { throw new InvalidOperationException( $"Assertion partial package case {item.Id}: {actual}, expected {item.Expected}." ); }
+}
+foreach ( var profile in Enumerable.Range( 0, 4 ) ) { PcreAssertionPartialSmoke.VerifyCancellationAndReuse( profile ); }
+Console.WriteLine( JsonSerializer.Serialize( new { kind = "pcre-assertion-partial-package-smoke", cases = PcreAssertionPartialSmoke.All.Count, view = 4, cancellation = 8, reuse = 4, failed = 0 } ) );
+
 var pcreAllocationProfiles = PcreAllocationCases.All.Select( PcreAllocationConsumer.Run ).ToArray();
 Console.WriteLine( JsonSerializer.Serialize( new {
 	kind = "pcre-allocation-smoke", passed = pcreAllocationProfiles.Length, failed = 0,
