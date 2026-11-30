@@ -24,6 +24,8 @@ internal sealed record PcreWordOptions {
 	public bool PythonOctal { get; init; }
 	public bool NoBackslashZero { get; init; }
 	public bool EscapedCrIsLf { get; init; }
+	public bool AnyCrLfNewline { get; init; }
+	public bool BsrAnyCrLf { get; init; }
 	public bool NoAutoCapture { get; init; }
 	public bool Ungreedy { get; init; }
 	public bool Extended { get; init; }
@@ -99,6 +101,8 @@ internal static class PcreWordLiteralCompiler {
 			offset += width;
 		}
 		cancellationToken.ThrowIfCancellationRequested();
-		return new( new( literals.ToArray(), options ), null );
+		return new( new( [literals.ToArray()], options,
+			newline: options.AnyCrLfNewline ? PcreByteNewline.AnyCrLf : PcreByteNewline.Lf, bsrAnyCrLf: options.BsrAnyCrLf,
+			explicitNewline: literals.Any( literal => literal.Value is '\r' or '\n' ) ), null );
 	}
 }
