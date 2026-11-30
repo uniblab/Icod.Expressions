@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $arguments = @('test', $Path, '-c', $Configuration, '--no-build', '--no-restore', '-p:TestTfmsInParallel=true')
 $started = [DateTimeOffset]::UtcNow
-if ($Framework) { $arguments += @('--framework',$Framework) }
+if ($Framework) { $arguments += @('--framework',$Framework,"-p:TargetFrameworks=$Framework") }
 $directory = $null
 if ($ResultsDirectory) {
     if (Test-Path -LiteralPath $ResultsDirectory) { throw 'The result directory must be fresh.' }

@@ -94,6 +94,41 @@ try {
     try { & $validator -ResultsDirectory $temporary -ContractPath $contract | Out-Null } catch { $rejected=$true }
     Assert-True $rejected 'Accepted a shard as a complete combined run.'
     $script:checks+=3
+
+    $selectionContract=Join-Path $temporary 'selection-contract.json'
+    $selectionSettings=Get-Content $contract -Raw | ConvertFrom-Json -AsHashtable
+    $selectionSettings.expectedFrameworks=@('net10.0')
+    $selectionSettings.selectableFrameworks=@('net8.0','net10.0')
+    $selectionSettings | ConvertTo-Json -Depth 8 | Set-Content $selectionContract
+    Write-Reports
+    Remove-Item (Join-Path $temporary 'full_net9.0_fixture.trx'),(Join-Path $temporary 'full_net10.0_fixture.trx')
+    $net8=@(& $validator -ResultsDirectory $temporary -ContractPath $selectionContract -Framework net8.0)
+    Assert-True ($net8.Count -eq 1 -and $net8[0].framework -eq 'net8.0' -and $net8[0].subsets[0].passed -eq 2) 'Lost PR .NET 8 full/frozen result verification.'
+    $script:checks++
+    $rejected=$false
+    try { & $validator -ResultsDirectory $temporary -ContractPath $selectionContract | Out-Null } catch { $rejected=$true }
+    Assert-True $rejected 'Accepted PR-only reports as the default main result set.'
+    $script:checks++
+    $rejected=$false
+    try { & $validator -ResultsDirectory $temporary -ContractPath $selectionContract -Framework net9.0 | Out-Null } catch { $rejected=$true }
+    Assert-True $rejected 'Accepted an unqualified selectable framework.'
+    $script:checks++
+    Write-Reports
+    Remove-Item (Join-Path $temporary 'full_net8.0_fixture.trx'),(Join-Path $temporary 'full_net9.0_fixture.trx')
+    $main=@(& $validator -ResultsDirectory $temporary -ContractPath $selectionContract)
+    Assert-True ($main.Count -eq 1 -and $main[0].framework -eq 'net10.0' -and $main[0].subsets[0].passed -eq 2) 'Changed default .NET 10 main/release verification.'
+    $script:checks++
+    foreach ($invalidSelection in @(@('net8.0'),@('net8.0','net10.0','net10.0'),@('net8.0','net10.0','invalid;framework'),@())) {
+        $bad=Get-Content $selectionContract -Raw | ConvertFrom-Json -AsHashtable
+        $bad.selectableFrameworks=@($invalidSelection)
+        $badPath=Join-Path $temporary 'invalid-selection.json'
+        $bad | ConvertTo-Json -Depth 8 | Set-Content $badPath
+        $rejected=$false
+        try { & $validator -ResultsDirectory $temporary -ContractPath $badPath | Out-Null } catch { $rejected=$true }
+        Assert-True $rejected 'Accepted malformed selectable framework policy.'
+        $script:checks++
+    }
+
     Write-Reports
     Change-Report { param($x) $x.TestRun.Times.SetAttribute('start','2000-01-01T00:00:00Z') }
     $rejected=$false
@@ -120,7 +155,7 @@ try {
         $shardCommand=$global:TestCommands[2]
         $frameworkIndex=[Array]::IndexOf($shardCommand,'--framework')
         $resultsIndex=[Array]::IndexOf($shardCommand,'--results-directory')
-        Assert-True ($frameworkIndex -ge 0 -and $shardCommand[$frameworkIndex+1] -eq 'net9.0') 'Lost selected framework.'
+        Assert-True ($frameworkIndex -ge 0 -and $shardCommand[$frameworkIndex+1] -eq 'net9.0' -and $shardCommand -contains '-p:TargetFrameworks=net9.0') 'Lost selected framework or build graph override.'
         Assert-True ($resultsIndex -ge 0 -and $shardCommand[$resultsIndex+1] -eq $resultsPath) 'Lost results directory or split its spaces.'
         Assert-True (Test-Path -LiteralPath $resultsPath -PathType Container) 'Missing fresh result directory.'
         $before=$global:TestCommands.Count

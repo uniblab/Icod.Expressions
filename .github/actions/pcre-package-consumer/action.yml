@@ -4,6 +4,12 @@ inputs:
   configuration:
     required: true
     description: Staging or Release configuration
+  framework:
+    default: net10.0
+    description: Framework used to execute the package consumer
+  single-framework:
+    default: 'false'
+    description: Restrict candidate pack, restore and build to the selected framework
 runs:
   using: composite
   steps:
@@ -11,21 +17,43 @@ runs:
       shell: pwsh
       env:
         PCRE_SMOKE_CONFIGURATION: ${{ inputs.configuration }}
+        PCRE_SMOKE_FRAMEWORK: ${{ inputs.framework }}
+        PCRE_SMOKE_SINGLE_FRAMEWORK: ${{ inputs.single-framework }}
       run: |
         $ErrorActionPreference = 'Stop'
         Set-StrictMode -Version Latest
+        if ($env:PCRE_SMOKE_FRAMEWORK -notmatch '^net(8|9|10)[.]0$') { throw 'Unsupported package consumer framework.' }
+        $pcreFrameworkArguments = @()
+        if ($env:PCRE_SMOKE_SINGLE_FRAMEWORK -eq 'true') { $pcreFrameworkArguments = @("-p:TargetFrameworks=$env:PCRE_SMOKE_FRAMEWORK") }
         $pcreSmokeRoot = Join-Path $env:RUNNER_TEMP ('icod-pcre-smoke-' + [Guid]::NewGuid().ToString('N'))
         $pcreSmokeFeed = Join-Path $pcreSmokeRoot 'feed'
         $pcreSmokeCache = Join-Path $pcreSmokeRoot 'cache'
         New-Item -ItemType Directory -Path $pcreSmokeFeed, $pcreSmokeCache | Out-Null
-        dotnet pack Icod.Expressions.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore -o $pcreSmokeFeed
+        dotnet pack Icod.Expressions.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore @pcreFrameworkArguments -o $pcreSmokeFeed
         if ($LASTEXITCODE -ne 0) { throw 'PCRE candidate pack failed.' }
         $env:NUGET_PACKAGES = $pcreSmokeCache
-        dotnet restore samples/PackageSmoke/PackageSmoke.csproj --source $pcreSmokeFeed --no-cache --force-evaluate
+        # Prime SDK framework packs without referencing the candidate package.
+        # SDK compiler and installed targeting-pack patch versions can differ.
+        $pcreTargetFrameworks = $env:PCRE_SMOKE_FRAMEWORK
+        if ($env:PCRE_SMOKE_SINGLE_FRAMEWORK -ne 'true') {
+          $pcreTargetFrameworks = (& dotnet msbuild Icod.Expressions.csproj -nologo -getProperty:TargetFrameworks -property:Configuration=$env:PCRE_SMOKE_CONFIGURATION).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read candidate target frameworks.' }
+        }
+        foreach ($pcreTarget in $pcreTargetFrameworks.Split(';')) {
+          if ($pcreTarget -notmatch '^net(8|9|10)[.]0$') { throw 'Unsupported candidate target framework.' }
+        }
+        $pcreSdkRoot = Join-Path $pcreSmokeRoot 'sdk-packs'
+        New-Item -ItemType Directory -Path $pcreSdkRoot | Out-Null
+        $pcreSdkProject = Join-Path $pcreSdkRoot 'SdkPacks.csproj'
+        $pcreSdkText = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFrameworks>{0}</TargetFrameworks></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup></Project>' -f $pcreTargetFrameworks
+        Set-Content -LiteralPath $pcreSdkProject -Value $pcreSdkText -Encoding utf8
+        dotnet restore $pcreSdkProject --source https://api.nuget.org/v3/index.json --no-cache --force-evaluate
+        if ($LASTEXITCODE -ne 0) { throw 'SDK framework-pack restore failed.' }
+        dotnet restore samples/PackageSmoke/PackageSmoke.csproj --source $pcreSmokeFeed --no-cache --force-evaluate @pcreFrameworkArguments
         if ($LASTEXITCODE -ne 0) { throw 'Isolated PCRE package restore failed.' }
-        dotnet build samples/PackageSmoke/PackageSmoke.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-restore
+        dotnet build samples/PackageSmoke/PackageSmoke.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-restore @pcreFrameworkArguments
         if ($LASTEXITCODE -ne 0) { throw 'PCRE package consumer build failed.' }
-        $pcreSmokeOutput = @(dotnet run --project samples/PackageSmoke/PackageSmoke.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore -f net10.0)
+        $pcreSmokeOutput = @(dotnet run --project samples/PackageSmoke/PackageSmoke.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore -f $env:PCRE_SMOKE_FRAMEWORK @pcreFrameworkArguments)
         $pcreSmokeExitCode = $LASTEXITCODE
         $pcreSmokeOutput | ForEach-Object { Write-Host $_ }
         if ($pcreSmokeExitCode -ne 0) { throw 'PCRE package consumer failed.' }

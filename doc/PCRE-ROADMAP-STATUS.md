@@ -5,6 +5,12 @@
 The Revision 4 stocktake used `deddee7`, the merge of [#371](https://github.com/uniblab/Icod.Expressions/pull/371). The plan below includes subsequent native 16-bit match-start reset, package delivery, newline conventions, graphemes, script runs, extended-class algebra and source global policies.
 Revision 4 calls for one library with distinct match selection rules and two native PCRE widths. The public GNU providers already search strings and bytes and select the leftmost-longest match. The internal PCRE engines search in alternative order and return the first successful path. The next PCRE change is **caller restricted-casing qualification and the bounded caller/source audit**. The larger milestone is that a package consumer can run the same supported expression on bytes and on a .NET string and get the right captures in each input’s own coordinates.
 
+PR validation now uses the full .NET 8 suite on Linux x64, including the
+331-protocol word package gate. Main/release retain the broader build and
+runtime matrix; frozen comparison and old-client probes run in post-merge
+compatibility CI. Historical six-host PR evidence below describes its original
+revision. [Current CI policy](CI-PR-NET8-LINUX.md)
+
 ### What works at this revision
 
 | Area | Implemented and verified | What still needs a decision or implementation |
