@@ -84,7 +84,9 @@ internal static class PcreWordLiteralCompiler {
 			|| options.DuplicateNames || options.MatchUnsetBackreference || options.DollarEndOnly || options.AltCircumflex
 			|| options.NoAutoPossess || options.NoDotStarAnchor || options.AltBsux || options.ExtraAltBsux || options.AltVerbNames
 			|| options.BadEscapeIsLiteral || options.AllowEmptyClass || options.NeverUtf || options.NeverUcp || options.NeverBackslashC
-			|| options.PythonOctal || options.NoBackslashZero || options.EscapedCrIsLf ) {
+			|| options.PythonOctal || options.NoBackslashZero || options.EscapedCrIsLf
+			|| options.Ucp || options.AltExtendedClass || options.AllowLookaroundBackslashK
+			|| options.AsciiBsD || options.AsciiBsS || options.AsciiBsW || options.AsciiPosix || options.AsciiDigit ) {
 			return new( null, new( PcreWordDiagnosticCode.InvalidSyntax, 0 ) );
 		}
 		if ( pattern.Length > MaximumPatternUnits || (uint)pattern.Length > options.MaxPatternLength ) {
