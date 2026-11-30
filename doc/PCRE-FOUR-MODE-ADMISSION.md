@@ -414,8 +414,10 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: internal supported-profile freeze.** The v1 manifest pins 158 source and 55 caller decisions; the compiled API gate now covers 21 byte, word and shared types. Strong ASCII representatives and original-unit outcomes preserve native scope/reset behavior. [Profiles and public delivery gates](PCRE-SUPPORTED-PROFILES.md)
 
-1. **Pin native partial-match contracts.** Specify soft/hard partial results in both widths, complete-first precedence, original offsets, UTF validation, captures/labels and resource behavior before bounded execution changes.
+**Completed: native partial contracts.** The [independent native corpus](PCRE-NATIVE-PARTIAL-CONTRACT.md) qualifies soft/hard result data, dispatch, policies and error/resource behavior. Managed entry points retain the v1 complete-only profile.
+
+1. **Implement bounded literal partial execution.** Add separate internal modes/results in all four modes with original-unit partial ranges, retaining complete-only behavior, UTF/diagnostic priority, resources, cancellation and reuse. Qualify wider regex propagation in later increments.
 2. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 3. **Qualify public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next PR pins native soft/hard partial-match contracts. The required word package gate is now 347 protocols.
+The next PR implements bounded literal partial execution in both widths. The required word package gate is now 347 protocols.

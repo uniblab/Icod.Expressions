@@ -69,6 +69,9 @@
 		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="Pcre/Native/partial-contract.txt" LogicalName="Icod.Expressions.Tests.Pcre.PartialProtocols" />
+		<EmbeddedResource Include="Pcre/Native/partial-contract.json" LogicalName="Icod.Expressions.Tests.Pcre.PartialManifest" />
+		<EmbeddedResource Include="Pcre/Native/partial-oracle.c" LogicalName="Icod.Expressions.Tests.Pcre.PartialOracle" />
 		<EmbeddedResource Include="../doc/PCRE-SUPPORTED-PROFILES.json" LogicalName="Icod.Expressions.Tests.Pcre.SupportedProfiles.json" />
 	</ItemGroup>
 	<ItemGroup>

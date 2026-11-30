@@ -12,7 +12,7 @@ internal sealed record PcreNative16Protocol(
 	nuint JitSize, uint Options
 );
 
-internal static class PcreNative16Oracle {
+internal static partial class PcreNative16Oracle {
 	private const int MaximumUnits = 4096;
 
 	internal static PcreNative16Protocol Execute( ushort[] pattern, ushort[] subject, int mode, uint offset ) =>
@@ -260,13 +260,14 @@ internal static class PcreNative16Oracle {
 		internal readonly MatchFunction Match;
 		internal readonly FreeFunction FreeCode;
 		internal readonly InfoFunction Info;
-		internal NativeModule() {
+		internal NativeModule( bool word = true ) {
+			var width = word ? "16" : "8";
 			handle = NativeLibrary.Load( "PCRE.NET.Native", typeof( PcreRegex ).Assembly, null );
 			try {
-				Compile = Export<CompileFunction>( "pcrenet_compile_16" );
-				Match = Export<MatchFunction>( "pcrenet_match_16" );
-				FreeCode = Export<FreeFunction>( "pcrenet_code_free_16" );
-				Info = Export<InfoFunction>( "pcrenet_pattern_info_16" );
+				Compile = Export<CompileFunction>( $"pcrenet_compile_{width}" );
+				Match = Export<MatchFunction>( $"pcrenet_match_{width}" );
+				FreeCode = Export<FreeFunction>( $"pcrenet_code_free_{width}" );
+				Info = Export<InfoFunction>( $"pcrenet_pattern_info_{width}" );
 			}
 			catch { NativeLibrary.Free( handle ); throw; }
 		}
