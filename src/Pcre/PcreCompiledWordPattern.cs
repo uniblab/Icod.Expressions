@@ -4,6 +4,7 @@ namespace Icod.Expressions.Pcre;
 internal sealed partial class PcreCompiledWordPattern {
 	private const int MaximumBacktrackFrames = 1024;
 	private readonly PcreByteNode[][] branches;
+	private readonly PcreByteNode[][]? partialBranches;
 	private readonly PcreWordOptions options;
 	private readonly int validationLookbehind;
 	private readonly int scalarExpressionStackDepth;
@@ -36,8 +37,9 @@ internal sealed partial class PcreCompiledWordPattern {
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
 		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
-		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false, PcrePartialPlan? partialPlan = null ) {
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false, PcrePartialPlan? partialPlan = null, PcreByteNode[][]? partialBranches = null ) {
 		this.branches = branches;
+		this.partialBranches = partialBranches;
 		this.literalPartial = literalPartial;
 		this.partialPlan = partialPlan;
 		this.options = options;
@@ -274,6 +276,17 @@ internal sealed partial class PcreCompiledWordPattern {
 			end = candidate;
 			bool RejectEmpty( int at ) => at == ( captures[0]?.CodeUnitIndex ?? candidate )
 				&& ( notEmpty || notEmptyAtStart && at == startOffset );
+			// 2 is a terminal partial frontier; ordinary 0/1 results keep retry order.
+			int ConsumeMatchAtom( PcreByteNode node, ReadOnlySpan<char> source, int at, out int width, bool suppressEmptyPartial = false ) {
+				var result = ConsumeAtom( node, source, at, reverseStart, out width );
+				if ( result < 0 ) { return result; }
+				if ( partialState is not null && ( result == 0 && at == source.Length && ( at > candidate || partialPlan?.Nullable == true && !suppressEmptyPartial )
+					|| result == 1 && node is PcreByteAny { DotAll: false } && newline == PcreByteNewline.CrLf
+						&& at + width == source.Length && source[at] == '\r' ) ) {
+					if ( partialState.Record( candidate, source.Length - candidate ) ) { return 2; }
+				}
+				return result;
+			}
 			bool PushPathMark( string name ) {
 				if ( hasNamedSkip && !PushFrame( new( nodes, index, position, 0, 0, continuation,
 					FrameKind.PathMark, HistoryName: name ) ) ) { return false; }
@@ -630,13 +643,11 @@ internal sealed partial class PcreCompiledWordPattern {
 							}
 							break;
 						case PcreByteLiteral or PcreByteAny or PcreByteScalarSet or PcreByteScalarClass or PcreByteNewlineSequence or PcreByteGrapheme or PcreByteScalarExpression:
-							var atomResult = ConsumeAtom( nodes[index], source[..visibleEnd], position, reverseStart, out var width );
+							var atomResult = ConsumeMatchAtom( nodes[index], source[..visibleEnd], position, out var width );
 							if ( atomResult < 0 ) { return -1; }
+							if ( atomResult == 2 ) { return 5; }
 							matched = atomResult == 1;
 							if ( matched ) { position += width; }
-							else if ( partialState is not null && position == source.Length && ( position > candidate || partialPlan?.Nullable == true ) ) {
-								if ( partialState.Record( candidate, position - candidate ) ) { return 5; }
-							}
 							break;
 						case PcreByteAnchor or PcreByteLineAnchor or PcreByteEndBeforeFinalLf:
 							matched = MatchAnchor( nodes[index], source[..visibleEnd], position );
@@ -667,8 +678,11 @@ internal sealed partial class PcreCompiledWordPattern {
 								&& ( noAutoPossess || index < nodes.Length - 1 || continuation is not null ) ? new List<int>() : null;
 							while ( count < repeat.Maximum && ( repeat.Greedy || count < repeat.Minimum ) ) {
 								if ( !Step() ) { return -1; }
-								var repeated = ConsumeAtom( repeat.Child, source[..visibleEnd], position, reverseStart, out var repeatWidth );
+								var repeated = ConsumeMatchAtom( repeat.Child, source[..visibleEnd], position, out var repeatWidth,
+									!interpreted && repeat.Greedy && repeat.Maximum == Int32.MaxValue && count >= repeat.Minimum
+										&& partialPlan?.AllAnyAtoms?.Contains( repeat.Child ) == true );
 								if ( repeated < 0 ) { return -1; }
+								if ( repeated == 2 ) { return 5; }
 								if ( repeated == 0 ) { break; }
 								position += repeatWidth;
 								graphemeEnds?.Add( position );
@@ -804,8 +818,9 @@ internal sealed partial class PcreCompiledWordPattern {
 							else { position -= RepeatRewindWidth( repeat.Child, source, position, frame.RepeatStart ); }
 							count--;
 						} else {
-							var grown = ConsumeAtom( repeat.Child, source[..visibleEnd], position, reverseStart, out var width );
+							var grown = ConsumeMatchAtom( repeat.Child, source[..visibleEnd], position, out var width );
 							if ( grown < 0 ) { return -1; }
+							if ( grown == 2 ) { return 5; }
 							if ( grown == 0 ) { continue; }
 							position += width;
 							count++;
@@ -822,6 +837,7 @@ internal sealed partial class PcreCompiledWordPattern {
 				if ( !resumed ) { return 0; }
 			}
 		}
+		var executionBranches = partialState is not null && partialBranches is not null ? partialBranches : branches;
 		var firstLinePosition = startOffset;
 		var forcedFirstLineStart = -1;
 		for ( var candidate = startOffset; ; ) {
@@ -863,9 +879,9 @@ internal sealed partial class PcreCompiledWordPattern {
 			if ( ( interpreted ? interpreterLineStart : markedLineStartSearch ) && candidate > startOffset && PcreWordNewline.IsCrLf( input, candidate - 1 ) ) {
 				eligible = false;
 			}
-			for ( var branch = 0; eligible && branch < branches.Length; branch++ ) {
-				if ( branches.Length > 1 && !Step() ) { return Exhausted(); } // Ordered branch admission.
-				var outcome = TrySequence( branches[branch], input, candidate, out var end );
+			for ( var branch = 0; eligible && branch < executionBranches.Length; branch++ ) {
+				if ( executionBranches.Length > 1 && !Step() ) { return Exhausted(); } // Ordered branch admission.
+				var outcome = TrySequence( executionBranches[branch], input, candidate, out var end );
 				if ( outcome == 5 ) { return new( null, null ); }
 				if ( outcome == -2 ) { return new( null, new( PcreWordDiagnosticCode.MatchDepthLimitExceeded, 0 ) ); }
 				if ( outcome < 0 ) { return Exhausted(); }

@@ -420,8 +420,10 @@ The following 55 rows reconcile every settable member of PcreByteOptions, includ
 
 **Completed: finite-regex partial propagation.** The [reviewed operation](PCRE-REGEX-PARTIAL.md) covers literal sequences, capturing/noncapturing groups and ordered alternatives, nullable EOF frontiers and an explicit optimized-FirstLine policy gate, with a separate 192-protocol package gate.
 
-1. **Implement bounded consuming-atom and repetition partial propagation.** Qualify greedy/lazy and EOF priority, nullable-loop progress and capture rollback before assertions/calls/conditions/anchors/reset/cuts.
+**Completed: ordinary atom/repeat partial propagation.** The [reviewed operation](PCRE-ATOM-REPEAT-PARTIAL.md) covers dot/classes/properties and ordinary greedy/lazy atom/group repeats, with a 256-protocol package gate. Raw bounded greedy ALLANY and quantified-expression decisions remain explicit.
+
+1. **Implement bounded atomic/possessive and newline/grapheme partial execution.** Qualify irreversible choices, CRLF ambiguity and extendible clusters before assertions/calls/conditions/anchors/reset/cuts.
 2. **Reconcile admission and deferred execution.** Address selected-return ACCEPT, asserted COMMIT, resource counters, broader lowering and UTF code-unit behavior with reduced native fixtures. Tolerant UTF16, NO_UTF_CHECK and callback execution remain independent decisions.
 3. **Qualify public delivery.** Expand cross-width/native fixtures and controlled-host measurements; finish partial/iteration/substitution; freeze the public API and ordinary package consumers. Grep remains the last migration.
 
-The next PR qualifies consuming atoms and repetition for partial matching. The required word package gate is now 347 protocols.
+The next PR qualifies atomic/possessive and newline/grapheme partial execution. The required word package gate is now 347 protocols.

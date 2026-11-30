@@ -61,6 +61,7 @@ internal sealed record PcreByteInstruction(
 	bool SkipCrLfAfterRepeat = false, int PropertyValue = 0, ReadOnlyMemory<PcreScalarSetTerm> Terms = default
 ) {
 	internal bool CommitOptional { get; init; }
+	internal bool SuppressEmptyPartial { get; init; }
 }
 
 internal readonly record struct PcreBytePrefixLiteral( int ByteOffset, int Value, bool Caseless, bool CaselessRestricted );
@@ -2783,6 +2784,9 @@ internal sealed class PcreByteProgramCompiler {
 		if ( mark < 0 ) { mark = AllocateMark(); }
 		Emit( PcreByteOpcode.Mark, mark );
 		compileWork.Push( () => {
+			if ( repeat.Greedy && PcrePartialAdmission.IsAllAnyAtom( repeat.Child, utf8, cancellationToken: cancellationToken ) ) {
+				instructions[bodyStart + 1] = instructions[bodyStart + 1] with { SuppressEmptyPartial = true };
+			}
 			var loopProgress = Emit( PcreByteOpcode.Progress, mark );
 			Emit( PcreByteOpcode.Jump, loop );
 			var endPosition = instructions.Count;

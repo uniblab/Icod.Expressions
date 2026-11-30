@@ -30,7 +30,7 @@ internal static class PcreLiteralPartialSmoke {
 				result.Add( new( ++id, profile, mode, "abc", "\nab", "P|1:2|", Start: 1, FirstLine: true, NoStartOptimize: true ) );
 				result.Add( new( ++id, profile, mode, "a+b", "za+", "P|1:2|", NoStartOptimize: true ) );
 				result.Add( new( ++id, profile, mode, "abc", "abc", "X||InvalidMatchOptions@0", EndAnchored: true ) );
-				result.Add( new( ++id, profile, mode, "abc+", "ab", "X||UnsupportedMatchMode@0", Regex: true ) );
+				result.Add( new( ++id, profile, mode, "ab(?=c)", "ab", "X||UnsupportedMatchMode@0", Regex: true ) );
 			}
 		}
 		return result.ToArray();

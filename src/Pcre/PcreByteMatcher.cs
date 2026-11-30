@@ -434,11 +434,6 @@ internal static partial class PcreByteMatcher {
 								}
 								pc++;
 							} else {
-								// Keep the first soft frontier while normal failure restores
-								// captures and retries ordered paths/candidates. Hard stops here.
-								if ( partialState is not null && position == input.Length && ( position > start || program.PartialPlan?.Nullable == true ) ) {
-									if ( partialState.Record( start, position - start ) ) { return new( null, null ); }
-								}
 								failed = true;
 							}
 							break;
@@ -1053,6 +1048,16 @@ internal static partial class PcreByteMatcher {
 							}, null );
 						default:
 							throw new InvalidOperationException( "Compiler produced an unknown PCRE byte instruction." );
+					}
+					// Every admitted consuming opcode preserves an EOF attempt before retries.
+					if ( partialState is not null && ( failed && position == input.Length
+						&& ( position > start || program.PartialPlan?.Nullable == true && ( interpreted || !instruction.SuppressEmptyPartial ) )
+						&& instruction.Opcode is PcreByteOpcode.Literal or PcreByteOpcode.Any or PcreByteOpcode.Class
+							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression
+						|| !failed && instruction.Opcode == PcreByteOpcode.Any && instruction.First == 0
+							&& program.Newline == PcreByteNewline.CrLf && position == input.Length
+							&& position > start && input.Span[position - 1] == (byte)'\r' ) ) {
+						if ( partialState.Record( start, input.Length - start ) ) { return new( null, null ); }
 					}
 					if ( !failed ) { continue; }
 					while ( failed && backtrack.Count > 0 ) {

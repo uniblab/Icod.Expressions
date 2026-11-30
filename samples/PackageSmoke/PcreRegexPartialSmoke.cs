@@ -31,7 +31,7 @@ internal static class PcreRegexPartialSmoke {
 				Add( "(abc)|(ab)", "\nab", "X||UnsupportedMatchMode@0", flags: 4 );
 				Add( "abc|b", "\nab", "X||UnsupportedMatchMode@0", flags: 4 ); Add( "abc|b", "\nab", "N||", flags: 12 );
 				Add( "(*NO_JIT)abc|b", "\nab", "N||", flags: 4 ); Add( "(*NO_START_OPT)abc|b", "\nab", "N||", flags: 4 );
-				Add( "(abc)|(ab)", "abc", "X||InvalidMatchOptions@0", endAnchored: true ); Add( "a+", "a", "X||UnsupportedMatchMode@0" );
+				Add( "(abc)|(ab)", "abc", "X||InvalidMatchOptions@0", endAnchored: true ); Add( "a(?=a)", "a", "X||UnsupportedMatchMode@0" );
 				Add( "(abc)|(ab)", "zab", soft ? "M|1:2|1:2,-,1:2" : "P|1:2|", start: 1 );
 			}
 		}
