@@ -18,7 +18,8 @@ var pcreNames = new[] {
 	"PcreCaptureInfo", "PcreCompiledBytePattern", "PcreMatchPolicy",
 	"PcreWordCapture", "PcreWordCompileResult", "PcreWordDiagnostic", "PcreWordDiagnosticCode",
 	"PcreWordLiteralCompiler", "PcreWordMatch", "PcreWordMatchResult", "PcreWordOptions",
-	"PcreWordSequenceCompiler", "PcreCompiledWordPattern"
+	"PcreWordSequenceCompiler", "PcreCompiledWordPattern",
+	"PcrePartialMode", "PcrePartialMatchKind", "PcreBytePartialMatchResult", "PcreWordPartialMatchResult"
 };
 var included = pcreInternal
 	? pcreNames.OrderBy( name => name, StringComparer.Ordinal )
@@ -33,7 +34,7 @@ var included = pcreInternal
 if ( pcreInternal ) {
 	Console.WriteLine( $"# {assembly.GetName().Name} compiled internal PCRE API" );
 	Console.WriteLine( "# Consumer boundary declarations, including compiler-generated record members." );
-	Console.WriteLine( "# Internal boundary members: Byte/word Match.MarkName, word compiler/Match methods, PcreByteOptions.DefaultMatchWorkLimit." );
+	Console.WriteLine( "# Internal boundary members: Byte/word Match.MarkName, word compiler/Match and both-width MatchPartial methods, PcreByteOptions.DefaultMatchWorkLimit." );
 	Console.WriteLine( $"# Selected types: {included.Length}" );
 	var exported = assembly.GetExportedTypes().Where( type => type.Namespace == "Icod.Expressions.Pcre"
 		|| type.Namespace?.StartsWith( "Icod.Expressions.Pcre.", StringComparison.Ordinal ) == true )
@@ -96,7 +97,7 @@ foreach ( var type in included ) {
 		var generic = method.IsGenericMethod ? $"<{string.Join( ", ", method.GetGenericArguments().Select( arg => arg.Name ) )}>" : string.Empty;
 		entries.Add( $"method {( method.IsStatic ? "static " : string.Empty )}{Format( method.ReturnType, nullable.Create( method.ReturnParameter ) )} {method.Name}{generic}({Parameters( method.GetParameters() )})" );
 	}
-	if ( pcreInternal && type.Name is "PcreWordLiteralCompiler" or "PcreWordSequenceCompiler" or "PcreCompiledWordPattern" ) {
+	if ( pcreInternal && type.Name is "PcreWordLiteralCompiler" or "PcreWordSequenceCompiler" or "PcreCompiledWordPattern" or "PcreCompiledBytePattern" ) {
 		// Only callable boundary methods; implementation constructors and private helpers stay excluded.
 		foreach ( var method in type.GetMethods( BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly )
 			.Where( method => method.IsAssembly && !method.IsSpecialName

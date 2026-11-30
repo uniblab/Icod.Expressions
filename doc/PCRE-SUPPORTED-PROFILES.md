@@ -68,7 +68,7 @@ shapes have explicit deferred representatives.
 | Compiled EndAnchored dot-star/ACCEPT | Cross-host inference remains gated; qualified explicit disabling/interpreter policies remain available. | Preserve reduced Windows native JIT disagreements and establish cross-host behavior. |
 | Native limits / callbacks | LIMIT_MATCH/DEPTH/HEAP, NO_UTF_CHECK and callback execution remain separate decisions. | Native counters and callback effects need their own API, resource and cancellation contracts. |
 | Wider lowering / optimizer parity | Existing admission bounds and #100/#102 qualifications remain. | Reduced native failures, original-coordinate fixtures and controlled-host evidence. |
-| Partial / iteration / substitution | v1 operations contain only complete-single-match. | Add native partial-result contracts, empty-match retry/progress and bounded width-native replacement output. |
+| Partial / iteration / substitution | v1 operations contain only complete-single-match. | The native partial contract and internal literal extension are qualified; regex partial propagation, empty-match retry/progress and bounded replacement output remain. |
 
 ## Enforcement and revision
 
@@ -78,9 +78,9 @@ in all four modes to its native width on supplied, empty and prefixed subjects.
 The profile suite pins metadata/counts, original-unit ASCII outcomes and
 SHA256 fingerprints of both catalogs. Existing reflection checks prevent a
 caller member from escaping the inventory. Existing CI compares the compiled
-[21-type internal API snapshot](PCRE-INTERNAL-API.txt), including both widths,
+[internal API snapshot](PCRE-INTERNAL-API.txt), now extended to 25 types for literal partial execution and including both widths,
 option defaults, diagnostics, nullable declarations, marks and word callable
-methods. The previous eleven byte/shared declaration blocks are preserved.
+methods. Previous byte/shared declarations and defaults are retained.
 
 Canonical fingerprints use catalog order, fields separated by |, rows by LF,
 and one final LF, then SHA256 over UTF8. Source fields are Id, Family, Pattern,
@@ -91,7 +91,7 @@ profile requires explicit revision review, updated fixtures/evidence and
 reviewed fingerprints/counts. CI never regenerates accepted expectations.
 
 PR validation builds/tests only net8.0 on Linux x64 with pinned Ubuntu 24.04.
-The full result contract, frozen extraction subset, all 38 package records
+The full result contract, frozen extraction subset, all 39 package records
 and 347 word protocols remain required. Main/release retain the broader
 matrix; post-merge compatibility validates frozen/old-client behavior.
 
@@ -102,15 +102,16 @@ The profile is internal. Public PCRE delivery must satisfy these gates:
 | Gate | Required result | Current state |
 |---|---|---|
 | Profile and declarations | Reviewed supported/deferred/rejected decisions and stable original-input/diagnostic/resource contracts for both widths. | v1 complete-match baseline frozen here. |
-| Remaining operations | Soft/hard partial outcomes and offsets, deterministic iteration including empty retries, and numbered/named substitution with bounded output. Complete-only behavior stays covered. | Open P13–P16 work. |
+| Remaining operations | Soft/hard partial outcomes and offsets, deterministic iteration including empty retries, and numbered/named substitution with bounded output. Complete-only behavior stays covered. | Literal partial execution qualified internally; regex partial propagation and remaining P13–P16 work are open. |
 | Public API | Reviewed byte and string/word factories, options, result/diagnostic types, names and ownership; no public dependency on parser/VM internals or test-only work observers. Snapshot public signatures and cancellation semantics. | Open P18; internal snapshots are evidence for this design. |
 | Ordinary package clients | Compile and run byte and string clients using only published candidate APIs, without InternalsVisibleTo. Preserve authoritative slices, owned results, limits and all four modes. | Existing friend-assembly probes remain internal evidence. |
 | Foundation / compatibility | Strict BRE/ERE and composable GNU profiles have independent standards/Gnulib fixtures. Preserve inherited namespaces, A05 outcomes and old-client type identities. | Open N00–N05 and E03/E04. |
 | Hardening / performance | Bounded differential/reducer corpus; malformed-input and hostile resource checks; reproducible allocations/timings on controlled hosts; complete broader main/release matrix and candidate pack verification. | Existing probes are a baseline; release qualification remains open. |
 | Consumer migration | Validate ProcPs and DiffUtils, then CoreUtils and LineEditor. Migrate Grep last after command-level -P, performance and six-RID archives pass. Retire CommandFramework's production copy after known migrations pass. | Separate implementation/review milestones. |
 
-The [native partial contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) now pins the
-reference outcomes. Next: bounded literal partial execution in both widths,
-with separate internal mode/results and original-unit partial ranges. Keep
-v1 complete-only entry points and their frozen declarations intact; qualify
-regex propagation in later increments before publishing API signatures.
+The [native partial contract](PCRE-NATIVE-PARTIAL-CONTRACT.md) and
+[literal partial extension](PCRE-LITERAL-PARTIAL.md) now supply reference and
+bounded runtime evidence. The v1 complete-match manifest remains fixed;
+original declarations/defaults are retained within the reviewed 25-type
+internal snapshot. Next: bounded regex partial propagation through sequences,
+captures and ordered alternatives before the remaining operation/API gates.

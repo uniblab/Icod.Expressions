@@ -27,6 +27,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly bool hasThen;
 	private readonly bool hasNamedSkip;
 	private readonly bool leadingStartAnchor;
+	private readonly bool literalPartial;
 	public PcreCaptureInfo CaptureInfo { get; }
 	internal PcreCompiledWordPattern( PcreByteNode[] nodes, PcreWordOptions options ) : this( [nodes], options ) { }
 	internal PcreCompiledWordPattern( PcreByteNode[][] branches, PcreWordOptions options, int validationLookbehind = 0,
@@ -34,8 +35,9 @@ internal sealed partial class PcreCompiledWordPattern {
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
 		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
-		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false ) {
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false ) {
 		this.branches = branches;
+		this.literalPartial = literalPartial;
 		this.options = options;
 		this.validationLookbehind = validationLookbehind;
 		this.scalarExpressionStackDepth = scalarExpressionStackDepth;
@@ -66,7 +68,10 @@ internal sealed partial class PcreCompiledWordPattern {
 		CancellationToken cancellationToken = default ) => Match( subject, default, startOffset, cancellationToken );
 
 	internal PcreWordMatchResult Match( ReadOnlyMemory<char> subject, PcreMatchPolicy policy, int startOffset = 0,
-		CancellationToken cancellationToken = default ) {
+		CancellationToken cancellationToken = default ) => MatchCore( subject, policy, startOffset, cancellationToken, null );
+
+	private PcreWordMatchResult MatchCore( ReadOnlyMemory<char> subject, PcreMatchPolicy policy, int startOffset,
+		CancellationToken cancellationToken, PcreLiteralPartialState? partialState ) {
 		cancellationToken.ThrowIfCancellationRequested();
 		if ( startOffset < 0 || startOffset > subject.Length ) {
 			return new( null, new( PcreWordDiagnosticCode.InvalidStartOffset, startOffset ) );
@@ -119,6 +124,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		}
 		var anchored = options.Policy.Anchored || policy.Anchored || dotStarAnchored;
 		var endAnchored = options.Policy.EndAnchored || policy.EndAnchored;
+		var firstLine = options.FirstLine && ( partialState is null || options.NoStartOptimize || interpreted );
 		var notEmpty = options.Policy.NotEmpty || policy.NotEmpty;
 		var notEmptyAtStart = options.Policy.NotEmptyAtStart || policy.NotEmptyAtStart;
 		var notBol = options.Policy.NotBol || policy.NotBol;
@@ -246,7 +252,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			}
 			return true;
 		}
-		// -2: frame limit; -1: work exhausted; 0: failed; 1: match; 2: next candidate; 3: committed failure; 4: named-SKIP replay.
+		// -2: frame limit; -1: work exhausted; 0: failed; 1: match; 2: next candidate; 3: committed failure; 4: named-SKIP replay; 5: literal partial frontier.
 		int TrySequence( PcreByteNode[] nodes, ReadOnlySpan<char> source, int candidate, out int end ) {
 			frames?.Clear();
 			changes?.Clear();
@@ -626,6 +632,9 @@ internal sealed partial class PcreCompiledWordPattern {
 							if ( atomResult < 0 ) { return -1; }
 							matched = atomResult == 1;
 							if ( matched ) { position += width; }
+							else if ( partialState is not null && position == source.Length && position > candidate ) {
+								partialState.Start = candidate; partialState.Length = position - candidate; return 5;
+							}
 							break;
 						case PcreByteAnchor or PcreByteLineAnchor or PcreByteEndBeforeFinalLf:
 							matched = MatchAnchor( nodes[index], source[..visibleEnd], position );
@@ -821,7 +830,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			acceptedMarks?.Clear();
 			cutCaptures?.Clear();
 			if ( !Step() ) { return Exhausted(); } // Candidate admission.
-			if ( options.FirstLine && !anchored && !( candidate == forcedFirstLineStart && firstLineSkipBypassesWindow ) ) {
+			if ( firstLine && !anchored && !( candidate == forcedFirstLineStart && firstLineSkipBypassesWindow ) ) {
 				while ( firstLinePosition < candidate ) {
 					if ( !Step() ) { return Exhausted(); } // Inspect an intervening original unit/scalar.
 					if ( PcreWordNewline.LengthAt( newline, input, firstLinePosition ) > 0 ) { return new( null, null ); }
@@ -855,6 +864,7 @@ internal sealed partial class PcreCompiledWordPattern {
 			for ( var branch = 0; eligible && branch < branches.Length; branch++ ) {
 				if ( branches.Length > 1 && !Step() ) { return Exhausted(); } // Ordered branch admission.
 				var outcome = TrySequence( branches[branch], input, candidate, out var end );
+				if ( outcome == 5 ) { return new( null, null ); }
 				if ( outcome == -2 ) { return new( null, new( PcreWordDiagnosticCode.MatchDepthLimitExceeded, 0 ) ); }
 				if ( outcome < 0 ) { return Exhausted(); }
 				if ( outcome == 2 ) { resetCandidateMark = true; break; }

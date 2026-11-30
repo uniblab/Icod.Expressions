@@ -71,6 +71,7 @@ internal sealed record PcreByteProgram(
 	bool CanMatchEmptyAtAnyOffset, bool ByteCrLfPrefix, bool UtfCrLfStartClass, bool NotEmpty, bool NotEmptyAtStart,
 	bool LineStartSearch, bool Ucp, PcreBytePrefixLiteral? ByteCrLfPrefixLiteral
 ) {
+	internal bool LiteralPartial { get; init; }
 	internal bool HasNonAtomicAccept { get; init; }
 	internal bool NoJit { get; init; }
 	internal bool Anchored { get; init; }

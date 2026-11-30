@@ -61,7 +61,8 @@ internal static class PcreByteCompiler {
 				noDotStarAnchor: settings.NoDotStarAnchor
 			).Compile( root, parser.SubroutineTargets ) with {
 				Anchored = options.Anchored, EndAnchored = options.EndAnchored, FirstLine = options.FirstLine,
-				HasNonAtomicAccept = parser.HasNonAtomicAccept, NoJit = settings.NoJit
+				HasNonAtomicAccept = parser.HasNonAtomicAccept, NoJit = settings.NoJit,
+				LiteralPartial = options.Literal && !options.MatchWord && !options.MatchLine && !options.MatchInvalidUtf && !settings.TurkishCasing
 			};
 			return new(
 				new PcreCompiledBytePattern( program, parser.GroupCount, options.MatchWorkLimit, options.WorkObserver, parser.CreateCaptureInfo() ),

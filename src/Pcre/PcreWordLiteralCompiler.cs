@@ -48,7 +48,7 @@ internal sealed record PcreWordOptions {
 internal enum PcreWordDiagnosticCode {
 	InvalidWorkLimit, PatternLengthLimitExceeded, InvalidUtf16Pattern,
 	InvalidUtf16Subject, InvalidStartOffset, MatchWorkLimitExceeded, InvalidSyntax, UnsupportedSyntax,
-	MatchDepthLimitExceeded
+	MatchDepthLimitExceeded, InvalidMatchOptions, UnsupportedMatchMode
 }
 
 internal sealed record PcreWordDiagnostic( PcreWordDiagnosticCode Code, int CodeUnitOffset );
@@ -105,6 +105,6 @@ internal static class PcreWordLiteralCompiler {
 		cancellationToken.ThrowIfCancellationRequested();
 		return new( new( [literals.ToArray()], options,
 			newline: options.AnyCrLfNewline ? PcreByteNewline.AnyCrLf : PcreByteNewline.Lf, bsrAnyCrLf: options.BsrAnyCrLf,
-			explicitNewline: literals.Any( literal => literal.Value is '\r' or '\n' ) ), null );
+			explicitNewline: literals.Any( literal => literal.Value is '\r' or '\n' ), literalPartial: true ), null );
 	}
 }

@@ -15,7 +15,8 @@ internal static partial class PcreNative16Oracle {
 	internal static PcreNativePartialProtocol ExecutePartial( ushort[] pattern, ushort[] subject, int profile,
 		int partial, uint start = 0, uint jit = 7, int defaults = 0, int mask = 0, uint flags = 0, uint extras = 0,
 		uint limit = 1_000_000, uint depth = 1024, uint heap = 65536,
-		CancellationToken cancellationToken = default, Action<int>? calloutObserver = null ) {
+		CancellationToken cancellationToken = default, Action<int>? calloutObserver = null,
+		bool anyCrLfNewline = false, bool bsrAnyCrLf = false ) {
 		cancellationToken.ThrowIfCancellationRequested();
 		ArgumentNullException.ThrowIfNull( pattern ); ArgumentNullException.ThrowIfNull( subject );
 		if ( profile is < 0 or > 3 ) { throw new ArgumentOutOfRangeException( nameof( profile ) ); }
@@ -37,7 +38,7 @@ internal static partial class PcreNative16Oracle {
 			Pattern = patternMemory.Pointer, Length = (uint)pattern.Length,
 			Flags = ( ( profile & 1 ) != 0 ? 0x80000u : 0u ) | ( ( defaults & 1 ) != 0 ? 0x80000000u : 0u )
 				| ( ( defaults & 2 ) != 0 ? 0x20000000u : 0u ) | flags | ( observed ? 4u : 0u ),
-			JitFlags = jit, Newline = 2, Bsr = 1, NestLimit = 512, MaxPatternLength = MaximumUnits,
+			JitFlags = jit, Newline = anyCrLfNewline ? 5u : 2u, Bsr = bsrAnyCrLf ? 2u : 1u, NestLimit = 512, MaxPatternLength = MaximumUnits,
 			ExtraOptions = extras, MaxLookbehind = 255, MaxCompiledLength = 1_048_576
 		};
 		var compiled = new CompileResult();
