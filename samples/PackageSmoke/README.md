@@ -265,3 +265,18 @@ native-host matrix. Each job uses an isolated package restore. The package
 friend assembly remains the entry point for these internal
 PCRE checks. Public PCRE APIs and general cross-width release qualification
 remain scheduled work.
+
+## Literal partial package consumer
+
+The internal byte and word partial entry points add a separate required record:
+
+```json
+{"kind":"pcre-literal-partial-package-smoke","cases":136,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+These protocols exercise all four modes, Soft/Hard calls, owned original-unit
+frontiers, completed/no-match/error results, casing and literal source text,
+partial-JIT FirstLine behavior, NoStartOptimize, cancellation and complete/partial
+reuse. Poisoned padding confirms authoritative slices. All 39 PCRE records
+remain required; the existing 347 word protocols retain their meanings.
+[Operation contract](../../doc/PCRE-LITERAL-PARTIAL.md)

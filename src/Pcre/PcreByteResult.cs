@@ -12,7 +12,9 @@ internal enum PcreByteDiagnosticCode {
 	InvalidUtf8Subject,
 	MatchWorkLimitExceeded,
 	MatchDepthLimitExceeded,
-	PatternLengthLimitExceeded
+	PatternLengthLimitExceeded,
+	InvalidMatchOptions,
+	UnsupportedMatchMode
 }
 
 internal sealed record PcreByteDiagnostic(

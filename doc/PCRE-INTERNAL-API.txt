@@ -1,7 +1,7 @@
 # Icod.Expressions compiled internal PCRE API
 # Consumer boundary declarations, including compiler-generated record members.
-# Internal boundary members: Byte/word Match.MarkName, word compiler/Match methods, PcreByteOptions.DefaultMatchWorkLimit.
-# Selected types: 21
+# Internal boundary members: Byte/word Match.MarkName, word compiler/Match and both-width MatchPartial methods, PcreByteOptions.DefaultMatchWorkLimit.
+# Selected types: 25
 # Public PCRE types: none
 internal readonly struct Icod.Expressions.Pcre.PcreByteCapture : System.IEquatable<Icod.Expressions.Pcre.PcreByteCapture>
   ctor(int ByteIndex, int ByteLength)
@@ -43,6 +43,7 @@ internal sealed class Icod.Expressions.Pcre.PcreByteDiagnostic : System.IEquatab
   property int ByteOffset { get; init; }
   property string Message { get; init; }
 internal enum Icod.Expressions.Pcre.PcreByteDiagnosticCode : int, System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  InvalidMatchOptions = 12
   InvalidStartOffset = 6
   InvalidSyntax = 1
   InvalidUtf8Pattern = 7
@@ -54,6 +55,7 @@ internal enum Icod.Expressions.Pcre.PcreByteDiagnosticCode : int, System.ICompar
   PatternDepthLimitExceeded = 2
   PatternLengthLimitExceeded = 11
   PatternRepeatLimitExceeded = 4
+  UnsupportedMatchMode = 13
   UnsupportedSyntax = 0
 internal sealed class Icod.Expressions.Pcre.PcreByteMatch : System.IEquatable<Icod.Expressions.Pcre.PcreByteMatch>
   ctor(int ByteIndex, int ByteLength, System.Collections.Generic.IReadOnlyList<Icod.Expressions.Pcre.PcreByteCapture?> Captures, Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo)
@@ -202,17 +204,34 @@ internal sealed class Icod.Expressions.Pcre.PcreByteOptions : System.IEquatable<
   default Ucp = false
   default Ungreedy = false
   default Utf8 = false
+internal sealed class Icod.Expressions.Pcre.PcreBytePartialMatchResult : System.IEquatable<Icod.Expressions.Pcre.PcreBytePartialMatchResult>
+  ctor(Icod.Expressions.Pcre.PcreByteMatch? Match, Icod.Expressions.Pcre.PcreByteCapture? PartialRange, Icod.Expressions.Pcre.PcreByteDiagnostic? Diagnostic)
+  method Icod.Expressions.Pcre.PcreBytePartialMatchResult <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreBytePartialMatchResult? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreBytePartialMatchResult? left, Icod.Expressions.Pcre.PcreBytePartialMatchResult? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreBytePartialMatchResult? left, Icod.Expressions.Pcre.PcreBytePartialMatchResult? right)
+  method string ToString()
+  method void Deconstruct(out Icod.Expressions.Pcre.PcreByteMatch? Match, out Icod.Expressions.Pcre.PcreByteCapture? PartialRange, out Icod.Expressions.Pcre.PcreByteDiagnostic? Diagnostic)
+  property Icod.Expressions.Pcre.PcreByteCapture? PartialRange { get; init; }
+  property Icod.Expressions.Pcre.PcreByteDiagnostic? Diagnostic { get; init; }
+  property Icod.Expressions.Pcre.PcreByteMatch? Match { get; init; }
+  property Icod.Expressions.Pcre.PcrePartialMatchKind Kind { get; }
+  property bool IsSuccess { get; }
 internal sealed class Icod.Expressions.Pcre.PcreCaptureInfo
   method System.Collections.Generic.IReadOnlyList<int> GetGroupNumbers(string name)
   property System.Collections.Generic.IReadOnlyList<string> Names { get; }
   property int CaptureCount { get; }
 internal sealed class Icod.Expressions.Pcre.PcreCompiledBytePattern
+  internal method Icod.Expressions.Pcre.PcreBytePartialMatchResult MatchPartial(System.ReadOnlyMemory<byte> input, Icod.Expressions.Pcre.PcrePartialMode mode, Icod.Expressions.Pcre.PcreMatchPolicy policy = default, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   method Icod.Expressions.Pcre.PcreByteMatchResult Match(System.ReadOnlyMemory<byte> input, Icod.Expressions.Pcre.PcreMatchPolicy policy, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   method Icod.Expressions.Pcre.PcreByteMatchResult Match(System.ReadOnlyMemory<byte> input, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   property Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo { get; }
 internal sealed class Icod.Expressions.Pcre.PcreCompiledWordPattern
   internal method Icod.Expressions.Pcre.PcreWordMatchResult Match(System.ReadOnlyMemory<char> subject, Icod.Expressions.Pcre.PcreMatchPolicy policy, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   internal method Icod.Expressions.Pcre.PcreWordMatchResult Match(System.ReadOnlyMemory<char> subject, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
+  internal method Icod.Expressions.Pcre.PcreWordPartialMatchResult MatchPartial(System.ReadOnlyMemory<char> subject, Icod.Expressions.Pcre.PcrePartialMode mode, Icod.Expressions.Pcre.PcreMatchPolicy policy = default, int startOffset = 0, System.Threading.CancellationToken cancellationToken = default)
   property Icod.Expressions.Pcre.PcreCaptureInfo CaptureInfo { get; }
 internal readonly struct Icod.Expressions.Pcre.PcreMatchPolicy : System.IEquatable<Icod.Expressions.Pcre.PcreMatchPolicy>
   method bool Equals(Icod.Expressions.Pcre.PcreMatchPolicy other)
@@ -233,6 +252,14 @@ internal readonly struct Icod.Expressions.Pcre.PcreMatchPolicy : System.IEquatab
   default NotEmpty = false
   default NotEmptyAtStart = false
   default NotEol = false
+internal enum Icod.Expressions.Pcre.PcrePartialMatchKind : int, System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  Complete = 1
+  Error = 3
+  NoMatch = 0
+  Partial = 2
+internal enum Icod.Expressions.Pcre.PcrePartialMode : int, System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  Hard = 2
+  Soft = 1
 internal readonly struct Icod.Expressions.Pcre.PcreWordCapture : System.IEquatable<Icod.Expressions.Pcre.PcreWordCapture>
   ctor(int CodeUnitIndex, int CodeUnitLength)
   method bool Equals(Icod.Expressions.Pcre.PcreWordCapture other)
@@ -270,6 +297,7 @@ internal sealed class Icod.Expressions.Pcre.PcreWordDiagnostic : System.IEquatab
   property Icod.Expressions.Pcre.PcreWordDiagnosticCode Code { get; init; }
   property int CodeUnitOffset { get; init; }
 internal enum Icod.Expressions.Pcre.PcreWordDiagnosticCode : int, System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  InvalidMatchOptions = 9
   InvalidStartOffset = 4
   InvalidSyntax = 6
   InvalidUtf16Pattern = 2
@@ -278,6 +306,7 @@ internal enum Icod.Expressions.Pcre.PcreWordDiagnosticCode : int, System.ICompar
   MatchDepthLimitExceeded = 8
   MatchWorkLimitExceeded = 5
   PatternLengthLimitExceeded = 1
+  UnsupportedMatchMode = 10
   UnsupportedSyntax = 7
 internal static class Icod.Expressions.Pcre.PcreWordLiteralCompiler
   internal method static Icod.Expressions.Pcre.PcreWordCompileResult CompileLiteral(System.ReadOnlyMemory<char> pattern, Icod.Expressions.Pcre.PcreWordOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
@@ -403,5 +432,20 @@ internal sealed class Icod.Expressions.Pcre.PcreWordOptions : System.IEquatable<
   default Ungreedy = false
   default Utf16 = false
   default WorkObserver = null
+internal sealed class Icod.Expressions.Pcre.PcreWordPartialMatchResult : System.IEquatable<Icod.Expressions.Pcre.PcreWordPartialMatchResult>
+  ctor(Icod.Expressions.Pcre.PcreWordMatch? Match, Icod.Expressions.Pcre.PcreWordCapture? PartialRange, Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  method Icod.Expressions.Pcre.PcreWordPartialMatchResult <Clone>$()
+  method bool Equals(Icod.Expressions.Pcre.PcreWordPartialMatchResult? other)
+  method bool Equals(object? obj)
+  method int GetHashCode()
+  method static bool op_Equality(Icod.Expressions.Pcre.PcreWordPartialMatchResult? left, Icod.Expressions.Pcre.PcreWordPartialMatchResult? right)
+  method static bool op_Inequality(Icod.Expressions.Pcre.PcreWordPartialMatchResult? left, Icod.Expressions.Pcre.PcreWordPartialMatchResult? right)
+  method string ToString()
+  method void Deconstruct(out Icod.Expressions.Pcre.PcreWordMatch? Match, out Icod.Expressions.Pcre.PcreWordCapture? PartialRange, out Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic)
+  property Icod.Expressions.Pcre.PcrePartialMatchKind Kind { get; }
+  property Icod.Expressions.Pcre.PcreWordCapture? PartialRange { get; init; }
+  property Icod.Expressions.Pcre.PcreWordDiagnostic? Diagnostic { get; init; }
+  property Icod.Expressions.Pcre.PcreWordMatch? Match { get; init; }
+  property bool IsSuccess { get; }
 internal static class Icod.Expressions.Pcre.PcreWordSequenceCompiler
   internal method static Icod.Expressions.Pcre.PcreWordCompileResult CompileSequence(System.ReadOnlyMemory<char> pattern, Icod.Expressions.Pcre.PcreWordOptions? options = null, System.Threading.CancellationToken cancellationToken = default)

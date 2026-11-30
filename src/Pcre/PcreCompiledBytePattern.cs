@@ -1,7 +1,7 @@
 namespace Icod.Expressions.Pcre;
 
 /// <summary>Immutable internal syntax tree and per-match resource policy.</summary>
-internal sealed class PcreCompiledBytePattern {
+internal sealed partial class PcreCompiledBytePattern {
 	private readonly PcreByteProgram program;
 	private readonly int groupCount;
 	private readonly int matchWorkLimit;
