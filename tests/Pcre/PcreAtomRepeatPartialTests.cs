@@ -203,7 +203,7 @@ public sealed class PcreAtomRepeatPartialTests {
 	[Fact]
 	public void NewGuardsAndUtfDiagnosticsPrecedeSubjectAccessOrFrontiers() {
 		using var bytes = new Unreadable<byte>(); using var words = new Unreadable<char>();
-		foreach ( var source in new[] { "(?s:.{0,2})", "(?[ [a-z] & [aeiou] ])+X", @"\R", @"\X", "a++", "(?>a*)", "a(?=b)" } ) {
+		foreach ( var source in new[] { "(?s:.{0,2})", "(?[ [a-z] & [aeiou] ])+X", @"\R(?=a)", @"\X\b", "a++(?=b)", "(?>a*$)", "a(?=b)" } ) {
 			var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ).Pattern!; var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Pattern!;
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}

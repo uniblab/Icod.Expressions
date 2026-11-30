@@ -7,7 +7,15 @@ internal sealed record PcrePartialPlan( bool Nullable, bool HasRepetition = fals
 // Admission follows the whole owned tree, independent of lowering or search study.
 internal static class PcrePartialAdmission {
 	internal static bool IsAtom( PcreByteNode node ) => node is PcreByteLiteral or PcreByteAny
-		or PcreByteClass or PcreByteScalarClass or PcreByteScalarSet or PcreByteScalarExpression;
+		or PcreByteClass or PcreByteScalarClass or PcreByteScalarSet or PcreByteScalarExpression
+		or PcreByteNewlineSequence or PcreByteGrapheme;
+
+	internal static PcreByteNode Unwrap( PcreByteNode node ) {
+		while ( node is PcreByteAtomic or PcreByteRepeat ) {
+			node = node is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)node ).Child;
+		}
+		return node;
+	}
 
 	internal static bool IsAllAnyAtom( PcreByteNode node, bool utf, bool word = false, CancellationToken cancellationToken = default ) {
 		if ( node is PcreByteAny { DotAll: true } or PcreByteScalarClass { Kind: PcreByteScalarClassKind.AnyScalar, Negated: false } ) { return true; }
@@ -40,8 +48,7 @@ internal static class PcrePartialAdmission {
 				foreach ( var branch in item.Body.Branches ) {
 					foreach ( var source in branch ) {
 						cancellationToken.ThrowIfCancellationRequested();
-						var node = source;
-						if ( source is PcreByteRepeat repeat ) { node = repeat.Child; }
+						var node = Unwrap( source );
 						if ( IsAtom( node ) ) {
 							if ( IsAllAnyAtom( node, utf, word, cancellationToken ) ) { allAnyAtoms.Add( node ); }
 							continue;
@@ -60,19 +67,31 @@ internal static class PcrePartialAdmission {
 				var branchNullable = true;
 				foreach ( var source in branch ) {
 					cancellationToken.ThrowIfCancellationRequested();
-					var repeat = source as PcreByteRepeat; var node = repeat?.Child ?? source;
+					var node = Unwrap( source );
 					PcrePartialPlan? child = node switch {
 						PcreByteGroup group => plans[group.Body], PcreByteNoncapturingGroup group => plans[group.Body], _ => null
 					};
-					branchNullable &= repeat?.Minimum == 0 || child?.Nullable == true;
+					var nodeNullable = child?.Nullable == true;
 					var expression = node is PcreByteScalarExpression || child?.HasExpression == true;
-					if ( repeat is not null && expression ) { return null; }
-					hasExpression |= expression;
+					var wrappers = new Stack<PcreByteNode>();
+					for ( var wrapper = source; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
+						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
+						wrapper = wrapper is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)wrapper ).Child;
+					}
 					var dotAll = allAnyAtoms.Contains( node ) || child?.HasDotAll == true;
-					hasRepetition |= repeat is not null || child?.HasRepetition == true;
+					while ( wrappers.TryPop( out var wrapper ) ) {
+						if ( wrapper is not PcreByteRepeat repeat ) { continue; }
+						if ( expression ) { return null; }
+						nodeNullable |= repeat.Minimum == 0;
+						hasRepetition = true;
+						hasBoundedDotAll |= dotAll && repeat is { Greedy: true }
+							&& repeat.Minimum < repeat.Maximum && repeat.Maximum < Int32.MaxValue;
+					}
+					branchNullable &= nodeNullable;
+					hasExpression |= expression;
+					hasRepetition |= child?.HasRepetition == true;
 					hasDotAll |= dotAll;
-					hasBoundedDotAll |= child?.HasBoundedDotAll == true || dotAll && repeat is { Greedy: true }
-						&& repeat.Minimum < repeat.Maximum && repeat.Maximum < Int32.MaxValue;
+					hasBoundedDotAll |= child?.HasBoundedDotAll == true;
 				}
 				nullable |= branchNullable;
 			}

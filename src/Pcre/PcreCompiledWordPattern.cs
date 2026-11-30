@@ -277,10 +277,11 @@ internal sealed partial class PcreCompiledWordPattern {
 			bool RejectEmpty( int at ) => at == ( captures[0]?.CodeUnitIndex ?? candidate )
 				&& ( notEmpty || notEmptyAtStart && at == startOffset );
 			// 2 is a terminal partial frontier; ordinary 0/1 results keep retry order.
-			int ConsumeMatchAtom( PcreByteNode node, ReadOnlySpan<char> source, int at, out int width, bool suppressEmptyPartial = false ) {
+			int ConsumeMatchAtom( PcreByteNode node, ReadOnlySpan<char> source, int at, out int width, bool suppressEmptyPartial = false, bool suppressCrPartial = false ) {
 				var result = ConsumeAtom( node, source, at, reverseStart, out width );
 				if ( result < 0 ) { return result; }
 				if ( partialState is not null && ( result == 0 && at == source.Length && ( at > candidate || partialPlan?.Nullable == true && !suppressEmptyPartial )
+					|| result == 1 && at + width == source.Length && ( node is PcreByteGrapheme || node is PcreByteNewlineSequence && width == 1 && source[at] == '\r' && !suppressCrPartial )
 					|| result == 1 && node is PcreByteAny { DotAll: false } && newline == PcreByteNewline.CrLf
 						&& at + width == source.Length && source[at] == '\r' ) ) {
 					if ( partialState.Record( candidate, source.Length - candidate ) ) { return 2; }
@@ -678,9 +679,11 @@ internal sealed partial class PcreCompiledWordPattern {
 								&& ( noAutoPossess || index < nodes.Length - 1 || continuation is not null ) ? new List<int>() : null;
 							while ( count < repeat.Maximum && ( repeat.Greedy || count < repeat.Minimum ) ) {
 								if ( !Step() ) { return -1; }
+								var optionalNewline = partialState is not null && interpreted && repeat.Greedy
+									&& count >= repeat.Minimum && repeat.Child is PcreByteNewlineSequence;
 								var repeated = ConsumeMatchAtom( repeat.Child, source[..visibleEnd], position, out var repeatWidth,
 									!interpreted && repeat.Greedy && repeat.Maximum == Int32.MaxValue && count >= repeat.Minimum
-										&& partialPlan?.AllAnyAtoms?.Contains( repeat.Child ) == true );
+										&& partialPlan?.AllAnyAtoms?.Contains( repeat.Child ) == true, optionalNewline );
 								if ( repeated < 0 ) { return -1; }
 								if ( repeated == 2 ) { return 5; }
 								if ( repeated == 0 ) { break; }
@@ -688,6 +691,7 @@ internal sealed partial class PcreCompiledWordPattern {
 								graphemeEnds?.Add( position );
 								count++;
 								if ( count == repeat.Minimum ) { minimumEnd = position; }
+								if ( optionalNewline && position == source.Length && repeatWidth == 1 && source[position - 1] == '\r' ) { break; }
 							}
 							matched = count >= repeat.Minimum;
 							if ( matched && !interpreted && ReferenceEquals( repeat, lazyLiteralRetry ) ) { lazyLiteralEnd = position; }

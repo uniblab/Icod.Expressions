@@ -43,7 +43,7 @@ PCRE types are recorded. The snapshot header excludes assembly version.
 | Captures | Group zero is the reported range; null is unset and zero length is empty. Explicitly permitted assertion backslash-K may reverse reported endpoints. Byte and word coordinates remain distinct. |
 | Metadata | CaptureCount excludes group zero. Names use ordinal order. GetGroupNumbers is ascending; duplicate-name lookup uses native registration order and first participating capture. Marks retain width-native identity. |
 | Match policy | Six per-call restrictions combine with compiled/source policies. Byte compiled defaults are option fields; word compiled defaults use Policy. |
-| Partial | MatchPartial requires supported literal or regex admission and Soft/Hard mode. Complete, partial, no-match and diagnostic results are distinct; a partial owns only a width-native range, including qualified nullable EOF frontiers. EndAnchored is invalid; optimized unanchored regex FirstLine, raw bounded greedy ALLANY JIT, quantified expressions, wider regex and byte-only extensions remain gated. |
+| Partial | MatchPartial requires supported literal or regex admission and Soft/Hard mode, including qualified atomic/possessive and newline/grapheme forms. Complete, partial, no-match and diagnostic results are distinct; a partial owns only a width-native range, including qualified nullable EOF frontiers. EndAnchored is invalid; optimized unanchored regex FirstLine, raw bounded greedy ALLANY JIT, quantified expressions, wider regex and byte-only extensions remain gated. |
 | Work | MatchWorkLimit defaults to 1,000,000 and must be positive. Both executors retain the shared 1,024 runtime frame ceiling. Native resource counters are independent. |
 | Source/lookbehind limits | Byte MaxPatternLength defaults to null and MaxVarLookbehind to 255. Word MaxPatternLength defaults to 4,096 with that hard source cap and a fixed 255-character variable-behind ceiling; bounded lowering remains explicit. |
 | Cancellation/ownership | Compile/Match propagate OperationCanceledException. Interrupted patterns can be reused. Compiled source and result metadata survive later caller-buffer changes and subsequent matches; concurrent calls require stable input and appropriate observer synchronization. |
@@ -54,3 +54,7 @@ The [four-mode source/caller inventory](PCRE-FOUR-MODE-ADMISSION.md),
 records provide behavioral evidence independent of declaration inspection.
 Public APIs, wider regex partial matching, iteration, substitution, performance closure
 and consumer migration follow the [delivery gates](PCRE-SUPPORTED-PROFILES.md#public-delivery-exit-criteria).
+
+The [atomic/cluster partial operation](PCRE-ATOMIC-CLUSTER-PARTIAL.md) qualifies
+atomic commit, newline iterator dispatch and grapheme EOF/context behavior
+without changing these declarations.
