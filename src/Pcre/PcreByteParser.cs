@@ -294,11 +294,14 @@ internal sealed partial class PcreByteParser {
 			return CreateAnyCharacter( dotAll );
 		}
 		if ( value == (byte)'[' ) {
-			if ( wordSource is not null ) { return altExtendedClass ? ParseUtsClass( offset ) : ParseUtf8Bracket( offset ); }
 			if ( TryReadEmptyClass( out var negated ) ) {
-				return negated ? new PcreByteAny( true )
+				if ( negated ) { return new PcreByteAny( true ); }
+				// The word executor already evaluates scalar sets on original units.
+				return wordSource is not null
+					? new PcreByteScalarSet( default, default, false, false ) { Source = PcreByteScalarSetSource.Class }
 					: new PcreByteClass( default, PrefixKind: PcreByteClassPrefix.Bitmap ) { IsEmptySource = true };
 			}
+			if ( wordSource is not null ) { return altExtendedClass ? ParseUtsClass( offset ) : ParseUtf8Bracket( offset ); }
 			if ( altExtendedClass ) { return ParseUtsClass( offset ); }
 			if ( utf8 ) { return ParseUtf8Bracket( offset ); }
 			return ParseBracket( offset );
