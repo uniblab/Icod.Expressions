@@ -92,6 +92,7 @@ internal static partial class PcreByteMatcher {
 			return new( null, null );
 		}
 		var work = 0;
+		var partialContextStart = startOffset;
 		bool[]? scalarExpressionStack = null;
 		void Step() => ChargeWork( ref work, matchWorkLimit, workObserver, cancellationToken );
 		void SkipFailedLiteralCandidates( long count ) {
@@ -136,6 +137,9 @@ internal static partial class PcreByteMatcher {
 				}
 			} else {
 				fragments.Add( new( 0, input.Length ) );
+			}
+			if ( partialState is not null && interpreted && program.Utf8 && program.PartialPlan?.HasLeftContext == true && partialContextStart > 0 ) {
+				do { Step(); partialContextStart--; } while ( partialContextStart > 0 && ( input.Span[partialContextStart] & 0xC0 ) == 0x80 );
 			}
 			var searchOffset = startOffset;
 			if ( interpretedUtfFragments ) {
@@ -453,10 +457,10 @@ internal static partial class PcreByteMatcher {
 							} else { failed = true; }
 							break;
 						case PcreByteOpcode.Grapheme:
-							// Partial interpreter validation begins at startOffset; its
-							// regional-indicator context cannot read the earlier prefix.
+							// Partial interpreter context begins at the validation window,
+							// including the one-scalar requirement of boundaries/absolute start.
 							var graphemeContextStart = partialState is not null && interpreted && program.Utf8
-								? Math.Max( fragment.Start, startOffset ) : fragment.Start;
+								? Math.Max( fragment.Start, partialContextStart ) : fragment.Start;
 							var graphemeEnd = ConsumeGrapheme( input, position, subjectEnd, graphemeContextStart,
 								program.Utf8, program.MatchInvalidUtf, ref work, matchWorkLimit, workObserver, cancellationToken, ref regionalRun );
 							if ( graphemeEnd >= 0 ) { position = graphemeEnd; pc++; }
@@ -620,7 +624,9 @@ internal static partial class PcreByteMatcher {
 								break;
 							}
 							var beforeWord = false;
-							if ( position > fragment.Start ) {
+							var boundaryContextStart = partialState is not null && interpreted && program.Utf8
+								? Math.Max( fragment.Start, partialContextStart ) : fragment.Start;
+							if ( position > boundaryContextStart ) {
 								Step(); // Classify the preceding source byte or UTF-8 scalar.
 								if ( instruction.Second == 1 ) {
 									var beforeScalar = (int)input.Span[position - 1];
@@ -1058,10 +1064,17 @@ internal static partial class PcreByteMatcher {
 					// Every admitted consuming opcode preserves an EOF attempt before retries.
 					if ( partialState is not null && ( failed && position == input.Length
 						&& !( interpreted && instruction.SuppressCrPartial )
-						&& ( position > start || program.PartialPlan?.Nullable == true && ( interpreted || !instruction.SuppressEmptyPartial ) )
+						&& ( position > start || program.PartialPlan?.AllowsEmptyFrontier == true && ( interpreted || !instruction.SuppressEmptyPartial ) )
 						&& instruction.Opcode is PcreByteOpcode.Literal or PcreByteOpcode.Any or PcreByteOpcode.Class
 							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression or PcreByteOpcode.Grapheme
 						|| !failed && instruction.Opcode == PcreByteOpcode.Grapheme && position == input.Length
+						|| instruction.Opcode == PcreByteOpcode.WordBoundary && position == input.Length && ( interpreted || position > 0 )
+						|| !failed && instruction.Opcode is PcreByteOpcode.End or PcreByteOpcode.EndBeforeFinalLf
+						|| !failed && instruction.Opcode == PcreByteOpcode.EndLine && position == input.Length
+							&& ( position > start || program.PartialPlan?.AllowsEmptyFrontier == true )
+						|| failed && instruction.Opcode is PcreByteOpcode.EndBeforeFinalLf or PcreByteOpcode.EndLine
+							&& program.Newline == PcreByteNewline.CrLf && position == input.Length - 1 && input.Span[position] == (byte)'\r'
+							&& ( instruction.Opcode == PcreByteOpcode.EndLine || instruction.Second != 1 || !suppressLineEnd )
 						|| !failed && instruction.Opcode == PcreByteOpcode.Any && instruction.First == 0
 							&& program.Newline == PcreByteNewline.CrLf && position == input.Length
 							&& position > start && input.Span[position - 1] == (byte)'\r' ) ) {

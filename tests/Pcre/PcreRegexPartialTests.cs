@@ -147,7 +147,7 @@ public sealed class PcreRegexPartialTests {
 	[InlineData( 2 )]
 	[InlineData( 3 )]
 	public void DeferredNodesAndInvalidOperationsAreRejectedBeforeSubjectAccess( int profile ) {
-		foreach ( var source in new[] { "(?=a)a", "(?<=a)b", "(?>a(?=b))", "(?<x>a)(?&x)", @"(a)\1", "(a)(?(1)b|c)", "a(*PRUNE)|a", @"a\Kb", "^a", "a$", @"\G", "(a|(?=a)a)" } ) {
+		foreach ( var source in new[] { "(?=a)a", "(?<=a)b", "(?>a(?=b))", "(?<x>a)(?&x)", @"(a)\1", "(a)(?(1)b|c)", "a(*PRUNE)|a", @"a\K(?=b)", "^a(?=b)", "a$(?=b)", @"\G(?=a)", "(a|(?=a)a)" } ) {
 			if ( profile < 2 ) { using var memory = new Unreadable<byte>(); var c = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ), ByteOptions( profile, 0, false ) ); Assert.True( c.IsSuccess, source ); Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, c.Pattern!.MatchPartial( memory.View, PcrePartialMode.Soft ).Diagnostic?.Code ); }
 			else { using var memory = new Unreadable<char>(); var c = PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), WordOptions( profile, 0, false ) ); Assert.True( c.IsSuccess, source ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, c.Pattern!.MatchPartial( memory.View, PcrePartialMode.Hard ).Diagnostic?.Code ); }
 		}

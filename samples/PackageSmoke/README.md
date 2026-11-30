@@ -323,3 +323,16 @@ rollback, CR/CRLF and Unicode cluster boundaries, deferred admission, owned
 slices, cancellation and reuse. All 42 distinct PCRE records remain required,
 including the older 256 atom/repeat, 192 finite-regex, 136 literal and 347 word
 protocols. [Operation](../../doc/PCRE-ATOMIC-CLUSTER-PARTIAL.md)
+
+## Anchor/boundary partial package consumer
+
+A separate required record qualifies anchors, boundaries and match-start reset:
+
+```json
+{"kind":"pcre-anchor-boundary-partial-package-smoke","cases":256,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+The four-profile probes check EOF and final-newline ranges, CRLF ambiguity,
+interpreter/JIT boundary behavior, reset capture vectors, explicit start-study
+admission, owned views, cancellation and reuse. All 43 distinct PCRE records
+remain required. [Operation](../../doc/PCRE-ANCHOR-BOUNDARY-PARTIAL.md)
