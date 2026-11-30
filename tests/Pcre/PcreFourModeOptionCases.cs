@@ -54,7 +54,7 @@ internal static class PcreFourModeOptionCases {
 		new( "AsciiDigit", "AsciiDigit", "PcreCallerAsciiPolicyReferenceTests", "" ),
 		new( "PythonOctal", "PythonOctal", "PcreWordCallerNumericEscapeTests", "Three octal digits override references and retain the native byte ceiling in word modes; literal entry rejects this flag at InvalidSyntax 0." ),
 		new( "NoBackslashZero", "NoBackslashZero", "PcreWordCallerNumericEscapeTests", "Bare zero rejection preserves multi-digit/braced forms, recovery and original numeric offsets; literal entry rejects this flag at InvalidSyntax 0." ),
-		new( "EscapedCrIsLf", "-", "PcreEscapedCrReferenceTests", "" ),
+		new( "EscapedCrIsLf", "EscapedCrIsLf", "PcreWordCallerEscapedCrTests", "Only the r escape remaps to LF; quoting, actual/control/numeric CR and source newline conventions retain their meanings; literal entry rejects this flag at InvalidSyntax 0." ),
 		new( "AllowEmptyClass", "AllowEmptyClass", "PcreWordCallerMalformedInputTests", "Empty/ALLANY word atoms retain original-unit membership, UTS boundaries and empty-source lookbehind errors; literal entry rejects this flag at InvalidSyntax 0." ),
 		new( "AnyCrLfNewline", "-", "PcreStartDirectiveReferenceTests", "Word source newline/BSR directives exist; caller context settings remain deferred." ),
 		new( "BsrAnyCrLf", "-", "PcreStartDirectiveReferenceTests", "Word source newline/BSR directives exist; caller context settings remain deferred." ),

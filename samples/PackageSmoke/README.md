@@ -153,7 +153,7 @@ contract; broader hostile-input/release conformance stays open.
 ## Raw 16-bit and UTF-16 package consumer
 
 The same executable compiles literal and regex patterns from original word
-memory and searches sliced subjects. The 283 word protocols include isolated
+memory and searches sliced subjects. The 299 word protocols include isolated
 surrogates in raw mode, supplementary UTF-16 captures, NUL and high units,
 unset groups, call and branch rollback, named marks, signed `\K` endpoints,
 successful empty matches, no-match results and controlled compile/match errors.
@@ -243,12 +243,16 @@ Sixteen caller numeric-escape cases qualify PythonOctal and NoBackslashZero:
 word octal bounds, Python byte limits, bare/multi-digit zeros, braced forms,
 recovery/captures, classes, decoded/raw names and literal/error boundaries.
 
+Sixteen caller escaped-CR cases qualify EscapedCrIsLf: remapped and unchanged
+CR forms, quoting, ranges, assertions, decoded/raw labels, named SKIP, source
+newlines, composed extra contexts and retained syntax/literal/UTF diagnostics.
+
 ```json
-{"kind":"pcre-word-package-smoke","cases":283,"view":2,"cancellation":6,"reuse":2,"failed":0}
+{"kind":"pcre-word-package-smoke","cases":299,"view":2,"cancellation":6,"reuse":2,"failed":0}
 ```
 
-Tests link the same consumer code and compare all 228 matching/no-match
-protocols with the pinned PCRE2-16 reference. The 55 diagnostic protocols pin
+Tests link the same consumer code and compare all 240 matching/no-match
+protocols with the pinned PCRE2-16 reference. The 59 diagnostic protocols pin
 the managed error codes and original-unit offsets. PR and main jobs require
 the complete word result on all six native hosts after an isolated package
 restore. The package friend assembly remains the entry point for these internal
