@@ -453,7 +453,11 @@ internal static partial class PcreByteMatcher {
 							} else { failed = true; }
 							break;
 						case PcreByteOpcode.Grapheme:
-							var graphemeEnd = ConsumeGrapheme( input, position, subjectEnd, fragment.Start,
+							// Partial interpreter validation begins at startOffset; its
+							// regional-indicator context cannot read the earlier prefix.
+							var graphemeContextStart = partialState is not null && interpreted && program.Utf8
+								? Math.Max( fragment.Start, startOffset ) : fragment.Start;
+							var graphemeEnd = ConsumeGrapheme( input, position, subjectEnd, graphemeContextStart,
 								program.Utf8, program.MatchInvalidUtf, ref work, matchWorkLimit, workObserver, cancellationToken, ref regionalRun );
 							if ( graphemeEnd >= 0 ) { position = graphemeEnd; pc++; }
 							else { failed = true; }
@@ -974,7 +978,9 @@ internal static partial class PcreByteMatcher {
 							while ( backtrack.Count > boundary ) { PopFrame( backtrack, assertionScopes, callScopes ); }
 							if ( backtrack.Count == 0 ) { changes.Clear(); }
 							atomicDepths.RemoveAt( atomicDepths.Count - 1 );
-							pc++;
+							pc = partialState is not null && interpreted && instruction.PartialCrRepeatExit >= 0
+								&& position == input.Length && position > start && input.Span[position - 1] == (byte)'\r'
+								? instruction.PartialCrRepeatExit : pc + 1;
 							break;
 						case PcreByteOpcode.AssertionEnter:
 							if ( backtrack.Count >= MaximumBacktrackFrames ) {
@@ -1051,9 +1057,11 @@ internal static partial class PcreByteMatcher {
 					}
 					// Every admitted consuming opcode preserves an EOF attempt before retries.
 					if ( partialState is not null && ( failed && position == input.Length
+						&& !( interpreted && instruction.SuppressCrPartial )
 						&& ( position > start || program.PartialPlan?.Nullable == true && ( interpreted || !instruction.SuppressEmptyPartial ) )
 						&& instruction.Opcode is PcreByteOpcode.Literal or PcreByteOpcode.Any or PcreByteOpcode.Class
-							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression
+							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression or PcreByteOpcode.Grapheme
+						|| !failed && instruction.Opcode == PcreByteOpcode.Grapheme && position == input.Length
 						|| !failed && instruction.Opcode == PcreByteOpcode.Any && instruction.First == 0
 							&& program.Newline == PcreByteNewline.CrLf && position == input.Length
 							&& position > start && input.Span[position - 1] == (byte)'\r' ) ) {

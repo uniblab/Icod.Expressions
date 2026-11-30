@@ -63,6 +63,7 @@
 		<Compile Include="../samples/PackageSmoke/PcreAllocationCases.cs" Link="PackageSmoke/PcreAllocationCases.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationProbe.cs" Link="PackageSmoke/PcreAllocationProbe.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationConsumer.cs" Link="PackageSmoke/PcreAllocationConsumer.cs" />
+		<Compile Include="../samples/PackageSmoke/PcreAtomicClusterPartialSmoke.cs" Link="PackageSmoke/PcreAtomicClusterPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAtomRepeatPartialSmoke.cs" Link="PackageSmoke/PcreAtomRepeatPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreRegexPartialSmoke.cs" Link="PackageSmoke/PcreRegexPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreLiteralPartialSmoke.cs" Link="PackageSmoke/PcreLiteralPartialSmoke.cs" />
@@ -72,6 +73,8 @@
 		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="Pcre/Native/atomic-cluster-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AtomicClusterQueries" />
+		<EmbeddedResource Include="Pcre/Native/atomic-cluster-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AtomicClusterProtocols" />
 		<EmbeddedResource Include="Pcre/Native/partial-contract.txt" LogicalName="Icod.Expressions.Tests.Pcre.PartialProtocols" />
 		<EmbeddedResource Include="Pcre/Native/partial-contract.json" LogicalName="Icod.Expressions.Tests.Pcre.PartialManifest" />
 		<EmbeddedResource Include="Pcre/Native/partial-oracle.c" LogicalName="Icod.Expressions.Tests.Pcre.PartialOracle" />

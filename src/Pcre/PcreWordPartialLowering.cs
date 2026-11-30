@@ -15,7 +15,7 @@ internal static class PcreWordPartialLowering {
 				foreach ( var branch in item.Body.Branches ) {
 					foreach ( var source in branch ) {
 						cancellationToken.ThrowIfCancellationRequested();
-						var node = source is PcreByteRepeat repeat ? repeat.Child : source;
+						var node = PcrePartialAdmission.Unwrap( source );
 						if ( node is PcreByteGroup group ) { pending.Push( (group.Body, false) ); }
 						else if ( node is PcreByteNoncapturingGroup noncapturing ) { pending.Push( (noncapturing.Body, false) ); }
 					}
@@ -27,14 +27,26 @@ internal static class PcreWordPartialLowering {
 				var source = item.Body.Branches[branch]; var nodes = new PcreByteNode[source.Count];
 				for ( var index = 0; index < nodes.Length; index++ ) {
 					cancellationToken.ThrowIfCancellationRequested();
-					var node = source[index] is PcreByteRepeat repeat ? repeat.Child : source[index];
+					var node = PcrePartialAdmission.Unwrap( source[index] );
 					var group = node switch {
 						PcreByteGroup capture => groups[capture.Body] with { CaptureNumber = capture.Number },
 						PcreByteNoncapturingGroup noncapturing => groups[noncapturing.Body], _ => null
 					};
-					nodes[index] = source[index] is PcreByteRepeat count
-						? group is not null ? new PcreWordGroupRepeat( group, count.Minimum, count.Maximum, count.Greedy, true ) : count
-						: group ?? node;
+					node = group ?? node;
+					var wrappers = new Stack<PcreByteNode>();
+					for ( var wrapper = source[index]; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
+						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
+						wrapper = wrapper is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)wrapper ).Child;
+					}
+					while ( wrappers.TryPop( out var wrapper ) ) {
+						if ( wrapper is PcreByteAtomic ) { node = new PcreWordAtomic( AsGroup( node ) ); }
+						else {
+							var count = (PcreByteRepeat)wrapper;
+							node = PcrePartialAdmission.IsAtom( node ) ? count with { Child = node }
+								: new PcreWordGroupRepeat( AsGroup( node ), count.Minimum, count.Maximum, count.Greedy, true );
+						}
+					}
+					nodes[index] = node;
 				}
 				branches[branch] = nodes;
 			}
@@ -42,4 +54,7 @@ internal static class PcreWordPartialLowering {
 		}
 		return groups[root].Alternatives;
 	}
+	// These wrappers introduce no new source paths or admission capacity. The
+	// complete compiler has already charged and checked all expansion metadata.
+	private static PcreWordGroup AsGroup( PcreByteNode node ) => node as PcreWordGroup ?? new( [[node]], 1, 1, 0 );
 }

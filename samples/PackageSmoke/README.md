@@ -308,3 +308,18 @@ nullable loops, capture rollback, CRLF-dot and ALLANY boundaries, explicit
 admission guards, owned views, cancellation and reuse. All 41 PCRE records
 remain required, including 136 literal, 192 finite-regex and 347 word protocols.
 [Operation contract](../../doc/PCRE-ATOM-REPEAT-PARTIAL.md)
+
+## Atomic/cluster partial package consumer
+
+A separate required record qualifies atomic groups, possessive repeats and `\R`/`\X`
+partial execution in all four profiles:
+
+```json
+{"kind":"pcre-atomic-cluster-partial-package-smoke","cases":256,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+The probes check original-unit completed captures and frontier ranges, atomic
+rollback, CR/CRLF and Unicode cluster boundaries, deferred admission, owned
+slices, cancellation and reuse. All 42 distinct PCRE records remain required,
+including the older 256 atom/repeat, 192 finite-regex, 136 literal and 347 word
+protocols. [Operation](../../doc/PCRE-ATOMIC-CLUSTER-PARTIAL.md)

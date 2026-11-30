@@ -62,6 +62,8 @@ internal sealed record PcreByteInstruction(
 ) {
 	internal bool CommitOptional { get; init; }
 	internal bool SuppressEmptyPartial { get; init; }
+	internal bool SuppressCrPartial { get; init; }
+	internal int PartialCrRepeatExit { get; init; } = -1;
 }
 
 internal readonly record struct PcreBytePrefixLiteral( int ByteOffset, int Value, bool Caseless, bool CaselessRestricted );
@@ -2741,6 +2743,7 @@ internal sealed class PcreByteProgramCompiler {
 			compileWork.Push( () => {
 				var end = instructions.Count;
 				Patch( split, repeat.Greedy ? body : end, repeat.Greedy ? end : body );
+				MarkOptionalNewlinePartial( repeat, body, end, end );
 				if ( ReferenceEquals( repeat, terminalOptionalLiteral ) ) {
 					instructions[body] = instructions[body] with { CommitOptional = true };
 				}
@@ -2790,6 +2793,7 @@ internal sealed class PcreByteProgramCompiler {
 			var loopProgress = Emit( PcreByteOpcode.Progress, mark );
 			Emit( PcreByteOpcode.Jump, loop );
 			var endPosition = instructions.Count;
+			MarkOptionalNewlinePartial( repeat, bodyStart + 1, loopProgress, endPosition );
 			Patch( loopProgress, mark, endPosition );
 			if ( initialProgress >= 0 ) { Patch( initialProgress, instructions[initialProgress].First, endPosition ); }
 			Patch( loop,
@@ -2845,8 +2849,23 @@ internal sealed class PcreByteProgramCompiler {
 			return;
 		}
 		var exit = instructions.Count;
+		if ( options.Count > 0 ) { MarkOptionalNewlinePartial( repeat, options[0].Body, exit, exit ); }
 		foreach ( var (split, body) in options ) {
 			Patch( split, repeat.Greedy ? body : exit, repeat.Greedy ? exit : body );
+		}
+	}
+
+	private void MarkOptionalNewlinePartial( PcreByteRepeat repeat, int start, int end, int exit ) {
+		if ( !repeat.Greedy || repeat.Child is not PcreByteNewlineSequence ) { return; }
+		// The pinned interpreter's optional greedy ANYNL iterator exits after
+		// consuming a final CR. Required copies and lazy growth still check EOF.
+		for ( var index = start; index < end; index++ ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			if ( instructions[index] is { Opcode: PcreByteOpcode.Literal, First: '\n' } instruction ) {
+				instructions[index] = instruction with { SuppressCrPartial = true };
+			} else if ( instructions[index].Opcode == PcreByteOpcode.AtomicExit ) {
+				instructions[index] = instructions[index] with { PartialCrRepeatExit = exit };
+			}
 		}
 	}
 
