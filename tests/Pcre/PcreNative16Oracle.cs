@@ -19,56 +19,56 @@ internal static class PcreNative16Oracle {
 		ExecuteCore( pattern, subject, mode, offset, false, 0, 0 );
 
 	internal static PcreNative16Protocol ExecuteLiteral( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) =>
-		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), callerExtraFlags: extraAltBsux ? 32u : 0u );
+		int defaults = 0, int mask = 0, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) =>
+		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, mask, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 
 	internal static PcreNative16Protocol ExecuteSequence( ushort[] pattern, ushort[] subject, bool utf, uint offset,
-		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) => ExecuteCore( pattern, subject,
-		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), callerExtraFlags: extraAltBsux ? 32u : 0u );
+		int defaults = 0, int mask = 0, bool ucp = false, bool altExtendedClass = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) => ExecuteCore( pattern, subject,
+		( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), offset, false, defaults, mask, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 
 	internal static PcreNative16Protocol[] ExecuteSequencePolicies( ushort[] pattern, ushort[] subject, bool utf,
 		uint offset, int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool altExtendedClass = false,
-		bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) {
+		bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) {
 		var results = new PcreNative16Protocol[64];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
-			offset, false, defaults, 0, results, altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), callerExtraFlags: extraAltBsux ? 32u : 0u );
+			offset, false, defaults, 0, results, altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 		return results;
 	}
 
 	internal static PcreNative16Protocol[] ExecuteLiteralPolicies( ushort[] pattern, ushort[] subject, bool utf,
-		uint offset, int defaults = 0, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) {
+		uint offset, int defaults = 0, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) {
 		var results = new PcreNative16Protocol[64];
-		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, 0, results, callerFlags: ( firstLine ? 0x100u : 0u ) | ( caseless ? 0x8u : 0u ) | OptimizationFlags( noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), callerExtraFlags: extraAltBsux ? 32u : 0u );
+		ExecuteCore( pattern, subject, utf ? 1 : 0, offset, true, defaults, 0, results, callerFlags: ( firstLine ? 0x100u : 0u ) | ( caseless ? 0x8u : 0u ) | OptimizationFlags( noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 		return results;
 	}
 
 	internal static PcreNative16Protocol[] ExecuteSequenceStarts( ushort[] pattern, ushort[] subject, bool utf,
-		int defaults = 0, int mask = 0, bool ucp = false ) {
+		int defaults = 0, int mask = 0, bool ucp = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) {
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( subject.Length > MaximumUnits ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
 		var results = new PcreNative16Protocol[subject.Length + 1];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ), 0, false, defaults, mask,
-			results, everyStart: true );
+			results, everyStart: true, callerFlags: allowEmptyClass ? 1u : 0u, callerExtraFlags: badEscapeIsLiteral ? 2u : 0u );
 		return results;
 	}
 
 	internal static PcreNative16Protocol[] ExecuteLiteralStartPolicies( ushort[] pattern, ushort[] subject, bool utf,
-		int defaults = 0, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) {
+		int defaults = 0, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) {
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( subject.Length > 64 ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
 		var results = new PcreNative16Protocol[(subject.Length + 1) * 64];
 		ExecuteCore( pattern, subject, utf ? 1 : 0, 0, true, defaults, 0, results,
-			callerFlags: ( firstLine ? 0x100u : 0u ) | ( caseless ? 0x8u : 0u ) | OptimizationFlags( noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), startPolicies: true, callerExtraFlags: extraAltBsux ? 32u : 0u );
+			callerFlags: ( firstLine ? 0x100u : 0u ) | ( caseless ? 0x8u : 0u ) | OptimizationFlags( noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), startPolicies: true, callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 		return results;
 	}
 
 	internal static PcreNative16Protocol[] ExecuteSequenceStartPolicies( ushort[] pattern, ushort[] subject, bool utf,
-		int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool altExtendedClass = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false ) {
+		int defaults = 0, bool ucp = false, bool allowLookaroundBackslashK = false, bool dotAll = false, bool multiline = false, bool noAutoCapture = false, bool ungreedy = false, bool extended = false, bool extendedMore = false, bool altExtendedClass = false, bool duplicateNames = false, bool matchUnsetBackreference = false, bool dollarEndOnly = false, bool altCircumflex = false, bool firstLine = false, bool caseless = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false, bool altBsux = false, bool extraAltBsux = false, bool altVerbNames = false, bool badEscapeIsLiteral = false, bool allowEmptyClass = false ) {
 		ArgumentNullException.ThrowIfNull( subject );
 		if ( subject.Length > 64 ) { throw new ArgumentOutOfRangeException( nameof( subject ) ); }
 		var results = new PcreNative16Protocol[(subject.Length + 1) * 64];
 		ExecuteCore( pattern, subject, ( utf ? 1 : 0 ) | ( ucp ? 2 : 0 ) | ( allowLookaroundBackslashK ? 4 : 0 ),
-			0, false, defaults, 0, results, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ), startPolicies: true, callerExtraFlags: extraAltBsux ? 32u : 0u );
+			0, false, defaults, 0, results, altExtendedClass: altExtendedClass, callerFlags: CallerFlags( dotAll, multiline, noAutoCapture, ungreedy, extended, extendedMore, duplicateNames, matchUnsetBackreference, dollarEndOnly, altCircumflex, firstLine, caseless, noAutoPossess, noStartOptimize, noDotStarAnchor ) | ( altBsux ? 2u : 0u ) | ( altVerbNames ? 0x400000u : 0u ) | ( allowEmptyClass ? 1u : 0u ), startPolicies: true, callerExtraFlags: ( extraAltBsux ? 32u : 0u ) | ( badEscapeIsLiteral ? 2u : 0u ) );
 		return results;
 	}
 

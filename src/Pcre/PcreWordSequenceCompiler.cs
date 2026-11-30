@@ -73,6 +73,7 @@ internal static class PcreWordSequenceCompiler {
 			NoAutoPossess = options.NoAutoPossess, NoStartOptimize = options.NoStartOptimize, NoDotStarAnchor = options.NoDotStarAnchor,
 			AltBsux = options.AltBsux, ExtraAltBsux = options.ExtraAltBsux,
 			AltVerbNames = options.AltVerbNames,
+			BadEscapeIsLiteral = options.BadEscapeIsLiteral, AllowEmptyClass = options.AllowEmptyClass,
 			NoAutoCapture = options.NoAutoCapture, Ungreedy = options.Ungreedy,
 			Extended = options.Extended, ExtendedMore = options.ExtendedMore,
 			DuplicateNames = options.DuplicateNames, MatchUnsetBackreference = options.MatchUnsetBackreference,
@@ -835,7 +836,10 @@ internal static class PcreWordSequenceCompiler {
 		|| node is PcreByteScalarSet set && IsSupportedSet( set );
 
 	private static bool IsSupportedSet( PcreByteScalarSet set ) {
-		if ( set.SourceMemberCount > 64 || set.Ranges.Length + set.Predicates.Length is < 1 or > 64 ) { return false; }
+		if ( set.SourceMemberCount > 64 || set.Ranges.Length + set.Predicates.Length > 64 ) { return false; }
+		if ( set.Ranges.IsEmpty && set.Predicates.IsEmpty ) {
+			return set.Source == PcreByteScalarSetSource.Class && set.SourceMemberCount == 0 && !set.Negated;
+		}
 		foreach ( var predicate in set.Predicates.Span ) {
 			if ( !IsWordClassPredicate( predicate.Kind ) ) { return false; }
 		}

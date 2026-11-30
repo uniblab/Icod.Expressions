@@ -16,6 +16,8 @@ internal sealed record PcreWordOptions {
 	public bool AltBsux { get; init; }
 	public bool ExtraAltBsux { get; init; }
 	public bool AltVerbNames { get; init; }
+	public bool BadEscapeIsLiteral { get; init; }
+	public bool AllowEmptyClass { get; init; }
 	public bool NoAutoCapture { get; init; }
 	public bool Ungreedy { get; init; }
 	public bool Extended { get; init; }
@@ -72,7 +74,8 @@ internal static class PcreWordLiteralCompiler {
 		if ( options.MatchWorkLimit <= 0 ) { return new( null, new( PcreWordDiagnosticCode.InvalidWorkLimit, 0 ) ); }
 		if ( options.DotAll || options.Multiline || options.NoAutoCapture || options.Ungreedy || options.Extended || options.ExtendedMore
 			|| options.DuplicateNames || options.MatchUnsetBackreference || options.DollarEndOnly || options.AltCircumflex
-			|| options.NoAutoPossess || options.NoDotStarAnchor || options.AltBsux || options.ExtraAltBsux || options.AltVerbNames ) {
+			|| options.NoAutoPossess || options.NoDotStarAnchor || options.AltBsux || options.ExtraAltBsux || options.AltVerbNames
+			|| options.BadEscapeIsLiteral || options.AllowEmptyClass ) {
 			return new( null, new( PcreWordDiagnosticCode.InvalidSyntax, 0 ) );
 		}
 		if ( pattern.Length > MaximumPatternUnits || (uint)pattern.Length > options.MaxPatternLength ) {
