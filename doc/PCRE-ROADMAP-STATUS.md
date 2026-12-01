@@ -53,7 +53,7 @@ The [cut/mark operation](PCRE-CUT-MARK-PARTIAL.md) admits PRUNE, COMMIT, THEN,
 bare/named SKIP and MARK with NoStartOptimize and interpreter dispatch. Word
 lowering retains source alternative owners for THEN and existing frames retain
 named-SKIP replay, capture/reset rollback and successful labels. Soft frontiers
-survive cuts; resource failures discard them. A separate C oracle adds 2,264
+survive cuts; resource failures discard them. A separate C oracle adds 2,504
 protocols. The 320-protocol package gate includes successful labels and brings
 the required PCRE record total to 48. The 25-type API, v1 profile and 19,808
 frozen native protocols are unchanged. Next: terminal controls and script runs,

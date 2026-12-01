@@ -124,7 +124,7 @@ public sealed class PcreCutMarkPartialTests {
 			if ( deferredAssertion ) { Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, result.Diagnostic?.Code ); Assert.Null( result.PartialRange ); Assert.Null( result.Match ); return native; }
 			Assert.True( result.IsSuccess, result.Diagnostic?.ToString() ); Assert.Equal( native.CaptureCount, (uint)compile.Pattern.CaptureInfo.CaptureCount );
 			Assert.True( (native.Kind, native.Range, native.Captures) == (Kind( result.Kind ), Range( result.PartialRange ?? result.Match?.Captures[0] ), result.Match is { } match ? String.Join( ",", match.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : ""), $"{source} / {subject} / profile={profile} mode={mode} flags={flags} defaults={defaults} mask={mask} start={start}: native={native.Protocol} actual={result.Kind} {Range( result.PartialRange ?? result.Match?.Captures[0] )}" );
-			if ( result.Match is { } completed ) { Assert.Null( result.PartialRange ); Assert.Same( compile.Pattern.CaptureInfo, completed.CaptureInfo ); Assert.Equal( VisibleNativeMark( native.Mark, profile ), Mark( completed.MarkName ) ); }
+			if ( result.Match is { } completed ) { Assert.Null( result.PartialRange ); Assert.Same( compile.Pattern.CaptureInfo, completed.CaptureInfo ); Assert.True( VisibleNativeMark( native.Mark, profile ) == Mark( completed.MarkName ), $"Label mismatch: {source} / {subject} / profile={profile} mode={mode} flags={flags} defaults={defaults} mask={mask} start={start}: native={native.Protocol} actual={Mark( completed.MarkName )}" ); }
 			if ( result.PartialRange is not null ) { Assert.Null( result.Match ); }
 		} else {
 			var compile = PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), WordOptions( profile, flags, context, defaults ) ); if ( native.Kind == "E" ) { Assert.False( compile.IsSuccess ); Assert.Equal( PcreWordDiagnosticCode.InvalidSyntax, compile.Diagnostic?.Code ); return native; } Assert.True( compile.IsSuccess, compile.Diagnostic?.ToString() );
@@ -133,7 +133,7 @@ public sealed class PcreCutMarkPartialTests {
 			if ( deferredAssertion ) { Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, result.Diagnostic?.Code ); Assert.Null( result.PartialRange ); Assert.Null( result.Match ); return native; }
 			Assert.True( result.IsSuccess, result.Diagnostic?.ToString() ); Assert.Equal( native.CaptureCount, (uint)compile.Pattern.CaptureInfo.CaptureCount );
 			Assert.True( (native.Kind, native.Range, native.Captures) == (Kind( result.Kind ), Range( result.PartialRange ?? result.Match?.Captures[0] ), result.Match is { } match ? String.Join( ",", match.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : ""), $"{source} / {subject} / profile={profile} mode={mode} flags={flags} defaults={defaults} mask={mask} start={start}: native={native.Protocol} actual={result.Kind} {Range( result.PartialRange ?? result.Match?.Captures[0] )}" );
-			if ( result.Match is { } completed ) { Assert.Null( result.PartialRange ); Assert.Same( compile.Pattern.CaptureInfo, completed.CaptureInfo ); Assert.Equal( VisibleNativeMark( native.Mark, profile ), Mark( completed.MarkName ) ); }
+			if ( result.Match is { } completed ) { Assert.Null( result.PartialRange ); Assert.Same( compile.Pattern.CaptureInfo, completed.CaptureInfo ); Assert.True( VisibleNativeMark( native.Mark, profile ) == Mark( completed.MarkName ), $"Label mismatch: {source} / {subject} / profile={profile} mode={mode} flags={flags} defaults={defaults} mask={mask} start={start}: native={native.Protocol} actual={Mark( completed.MarkName )}" ); }
 			if ( result.PartialRange is not null ) { Assert.Null( result.Match ); }
 		}
 		return native;
@@ -284,6 +284,14 @@ public sealed class PcreCutMarkPartialTests {
 				Assert.Equal( PcreWordDiagnosticCode.MatchWorkLimitExceeded, PcreWordSequenceCompiler.CompileSequence( source.AsMemory(), WordOptions( profile, 0, false ) with { MatchWorkLimit = 40 } ).Pattern!.MatchPartial( "a".AsMemory(), mode ).Diagnostic?.Code );
 			}
 		} }
+	}
+	[Theory][InlineData( 0 )][InlineData( 1 )][InlineData( 2 )][InlineData( 3 )]
+	public void SuccessfulGuardLabelsRollbackWhenTheirCandidateFails( int profile ) {
+		foreach ( var source in new[] { "(?(?!a(*MARK:K)(*SKIP:K)b|a)a|X)", "(?(?=a(*MARK:K)b|a)X|a)", "(?=a(*MARK:K))b|c", "(?>a(*MARK:K))b|c", "(?(DEFINE)(?<x>a(*MARK:K)(*ACCEPT)))(?&x)b|c" } ) {
+			foreach ( var subject in new[] { "aba", "ac", "abac", "zabc" } ) { foreach ( var flags in new[] { 0, 8, 128 } ) {
+				Compare( source, subject, profile, 0, flags ); Compare( "(*NO_JIT)(*NO_START_OPT)" + source, subject, profile, 0, flags );
+			} }
+		}
 	}
 	public static IEnumerable<object[]> ReducedNativeCases() {
 		var assembly = typeof( PcreCutMarkPartialTests ).Assembly;

@@ -42,7 +42,10 @@ lowering maps the same source controls to existing executor nodes and retains
 the root group whenever THEN needs its source alternative owner. Nested groups
 retain their source arm boundaries, and call targets retain integer edges into
 the corresponding partial bodies. There is no second executor or call-graph
-expansion. Complete graphs keep their existing lowering.
+expansion. Complete graphs keep their existing lowering. A reduced complete-mode control
+also fixes byte JIT-dispatch label rollback: successful guards retain ordinary
+label journal entries until their enclosing candidate succeeds or fails.
+Committed callee labels retain their separate ACCEPT semantics.
 
 Named SKIP uses existing path-mark history and interpreter replay, including
 suppression of earlier named visits and call-time anchoring. Assertion guards,
@@ -66,7 +69,7 @@ Differential tests compare pinned PCRE2 10.48 through PCRE.NET 1.6.0 across
 both widths, both partial modes, complete controls, source and call-time
 interpreter dispatch, all 64 caller masks under eight compiled defaults,
 nonzero original-unit starts, casing and newline contexts. Successful label
-comparison supplements capture and range comparison. A separate 2,264-row
+comparison supplements capture and range comparison. A separate 2,504-row
 [query stream](../tests/Pcre/Native/cut-mark-partial.queries) and
 [result stream](../tests/Pcre/Native/cut-mark-partial.txt) preserve independent
 C oracle results, JIT controls, strict UTF16 windows and resource errors.
