@@ -236,7 +236,7 @@ public sealed class PcreAnchorBoundaryPartialTests {
 			var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ).Pattern!; var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ).Pattern!;
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}
-		foreach ( var source in new[] { @"^a(?=b)", @"a\K(?<=a)b", @"(a)\K\1", @"\b(?<x>a)(?&x)", @"a\K(?(1)b|c)(a)", @"a$(*PRUNE)", @"(*script_run:a)\K" } ) {
+		foreach ( var source in new[] { @"^a(?=b)", @"a\K(?<=a)b", @"(a)\K\1", @"\b(?<x>a)(?&x)", @"a\K(?(1)b|c)(a)", @"a$(*PRUNE)", @"(*NO_START_OPT)(*script_run:a)\K" } ) {
 			var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ); var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ); Assert.True( b.IsSuccess, source ); Assert.True( w.IsSuccess, source );
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.Pattern!.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.Pattern!.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}

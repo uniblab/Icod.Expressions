@@ -220,7 +220,7 @@ public sealed class PcreCutMarkPartialTests {
 			Assert.Equal( PcreByteDiagnosticCode.InvalidMatchOptions, bp.MatchPartial( bytes.View, 0 ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.InvalidMatchOptions, wp.MatchPartial( words.View, PcrePartialMode.Hard, new() { EndAnchored = true } ).Diagnostic?.Code );
 		} }
 		foreach ( var shape in new[] { "a(*ACCEPT)", "a(*FAIL)", "a(*MARK:K)(*ACCEPT)", "(?(VERSION>=99.0)a(*FAIL)|b)", "(?(?=a(*FAIL))a|b)", "(?(?=a)(?[ [a] | [b] ])+|c)", "(?(VERSION>=99.0)(?[ [a] | [b] ])+|c)", "(*script_run:a)(*MARK:K)" } ) {
-			var source = "(*NO_JIT)(*NO_START_OPT)" + shape; var bp = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ); var wp = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ); Assert.True( bp.IsSuccess ); Assert.True( wp.IsSuccess );
+			var source = "(*NO_START_OPT)" + shape; var bp = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ); var wp = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ); Assert.True( bp.IsSuccess ); Assert.True( wp.IsSuccess );
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, bp.Pattern!.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, wp.Pattern!.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}
 	}

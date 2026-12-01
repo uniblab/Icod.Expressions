@@ -17,8 +17,9 @@ remain authoritative. The existing word COMMIT rejection for a first-unit proof
 supplied only by a positive assertion remains explicit.
 [Previous operation](PCRE-CONDITION-PARTIAL.md)
 
-ACCEPT/FAIL, script runs and quantified extended-class expressions remain
-deferred in partial calls. No public API or supported-profile expansion is
+The subsequent [terminal/script operation](PCRE-TERMINAL-SCRIPT-PARTIAL.md)
+qualifies ACCEPT/FAIL and script runs. Quantified extended-class expressions
+remain deferred in partial calls. No public API or supported-profile expansion is
 introduced. The 25-type internal API snapshot, v1 158-source/55-caller profile
 and 19,808 frozen native protocols are unchanged.
 

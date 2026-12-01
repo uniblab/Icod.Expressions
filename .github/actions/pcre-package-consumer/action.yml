@@ -117,6 +117,11 @@ runs:
           throw 'Expected one complete 320-protocol/four-view/eight-cancellation/four-reuse cut/mark partial package result.'
         }
         Write-Host 'PASS: fresh cut/mark partial package consumer: 320 protocols, four views, eight cancellation and four reuse controls'
+        $pcreTerminalScriptPartialRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-terminal-script-partial-package-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
+        if ($pcreTerminalScriptPartialRecords.Count -ne 1 -or $pcreTerminalScriptPartialRecords[0].cases -ne 320 -or $pcreTerminalScriptPartialRecords[0].view -ne 4 -or $pcreTerminalScriptPartialRecords[0].cancellation -ne 8 -or $pcreTerminalScriptPartialRecords[0].reuse -ne 4 -or $pcreTerminalScriptPartialRecords[0].failed -ne 0) {
+          throw 'Expected one complete 320-protocol/four-view/eight-cancellation/four-reuse terminal/script partial package result.'
+        }
+        Write-Host 'PASS: fresh terminal/script partial package consumer: 320 protocols, four views, eight cancellation and four reuse controls'
         $pcreAllocationRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-allocation-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
         if ($pcreAllocationRecords.Count -ne 1 -or $pcreAllocationRecords[0].passed -ne 4 -or $pcreAllocationRecords[0].failed -ne 0 -or @($pcreAllocationRecords[0].profiles).Count -ne 4) {
           throw 'Expected one complete four-profile PCRE allocation result.'
