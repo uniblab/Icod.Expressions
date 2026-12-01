@@ -7,7 +7,7 @@ internal sealed record PcreWordPartialProgram( PcreByteNode[][] Branches, IReadO
 internal static class PcreWordPartialLowering {
 	internal static PcreWordPartialProgram Compile( PcreByteAlternatives root,
 		IReadOnlyDictionary<PcreByteAlternatives, PcreWordGroup> complete, CancellationToken cancellationToken,
-		IReadOnlyDictionary<int, PcreByteGroup> callTargets ) {
+		IReadOnlyDictionary<int, PcreByteGroup> callTargets, bool hasThen ) {
 		var groups = new Dictionary<PcreByteAlternatives, PcreWordGroup>( ReferenceEqualityComparer.Instance );
 		var behindBodies = new Dictionary<PcreByteAlternatives, PcreByteLookbehind>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
@@ -46,6 +46,12 @@ internal static class PcreWordPartialLowering {
 						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
 						PcreByteStaticConditional { IsDefinition: true } definition => new PcreWordGroupRepeat( groups[definition.Body], 0, 0, true, false ),
 						_ when ConditionalBody( node ) is { } body => BuildConditional( node, groups[body], groups ),
+						PcreBytePrune prune => new PcreWordCut( PcreWordCutKind.Prune, CutMark( prune.WordName ) ),
+						PcreByteCommit commit => new PcreWordCut( PcreWordCutKind.Commit, CutMark( commit.WordName ) ),
+						PcreByteThen then => new PcreWordCut( PcreWordCutKind.Then, CutMark( then.WordName ) ),
+						PcreByteSkip => new PcreWordCut( PcreWordCutKind.Skip ),
+						PcreByteNamedSkip skip => new PcreWordCut( PcreWordCutKind.Skip, SkipName: VisibleMark( skip.WordName! ) ),
+						PcreBytePathMark mark => new PcreWordPathMark( VisibleMark( mark.WordName! ) ),
 						_ => node
 					} );
 					var wrappers = new Stack<PcreByteNode>();
@@ -86,11 +92,19 @@ internal static class PcreWordPartialLowering {
 			// Integer edges preserve recursion without expanding the source graph.
 			targets.Add( number, [groups[target.Body]] );
 		}
-		return new( groups[root].Alternatives, targets );
+		// THEN must retain the root's source alternative owner, just as complete
+		// execution does. Nested bodies already retain their own boundaries.
+		return new( hasThen ? [[groups[root]]] : groups[root].Alternatives, targets );
 	}
 	// These wrappers introduce no new source paths or admission capacity. The
 	// complete compiler has already charged and checked all expansion metadata.
 	private static PcreWordGroup AsGroup( PcreByteNode node ) => node as PcreWordGroup ?? new( [[node]], 1, 1, 0 );
+
+	private static string VisibleMark( string name ) {
+		var nul = name.IndexOf( '\0' );
+		return nul < 0 ? name : name[..nul];
+	}
+	private static string? CutMark( string? name ) => name is { Length: > 0 } ? VisibleMark( name ) : null;
 
 	private static PcreByteAlternatives? ConditionalBody( PcreByteNode node ) => node switch {
 		PcreByteCaptureConditional conditional => conditional.Body, PcreByteRecursionConditional conditional => conditional.Body,

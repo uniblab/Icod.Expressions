@@ -217,7 +217,7 @@ public sealed class PcreAssertionPartialTests {
 	[Fact]
 	public void AssertionAdmissionAndExpansionLimitsPrecedeSubjectAccess() {
 		using var bytes = new Unreadable<byte>(); using var words = new Unreadable<char>();
-		foreach ( var source in new[] { "(?=a)", "(*NO_START_OPT)(?=a)", "(*NO_START_OPT)(?<=(?<=a)b)c", "(*NO_START_OPT)(?*(a|ab))b", @"(*NO_START_OPT)(?=(a))\1", @"(*NO_JIT)(*NO_START_OPT)(?=a(*PRUNE))a", "(*NO_JIT)(*NO_START_OPT)(?=(?[ [a] | [b] ]))*a" } ) {
+		foreach ( var source in new[] { "(?=a)", "(*NO_START_OPT)(?=a)", "(*NO_START_OPT)(?<=(?<=a)b)c", "(*NO_START_OPT)(?*(a|ab))b", @"(*NO_START_OPT)(?=(a))\1", @"(*NO_START_OPT)(?=a(*PRUNE))a", "(*NO_JIT)(*NO_START_OPT)(?=(?[ [a] | [b] ]))*a" } ) {
 			var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ); var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ); Assert.True( b.IsSuccess, source ); Assert.True( w.IsSuccess, source );
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.Pattern!.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.Pattern!.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}

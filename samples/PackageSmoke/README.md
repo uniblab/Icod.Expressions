@@ -395,3 +395,18 @@ EOF priority, capture/reset rollback and retained dispatch guards. Four source
 and subject view combinations retain ownership. Eight cancellation checks and
 four reuse checks keep condition state local. All 47 distinct PCRE records are
 required. [Operation contract](../../doc/PCRE-CONDITION-PARTIAL.md)
+
+## Cut/mark partial package consumer
+
+The isolated candidate package requires a separate cut/mark result:
+
+```json
+{"kind":"pcre-cut-mark-partial-package-smoke","cases":320,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+Four original-input profiles cover PRUNE/COMMIT/THEN, bare/named SKIP, MARK,
+labels, EOF priority, retry ownership, captures and retained dispatch guards.
+Successful label units are included in the protocol. Poisoned source/subject
+views retain ownership; eight cancellation checks and four reuse checks keep
+state local. All 48 distinct PCRE records are required.
+[Operation contract](../../doc/PCRE-CUT-MARK-PARTIAL.md)
