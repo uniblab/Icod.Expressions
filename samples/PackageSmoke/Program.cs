@@ -124,6 +124,13 @@ foreach ( var item in PcreWiderAssertionPartialSmoke.All ) {
 foreach ( var profile in Enumerable.Range( 0, 4 ) ) { PcreWiderAssertionPartialSmoke.VerifyCancellationAndReuse( profile ); }
 Console.WriteLine( JsonSerializer.Serialize( new { kind = "pcre-wider-assertion-partial-package-smoke", cases = PcreWiderAssertionPartialSmoke.All.Count, view = 4, cancellation = 8, reuse = 4, failed = 0 } ) );
 
+foreach ( var item in PcreReferenceCallPartialSmoke.All ) {
+	var actual = PcreReferenceCallPartialSmoke.Run( item );
+	if ( actual != item.Expected ) { throw new InvalidOperationException( $"Reference/call partial package case {item.Id}: {actual}, expected {item.Expected}." ); }
+}
+foreach ( var profile in Enumerable.Range( 0, 4 ) ) { PcreReferenceCallPartialSmoke.VerifyCancellationAndReuse( profile ); }
+Console.WriteLine( JsonSerializer.Serialize( new { kind = "pcre-reference-call-partial-package-smoke", cases = PcreReferenceCallPartialSmoke.All.Count, view = 4, cancellation = 8, reuse = 4, failed = 0 } ) );
+
 var pcreAllocationProfiles = PcreAllocationCases.All.Select( PcreAllocationConsumer.Run ).ToArray();
 Console.WriteLine( JsonSerializer.Serialize( new {
 	kind = "pcre-allocation-smoke", passed = pcreAllocationProfiles.Length, failed = 0,

@@ -55,11 +55,11 @@ internal static class PcreByteCompiler {
 		try {
 			var root = parser.Parse();
 			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken, settings.Utf8 );
-			PcreByteProgram CompileProgram( bool expandAssertions ) => new PcreByteProgramCompiler(
+			PcreByteProgram CompileProgram( bool partialExecution ) => new PcreByteProgramCompiler(
 				cancellationToken, settings.Utf8, options.MatchInvalidUtf, settings.Newline,
 				settings.BsrAnyCrLf, settings.NotEmpty, settings.NotEmptyAtStart, settings.Ucp, parser.HasThen, parser.HasNamedSkip,
 				settings.TurkishCasing, noAutoPossess: settings.NoAutoPossess, noStartOptimize: settings.NoStartOptimize,
-				noDotStarAnchor: settings.NoDotStarAnchor, expandLiteralAssertions: expandAssertions
+				noDotStarAnchor: settings.NoDotStarAnchor, partialExecution: partialExecution
 			).Compile( root, parser.SubroutineTargets ) with {
 				Anchored = options.Anchored, EndAnchored = options.EndAnchored, FirstLine = options.FirstLine,
 				HasNonAtomicAccept = parser.HasNonAtomicAccept, NoJit = settings.NoJit,
@@ -68,7 +68,7 @@ internal static class PcreByteCompiler {
 					&& !options.AllowSurrogateEscapes && !settings.TurkishCasing && partialPlan is not null, PartialPlan = partialPlan
 			};
 			var program = CompileProgram( false );
-			if ( partialPlan?.HasAssertions == true && settings.NoStartOptimize ) {
+			if ( partialPlan is { } plan && ( plan.HasAssertions || plan.HasReferencesOrCalls ) && settings.NoStartOptimize ) {
 				try { program = program with { PartialProgram = CompileProgram( true ) }; }
 				catch ( PcreByteParseException error ) when ( error.Diagnostic.Code == PcreByteDiagnosticCode.PatternRepeatLimitExceeded ) {
 					// Expanded assertion EOF attempts retain the existing bytecode cap.

@@ -63,6 +63,7 @@ internal sealed record PcreByteInstruction(
 	internal bool CommitOptional { get; init; }
 	internal bool SuppressEmptyPartial { get; init; }
 	internal bool SuppressCrPartial { get; init; }
+	internal bool SuppressUnsetPartial { get; init; }
 	internal int PartialCrRepeatExit { get; init; } = -1;
 }
 
@@ -117,7 +118,7 @@ internal sealed class PcreByteProgramCompiler {
 	private readonly bool noAutoPossess;
 	private readonly bool noStartOptimize;
 	private readonly bool noDotStarAnchor;
-	private readonly bool expandLiteralAssertions;
+	private readonly bool partialExecution;
 	private readonly bool matchInvalidUtf;
 	private readonly PcreByteNewline newline;
 	private readonly bool bsrAnyCrLf;
@@ -150,7 +151,7 @@ internal sealed class PcreByteProgramCompiler {
 	internal PcreByteProgramCompiler( CancellationToken cancellationToken, bool utf8, bool matchInvalidUtf,
 		PcreByteNewline newline, bool bsrAnyCrLf, bool notEmpty, bool notEmptyAtStart, bool ucp, bool hasThen = false, bool hasNamedSkip = false,
 		bool turkishCasing = false, bool noAutoPossess = false, bool noStartOptimize = false, bool noDotStarAnchor = false,
-		bool expandLiteralAssertions = false ) {
+		bool partialExecution = false ) {
 		this.cancellationToken = cancellationToken;
 		this.utf8 = utf8;
 		this.ucp = ucp;
@@ -158,7 +159,7 @@ internal sealed class PcreByteProgramCompiler {
 		this.noAutoPossess = noAutoPossess;
 		this.noStartOptimize = noStartOptimize;
 		this.noDotStarAnchor = noDotStarAnchor;
-		this.expandLiteralAssertions = expandLiteralAssertions;
+		this.partialExecution = partialExecution;
 		this.hasThen = hasThen;
 		this.hasNamedSkip = hasNamedSkip;
 		this.matchInvalidUtf = matchInvalidUtf;
@@ -2285,8 +2286,9 @@ internal sealed class PcreByteProgramCompiler {
 				Emit( PcreByteOpcode.Class, set: characterClass.Set, caseless: characterClass.Caseless, caselessRestricted: characterClass.CaselessRestricted );
 				break;
 			case PcreByteBackreference reference:
-				Emit( PcreByteOpcode.Backreference, reference.Number, reference.UnsetMatchesEmpty ? 1 : 0, caseless: reference.Caseless,
+				var referenceInstruction = Emit( PcreByteOpcode.Backreference, reference.Number, reference.UnsetMatchesEmpty ? 1 : 0, caseless: reference.Caseless,
 					caselessRestricted: reference.CaselessRestricted, captureNumbers: reference.DuplicateNumbers );
+				instructions[referenceInstruction] = instructions[referenceInstruction] with { SuppressUnsetPartial = reference.SuppressUnsetPartial };
 				break;
 			case PcreByteSubroutineCall call:
 				calls.Add( (Emit( PcreByteOpcode.Call, captureNumbers: call.ReturnedCaptures ), call.Number) );
@@ -2296,7 +2298,7 @@ internal sealed class PcreByteProgramCompiler {
 					boundary.UnicodeWord ? 1 : 0 );
 				break;
 			case PcreByteLiteralAssertion assertion:
-				if ( expandLiteralAssertions ) {
+				if ( partialExecution ) {
 					var nodes = new List<PcreByteNode>();
 					for ( var offset = 0; offset < assertion.Bytes.Length; ) {
 						cancellationToken.ThrowIfCancellationRequested();
@@ -2736,6 +2738,10 @@ internal sealed class PcreByteProgramCompiler {
 	}
 
 	private void CompileRepeat( PcreByteRepeat repeat ) {
+		if ( partialExecution && repeat is { Minimum: 0, Child: PcreByteBackreference reference } ) {
+			// Native optional reference repeats skip an unset capture without an EOF check.
+			repeat = repeat with { Child = reference with { SuppressUnsetPartial = true } };
+		}
 		if ( repeat.Offset >= 0 ) {
 			var previousOffset = countedOffset;
 			if ( countedOffset < 0 ) { countedOffset = repeat.Offset; }

@@ -13,6 +13,9 @@ internal sealed partial class PcreCompiledBytePattern {
 		if ( program.EndAnchored || policy.EndAnchored ) {
 			return new( null, null, new( PcreByteDiagnosticCode.InvalidMatchOptions, 0, "partial matching cannot be end-anchored" ) );
 		}
+		if ( program.PartialPlan?.HasReferencesOrCalls == true && ( !program.NoStartOptimize || !program.NoJit && !policy.Anchored ) ) {
+			return new( null, null, new( PcreByteDiagnosticCode.UnsupportedMatchMode, 0, "reference/call partial matching requires NoStartOptimize and interpreter dispatch" ) );
+		}
 		if ( program.PartialPlan?.HasAssertions == true && ( !program.NoStartOptimize || !program.NoJit && !policy.Anchored ) ) {
 			return new( null, null, new( PcreByteDiagnosticCode.UnsupportedMatchMode, 0, "assertion partial matching requires NoStartOptimize and interpreter dispatch" ) );
 		}
@@ -41,6 +44,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		if ( mode is not (PcrePartialMode.Soft or PcrePartialMode.Hard) ) { return new( null, null, new( PcreWordDiagnosticCode.InvalidMatchOptions, 0 ) ); }
 		if ( !literalPartial && partialPlan is null ) { return new( null, null, new( PcreWordDiagnosticCode.UnsupportedMatchMode, 0 ) ); }
 		if ( options.Policy.EndAnchored || policy.EndAnchored ) { return new( null, null, new( PcreWordDiagnosticCode.InvalidMatchOptions, 0 ) ); }
+		if ( partialPlan?.HasReferencesOrCalls == true && ( !options.NoStartOptimize || !noJit && !policy.Anchored ) ) { return new( null, null, new( PcreWordDiagnosticCode.UnsupportedMatchMode, 0 ) ); }
 		if ( partialPlan?.HasAssertions == true && ( !options.NoStartOptimize || !noJit && !policy.Anchored ) ) { return new( null, null, new( PcreWordDiagnosticCode.UnsupportedMatchMode, 0 ) ); }
 		if ( !literalPartial && options.FirstLine && !options.NoStartOptimize && !noJit && !options.Policy.Anchored && !policy.Anchored ) { return new( null, null, new( PcreWordDiagnosticCode.UnsupportedMatchMode, 0 ) ); }
 		if ( !options.Utf16 && partialPlan?.HasBoundedDotAll == true && !noJit && !policy.Anchored ) { return new( null, null, new( PcreWordDiagnosticCode.UnsupportedMatchMode, 0 ) ); }

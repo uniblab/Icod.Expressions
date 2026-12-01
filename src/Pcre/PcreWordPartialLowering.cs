@@ -1,10 +1,13 @@
 namespace Icod.Expressions.Pcre;
 
+internal sealed record PcreWordPartialProgram( PcreByteNode[][] Branches, IReadOnlyDictionary<int, PcreByteNode[]> CallTargets );
+
 // Keep original repeat boundaries for EOF attempts in the same word executor.
 // Complete-mode admission/expansion has already succeeded and stays unchanged.
 internal static class PcreWordPartialLowering {
-	internal static PcreByteNode[][] Compile( PcreByteAlternatives root,
-		IReadOnlyDictionary<PcreByteAlternatives, PcreWordGroup> complete, CancellationToken cancellationToken ) {
+	internal static PcreWordPartialProgram Compile( PcreByteAlternatives root,
+		IReadOnlyDictionary<PcreByteAlternatives, PcreWordGroup> complete, CancellationToken cancellationToken,
+		IReadOnlyDictionary<int, PcreByteGroup> callTargets ) {
 		var groups = new Dictionary<PcreByteAlternatives, PcreWordGroup>( ReferenceEqualityComparer.Instance );
 		var behindBodies = new Dictionary<PcreByteAlternatives, PcreByteLookbehind>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
@@ -19,6 +22,7 @@ internal static class PcreWordPartialLowering {
 						var node = PcrePartialAdmission.Unwrap( source );
 						if ( node is PcreByteGroup group ) { pending.Push( (group.Body, false) ); }
 						else if ( node is PcreByteNoncapturingGroup noncapturing ) { pending.Push( (noncapturing.Body, false) ); }
+						else if ( node is PcreByteStaticConditional { IsDefinition: true } definition ) { pending.Push( (definition.Body, false) ); }
 						else if ( node is PcreByteLookahead ahead ) { pending.Push( (ahead.Body, false) ); }
 						else if ( node is PcreByteLookbehind behind ) { behindBodies[behind.Body] = behind; pending.Push( (behind.Body, false) ); }
 					}
@@ -38,6 +42,7 @@ internal static class PcreWordPartialLowering {
 					node = group ?? ( node switch {
 						PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive, NonAtomic: ahead.NonAtomic ),
 						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
+						PcreByteStaticConditional { IsDefinition: true } definition => new PcreWordGroupRepeat( groups[definition.Body], 0, 0, true, false ),
 						_ => node
 					} );
 					var wrappers = new Stack<PcreByteNode>();
@@ -49,8 +54,13 @@ internal static class PcreWordPartialLowering {
 						if ( wrapper is PcreByteAtomic ) { node = new PcreWordAtomic( AsGroup( node ) ); }
 						else {
 							var count = (PcreByteRepeat)wrapper;
+							if ( count.Minimum == 0 && node is PcreByteBackreference reference ) { node = reference with { SuppressUnsetPartial = true }; }
+							var checkProgress = node switch {
+								PcreWordAssertion => false, PcreByteBackreference => count.Offset < 0 && count.Minimum == 1,
+								PcreByteSubroutineCall => count.Minimum == 1, _ => true
+							};
 							node = PcrePartialAdmission.IsAtom( node ) ? count with { Child = node }
-								: new PcreWordGroupRepeat( AsGroup( node ), count.Minimum, count.Maximum, count.Greedy, node is not PcreWordAssertion );
+								: new PcreWordGroupRepeat( AsGroup( node ), count.Minimum, count.Maximum, count.Greedy, checkProgress );
 						}
 					}
 					nodes[index] = node;
@@ -66,7 +76,14 @@ internal static class PcreWordPartialLowering {
 			groups.Add( item.Body, complete[item.Body] with { Alternatives = branches,
 				SourceBranchStarts = Enumerable.Range( 0, branches.Length + 1 ).ToArray(), CheckAssertionEnds = checkEnds } );
 		}
-		return groups[root].Alternatives;
+		var targets = new Dictionary<int, PcreByteNode[]>();
+		foreach ( var (number, target) in callTargets ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			// Calls enter the source body without closing its enclosing capture.
+			// Integer edges preserve recursion without expanding the source graph.
+			targets.Add( number, [groups[target.Body]] );
+		}
+		return new( groups[root].Alternatives, targets );
 	}
 	// These wrappers introduce no new source paths or admission capacity. The
 	// complete compiler has already charged and checked all expansion metadata.

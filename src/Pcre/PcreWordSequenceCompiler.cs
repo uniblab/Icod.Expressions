@@ -222,6 +222,10 @@ internal static class PcreWordSequenceCompiler {
 				return Error( PcreWordDiagnosticCode.UnsupportedSyntax, 0 );
 			}
 			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken, options.Utf16, word: true );
+			var partialProgram = partialPlan is not null
+				&& ( !( partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls ) || settings.NoStartOptimize )
+				&& ( partialPlan.HasRepetition || partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls )
+				? PcreWordPartialLowering.Compile( root, compiled, cancellationToken, parser.SubroutineTargets ) : null;
 			return new( new( branches, options, validationLookbehind, settings.Newline,
 				settings.BsrAnyCrLf, parser.CreateCaptureInfo(), targets, parser.HasNonAtomicAccept,
 				cutTargets, startLiteral, parser.HasThen, parser.HasNamedSkip,
@@ -238,9 +242,7 @@ internal static class PcreWordSequenceCompiler {
 					|| PcreWordStartStudy.HasUnfilteredFirstLineSkipEntry( root, options.Utf16, cancellationToken ) ),
 				lazyLiteralRetry: settings.NoStartOptimize || options.Policy.Anchored || targets.Count != 0 ? null
 					: PcreWordStartStudy.FindLazyLiteralRetry( root, cancellationToken ),
-				partialPlan: partialPlan, partialBranches: partialPlan is not null && ( !partialPlan.HasAssertions || settings.NoStartOptimize )
-					&& ( partialPlan.HasRepetition || partialPlan.HasAssertions )
-					? PcreWordPartialLowering.Compile( root, compiled, cancellationToken ) : null ), null );
+				partialPlan: partialPlan, partialBranches: partialProgram?.Branches, partialCallTargets: partialProgram?.CallTargets ), null );
 		} catch ( PcreByteParseException error ) {
 			return Error( error.Diagnostic.Code == PcreByteDiagnosticCode.UnsupportedSyntax
 				? PcreWordDiagnosticCode.UnsupportedSyntax : PcreWordDiagnosticCode.InvalidSyntax, error.Diagnostic.ByteOffset );
