@@ -217,11 +217,11 @@ public sealed class PcreAssertionPartialTests {
 	[Fact]
 	public void AssertionAdmissionAndExpansionLimitsPrecedeSubjectAccess() {
 		using var bytes = new Unreadable<byte>(); using var words = new Unreadable<char>();
-		foreach ( var source in new[] { "(?=a)", "(*NO_START_OPT)(?=a)", "(*NO_JIT)(*NO_START_OPT)(?<=(?<=a)b)c", "(*NO_JIT)(*NO_START_OPT)(?*(a|ab))b", @"(*NO_JIT)(*NO_START_OPT)(?=(a))\1", @"(*NO_JIT)(*NO_START_OPT)(?=a(*PRUNE))a", "(*NO_JIT)(*NO_START_OPT)(?=(?[ [a] | [b] ]))*a" } ) {
+		foreach ( var source in new[] { "(?=a)", "(*NO_START_OPT)(?=a)", "(*NO_START_OPT)(?<=(?<=a)b)c", "(*NO_START_OPT)(?*(a|ab))b", @"(*NO_JIT)(*NO_START_OPT)(?=(a))\1", @"(*NO_JIT)(*NO_START_OPT)(?=a(*PRUNE))a", "(*NO_JIT)(*NO_START_OPT)(?=(?[ [a] | [b] ]))*a" } ) {
 			var b = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( source ) ); var w = PcreWordSequenceCompiler.CompileSequence( source.AsMemory() ); Assert.True( b.IsSuccess, source ); Assert.True( w.IsSuccess, source );
 			Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, b.Pattern!.MatchPartial( bytes.View, PcrePartialMode.Soft ).Diagnostic?.Code ); Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, w.Pattern!.MatchPartial( words.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		}
-		var reset = @"(*NO_JIT)(*NO_START_OPT)(?=a\K)a";
+		var reset = @"(*NO_START_OPT)(?=a\K)a";
 		Assert.Equal( PcreByteDiagnosticCode.UnsupportedMatchMode, PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( reset ), new() { AllowLookaroundBackslashK = true } ).Pattern!.MatchPartial( bytes.View, PcrePartialMode.Hard ).Diagnostic?.Code );
 		Assert.Equal( PcreWordDiagnosticCode.UnsupportedMatchMode, PcreWordSequenceCompiler.CompileSequence( reset.AsMemory(), new() { AllowLookaroundBackslashK = true } ).Pattern!.MatchPartial( words.View, PcrePartialMode.Soft ).Diagnostic?.Code );
 		var large = String.Concat( "(*NO_JIT)(*NO_START_OPT)(?!", new string( 'a', 5000 ), ")" ); var compiled = PcreByteCompiler.Compile( Encoding.UTF8.GetBytes( large ) ); Assert.True( compiled.IsSuccess );

@@ -36,8 +36,8 @@ internal static class PcreWordPartialLowering {
 						PcreByteNoncapturingGroup noncapturing => groups[noncapturing.Body], _ => null
 					};
 					node = group ?? ( node switch {
-						PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive ),
-						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, VariableBehind: behind.Minimum >= 0 ),
+						PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive, NonAtomic: ahead.NonAtomic ),
+						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
 						_ => node
 					} );
 					var wrappers = new Stack<PcreByteNode>();

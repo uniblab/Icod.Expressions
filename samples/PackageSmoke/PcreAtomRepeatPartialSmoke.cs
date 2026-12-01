@@ -37,11 +37,11 @@ internal static class PcreAtomRepeatPartialSmoke {
 		}
 		return cases.ToArray();
 	}
-	internal static string Run( PcreAtomRepeatPartialSmokeCase item ) {
+	internal static string Run( PcreAtomRepeatPartialSmokeCase item, bool allowLookaroundBackslashK = false ) {
 		var utf = ( item.Profile & 1 ) != 0;
 		if ( item.Profile < 2 ) {
 			var data = Encoding.UTF8.GetBytes( item.Pattern ); var source = Enumerable.Repeat( (byte)255, data.Length + 2 ).ToArray(); data.CopyTo( source, 1 );
-			var c = PcreByteCompiler.Compile( source.AsMemory( 1, data.Length ), new() { Utf8 = utf, Caseless = ( item.Flags & 1 ) != 0, CaselessRestricted = ( item.Flags & 2 ) != 0,
+			var c = PcreByteCompiler.Compile( source.AsMemory( 1, data.Length ), new() { AllowLookaroundBackslashK = allowLookaroundBackslashK, Utf8 = utf, Caseless = ( item.Flags & 1 ) != 0, CaselessRestricted = ( item.Flags & 2 ) != 0,
 				NoAutoPossess = ( item.Flags & 16 ) != 0, NoDotStarAnchor = ( item.Flags & 32 ) != 0, DotAll = ( item.Flags & 64 ) != 0, Ucp = ( item.Flags & 128 ) != 0, FirstLine = ( item.Flags & 4 ) != 0, NoStartOptimize = ( item.Flags & 8 ) != 0, EndAnchored = item.EndAnchored } );
 			if ( !c.IsSuccess ) { throw new InvalidOperationException( "Regex partial byte package compile failed." ); } Array.Fill( source, (byte)'x' );
 			data = Encoding.UTF8.GetBytes( item.Subject ); var subject = Enumerable.Repeat( (byte)255, data.Length + 2 ).ToArray(); data.CopyTo( subject, 1 );
@@ -50,7 +50,7 @@ internal static class PcreAtomRepeatPartialSmoke {
 			return String.Join( "|", Kind( r.Kind ), Range( r.PartialRange ?? r.Match?.Captures[0] ), r.Diagnostic is { } d ? String.Concat( d.Code.ToString(), "@", d.ByteOffset.ToString( CultureInfo.InvariantCulture ) ) : r.Match is { } m ? String.Join( ",", m.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : "" );
 		}
 		var chars = Enumerable.Repeat( '\udfff', item.Pattern.Length + 2 ).ToArray(); item.Pattern.CopyTo( 0, chars, 1, item.Pattern.Length );
-		var compile = PcreWordSequenceCompiler.CompileSequence( chars.AsMemory( 1, item.Pattern.Length ), new() { Utf16 = utf, Caseless = ( item.Flags & 1 ) != 0, CaselessRestricted = ( item.Flags & 2 ) != 0,
+		var compile = PcreWordSequenceCompiler.CompileSequence( chars.AsMemory( 1, item.Pattern.Length ), new() { AllowLookaroundBackslashK = allowLookaroundBackslashK, Utf16 = utf, Caseless = ( item.Flags & 1 ) != 0, CaselessRestricted = ( item.Flags & 2 ) != 0,
 			NoAutoPossess = ( item.Flags & 16 ) != 0, NoDotStarAnchor = ( item.Flags & 32 ) != 0, DotAll = ( item.Flags & 64 ) != 0, Ucp = ( item.Flags & 128 ) != 0, FirstLine = ( item.Flags & 4 ) != 0, NoStartOptimize = ( item.Flags & 8 ) != 0, Policy = new() { EndAnchored = item.EndAnchored } } );
 		if ( !compile.IsSuccess ) { throw new InvalidOperationException( "Regex partial word package compile failed." ); } Array.Fill( chars, 'x' );
 		chars = Enumerable.Repeat( '\udfff', item.Subject.Length + 2 ).ToArray(); item.Subject.CopyTo( 0, chars, 1, item.Subject.Length );
