@@ -352,3 +352,17 @@ assertions, repetition, outside reset, casing and supplementary scalars.
 Unqualified dispatch remains rejected. The four owned-view, eight cancellation
 and four reuse controls retain original-unit results. All 44 distinct PCRE
 records remain required. [Operation contract](../../doc/PCRE-ASSERTION-PARTIAL.md)
+
+## Wider assertion partial package consumer
+
+The isolated package adds a required non-atomic/nested/reset assertion record:
+
+```json
+{"kind":"pcre-wider-assertion-partial-package-smoke","cases":256,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+It qualifies assertion choices, nested lookbehind, explicit assertion-reset
+opt-in, reversed complete endpoints, capture rollback and original-candidate
+frontiers. The shared runner enables the reset extension explicitly for these
+cases; earlier callers keep their default. All 45 distinct PCRE package records
+remain required. [Operation contract](../../doc/PCRE-WIDER-ASSERTION-PARTIAL.md)

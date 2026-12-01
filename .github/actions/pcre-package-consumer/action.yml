@@ -97,6 +97,11 @@ runs:
           throw 'Expected one complete 256-protocol/four-view/eight-cancellation/four-reuse assertion partial package result.'
         }
         Write-Host 'PASS: fresh assertion partial package consumer: 256 protocols, four views, eight cancellation and four reuse controls'
+        $pcreWiderAssertionPartialRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-wider-assertion-partial-package-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
+        if ($pcreWiderAssertionPartialRecords.Count -ne 1 -or $pcreWiderAssertionPartialRecords[0].cases -ne 256 -or $pcreWiderAssertionPartialRecords[0].view -ne 4 -or $pcreWiderAssertionPartialRecords[0].cancellation -ne 8 -or $pcreWiderAssertionPartialRecords[0].reuse -ne 4 -or $pcreWiderAssertionPartialRecords[0].failed -ne 0) {
+          throw 'Expected one complete 256-protocol/four-view/eight-cancellation/four-reuse wider assertion partial package result.'
+        }
+        Write-Host 'PASS: fresh wider assertion partial package consumer: 256 protocols, four views, eight cancellation and four reuse controls'
         $pcreAllocationRecords = @($pcreSmokeOutput | Where-Object { $_ -match '^\{"kind":"pcre-allocation-smoke",' } | ForEach-Object { $_ | ConvertFrom-Json })
         if ($pcreAllocationRecords.Count -ne 1 -or $pcreAllocationRecords[0].passed -ne 4 -or $pcreAllocationRecords[0].failed -ne 0 -or @($pcreAllocationRecords[0].profiles).Count -ne 4) {
           throw 'Expected one complete four-profile PCRE allocation result.'

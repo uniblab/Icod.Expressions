@@ -8,8 +8,6 @@ internal sealed record PcrePartialPlan( bool Nullable, bool HasRepetition = fals
 	internal bool HasEndTail { get; init; }
 	internal bool CanConsumeInput { get; init; }
 	internal bool HasAssertions { get; init; }
-	internal bool HasLookbehind { get; init; }
-	internal bool HasReset { get; init; }
 	internal int MaximumLookbehind { get; init; }
 	internal bool AllowsEmptyFrontier => Nullable || HasLeftContext;
 }
@@ -91,8 +89,8 @@ internal static class PcrePartialAdmission {
 						switch ( node ) {
 							case PcreByteGroup group: pending.Push( (group.Body, false) ); break;
 							case PcreByteNoncapturingGroup group: pending.Push( (group.Body, false) ); break;
-							case PcreByteLookahead { NonAtomic: false } assertion: pending.Push( (assertion.Body, false) ); break;
-							case PcreByteLookbehind { NonAtomic: false } assertion:
+							case PcreByteLookahead assertion: pending.Push( (assertion.Body, false) ); break;
+							case PcreByteLookbehind assertion:
 								foreach ( var width in assertion.BranchLengths.Span ) { cancellationToken.ThrowIfCancellationRequested(); maximumLookbehind = Math.Max( maximumLookbehind, width ); hasLeftContext |= width > 0; }
 								pending.Push( (assertion.Body, false) ); break;
 							default: return null;
@@ -103,7 +101,7 @@ internal static class PcrePartialAdmission {
 			}
 			var nullable = false; var hasRepetition = false; var hasDotAll = false; var hasBoundedDotAll = false; var hasExpression = false;
 			var hasEnd = false; var hasEndTail = false; var canConsume = false;
-			var hasAssertions = false; var hasLookbehind = false; var hasReset = false;
+			var hasAssertions = false;
 			foreach ( var branch in item.Body.Branches ) {
 				var branchNullable = true;
 				var seenEnd = false;
@@ -115,10 +113,7 @@ internal static class PcrePartialAdmission {
 						PcreByteLookahead assertion => plans[assertion.Body], PcreByteLookbehind assertion => plans[assertion.Body], _ => null
 					};
 					var assertionNode = node is PcreByteLookahead or PcreByteLookbehind or PcreByteLiteralAssertion;
-					if ( assertionNode && child?.HasReset == true || node is PcreByteLookbehind && child?.HasLookbehind == true ) { return null; }
 					hasAssertions |= assertionNode || child?.HasAssertions == true;
-					hasLookbehind |= node is PcreByteLookbehind or PcreByteLiteralAssertion { IsBehind: true } || child?.HasLookbehind == true;
-					hasReset |= node is PcreByteMatchStartReset || child?.HasReset == true;
 					// A zero-length boundary path can require nonempty left/right
 					// context. HasLeftContext separately permits its empty frontier.
 					var nodeNullable = child?.Nullable == true || IsZeroWidth( node );
@@ -158,7 +153,7 @@ internal static class PcrePartialAdmission {
 			}
 			plans.Add( item.Body, new( nullable, hasRepetition, hasDotAll, hasBoundedDotAll, hasExpression ) {
 				HasEndAssertion = hasEnd, HasEndTail = hasEndTail, CanConsumeInput = canConsume,
-				HasAssertions = hasAssertions, HasLookbehind = hasLookbehind, HasReset = hasReset
+				HasAssertions = hasAssertions
 			} );
 		}
 		return plans[root] with { AllAnyAtoms = allAnyAtoms, HasLeftContext = hasLeftContext, HasStartAssertion = hasStartAssertion,
