@@ -10,12 +10,16 @@ inputs:
   single-framework:
     default: 'false'
     description: Restrict candidate pack, restore and build to the selected framework
+  package-path:
+    default: ''
+    description: Verify this already packed candidate; an empty value packs the built library
 runs:
   using: composite
   steps:
     - name: Build and verify isolated package-only PCRE consumer
       shell: pwsh
       env:
+        PCRE_SMOKE_PACKAGE_PATH: ${{ inputs.package-path }}
         PCRE_SMOKE_CONFIGURATION: ${{ inputs.configuration }}
         PCRE_SMOKE_FRAMEWORK: ${{ inputs.framework }}
         PCRE_SMOKE_SINGLE_FRAMEWORK: ${{ inputs.single-framework }}
@@ -29,8 +33,18 @@ runs:
         $pcreSmokeFeed = Join-Path $pcreSmokeRoot 'feed'
         $pcreSmokeCache = Join-Path $pcreSmokeRoot 'cache'
         New-Item -ItemType Directory -Path $pcreSmokeFeed, $pcreSmokeCache | Out-Null
-        dotnet pack Icod.Expressions.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore @pcreFrameworkArguments -o $pcreSmokeFeed
-        if ($LASTEXITCODE -ne 0) { throw 'PCRE candidate pack failed.' }
+        if ([string]::IsNullOrWhiteSpace($env:PCRE_SMOKE_PACKAGE_PATH)) {
+          dotnet pack Icod.Expressions.csproj -c $env:PCRE_SMOKE_CONFIGURATION --no-build --no-restore @pcreFrameworkArguments -o $pcreSmokeFeed
+          if ($LASTEXITCODE -ne 0) { throw 'PCRE candidate pack failed.' }
+        } else {
+          $pcreCandidate = Get-Item -LiteralPath $env:PCRE_SMOKE_PACKAGE_PATH
+          if ($pcreCandidate.PSIsContainer -or $pcreCandidate.Extension -cne '.nupkg') { throw 'Expected one packed candidate file.' }
+          $pcreCopy = Join-Path $pcreSmokeFeed $pcreCandidate.Name
+          Copy-Item -LiteralPath $pcreCandidate.FullName -Destination $pcreCopy
+          $pcreHash = (Get-FileHash -LiteralPath $pcreCandidate.FullName -Algorithm SHA256).Hash
+          if ((Get-FileHash -LiteralPath $pcreCopy -Algorithm SHA256).Hash -cne $pcreHash) { throw 'Candidate copy differs from the release artifact.' }
+          Write-Host "Verifying existing candidate $($pcreCandidate.Name) SHA256 $pcreHash"
+        }
         $env:NUGET_PACKAGES = $pcreSmokeCache
         # Prime SDK framework packs without referencing the candidate package.
         # SDK compiler and installed targeting-pack patch versions can differ.

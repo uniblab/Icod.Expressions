@@ -1,10 +1,12 @@
 # Next alpha readiness checkpoint
 
-The recommended next version is **0.1.0-alpha.2**, after the terminal-control
-and script-run partial operation has been reviewed and merged. This document
-defines the checkpoint; it is not release authorization or evidence that a
-particular commit has passed release qualification. The project version and
-release workflow currently still select alpha.1.
+The proposed next version is **0.1.0-alpha.2**. The terminal-control and
+script-run partial operation was reviewed and merged in
+[#416](https://github.com/uniblab/Icod.Expressions/pull/416). This revision
+prepares the version, candidate consumers, release notes and release workflow.
+It does not establish that its eventual main commit has passed qualification.
+Readiness requires successful main, compatibility and non-publishing release
+validation at the exact proposed release SHA. [Publish sequence](ALPHA-2-PUBLISH.md)
 
 ## Required scope
 
@@ -46,11 +48,13 @@ finish general matching or optimize every native dispatch before releasing.
    with the resulting main roadmap. Review any changes to the public or internal
    API snapshots, frozen source identities, v1 profiles or frozen native corpus;
    otherwise require those contracts to remain unchanged.
-2. Prepare a separate release PR setting the package to 0.1.0-alpha.2, updating
-   release.yaml's alpha.1-only tag guard and messages, and adding current release
-   notes and publish instructions. Keep the alpha.1 record historical. Verify
-   version/tag/package consistency, main ancestry, exact-commit prerequisites,
-   immutable package handling and the prerelease publication path.
+2. Review and merge the separate release-preparation PR selecting
+   0.1.0-alpha.2 in the package and consumers, the alpha.2 release guard,
+   [release notes](ALPHA-2-RELEASE.md) and [publish instructions](ALPHA-2-PUBLISH.md).
+   Keep the alpha.1 record historical. Verify version/tag/package consistency,
+   main ancestry, exact-commit prerequisites, immutable package handling and
+   publication guards. Manual workflow_dispatch on main validates without
+   publication; tag pushes select the reviewed publication path.
 3. At the proposed release commit, require successful main Release CI and all
    jobs required by its verifier, plus post-merge compatibility CI (frozen A05
    comparison, old-client forwarding and source-pinned consumer bridge). Check
@@ -59,16 +63,19 @@ finish general matching or optimize every native dispatch before releasing.
    and the terminal/script 320 protocols, input views, cancellation and reuse.
    Restore the candidate from its isolated feed/cache. Verify its version,
    nuspec, target frameworks and accurate public-versus-internal package scope.
-5. Verify release prerequisites for the same SHA, including the six-host Release
-   validation matrix and publish metadata checks. Record which checks run before
-   tagging and which are enforced by release.yaml after a tag; do not describe
-   pending tag-triggered validation as already successful.
+5. Require a successful release.yaml workflow_dispatch run on main at the same
+   SHA. Its metadata, six-host Release matrix and package job must pass, while
+   both publishers and GitHub release creation must be skipped. Verify this with
+   .github/scripts/verify-release-validation-jobs.jq and inspect the exact packed
+   candidate's isolated consumer results. The tag-triggered workflow repeats
+   validation before publication; pending tag checks are not completed evidence.
 6. Recommend the version with an immutable commit link, exact-commit validation
    links, package-consumer evidence and remaining alpha limitations. Publish
    only through the reviewed release workflow, then verify a clean installation
    of the immutable published package.
 
 PR validation stays .NET 8/Linux x64. Broader main, compatibility and release
-requirements are independent of that faster PR policy. No version bump, tag,
-publication or consumer migration is performed by the terminal/script PR.
+requirements are independent of that faster PR policy. Release preparation
+updates the version and candidate probes. Tagging, publication and production
+consumer migration follow their separate qualification steps.
 [Historical alpha.1 sequence](ALPHA-RELEASE.md) · [Roadmap](PCRE-ROADMAP-STATUS.md)

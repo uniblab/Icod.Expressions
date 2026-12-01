@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,6 +15,7 @@ permissions:
 
 env:
   CONFIGURATION: Release
+  RELEASE_VERSION: 0.1.0-alpha.2
 
 jobs:
   metadata:
@@ -29,36 +31,25 @@ jobs:
         with:
           fetch-depth: 0
       - id: version
-        name: Validate tag, project version, and default-branch commit
+        name: Validate reviewed alpha version and main commit
         shell: pwsh
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          if ($tag -notmatch '^v(?<version>0\.1\.0-alpha\.1)$') {
-            throw "Only the reviewed v0.1.0-alpha.1 tag is accepted by this release workflow."
-          }
-          $version = $Matches.version
-          git fetch origin main --no-tags
-          if (0 -ne $LASTEXITCODE) { throw 'Could not fetch main.' }
-          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
-          if (0 -ne $LASTEXITCODE) { throw 'The tagged commit must be contained in main.' }
-          [xml]$project = Get-Content Icod.Expressions.csproj -Raw
-          $projectVersion = [string]$project.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
-          if ($projectVersion -ne $version) {
-            throw "Tag version $version differs from project version $projectVersion."
-          }
-          "version=$version" >> $env:GITHUB_OUTPUT
-      - name: Require complete successful Release CI at this main commit
+        run: ./.github/scripts/Validate-ReleaseMetadata.ps1
+      - name: Require complete successful main and compatibility CI at this commit
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          run_id="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/main.yaml/runs" \
-            -f branch=main -f event=push -f head_sha="$GITHUB_SHA" -f per_page=100 \
-            | jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .head_branch == "main" and .event == "push" and .status == "completed" and .conclusion == "success")] | first | .id // empty')"
-          test -n "$run_id" || { echo 'No successful main CI run exists for this exact commit.'; exit 1; }
-          gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" -f per_page=100 \
-            | jq -e -f .github/scripts/verify-main-jobs.jq > /dev/null
+          for prerequisite in main.yaml:verify-main-jobs.jq compatibility.yml:verify-compatibility-jobs.jq; do
+            workflow="${prerequisite%%:*}"
+            verifier="${prerequisite#*:}"
+            run_id="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs" \
+              -f branch=main -f event=push -f head_sha="$GITHUB_SHA" -f per_page=100 \
+              | jq -r --arg sha "$GITHUB_SHA" -f .github/scripts/find-release-prerequisite.jq)"
+            test -n "$run_id" || { echo "No successful $workflow push run exists for this exact commit."; exit 1; }
+            gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" -f per_page=100 \
+              | jq -e -f ".github/scripts/$verifier" > /dev/null
+          done
   validate:
     needs: metadata
     strategy:
@@ -140,30 +131,12 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
         run: |
-          $packages = @(Get-ChildItem -LiteralPath artifacts -Filter '*.nupkg' -File)
-          $expected = "Icod.Expressions.$env:PACKAGE_VERSION.nupkg"
-          if ($packages.Count -ne 1 -or $packages[0].Name -cne $expected) {
-            throw "Expected exactly $expected; found $($packages.Name -join ', ')."
-          }
-          Add-Type -AssemblyName System.IO.Compression
-          $archive = [System.IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
-          try {
-            $entry = @($archive.Entries | Where-Object { $_.FullName -eq 'Icod.Expressions.nuspec' })
-            if ($entry.Count -ne 1) { throw 'Expected one Icod.Expressions.nuspec.' }
-            $reader = [System.IO.StreamReader]::new($entry[0].Open())
-            try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
-            if ($nuspec.package.metadata.id -cne 'Icod.Expressions' -or $nuspec.package.metadata.version -cne $env:PACKAGE_VERSION) {
-              throw 'Package identity or version differs from the release tag.'
-            }
-          } finally { $archive.Dispose() }
-      - name: Verify package-only client
-        shell: bash
-        run: |
-          set -e
-          export NUGET_PACKAGES="$RUNNER_TEMP/package-only-cache"
-          dotnet restore samples/PackageSmoke/PackageSmoke.csproj --source artifacts
-          dotnet build samples/PackageSmoke/PackageSmoke.csproj -c ${{ env.CONFIGURATION }} --no-restore
-          dotnet run --project samples/PackageSmoke/PackageSmoke.csproj -c ${{ env.CONFIGURATION }} -f net10.0 --no-build --no-restore
+          ./packaging/VerifyPackageArtifact.ps1 -ArtifactDirectory artifacts -Configuration Release -ExpectedVersion $env:PACKAGE_VERSION -ExpectedId Icod.Expressions -ExpectedPackageCount 1
+      - uses: ./.github/actions/pcre-package-consumer
+        with:
+          configuration: ${{ env.CONFIGURATION }}
+          framework: net10.0
+          package-path: artifacts/Icod.Expressions.${{ needs.metadata.outputs.version }}.nupkg
       - uses: actions/upload-artifact@v4
         with:
           name: nuget-package
@@ -172,6 +145,7 @@ jobs:
           retention-days: 7
 
   publish-nuget:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     needs: [metadata, package]
     runs-on: ubuntu-latest
     environment: Release
@@ -203,6 +177,7 @@ jobs:
           dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   publish-github-packages:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     needs: [metadata, package]
     runs-on: ubuntu-latest
     permissions:
@@ -228,11 +203,13 @@ jobs:
           dotnet nuget push "$package" --api-key "$GITHUB_TOKEN" --source "https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json" --skip-duplicate
 
   github-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     needs: [metadata, package, publish-nuget, publish-github-packages]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: nuget-package
@@ -251,4 +228,4 @@ jobs:
           sha256sum "$package" > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" "$package" SHA256SUMS.txt \
             --verify-tag --title "Icod.Expressions $PACKAGE_VERSION" \
-            --generate-notes --prerelease --latest=false
+            --notes-file "$GITHUB_WORKSPACE/doc/ALPHA-2-RELEASE.md" --prerelease --latest=false

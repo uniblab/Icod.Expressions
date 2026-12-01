@@ -3,7 +3,7 @@
 ## Current implementation plan
 
 The Revision 4 stocktake used `deddee7`, the merge of [#371](https://github.com/uniblab/Icod.Expressions/pull/371). The plan below includes subsequent native 16-bit match-start reset, package delivery, newline conventions, graphemes, script runs, extended-class algebra and source global policies.
-Revision 4 calls for one library with distinct match selection rules and two native PCRE widths. The public GNU providers already search strings and bytes and select the leftmost-longest match. The internal PCRE engines search in alternative order and return the first successful path. The terminal-control and script-run partial operation is now implemented for review. The next PCRE work is **explicit closure or retention of remaining partial admission gates**, followed by iteration. The larger milestone is that a package consumer can run the same supported expression on bytes and on a .NET string and get the right captures in each input’s own coordinates.
+Revision 4 calls for one library with distinct match selection rules and two native PCRE widths. The public GNU providers already search strings and bytes and select the leftmost-longest match. The internal PCRE engines search in alternative order and return the first successful path. The terminal-control and script-run partial operation was reviewed and merged in #416. Remaining partial admission gates are explicitly retained for the next alpha. The next checkpoint is **exact-commit qualification of 0.1.0-alpha.2**, followed by remaining gate studies and iteration. The larger milestone is that a package consumer can run the same supported expression on bytes and on a .NET string and get the right captures in each input’s own coordinates.
 
 PR validation now uses the full .NET 8 suite on Linux x64, including the
 347-protocol word package gate and the separate 136-protocol literal partial and 192-protocol regex partial gates and separate 256-protocol atom/repeat, atomic/cluster, anchor/boundary, ordinary assertion and wider assertion partial gates and separate 320-protocol reference/call, condition, cut/mark and terminal/script partial gates (49 required PCRE records). Main/release retain the broader build and
@@ -25,13 +25,13 @@ The #371 word corpus exercised 1,128 fixtures under eight compiled defaults and 
 
 ### Next PCRE pull requests
 
-1. **Review the terminal/script checkpoint and retain explicit gates.** Review the [terminal/script operation](PCRE-TERMINAL-SCRIPT-PARTIAL.md), its native evidence and isolated package consumers. Keep quantified extended-class expressions, selected-return ACCEPT and native optimizer boundaries explicitly deferred until their own contracts are qualified. These retained limitations do not require iteration or public PCRE APIs before the next alpha.
-2. **Prepare 0.1.0-alpha.2 separately.** Follow the [alpha readiness checklist](ALPHA-2-READINESS.md): update the package version, alpha.1-only release tag guard and release notes in a release-preparation PR. Require exact-commit main/compatibility evidence, release prerequisites and passing candidate consumers. The public GNU providers and internal PCRE scope must remain explicit; no release is performed by this operation PR.
+1. **Qualify 0.1.0-alpha.2 at its exact main commit.** The [terminal/script operation](PCRE-TERMINAL-SCRIPT-PARTIAL.md) is merged, and its remaining admission gates are explicitly retained in the [readiness checklist](ALPHA-2-READINESS.md). Review the prepared version, consumers, release notes and workflow. Require eight main jobs, three compatibility jobs, and a successful non-publishing six-host release validation with exact-artifact package consumers before recommending a tag. [Publish sequence](ALPHA-2-PUBLISH.md)
+2. **Publish the qualified alpha checkpoint.** The reviewed tag path repeats release checks and publishes one immutable package artifact. Keep public GNU providers and internal PCRE progress distinct in release communication, and verify a clean installation after publication. Iteration, substitution, public PCRE APIs and stable-release completion are later work.
 3. **Qualify remaining partial gates, then add iteration and substitution.** Independently study quantified extended-class expressions, anchored interpreter first-unit/bitmap filtering for left-context partials, and cross-host FirstLine behavior. Preserve qualified disabling/interpreter policies while those gates remain. Implement empty-match retry and iteration before bounded numbered/named substitution in original input widths, retaining package-only consumers and resource/ownership checks with each operation.
 
 Assertion, reference/call, condition, cut/mark and terminal/script partials require NoStartOptimize and interpreter dispatch (source NO_JIT or call-time Anchored). Non-atomic assertions, nested lookbehind, explicitly opted-in assertion resets, references and bounded calls/recursion are now qualified within those guards. Capture participation, recursion tests, positive/negative assertion predicates, VERSION branch selection, PRUNE/COMMIT/THEN, bare/named SKIP, MARK, ACCEPT/FAIL and ordinary/atomic script runs are included. [Terminal/script admission](PCRE-TERMINAL-SCRIPT-PARTIAL.md) [Cut/mark admission](PCRE-CUT-MARK-PARTIAL.md) [Condition admission](PCRE-CONDITION-PARTIAL.md) [Reference/call admission](PCRE-REFERENCE-CALL-PARTIAL.md) [Wider assertion admission](PCRE-WIDER-ASSERTION-PARTIAL.md) Optimized unanchored regex FirstLine partial search also needs a cross-host native start-study contract; qualified NoStartOptimize, NO_JIT and anchored policies remain available. [Partial admission](PCRE-ANCHOR-BOUNDARY-PARTIAL.md) Raw bounded greedy ALLANY requests require source NO_JIT or per-call anchoring; quantified extended-class expressions remain independently deferred. Left-context partials with interpreter anchoring require NoStartOptimize until first-unit/bitmap study is qualified. Consumption after an end assertion requires both NoStartOptimize and interpreter dispatch.
 
-Three admission decisions can proceed independently of those changes. Keep byte partial calls and word compilation with `ACCEPT` with selected-capture returns explicitly rejected until a reviewed contract addresses the pinned native interpreter error and differing JIT result. For `COMMIT` whose first-unit proof comes only from a positive assertion, qualify the interactions with required-unit and start-bitmap searches before admitting the shape. Keep compiled-EndAnchored ordinary-dot star/ACCEPT inference deferred until the Windows native JIT disagreements have a cross-host contract; explicit disabling/interpreter policies remain available. Test each retained rejection as well as each newly accepted form. [ACCEPT evidence](PCRE-WORD-ACCEPT.md) · [COMMIT evidence](PCRE-WORD-CUTS.md)
+Three admission decisions can proceed independently of those changes. Keep byte partial calls and word compilation combining `ACCEPT` with selected-capture returns explicitly rejected until a reviewed contract addresses the pinned native interpreter error and differing JIT result. For `COMMIT` whose first-unit proof comes only from a positive assertion, qualify the interactions with required-unit and start-bitmap searches before admitting the shape. Keep compiled-EndAnchored ordinary-dot star/ACCEPT inference deferred until the Windows native JIT disagreements have a cross-host contract; explicit disabling/interpreter policies remain available. Test each retained rejection as well as each newly accepted form. [ACCEPT evidence](PCRE-WORD-ACCEPT.md) · [COMMIT evidence](PCRE-WORD-CUTS.md)
 
 ### From internal engines to a release
 
@@ -46,6 +46,18 @@ Three admission decisions can proceed independently of those changes. Keep byte 
 ## Implementation history
 
 The records below describe the scope and next steps at the time of each change. Use the current implementation plan above for scheduling.
+
+## Alpha.2 release preparation
+
+Version 0.1.0-alpha.2 and candidate package references are prepared with current
+public/internal scope, retained limitations and release notes. The release
+workflow adds a main-only validation dispatch that cannot publish, requires
+exact-commit main and compatibility prerequisites, retains all six release
+hosts, and verifies the exact packed artifact through the isolated 49-record
+consumer. Publication remains limited to the reviewed alpha.2 tag. Frozen/API
+contracts and engine source are unchanged. This preparation is not proof that
+the eventual release commit has passed its main or release qualification.
+[Checklist](ALPHA-2-READINESS.md) · [Publish sequence](ALPHA-2-PUBLISH.md)
 
 ## Terminal controls and script runs in partial execution
 
