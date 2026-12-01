@@ -435,7 +435,7 @@ internal static partial class PcreByteMatcher {
 									// Commit only this literal query's immediately preceding Split.
 									// A failed literal still takes its ordinary zero-length edge.
 									PopFrame( backtrack, assertionScopes, callScopes );
-									if ( backtrack.Count == 0 ) { changes.Clear(); }
+									if ( backtrack.Count == 0 && ( interpreted || program.PathMarkSlot < 0 ) ) { changes.Clear(); }
 								}
 								if ( instruction.SkipCrLfAfterRepeat && activeCall < 0 && activeScope < 0 ) {
 									utfRepeatEnd = Math.Max( utfRepeatEnd, position );
@@ -994,7 +994,7 @@ internal static partial class PcreByteMatcher {
 						case PcreByteOpcode.AtomicExit:
 							var boundary = atomicDepths[^1];
 							while ( backtrack.Count > boundary ) { PopFrame( backtrack, assertionScopes, callScopes ); }
-							if ( backtrack.Count == 0 ) { changes.Clear(); }
+							if ( backtrack.Count == 0 && ( interpreted || program.PathMarkSlot < 0 ) ) { changes.Clear(); }
 							atomicDepths.RemoveAt( atomicDepths.Count - 1 );
 							pc = partialState is not null && interpreted && instruction.PartialCrRepeatExit >= 0
 								&& position == input.Length && position > start && input.Span[position - 1] == (byte)'\r'
@@ -1045,7 +1045,7 @@ internal static partial class PcreByteMatcher {
 								}
 								// First body success is atomic. Keep captures, including those beyond G0,
 								// journaled until any enclosing retry/guard can no longer restore them.
-								if ( backtrack.Count == 0 ) { changes.Clear(); }
+								if ( backtrack.Count == 0 && ( interpreted || program.PathMarkSlot < 0 ) ) { changes.Clear(); }
 							} else {
 								RestoreFrameState( completedGuard, changes, captures, captureStarts, marks, thenLabels, atomicDepths );
 								failed = true; // A matching negative body makes the assertion fail.
@@ -1157,9 +1157,18 @@ internal static partial class PcreByteMatcher {
 						// A normal retry or exhausted negative body resumes. An exhausted
 						// positive body propagates failure to the next enclosing saved path.
 						failed = frame.Kind is FrameKind.PositiveAssertion or FrameKind.NonAtomicAssertion or FrameKind.Call;
-						if ( backtrack.Count == 0 ) { changes.Clear(); }
+						if ( backtrack.Count == 0 && ( interpreted || program.PathMarkSlot < 0 ) ) { changes.Clear(); }
 					}
 					if ( failed ) { break; }
+				}
+				// Completed guards can discard every retry frame before their caller
+				// fails. Their ordinary label writes still roll back on bumpalong.
+				// ACCEPT has already removed committed callee writes from this journal.
+				if ( !interpreted && program.PathMarkSlot >= 0 ) {
+					for ( var entry = changes.Count - 1; entry >= 0; entry-- ) {
+						var change = changes[entry];
+						if ( change.Kind == StateKind.Mark && change.Index == program.PathMarkSlot ) { marks[program.PathMarkSlot] = change.PriorValue; }
+					}
 				}
 				// Native JIT keeps committed callee labels on ordinary bumpalong.
 				candidateLabel = !interpreted && !resetCandidateLabel && program.PathMarkSlot >= 0 ? marks[program.PathMarkSlot] : 0;

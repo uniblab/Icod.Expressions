@@ -10,6 +10,7 @@ internal sealed record PcrePartialPlan( bool Nullable, bool HasRepetition = fals
 	internal bool HasAssertions { get; init; }
 	internal bool HasReferencesOrCalls { get; init; }
 	internal bool HasConditions { get; init; }
+	internal bool HasCutsOrMarks { get; init; }
 	internal int MaximumLookbehind { get; init; }
 	internal bool AllowsEmptyFrontier => Nullable || HasLeftContext;
 }
@@ -21,7 +22,10 @@ internal static class PcrePartialAdmission {
 		or PcreByteNewlineSequence or PcreByteGrapheme;
 
 	internal static bool IsZeroWidth( PcreByteNode node ) => node is PcreByteAnchor or PcreByteLineAnchor
-		or PcreByteEndBeforeFinalLf or PcreByteSearchStart or PcreByteMatchStartReset or PcreByteWordBoundary;
+		or PcreByteEndBeforeFinalLf or PcreByteSearchStart or PcreByteMatchStartReset or PcreByteWordBoundary || IsCutOrMark( node );
+
+	private static bool IsCutOrMark( PcreByteNode node ) => node is PcreBytePrune or PcreByteCommit or PcreByteThen
+		or PcreByteSkip or PcreByteNamedSkip or PcreBytePathMark;
 
 	internal static PcreByteNode Unwrap( PcreByteNode node ) {
 		while ( node is PcreByteAtomic or PcreByteRepeat ) {
@@ -55,6 +59,7 @@ internal static class PcrePartialAdmission {
 		var hasStartAssertion = false;
 		var hasReferencesOrCalls = false;
 		var hasConditions = false;
+		var hasCutsOrMarks = false;
 		var maximumLookbehind = 0;
 		var plans = new Dictionary<PcreByteAlternatives, PcrePartialPlan>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
@@ -75,6 +80,7 @@ internal static class PcrePartialAdmission {
 							node = predicateConditional.Assertion;
 						}
 						if ( node is PcreByteBackreference or PcreByteSubroutineCall ) { hasReferencesOrCalls = true; continue; }
+						if ( IsCutOrMark( node ) ) { hasCutsOrMarks = true; continue; }
 						if ( node is PcreByteLiteralAssertion literalAssertion ) {
 							if ( literalAssertion.IsBehind ) {
 								var width = 0;
@@ -199,7 +205,7 @@ internal static class PcrePartialAdmission {
 			} );
 		}
 		return plans[root] with { AllAnyAtoms = allAnyAtoms, HasLeftContext = hasLeftContext, HasStartAssertion = hasStartAssertion,
-			HasReferencesOrCalls = hasReferencesOrCalls, HasConditions = hasConditions,
+			HasReferencesOrCalls = hasReferencesOrCalls, HasConditions = hasConditions, HasCutsOrMarks = hasCutsOrMarks,
 			MaximumLookbehind = Math.Max( maximumLookbehind, hasLeftContext ? 1 : 0 ) };
 	}
 }

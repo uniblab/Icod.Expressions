@@ -37,7 +37,7 @@ internal static class PcreAtomRepeatPartialSmoke {
 		}
 		return cases.ToArray();
 	}
-	internal static string Run( PcreAtomRepeatPartialSmokeCase item, bool allowLookaroundBackslashK = false ) {
+	internal static string Run( PcreAtomRepeatPartialSmokeCase item, bool allowLookaroundBackslashK = false, bool includeMark = false ) {
 		var utf = ( item.Profile & 1 ) != 0;
 		if ( item.Profile < 2 ) {
 			var data = Encoding.UTF8.GetBytes( item.Pattern ); var source = Enumerable.Repeat( (byte)255, data.Length + 2 ).ToArray(); data.CopyTo( source, 1 );
@@ -47,7 +47,8 @@ internal static class PcreAtomRepeatPartialSmoke {
 			data = Encoding.UTF8.GetBytes( item.Subject ); var subject = Enumerable.Repeat( (byte)255, data.Length + 2 ).ToArray(); data.CopyTo( subject, 1 );
 			var r = c.Pattern!.MatchPartial( subject.AsMemory( 1, data.Length ), (PcrePartialMode)item.Mode, startOffset: item.Start ); Array.Fill( subject, (byte)'x' );
 			if ( r.Match is not null && ( r.PartialRange is not null || !ReferenceEquals( c.Pattern.CaptureInfo, r.Match.CaptureInfo ) ) || r.PartialRange is not null && ( r.Match is not null || r.Diagnostic is not null ) ) { throw new InvalidOperationException( "Invalid byte regex partial result shape." ); }
-			return String.Join( "|", Kind( r.Kind ), Range( r.PartialRange ?? r.Match?.Captures[0] ), r.Diagnostic is { } d ? String.Concat( d.Code.ToString(), "@", d.ByteOffset.ToString( CultureInfo.InvariantCulture ) ) : r.Match is { } m ? String.Join( ",", m.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : "" );
+			var byteProtocol = String.Join( "|", Kind( r.Kind ), Range( r.PartialRange ?? r.Match?.Captures[0] ), r.Diagnostic is { } d ? String.Concat( d.Code.ToString(), "@", d.ByteOffset.ToString( CultureInfo.InvariantCulture ) ) : r.Match is { } m ? String.Join( ",", m.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : "" );
+			return includeMark ? String.Concat( byteProtocol, "|", r.Match is { } byteMarked ? Convert.ToHexString( byteMarked.MarkName.Span ) : "" ) : byteProtocol;
 		}
 		var chars = Enumerable.Repeat( '\udfff', item.Pattern.Length + 2 ).ToArray(); item.Pattern.CopyTo( 0, chars, 1, item.Pattern.Length );
 		var compile = PcreWordSequenceCompiler.CompileSequence( chars.AsMemory( 1, item.Pattern.Length ), new() { MatchUnsetBackreference = ( item.Flags & 2048 ) != 0, AllowLookaroundBackslashK = allowLookaroundBackslashK, Utf16 = utf, Caseless = ( item.Flags & 1 ) != 0, CaselessRestricted = ( item.Flags & 2 ) != 0,
@@ -56,7 +57,8 @@ internal static class PcreAtomRepeatPartialSmoke {
 		chars = Enumerable.Repeat( '\udfff', item.Subject.Length + 2 ).ToArray(); item.Subject.CopyTo( 0, chars, 1, item.Subject.Length );
 		var result = compile.Pattern!.MatchPartial( chars.AsMemory( 1, item.Subject.Length ), (PcrePartialMode)item.Mode, startOffset: item.Start ); Array.Fill( chars, 'x' );
 		if ( result.Match is not null && ( result.PartialRange is not null || !ReferenceEquals( compile.Pattern.CaptureInfo, result.Match.CaptureInfo ) ) || result.PartialRange is not null && ( result.Match is not null || result.Diagnostic is not null ) ) { throw new InvalidOperationException( "Invalid word regex partial result shape." ); }
-		return String.Join( "|", Kind( result.Kind ), Range( result.PartialRange ?? result.Match?.Captures[0] ), result.Diagnostic is { } diagnostic ? String.Concat( diagnostic.Code.ToString(), "@", diagnostic.CodeUnitOffset.ToString( CultureInfo.InvariantCulture ) ) : result.Match is { } match ? String.Join( ",", match.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : "" );
+		var wordProtocol = String.Join( "|", Kind( result.Kind ), Range( result.PartialRange ?? result.Match?.Captures[0] ), result.Diagnostic is { } diagnostic ? String.Concat( diagnostic.Code.ToString(), "@", diagnostic.CodeUnitOffset.ToString( CultureInfo.InvariantCulture ) ) : result.Match is { } match ? String.Join( ",", match.Captures.Select( value => value is null ? "-" : Range( value ) ) ) : "" );
+		return includeMark ? String.Concat( wordProtocol, "|", result.Match is { } marked ? String.Concat( marked.MarkName.Select( unit => ( (int)unit ).ToString( "X4", CultureInfo.InvariantCulture ) ) ) : "" ) : wordProtocol;
 	}
 	private static string Kind( PcrePartialMatchKind kind ) => kind switch { PcrePartialMatchKind.Complete => "M", PcrePartialMatchKind.Partial => "P", PcrePartialMatchKind.NoMatch => "N", _ => "X" };
 	private static string Range( PcreByteCapture? value ) => value is { } r ? FormattableString.Invariant( $"{r.ByteIndex}:{r.ByteLength}" ) : "";

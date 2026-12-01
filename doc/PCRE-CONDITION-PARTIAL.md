@@ -26,7 +26,8 @@ lowering and fast assertions. No parser, opcode, executor or public API is added
 The 25-type internal API snapshot, v1 158-source/55-caller profile and 19,808
 frozen native protocols are unchanged.
 
-Cuts, marks, ACCEPT/FAIL, script runs and quantified extended-class expressions
+The subsequent [cut/mark operation](PCRE-CUT-MARK-PARTIAL.md) qualifies cuts
+and marks. ACCEPT/FAIL, script runs and quantified extended-class expressions
 remain deferred in partial calls, including occurrences in unreachable arms or
 predicates. Existing width-specific extension gates remain explicit.
 

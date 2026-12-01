@@ -223,9 +223,9 @@ internal static class PcreWordSequenceCompiler {
 			}
 			var partialPlan = PcrePartialAdmission.Analyze( root, cancellationToken, options.Utf16, word: true );
 			var partialProgram = partialPlan is not null
-				&& ( !( partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls || partialPlan.HasConditions ) || settings.NoStartOptimize )
-				&& ( partialPlan.HasRepetition || partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls || partialPlan.HasConditions )
-				? PcreWordPartialLowering.Compile( root, compiled, cancellationToken, parser.SubroutineTargets ) : null;
+				&& ( !( partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls || partialPlan.HasConditions || partialPlan.HasCutsOrMarks ) || settings.NoStartOptimize )
+				&& ( partialPlan.HasRepetition || partialPlan.HasAssertions || partialPlan.HasReferencesOrCalls || partialPlan.HasConditions || partialPlan.HasCutsOrMarks )
+				? PcreWordPartialLowering.Compile( root, compiled, cancellationToken, parser.SubroutineTargets, parser.HasThen ) : null;
 			return new( new( branches, options, validationLookbehind, settings.Newline,
 				settings.BsrAnyCrLf, parser.CreateCaptureInfo(), targets, parser.HasNonAtomicAccept,
 				cutTargets, startLiteral, parser.HasThen, parser.HasNamedSkip,
