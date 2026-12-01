@@ -89,6 +89,7 @@ internal sealed record PcreByteBackreference(
 	int Number, ReadOnlyMemory<int> DuplicateNumbers = default
 ) : PcreByteNode {
 	internal bool UnsetMatchesEmpty { get; init; }
+	internal bool SuppressUnsetPartial { get; init; }
 }
 
 internal sealed record PcreByteSubroutineCall( int Number, int Offset, ReadOnlyMemory<int> ReturnedCaptures ) : PcreByteNode;

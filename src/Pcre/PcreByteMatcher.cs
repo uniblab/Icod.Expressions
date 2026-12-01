@@ -293,6 +293,7 @@ internal static partial class PcreByteMatcher {
 					while ( true ) {
 						Step(); // Instruction transition.
 						var instruction = program.Instructions[pc];
+						var suppressReferencePartial = false;
 						var endLimit = activeScope >= 0 ? assertionScopes![activeScope].LimitEnd : -1;
 						var subjectEnd = endLimit >= 0 ? Math.Min( fragment.End, endLimit ) : fragment.End;
 						var absoluteEnd = endLimit >= 0 ? endLimit : input.Length;
@@ -573,6 +574,7 @@ internal static partial class PcreByteMatcher {
 								}
 							}
 							// Commit before comparison: failure must not try a later capture.
+							suppressReferencePartial = !capture.HasValue && instruction.SuppressUnsetPartial;
 							if ( !capture.HasValue ) {
 								if ( instruction.Second == 1 ) { pc++; }
 								else { failed = true; }
@@ -585,8 +587,11 @@ internal static partial class PcreByteMatcher {
 								var candidate = position;
 								while ( capturedOffset < capturedEnd ) {
 									Step(); // Attempted captured-scalar comparison.
-									if ( candidate >= subjectEnd
-										|| !PcreUtf8.TryRead( input.Span, capturedOffset, out var captureScalar, out var captureWidth )
+									if ( candidate >= subjectEnd ) {
+										if ( partialState is not null ) { position = subjectEnd; }
+										failed = true; break;
+									}
+									if ( !PcreUtf8.TryRead( input.Span, capturedOffset, out var captureScalar, out var captureWidth )
 										|| capturedOffset + captureWidth > capturedEnd
 										|| !PcreUtf8.TryRead( input.Span, candidate, out var referenceScalar, out var referenceWidth )
 										|| candidate + referenceWidth > subjectEnd
@@ -600,12 +605,15 @@ internal static partial class PcreByteMatcher {
 								if ( !failed ) { position = candidate; pc++; }
 								break;
 							}
-							if ( captured.ByteLength > subjectEnd - position ) {
+							if ( partialState is null && captured.ByteLength > subjectEnd - position ) {
 								failed = true;
 								break;
 							}
 							for ( var byteIndex = 0; byteIndex < captured.ByteLength; byteIndex++ ) {
 								Step(); // Attempted captured-byte comparison.
+								if ( partialState is not null && byteIndex >= subjectEnd - position ) {
+									position = subjectEnd; failed = true; break;
+								}
 								if ( byteIndex >= absoluteEnd - position
 									|| !ScalarEquals( input.Span[captured.ByteIndex + byteIndex], input.Span[position + byteIndex], instruction.Caseless, program.Ucp, instruction.CaselessRestricted ) ) {
 									failed = true;
@@ -1067,10 +1075,11 @@ internal static partial class PcreByteMatcher {
 					}
 					// Every admitted consuming opcode preserves an EOF attempt before retries.
 					if ( partialState is not null && ( failed && position == input.Length
+						&& !suppressReferencePartial
 						&& !( interpreted && instruction.SuppressCrPartial )
 						&& ( position > start || program.PartialPlan?.AllowsEmptyFrontier == true && ( interpreted || !instruction.SuppressEmptyPartial ) )
 						&& instruction.Opcode is PcreByteOpcode.Literal or PcreByteOpcode.Any or PcreByteOpcode.Class
-							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression or PcreByteOpcode.Grapheme
+							or PcreByteOpcode.ScalarClass or PcreByteOpcode.ScalarSet or PcreByteOpcode.ScalarExpression or PcreByteOpcode.Grapheme or PcreByteOpcode.Backreference
 						|| !failed && instruction.Opcode == PcreByteOpcode.Grapheme && position == input.Length
 						|| instruction.Opcode == PcreByteOpcode.WordBoundary && position == input.Length && ( interpreted || position > 0 )
 						|| !failed && instruction.Opcode is PcreByteOpcode.End or PcreByteOpcode.EndBeforeFinalLf

@@ -43,7 +43,7 @@ PCRE types are recorded. The snapshot header excludes assembly version.
 | Captures | Group zero is the reported range; null is unset and zero length is empty. Explicitly permitted assertion backslash-K may reverse reported endpoints. Byte and word coordinates remain distinct. |
 | Metadata | CaptureCount excludes group zero. Names use ordinal order. GetGroupNumbers is ascending; duplicate-name lookup uses native registration order and first participating capture. Marks retain width-native identity. |
 | Match policy | Six per-call restrictions combine with compiled/source policies. Byte compiled defaults are option fields; word compiled defaults use Policy. |
-| Partial | MatchPartial requires supported literal or regex admission and Soft/Hard mode, including qualified atomic/possessive, newline/grapheme, anchor/boundary/reset and bounded ordinary/non-atomic/nested/reset assertion forms. Complete, partial, no-match and diagnostic results are distinct; a partial owns only a width-native range, including qualified nullable EOF frontiers. EndAnchored is invalid; optimized unanchored regex FirstLine, raw bounded greedy ALLANY JIT, quantified expressions, anchored-interpreter left-context study, optimized/JIT end-assertion tails, assertions without NoStartOptimize/interpreter dispatch, wider regex and byte-only extensions remain gated. |
+| Partial | MatchPartial requires supported literal or regex admission and Soft/Hard mode, including qualified atomic/possessive, newline/grapheme, anchor/boundary/reset, bounded ordinary/non-atomic/nested/reset assertion forms and qualified references/calls/recursion. Complete, partial, no-match and diagnostic results are distinct; a partial owns only a width-native range, including qualified nullable EOF frontiers. EndAnchored is invalid; optimized unanchored regex FirstLine, raw bounded greedy ALLANY JIT, quantified expressions, anchored-interpreter left-context study, optimized/JIT end-assertion tails, assertions/references/calls without NoStartOptimize/interpreter dispatch, wider regex and byte-only extensions remain gated. |
 | Work | MatchWorkLimit defaults to 1,000,000 and must be positive. Both executors retain the shared 1,024 runtime frame ceiling. Native resource counters are independent. |
 | Source/lookbehind limits | Byte MaxPatternLength defaults to null and MaxVarLookbehind to 255. Word MaxPatternLength defaults to 4,096 with that hard source cap and a fixed 255-character variable-behind ceiling; bounded lowering remains explicit. |
 | Cancellation/ownership | Compile/Match propagate OperationCanceledException. Interrupted patterns can be reused. Compiled source and result metadata survive later caller-buffer changes and subsequent matches; concurrent calls require stable input and appropriate observer synchronization. |
@@ -73,3 +73,10 @@ The [wider assertion operation](PCRE-WIDER-ASSERTION-PARTIAL.md) retains non-ato
 choices and nested UTF context windows. Assertion-local reset requires its
 existing opt-in and can reverse complete endpoints; partial frontiers retain
 the original candidate. Existing interpreter/NoStartOptimize guards remain.
+
+The [reference/call operation](PCRE-REFERENCE-CALL-PARTIAL.md) adds prefix-aware
+reference EOF checks and partial call targets while retaining complete graphs,
+return checkpoints and bounded recursive frames. References/calls and DEFINE
+declarations require NoStartOptimize and interpreter dispatch. Native resource
+counters remain independent; unproductive cycles retain controlled product
+depth/work diagnostics.

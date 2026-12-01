@@ -366,3 +366,17 @@ opt-in, reversed complete endpoints, capture rollback and original-candidate
 frontiers. The shared runner enables the reset extension explicitly for these
 cases; earlier callers keep their default. All 45 distinct PCRE package records
 remain required. [Operation contract](../../doc/PCRE-WIDER-ASSERTION-PARTIAL.md)
+
+## Reference/call partial package consumer
+
+The isolated package adds a separate required reference/call result:
+
+```json
+{"kind":"pcre-reference-call-partial-package-smoke","cases":320,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+It qualifies matching/mismatching prefixes, empty/unset and duplicate-name
+captures, caseless byte-width changes, direct/grouped repeats, forward and
+declared calls, selected returns, recursion and called assertions/newline/grapheme
+operations. Caller unset matching is enabled only by its explicit case flag.
+All 46 distinct PCRE records remain required. [Operation contract](../../doc/PCRE-REFERENCE-CALL-PARTIAL.md)

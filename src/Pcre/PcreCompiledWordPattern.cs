@@ -14,6 +14,7 @@ internal sealed partial class PcreCompiledWordPattern {
 	private readonly PcreWordPrefix? fixedPrefix;
 	private readonly bool bsrAnyCrLf;
 	private readonly IReadOnlyDictionary<int, PcreByteNode[]>? callTargets;
+	private readonly IReadOnlyDictionary<int, PcreByteNode[]>? partialCallTargets;
 	private readonly bool hasNonAtomicAccept;
 	private readonly bool noJit;
 	private readonly bool noAutoPossess;
@@ -37,7 +38,8 @@ internal sealed partial class PcreCompiledWordPattern {
 		IReadOnlyDictionary<int, PcreByteNode[]>? callTargets = null, bool hasNonAtomicAccept = false,
 		IReadOnlySet<int>? cutTargets = null, PcreByteLiteral? commitStart = null, bool hasThen = false,
 		bool hasNamedSkip = false, bool leadingStartAnchor = false, bool explicitNewline = false, bool allowsLfEntry = false, PcreWordPrefix? fixedPrefix = null, int scalarExpressionStackDepth = 0, bool noJit = false, bool noAutoPossess = false, bool dotStarAnchored = false, bool lineStartSearch = false,
-		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false, PcrePartialPlan? partialPlan = null, PcreByteNode[][]? partialBranches = null ) {
+		PcreByteRepeat? lazyLiteralRetry = null, bool interpreterLineStart = false, bool markedLineStartSearch = false, bool firstLineSkipBypassesWindow = false, bool literalPartial = false, PcrePartialPlan? partialPlan = null, PcreByteNode[][]? partialBranches = null,
+		IReadOnlyDictionary<int, PcreByteNode[]>? partialCallTargets = null ) {
 		this.branches = branches;
 		this.partialBranches = partialBranches;
 		this.literalPartial = literalPartial;
@@ -51,6 +53,7 @@ internal sealed partial class PcreCompiledWordPattern {
 		this.fixedPrefix = fixedPrefix;
 		this.bsrAnyCrLf = bsrAnyCrLf;
 		this.callTargets = callTargets;
+		this.partialCallTargets = partialCallTargets;
 		this.hasNonAtomicAccept = hasNonAtomicAccept;
 		this.noJit = noJit;
 		this.noAutoPossess = noAutoPossess;
@@ -184,8 +187,9 @@ internal sealed partial class PcreCompiledWordPattern {
 		var namedSkipCount = 0;
 		var ignoredNamedSkips = 0;
 		var candidateMark = String.Empty;
-		int MatchReference( PcreByteBackreference reference, ReadOnlySpan<char> source, int position, out int end ) {
+		int MatchReference( PcreByteBackreference reference, ReadOnlySpan<char> source, int position, out int end, out bool suppressPartial ) {
 			end = position;
+			suppressPartial = false;
 			var capture = captures[reference.Number];
 			if ( !reference.DuplicateNumbers.IsEmpty ) {
 				capture = null;
@@ -196,11 +200,12 @@ internal sealed partial class PcreCompiledWordPattern {
 				}
 			}
 			// A comparison failure cannot select a later duplicate-name slot.
-			if ( capture is not { } span ) { return reference.UnsetMatchesEmpty ? 1 : 0; }
+			if ( capture is not { } span ) { suppressPartial = reference.SuppressUnsetPartial; return reference.UnsetMatchesEmpty ? 1 : 0; }
 			var capturedEnd = span.CodeUnitIndex + span.CodeUnitLength;
 			var candidate = position;
 			for ( var offset = span.CodeUnitIndex; offset < capturedEnd; ) {
 				if ( !Step() ) { return -1; } // One captured scalar/raw-unit comparison.
+				if ( candidate >= visibleEnd ) { end = candidate; return partialState is not null ? 2 : 0; }
 				if ( !PcreUtf16.TryRead( source, offset, options.Utf16, out var left, out var leftWidth )
 					|| leftWidth > capturedEnd - offset
 					|| !PcreUtf16.TryRead( source[..visibleEnd], candidate, options.Utf16, out var right, out var rightWidth )
@@ -447,7 +452,7 @@ internal sealed partial class PcreCompiledWordPattern {
 					continuation = new( nodes, index + 1, continuation, SavedEnd: visibleEnd,
 						CallCheckpoint: checkpoint, ReturnedCaptures: call.ReturnedCaptures, Caller: activeCall, CallBoundary: boundary );
 					activeCall = call.Number;
-					nodes = callTargets![call.Number];
+					nodes = ( partialState is not null && partialCallTargets is not null ? partialCallTargets : callTargets )![call.Number];
 					index = 0;
 					continue;
 				} else if ( nodes[index] is PcreWordSuffixChoices firstChoices ) {
@@ -673,10 +678,13 @@ internal sealed partial class PcreCompiledWordPattern {
 							matched = boundaryResult == 1;
 							break;
 						case PcreByteBackreference reference:
-							var referenceResult = MatchReference( reference, source, position, out var referenceEnd );
+							var referenceResult = MatchReference( reference, source, position, out var referenceEnd, out var suppressReferencePartial );
 							if ( referenceResult < 0 ) { return -1; }
+							if ( partialState is not null && !suppressReferencePartial && ( referenceResult == 2 || referenceResult == 0 && position == source.Length )
+								&& ( source.Length > candidate || partialPlan?.AllowsEmptyFrontier == true )
+								&& partialState.Record( candidate, source.Length - candidate ) ) { return 5; }
 							matched = referenceResult == 1;
-							if ( matched ) { position = referenceEnd; }
+							if ( matched || referenceResult == 2 ) { position = referenceEnd; }
 							break;
 						case PcreByteRepeat or PcreWordAutoPossessiveRepeat:
 							var possessive = nodes[index] is PcreWordAutoPossessiveRepeat;
