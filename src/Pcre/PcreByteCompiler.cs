@@ -68,7 +68,7 @@ internal static class PcreByteCompiler {
 					&& !options.AllowSurrogateEscapes && !settings.TurkishCasing && partialPlan is not null, PartialPlan = partialPlan
 			};
 			var program = CompileProgram( false );
-			if ( partialPlan is { } plan && ( plan.HasAssertions || plan.HasReferencesOrCalls || plan.HasConditions || plan.HasCutsOrMarks ) && settings.NoStartOptimize ) {
+			if ( partialPlan is { } plan && ( plan.HasAssertions || plan.HasReferencesOrCalls || plan.HasConditions || plan.HasCutsOrMarks || plan.HasTerminalOrScript ) && settings.NoStartOptimize ) {
 				try { program = program with { PartialProgram = CompileProgram( true ) }; }
 				catch ( PcreByteParseException error ) when ( error.Diagnostic.Code == PcreByteDiagnosticCode.PatternRepeatLimitExceeded ) {
 					// Expanded assertion EOF attempts retain the existing bytecode cap.

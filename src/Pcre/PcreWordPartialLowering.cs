@@ -46,6 +46,8 @@ internal static class PcreWordPartialLowering {
 						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
 						PcreByteStaticConditional { IsDefinition: true } definition => new PcreWordGroupRepeat( groups[definition.Body], 0, 0, true, false ),
 						_ when ConditionalBody( node ) is { } body => BuildConditional( node, groups[body], groups ),
+						PcreByteAccept accept => new PcreWordAccept( CutMark( accept.WordName ) ),
+						PcreByteFailure failure => new PcreWordFailure( CutMark( failure.WordName ) ),
 						PcreBytePrune prune => new PcreWordCut( PcreWordCutKind.Prune, CutMark( prune.WordName ) ),
 						PcreByteCommit commit => new PcreWordCut( PcreWordCutKind.Commit, CutMark( commit.WordName ) ),
 						PcreByteThen then => new PcreWordCut( PcreWordCutKind.Then, CutMark( then.WordName ) ),
@@ -55,12 +57,15 @@ internal static class PcreWordPartialLowering {
 						_ => node
 					} );
 					var wrappers = new Stack<PcreByteNode>();
-					for ( var wrapper = source[index]; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
+					for ( var wrapper = source[index]; wrapper is PcreByteAtomic or PcreByteRepeat or PcreByteScriptRun; ) {
 						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
-						wrapper = wrapper is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)wrapper ).Child;
+						wrapper = wrapper switch { PcreByteAtomic atomic => atomic.Child, PcreByteRepeat repeat => repeat.Child, _ => ( (PcreByteScriptRun)wrapper ).Child };
 					}
 					while ( wrappers.TryPop( out var wrapper ) ) {
 						if ( wrapper is PcreByteAtomic ) { node = new PcreWordAtomic( AsGroup( node ) ); }
+						else if ( wrapper is PcreByteScriptRun ) {
+							node = node is PcreWordAtomic atomic ? new PcreWordScriptRun( atomic.Group, true ) : new PcreWordScriptRun( AsGroup( node ), false );
+						}
 						else {
 							var count = (PcreByteRepeat)wrapper;
 							if ( count.Minimum == 0 && node is PcreByteBackreference reference ) { node = reference with { SuppressUnsetPartial = true }; }

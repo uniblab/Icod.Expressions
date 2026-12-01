@@ -11,6 +11,7 @@ internal sealed record PcrePartialPlan( bool Nullable, bool HasRepetition = fals
 	internal bool HasReferencesOrCalls { get; init; }
 	internal bool HasConditions { get; init; }
 	internal bool HasCutsOrMarks { get; init; }
+	internal bool HasTerminalOrScript { get; init; }
 	internal int MaximumLookbehind { get; init; }
 	internal bool AllowsEmptyFrontier => Nullable || HasLeftContext;
 }
@@ -22,17 +23,21 @@ internal static class PcrePartialAdmission {
 		or PcreByteNewlineSequence or PcreByteGrapheme;
 
 	internal static bool IsZeroWidth( PcreByteNode node ) => node is PcreByteAnchor or PcreByteLineAnchor
-		or PcreByteEndBeforeFinalLf or PcreByteSearchStart or PcreByteMatchStartReset or PcreByteWordBoundary || IsCutOrMark( node );
+		or PcreByteEndBeforeFinalLf or PcreByteSearchStart or PcreByteMatchStartReset or PcreByteWordBoundary or PcreByteAccept or PcreByteFailure || IsCutOrMark( node );
 
 	private static bool IsCutOrMark( PcreByteNode node ) => node is PcreBytePrune or PcreByteCommit or PcreByteThen
 		or PcreByteSkip or PcreByteNamedSkip or PcreBytePathMark;
 
 	internal static PcreByteNode Unwrap( PcreByteNode node ) {
-		while ( node is PcreByteAtomic or PcreByteRepeat ) {
-			node = node is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)node ).Child;
+		while ( node is PcreByteAtomic or PcreByteRepeat or PcreByteScriptRun ) {
+			node = Child( node );
 		}
 		return node;
 	}
+
+	private static PcreByteNode Child( PcreByteNode node ) => node switch {
+		PcreByteAtomic atomic => atomic.Child, PcreByteRepeat repeat => repeat.Child, _ => ( (PcreByteScriptRun)node ).Child
+	};
 
 	internal static bool IsAllAnyAtom( PcreByteNode node, bool utf, bool word = false, CancellationToken cancellationToken = default ) {
 		if ( node is PcreByteAny { DotAll: true } or PcreByteScalarClass { Kind: PcreByteScalarClassKind.AnyScalar, Negated: false } ) { return true; }
@@ -60,6 +65,7 @@ internal static class PcrePartialAdmission {
 		var hasReferencesOrCalls = false;
 		var hasConditions = false;
 		var hasCutsOrMarks = false;
+		var hasTerminalOrScript = false; var hasAccept = false; var hasSelectedReturns = false;
 		var maximumLookbehind = 0;
 		var plans = new Dictionary<PcreByteAlternatives, PcrePartialPlan>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
@@ -71,6 +77,9 @@ internal static class PcrePartialAdmission {
 				foreach ( var branch in item.Body.Branches ) {
 					foreach ( var source in branch ) {
 						cancellationToken.ThrowIfCancellationRequested();
+						for ( var wrapper = source; wrapper is PcreByteAtomic or PcreByteRepeat or PcreByteScriptRun; wrapper = Child( wrapper ) ) {
+							cancellationToken.ThrowIfCancellationRequested(); hasTerminalOrScript |= wrapper is PcreByteScriptRun;
+						}
 						var node = Unwrap( source );
 						if ( node is PcreByteAssertionConditional predicateConditional ) {
 							hasConditions = true;
@@ -79,7 +88,10 @@ internal static class PcrePartialAdmission {
 							// Visit it even when a static or enclosing arm is unreachable.
 							node = predicateConditional.Assertion;
 						}
-						if ( node is PcreByteBackreference or PcreByteSubroutineCall ) { hasReferencesOrCalls = true; continue; }
+						if ( node is PcreByteBackreference or PcreByteSubroutineCall ) {
+							hasReferencesOrCalls = true; hasSelectedReturns |= node is PcreByteSubroutineCall call && !call.ReturnedCaptures.IsEmpty; continue;
+						}
+						if ( node is PcreByteAccept or PcreByteFailure ) { hasTerminalOrScript = true; hasAccept |= node is PcreByteAccept; continue; }
 						if ( IsCutOrMark( node ) ) { hasCutsOrMarks = true; continue; }
 						if ( node is PcreByteLiteralAssertion literalAssertion ) {
 							if ( literalAssertion.IsBehind ) {
@@ -129,7 +141,7 @@ internal static class PcrePartialAdmission {
 			var hasEnd = false; var hasEndTail = false; var canConsume = false;
 			var hasAssertions = false;
 			foreach ( var branch in item.Body.Branches ) {
-				var branchNullable = true;
+				var branchNullable = true; var terminalLength = false;
 				var seenEnd = false;
 				foreach ( var source in branch ) {
 					cancellationToken.ThrowIfCancellationRequested();
@@ -172,9 +184,9 @@ internal static class PcrePartialAdmission {
 					var nodeEndTail = child?.HasEndTail == true;
 					var expression = node is PcreByteScalarExpression || child?.HasExpression == true || predicatePlan?.HasExpression == true;
 					var wrappers = new Stack<PcreByteNode>();
-					for ( var wrapper = source; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
+					for ( var wrapper = source; wrapper is PcreByteAtomic or PcreByteRepeat or PcreByteScriptRun; ) {
 						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
-						wrapper = wrapper is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)wrapper ).Child;
+						wrapper = Child( wrapper );
 					}
 					var dotAll = allAnyAtoms.Contains( node ) || child?.HasDotAll == true || predicatePlan?.HasDotAll == true;
 					while ( wrappers.TryPop( out var wrapper ) ) {
@@ -191,7 +203,10 @@ internal static class PcrePartialAdmission {
 					seenEnd |= nodeHasEnd;
 					hasEnd |= nodeHasEnd;
 					canConsume |= nodeCanConsume;
-					branchNullable &= nodeNullable;
+					// Native minimum-length study stops at a direct ACCEPT. Nested
+					// terminals and FAIL retain their enclosing suffix lengths.
+					if ( !terminalLength ) { branchNullable &= nodeNullable; }
+					terminalLength |= ReferenceEquals( source, node ) && node is PcreByteAccept;
 					hasExpression |= expression;
 					hasRepetition |= child?.HasRepetition == true || predicatePlan?.HasRepetition == true;
 					hasDotAll |= dotAll;
@@ -204,8 +219,11 @@ internal static class PcrePartialAdmission {
 				HasAssertions = hasAssertions
 			} );
 		}
+		// The interpreter can return native INTERNAL (-44) for ACCEPT with
+		// selected-capture calls. Keep whole-source partial admission deferred.
+		if ( hasAccept && hasSelectedReturns ) { return null; }
 		return plans[root] with { AllAnyAtoms = allAnyAtoms, HasLeftContext = hasLeftContext, HasStartAssertion = hasStartAssertion,
-			HasReferencesOrCalls = hasReferencesOrCalls, HasConditions = hasConditions, HasCutsOrMarks = hasCutsOrMarks,
+			HasReferencesOrCalls = hasReferencesOrCalls, HasConditions = hasConditions, HasCutsOrMarks = hasCutsOrMarks, HasTerminalOrScript = hasTerminalOrScript,
 			MaximumLookbehind = Math.Max( maximumLookbehind, hasLeftContext ? 1 : 0 ) };
 	}
 }

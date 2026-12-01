@@ -410,3 +410,12 @@ Successful label units are included in the protocol. Poisoned source/subject
 views retain ownership; eight cancellation checks and four reuse checks keep
 state local. All 48 distinct PCRE records are required.
 [Operation contract](../../doc/PCRE-CUT-MARK-PARTIAL.md)
+
+The terminal/script partial gate adds 320 protocols across raw8, UTF8, raw16
+and UTF16, four input views, eight cancellation checks and four reuse checks.
+It compares captures, original-unit ranges and successful labels for ACCEPT/FAIL
+and ordinary/atomic script runs. Its NoStartOptimize/interpreter guards and
+remaining admissions are documented in the
+[operation contract](../../doc/PCRE-TERMINAL-SCRIPT-PARTIAL.md). The isolated
+candidate now requires all 49 distinct PCRE result records. PCRE remains internal;
+these friend-assembly probes do not establish public PCRE APIs.
