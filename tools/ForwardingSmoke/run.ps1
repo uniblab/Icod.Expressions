@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $feed = (Resolve-Path $PackageFeed).Path
-$package = Join-Path $feed 'Icod.Expressions.0.1.0-alpha.1.nupkg'
+$package = Join-Path $feed 'Icod.Expressions.0.1.0-alpha.2.nupkg'
 if (-not (Test-Path $package)) { throw "Candidate package missing: $package" }
 
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) ('icod-forwarding-' + [guid]::NewGuid().ToString('N'))

@@ -9,9 +9,12 @@ authoritative byte input.
 
 This repository contains the semantics-neutral extraction of the regex engine
 from [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-The `0.1.0-alpha.1` package is a **prerelease extraction baseline**. The
-[alpha release gate](https://github.com/uniblab/Icod.Expressions/blob/main/doc/ALPHA-RELEASE.md) records its publication and
-migration sequence. The copied public types retain their original
+Version `0.1.0-alpha.2` is a **prerelease internal-engine checkpoint** retaining
+the original extraction baseline. Its [release notes](doc/ALPHA-2-RELEASE.md)
+describe the public/internal scope and alpha limitations; the
+[publish sequence](doc/ALPHA-2-PUBLISH.md) requires exact-commit qualification.
+The alpha.1 [release record](doc/ALPHA-RELEASE.md) remains historical.
+The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
 namespaces while extraction parity and the later compatibility bridge are
 reviewed. Do not reference both assemblies' duplicate type names in one
@@ -23,7 +26,10 @@ does not remove it, redirect consumers, or fix its known behavior differences.
 The internal PCRE engines have a reviewed [four-mode complete-match profile](doc/PCRE-SUPPORTED-PROFILES.md)
 for raw bytes, UTF8, raw 16-bit units and UTF16. The profile records supported,
 deferred and rejected representatives, compiled declarations and public delivery
-exit criteria. Public PCRE APIs and remaining match operations follow those gates.
+exit criteria. Qualified Soft/Hard partial matching now includes terminal controls
+and ordinary/atomic script runs. PCRE APIs remain internal; the package's public
+entry points are the inherited GNU providers. Iteration, substitution and public
+PCRE delivery remain later roadmap work. [Partial operation](doc/PCRE-TERMINAL-SCRIPT-PARTIAL.md)
 
 ## SYNOPSIS
 

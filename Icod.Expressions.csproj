@@ -7,7 +7,7 @@
 		<Configurations>Debug;Staging;Release</Configurations>
 		<AssemblyName>Icod.Expressions</AssemblyName>
 		<RootNamespace>Icod.Expressions</RootNamespace>
-		<Version>0.1.0-alpha.1</Version>
+		<Version>0.1.0-alpha.2</Version>
 		<Authors>Timothy J. Bruce</Authors>
 		<Description>Managed GNU/POSIX regular-expression foundation with string and authoritative byte matching.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

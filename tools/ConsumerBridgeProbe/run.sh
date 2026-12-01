@@ -7,7 +7,7 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 package_feed=$(CDPATH= cd -- "$1" && pwd -P)
-test -f "$package_feed/Icod.Expressions.0.1.0-alpha.1.nupkg"
+test -f "$package_feed/Icod.Expressions.0.1.0-alpha.2.nupkg"
 dotnet_command=${DOTNET_CMD:-dotnet}
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM

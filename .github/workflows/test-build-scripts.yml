@@ -21,3 +21,10 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: sh tests/Build/MainJobs.Tests.sh
+      - name: Verify release metadata and main ancestry
+        shell: pwsh
+        run: ./tests/Build/ReleaseMetadata.Tests.ps1
+      - name: Verify release prerequisites and non-publishing job states
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: sh tests/Build/ReleaseJobs.Tests.sh
