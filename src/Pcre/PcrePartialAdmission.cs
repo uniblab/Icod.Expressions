@@ -9,6 +9,7 @@ internal sealed record PcrePartialPlan( bool Nullable, bool HasRepetition = fals
 	internal bool CanConsumeInput { get; init; }
 	internal bool HasAssertions { get; init; }
 	internal bool HasReferencesOrCalls { get; init; }
+	internal bool HasConditions { get; init; }
 	internal int MaximumLookbehind { get; init; }
 	internal bool AllowsEmptyFrontier => Nullable || HasLeftContext;
 }
@@ -53,6 +54,7 @@ internal static class PcrePartialAdmission {
 		var hasLeftContext = false;
 		var hasStartAssertion = false;
 		var hasReferencesOrCalls = false;
+		var hasConditions = false;
 		var maximumLookbehind = 0;
 		var plans = new Dictionary<PcreByteAlternatives, PcrePartialPlan>( ReferenceEqualityComparer.Instance );
 		var pending = new Stack<(PcreByteAlternatives Body, bool Complete)>(); pending.Push( (root, false) );
@@ -65,6 +67,13 @@ internal static class PcrePartialAdmission {
 					foreach ( var source in branch ) {
 						cancellationToken.ThrowIfCancellationRequested();
 						var node = Unwrap( source );
+						if ( node is PcreByteAssertionConditional predicateConditional ) {
+							hasConditions = true;
+							pending.Push( (predicateConditional.Body, false) );
+							// The predicate is an owned assertion, independent of its arms.
+							// Visit it even when a static or enclosing arm is unreachable.
+							node = predicateConditional.Assertion;
+						}
 						if ( node is PcreByteBackreference or PcreByteSubroutineCall ) { hasReferencesOrCalls = true; continue; }
 						if ( node is PcreByteLiteralAssertion literalAssertion ) {
 							if ( literalAssertion.IsBehind ) {
@@ -94,6 +103,12 @@ internal static class PcrePartialAdmission {
 							case PcreByteNoncapturingGroup group: pending.Push( (group.Body, false) ); break;
 							case PcreByteStaticConditional { IsDefinition: true } definition:
 								hasReferencesOrCalls = true; pending.Push( (definition.Body, false) ); break;
+							case PcreByteStaticConditional conditional:
+								hasConditions = true; pending.Push( (conditional.Body, false) ); break;
+							case PcreByteCaptureConditional conditional:
+								hasConditions = true; pending.Push( (conditional.Body, false) ); break;
+							case PcreByteRecursionConditional conditional:
+								hasConditions = true; pending.Push( (conditional.Body, false) ); break;
 							case PcreByteLookahead assertion: pending.Push( (assertion.Body, false) ); break;
 							case PcreByteLookbehind assertion:
 								foreach ( var width in assertion.BranchLengths.Span ) { cancellationToken.ThrowIfCancellationRequested(); maximumLookbehind = Math.Max( maximumLookbehind, width ); hasLeftContext |= width > 0; }
@@ -116,14 +131,29 @@ internal static class PcrePartialAdmission {
 					PcrePartialPlan? child = node switch {
 						PcreByteGroup group => plans[group.Body], PcreByteNoncapturingGroup group => plans[group.Body],
 						PcreByteLookahead assertion => plans[assertion.Body], PcreByteLookbehind assertion => plans[assertion.Body],
-						PcreByteStaticConditional { IsDefinition: true } definition => plans[definition.Body], _ => null
+						PcreByteStaticConditional conditional => plans[conditional.Body],
+						PcreByteCaptureConditional conditional => plans[conditional.Body],
+						PcreByteRecursionConditional conditional => plans[conditional.Body],
+						PcreByteAssertionConditional conditional => plans[conditional.Body], _ => null
+					};
+					var predicate = node is PcreByteAssertionConditional assertionConditional ? assertionConditional.Assertion : null;
+					var predicatePlan = predicate switch {
+						PcreByteLookahead ahead => plans[ahead.Body], PcreByteLookbehind behind => plans[behind.Body], _ => null
 					};
 					var assertionNode = node is PcreByteLookahead or PcreByteLookbehind or PcreByteLiteralAssertion;
 					var definitionNode = node is PcreByteStaticConditional { IsDefinition: true };
-					hasAssertions |= assertionNode || child?.HasAssertions == true;
+					hasAssertions |= assertionNode || predicate is not null || child?.HasAssertions == true;
 					// A zero-length boundary path can require nonempty left/right
 					// context. HasLeftContext separately permits its empty frontier.
 					var nodeNullable = child?.Nullable == true || IsZeroWidth( node );
+					// An omitted false arm is empty. Native keeps both arm lengths in
+					// its minimum-length metadata, including constant VERSION tests.
+					nodeNullable |= node switch {
+						PcreByteStaticConditional conditional => conditional.Body.Branches.Count == 1,
+						PcreByteCaptureConditional conditional => conditional.Body.Branches.Count == 1,
+						PcreByteRecursionConditional conditional => conditional.Body.Branches.Count == 1,
+						PcreByteAssertionConditional conditional => conditional.Body.Branches.Count == 1, _ => false
+					};
 					if ( assertionNode ) { nodeNullable = true; }
 					// Native treats references and integer call edges as potentially empty,
 					// independently of the target's known literal length. Do not expand
@@ -134,13 +164,13 @@ internal static class PcrePartialAdmission {
 					var nodeCanConsume = !assertionNode && !definitionNode && ( child?.CanConsumeInput == true || IsAtom( node )
 						|| node is PcreByteBackreference or PcreByteSubroutineCall );
 					var nodeEndTail = child?.HasEndTail == true;
-					var expression = node is PcreByteScalarExpression || child?.HasExpression == true;
+					var expression = node is PcreByteScalarExpression || child?.HasExpression == true || predicatePlan?.HasExpression == true;
 					var wrappers = new Stack<PcreByteNode>();
 					for ( var wrapper = source; wrapper is PcreByteAtomic or PcreByteRepeat; ) {
 						cancellationToken.ThrowIfCancellationRequested(); wrappers.Push( wrapper );
 						wrapper = wrapper is PcreByteAtomic atomic ? atomic.Child : ( (PcreByteRepeat)wrapper ).Child;
 					}
-					var dotAll = allAnyAtoms.Contains( node ) || child?.HasDotAll == true;
+					var dotAll = allAnyAtoms.Contains( node ) || child?.HasDotAll == true || predicatePlan?.HasDotAll == true;
 					while ( wrappers.TryPop( out var wrapper ) ) {
 						if ( wrapper is not PcreByteRepeat repeat ) { continue; }
 						if ( expression ) { return null; }
@@ -157,9 +187,9 @@ internal static class PcrePartialAdmission {
 					canConsume |= nodeCanConsume;
 					branchNullable &= nodeNullable;
 					hasExpression |= expression;
-					hasRepetition |= child?.HasRepetition == true;
+					hasRepetition |= child?.HasRepetition == true || predicatePlan?.HasRepetition == true;
 					hasDotAll |= dotAll;
-					hasBoundedDotAll |= child?.HasBoundedDotAll == true;
+					hasBoundedDotAll |= child?.HasBoundedDotAll == true || predicatePlan?.HasBoundedDotAll == true;
 				}
 				nullable |= branchNullable;
 			}
@@ -169,7 +199,7 @@ internal static class PcrePartialAdmission {
 			} );
 		}
 		return plans[root] with { AllAnyAtoms = allAnyAtoms, HasLeftContext = hasLeftContext, HasStartAssertion = hasStartAssertion,
-			HasReferencesOrCalls = hasReferencesOrCalls,
+			HasReferencesOrCalls = hasReferencesOrCalls, HasConditions = hasConditions,
 			MaximumLookbehind = Math.Max( maximumLookbehind, hasLeftContext ? 1 : 0 ) };
 	}
 }

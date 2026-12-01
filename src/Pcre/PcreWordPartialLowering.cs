@@ -20,6 +20,8 @@ internal static class PcreWordPartialLowering {
 					foreach ( var source in branch ) {
 						cancellationToken.ThrowIfCancellationRequested();
 						var node = PcrePartialAdmission.Unwrap( source );
+						if ( ConditionalBody( node ) is { } body ) { pending.Push( (body, false) ); }
+						if ( node is PcreByteAssertionConditional predicate ) { node = predicate.Assertion; }
 						if ( node is PcreByteGroup group ) { pending.Push( (group.Body, false) ); }
 						else if ( node is PcreByteNoncapturingGroup noncapturing ) { pending.Push( (noncapturing.Body, false) ); }
 						else if ( node is PcreByteStaticConditional { IsDefinition: true } definition ) { pending.Push( (definition.Body, false) ); }
@@ -43,6 +45,7 @@ internal static class PcreWordPartialLowering {
 						PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive, NonAtomic: ahead.NonAtomic ),
 						PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
 						PcreByteStaticConditional { IsDefinition: true } definition => new PcreWordGroupRepeat( groups[definition.Body], 0, 0, true, false ),
+						_ when ConditionalBody( node ) is { } body => BuildConditional( node, groups[body], groups ),
 						_ => node
 					} );
 					var wrappers = new Stack<PcreByteNode>();
@@ -88,4 +91,32 @@ internal static class PcreWordPartialLowering {
 	// These wrappers introduce no new source paths or admission capacity. The
 	// complete compiler has already charged and checked all expansion metadata.
 	private static PcreWordGroup AsGroup( PcreByteNode node ) => node as PcreWordGroup ?? new( [[node]], 1, 1, 0 );
+
+	private static PcreByteAlternatives? ConditionalBody( PcreByteNode node ) => node switch {
+		PcreByteCaptureConditional conditional => conditional.Body, PcreByteRecursionConditional conditional => conditional.Body,
+		PcreByteStaticConditional conditional => conditional.Body, PcreByteAssertionConditional conditional => conditional.Body, _ => null
+	};
+
+	private static PcreWordConditional BuildConditional( PcreByteNode node, PcreWordGroup body,
+		IReadOnlyDictionary<PcreByteAlternatives, PcreWordGroup> groups ) {
+		// Partial lowering retains one alternative per source arm. A failed arm
+		// returns to its enclosing continuation; it cannot select the other arm.
+		var whenTrue = body.Alternatives[0];
+		var whenFalse = body.Alternatives.Length > 1 ? body.Alternatives[1] : [];
+		if ( node is PcreByteCaptureConditional capture ) { return new( body, whenTrue, whenFalse, PcreWordConditionKind.Capture, capture.CaptureNumbers ); }
+		if ( node is PcreByteRecursionConditional recursion ) { return new( body, whenTrue, whenFalse, PcreWordConditionKind.Recursion, recursion.GroupNumbers ); }
+		if ( node is PcreByteStaticConditional constant ) { return new( body, whenTrue, whenFalse, PcreWordConditionKind.Constant, Value: constant.Value ); }
+		var assertion = ( (PcreByteAssertionConditional)node ).Assertion switch {
+			PcreByteLookahead ahead => new PcreWordAssertion( groups[ahead.Body], ahead.IsPositive, NonAtomic: ahead.NonAtomic ),
+			PcreByteLookbehind behind => new PcreWordAssertion( groups[behind.Body], behind.IsPositive, true, behind.NonAtomic, behind.Minimum >= 0 ),
+			_ => throw new InvalidOperationException( "Expected a word condition assertion." )
+		};
+		// Complete admission has already checked these same source facts.
+		var metadata = body with {
+			PathCount = body.PathCount * assertion.Group.PathCount,
+			ExpandedNodes = body.ExpandedNodes + assertion.Group.ExpandedNodes + 2,
+			UnboundedRepeats = body.UnboundedRepeats + assertion.Group.UnboundedRepeats
+		};
+		return new( metadata, whenTrue, whenFalse, PcreWordConditionKind.Assertion, Assertion: assertion );
+	}
 }
