@@ -16,8 +16,9 @@ are not called. Guards precede subject-span access. Existing source limits,
 complete-mode admission and invalid-mode/EndAnchored priority are preserved.
 [Previous operation](PCRE-WIDER-ASSERTION-PARTIAL.md)
 
-Runtime conditions, general static conditions, cuts, marks, ACCEPT/FAIL, script
-runs and quantified expressions remain deferred. DEFINE is a declaration and
+The subsequent [condition operation](PCRE-CONDITION-PARTIAL.md) qualifies runtime
+and static conditions. Cuts, marks, ACCEPT/FAIL, script runs and quantified
+expressions remain deferred. DEFINE is a declaration and
 does not execute its body at the declaration site. Existing byte-only extension
 gates remain explicit. Unset-matching backreferences in lookbehind retain their
 existing native compile-time rejection.

@@ -63,6 +63,7 @@
 		<Compile Include="../samples/PackageSmoke/PcreAllocationCases.cs" Link="PackageSmoke/PcreAllocationCases.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationProbe.cs" Link="PackageSmoke/PcreAllocationProbe.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAllocationConsumer.cs" Link="PackageSmoke/PcreAllocationConsumer.cs" />
+		<Compile Include="../samples/PackageSmoke/PcreConditionPartialSmoke.cs" Link="PackageSmoke/PcreConditionPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreReferenceCallPartialSmoke.cs" Link="PackageSmoke/PcreReferenceCallPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreWiderAssertionPartialSmoke.cs" Link="PackageSmoke/PcreWiderAssertionPartialSmoke.cs" />
 		<Compile Include="../samples/PackageSmoke/PcreAssertionPartialSmoke.cs" Link="PackageSmoke/PcreAssertionPartialSmoke.cs" />
@@ -77,6 +78,8 @@
 		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="Pcre/Native/condition-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.ConditionQueries" />
+		<EmbeddedResource Include="Pcre/Native/condition-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.ConditionProtocols" />
 		<EmbeddedResource Include="Pcre/Native/reference-call-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.ReferenceCallQueries" />
 		<EmbeddedResource Include="Pcre/Native/reference-call-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.ReferenceCallProtocols" />
 		<EmbeddedResource Include="Pcre/Native/wider-assertion-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.WiderAssertionQueries" />

@@ -380,3 +380,18 @@ captures, caseless byte-width changes, direct/grouped repeats, forward and
 declared calls, selected returns, recursion and called assertions/newline/grapheme
 operations. Caller unset matching is enabled only by its explicit case flag.
 All 46 distinct PCRE records remain required. [Operation contract](../../doc/PCRE-REFERENCE-CALL-PARTIAL.md)
+
+## Condition partial package consumer
+
+The isolated candidate package adds a separate required condition result:
+
+```json
+{"kind":"pcre-condition-partial-package-smoke","cases":320,"view":4,"cancellation":8,"reuse":4,"failed":0}
+```
+
+The four original-input profiles cover capture participation, recursion tests,
+positive/negative assertion predicates, VERSION conditions, omitted arms,
+EOF priority, capture/reset rollback and retained dispatch guards. Four source
+and subject view combinations retain ownership. Eight cancellation checks and
+four reuse checks keep condition state local. All 47 distinct PCRE records are
+required. [Operation contract](../../doc/PCRE-CONDITION-PARTIAL.md)
