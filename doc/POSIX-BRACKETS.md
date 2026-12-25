@@ -102,13 +102,13 @@ dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
 concurrency and fixture validation. The 39 additional outcomes check 13
 corrected classification families across both dialects and 26 malformed or
 inconsistent evidence cases. All 13 classification checks fail against the
-previous fixture metadata. The full suite requires 1,879 passing
+previous fixture metadata. The full suite requires 2,063 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
 fixes. The current API and original-member preservation gates remain required.
 
 The original 35-source manifest, 214 frozen GNU tests and 44-case fixture stay
-pinned. The parser's existing correction entry is updated. There are currently nine
-reviewed corrections and 26 unchanged original source blobs. The range
+pinned. The parser's existing correction entry is updated. There are currently ten
+reviewed corrections and 25 unchanged original source blobs. The range
 term is internal and is used only by the strict providers. The classification
 correction changes fixture metadata, its validator, tests and documentation.
 All 135 fixture identities, inputs, options, diagnostics, spans and native

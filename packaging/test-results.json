@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1879,
+  "minimumTests": 2063,
   "subsets": [
     {
       "name": "frozen",
@@ -316,6 +316,23 @@
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.ConcurrentSearchesKeepIndependentCaseOptions": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CaseFoldingHonorsCancellationAndLimits": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CorpusRejectsMalformedEvidence": 24
+      }
+    },
+    {
+      "name": "gnu-newline",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuNewlineTests",
+      "expectedTests": 184,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.ProvidersMatchTheClassifiedCorpus": 144,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.OptionsDefaultToLiteralLf": 1,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.AlternationAgreesWithIndependentSearchEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.PrefixOptimizationsNeverRequireTheFirstAlternative": 6,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.PatternLfAndInputLineControlsAreIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.CoordinatesAndValuesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.CancellationAndFiniteLimitsApplyToEveryAlternative": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.StrictProvidersKeepLiteralPatternLf": 2,
+        "Icod.Expressions.Tests.Gnu.GnuNewlineTests.CorpusRejectsMalformedEvidence": 16
       }
     }
   ]

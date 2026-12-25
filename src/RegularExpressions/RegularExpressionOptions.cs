@@ -34,6 +34,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes the GNU operator syntax profile.</summary>
 	public GnuRegularExpressionSyntax Syntax { get; init; }
 
+	/// <summary>Gets or initializes whether an unescaped LF outside brackets separates GNU pattern alternatives. Defaults to false.</summary>
+	public bool NewlineIsAlternation { get; init; }
+
 	/// <summary>Gets or initializes whether literal and back-reference comparisons ignore case.</summary>
 	public bool IgnoreCase { get; init; }
 

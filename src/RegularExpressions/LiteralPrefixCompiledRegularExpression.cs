@@ -41,7 +41,9 @@ internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularE
 		ArgumentNullException.ThrowIfNull( options );
 		ArgumentNullException.ThrowIfNull( characterClassProvider );
 
-		if ( inner is not GnuBasicCompiledRegularExpression compiled || int.MaxValue != options.MaximumMatchStates ) {
+		// LF can bypass every literal in the first branch when it separates alternatives.
+		if ( inner is not GnuBasicCompiledRegularExpression compiled || int.MaxValue != options.MaximumMatchStates ||
+			( options.NewlineIsAlternation && pattern.Contains( '\n' ) ) ) {
 			return inner;
 		}
 

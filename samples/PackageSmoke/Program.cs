@@ -29,6 +29,12 @@ if ( !bytes.IsSuccess || !bytes.IsMatch || bytes.Match!.ByteIndex != 2 || bytes.
 	throw new InvalidOperationException( "Authoritative byte offsets failed." );
 }
 
+var newlineAlternatives = provider.Compile( "zz\nb", new() { NewlineIsAlternation = true } ).Expression!;
+if ( ( await newlineAlternatives.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "bzz"u8.ToArray() ) ) ).Match?.ByteIndex != 0 ||
+	newlineAlternatives.Match( "bzz" ).Match?.Value != "b" ) {
+	throw new InvalidOperationException( "GNU pattern newline alternatives failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

@@ -48,7 +48,7 @@ Their expectations use independent string comparisons and alphabet membership.
 Other cases cover UTF-16 and UTF-8 coordinates after an emoji, Turkish current
 culture, independent concurrent calls, cancellation, reuse and finite budgets.
 These Unicode-coordinate and operational cases are managed-policy checks.
-The complete suite requires 1,879 passes on each runtime.
+The complete suite requires 2,063 passes on each runtime.
 
 ## Independent native observations
 
@@ -74,7 +74,7 @@ All new corpus cases pass the existing engine. No production source, public
 API, frozen extraction fixture or correction-ledger changes are needed. Fresh
 package consumers check case-insensitive BRE references and ERE capture priority
 while preserving source values. The original 214 GNU tests, 35-source manifest,
-nine reviewed source corrections and 44-case parity fixture remain pinned.
+ten reviewed source corrections and 44-case parity fixture remain pinned.
 
 This is bounded C-locale qualification. It adds no new conformance claims for
 negated lists, non-C locales, multi-character collation, Unicode case folding,

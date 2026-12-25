@@ -19,6 +19,8 @@ outcomes from six methods qualify allocation growth and preserve baseline
 selection and exact state budgets. The case-folding subset adds 232 outcomes
 from nine methods for paired C-locale observations, independent BRE reference
 and alphabet checks, source values, operational controls and fixture validation.
+The GNU newline subset adds 184 outcomes from ten methods, including 144
+classified observations and six prefix regressions.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 

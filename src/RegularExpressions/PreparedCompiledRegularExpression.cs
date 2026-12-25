@@ -41,7 +41,9 @@ internal sealed class PreparedCompiledRegularExpression :
 		this.options = options;
 		this.characterClassProvider = characterClassProvider;
 
-		if ( int.MaxValue != options.MaximumMatchStates ) {
+		// Keep both literal fast paths out of LF-alternation patterns.
+		if ( int.MaxValue != options.MaximumMatchStates ||
+			( options.NewlineIsAlternation && pattern.Contains( '\n' ) ) ) {
 			this.prefix = [];
 			return;
 		}

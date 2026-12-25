@@ -1,0 +1,60 @@
+#define _GNU_SOURCE 1
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+#include <locale.h>
+#include <regex.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
+int main(int argc, char **argv) {
+    if (argc != 6 || !setlocale(LC_ALL, "C") ||
+        (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
+        (strcmp(argv[3], "0") && strcmp(argv[3], "1"))) {
+        return 2;
+    }
+    reg_syntax_t syntax;
+    if (!strcmp(argv[1], "Basic")) {
+        syntax = RE_SYNTAX_POSIX_BASIC;
+    } else if (!strcmp(argv[1], "Extended")) {
+        /* Isolate the new control from legacy context-dependent anchors. */
+        syntax = RE_SYNTAX_POSIX_EXTENDED & ~RE_CONTEXT_INDEP_ANCHORS;
+    } else if (!strcmp(argv[1], "Emacs")) {
+        /* The pinned revision includes classes/intervals in this macro.
+           Some system headers still define the older zero-bit composition. */
+        syntax = RE_CHAR_CLASSES | RE_INTERVALS;
+    } else {
+        return 2;
+    }
+    if (atoi(argv[2])) { syntax |= RE_NEWLINE_ALT; }
+    else { syntax &= ~RE_NEWLINE_ALT; }
+    if (atoi(argv[3])) {
+        syntax &= ~RE_DOT_NEWLINE;
+        syntax |= RE_HAT_LISTS_NOT_NEWLINE;
+    }
+    re_set_syntax(syntax);
+    struct re_pattern_buffer buffer = {0};
+    const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);
+    if (error) {
+        puts("compile-error");
+        regfree(&buffer);
+        return 0;
+    }
+    buffer.newline_anchor = atoi(argv[3]);
+    size_t count = buffer.re_nsub + 1;
+    regmatch_t *spans = calloc(count, sizeof(*spans));
+    if (!spans) { regfree(&buffer); return 3; }
+    int result = regexec(&buffer, argv[5], count, spans, 0);
+    if (result == REG_NOMATCH) { puts("no-match"); }
+    else if (result == 0) {
+        for (size_t index = 0; index < count; index++) {
+            printf("%s%d,%d", index ? ";" : "", (int)spans[index].rm_so, (int)spans[index].rm_eo);
+        }
+        puts("");
+    }
+    free(spans);
+    regfree(&buffer);
+    return result == 0 || result == REG_NOMATCH ? 0 : 3;
+}

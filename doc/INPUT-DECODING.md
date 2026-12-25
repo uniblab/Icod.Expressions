@@ -88,7 +88,7 @@ budgets and byte-result ownership. Ordinary, async and prepared APIs are
 compared where applicable. The existing package consumer and all conformance
 corpora remain required.
 
-The full suite requires 1,879 passes on each target runtime. The public API
+The full suite requires 2,063 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
 fixture remain pinned. The correction ledger updates the compiled matcher
 entry and adds the prefix wrapper, giving nine reviewed correction records
