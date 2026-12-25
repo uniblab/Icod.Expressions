@@ -72,8 +72,10 @@ because some glibc results differ from POSIX.
 The shortest corpus adds 53 fixtures and 79 test outcomes. The bracket/quoting
 corpus adds 135 classified fixtures and 288 outcomes, including strict
 C-locale range case closure and required diagnostics. This remains a
-bounded qualification. Mixed nesting, the remaining grammar and error matrix,
-and non-C locale behavior need further work before
+bounded qualification. The [grammar corpus](POSIX-GRAMMAR.md) adds 127 fixtures
+and 273 outcomes for intervals, references, contextual syntax and classified
+errors. All pass without changing the engine. Mixed nesting, broader error
+qualification and non-C locale behavior need further work before
 a complete conformance claim. Non-ASCII matching uses the existing managed
 scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.

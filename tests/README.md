@@ -32,3 +32,6 @@ See the [shortest guide](../doc/POSIX-SHORTEST.md) for the native macOS comparis
 and mixed-nesting policy. Capture and shortest suites share assertion helpers.
 The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 288
 outcomes, with native observations and explicit policy classifications.
+The 127-fixture [grammar and error corpus](../doc/POSIX-GRAMMAR.md) adds 273
+outcomes, including independent bounded interval and doubled-string checks.
+The full suite requires 1,129 passing outcomes on every target framework.

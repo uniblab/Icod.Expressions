@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 856,
+  "minimumTests": 1129,
   "subsets": [
     {
       "name": "frozen",
@@ -215,6 +215,20 @@
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.CancelledMatchDoesNotChangePreparedInput": 1,
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.ConcurrentRangeMatchesUseIndependentStates": 1,
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsMalformedClassificationsAndOutcomes": 5
+      }
+    },
+    {
+      "name": "posix-grammar",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixGrammarTests",
+      "expectedTests": 273,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.StrictProvidersMatchClassifiedGrammarCases": 127,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.GnuProvidersKeepRecordedGrammarBehavior": 127,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.FiniteIntervalsAgreeWithIndependentLengthEnumeration": 2,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.BackreferencesAgreeWithIndependentDoubledStringEnumeration": 1,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.DeclaredIntervalBoundaryIsAcceptedWithoutNativeExpansion": 2,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.GrammarDiagnosticsKeepOriginalUtf16Offsets": 2,
+        "Icod.Expressions.Tests.Conformance.PosixGrammarTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 12
       }
     }
   ]

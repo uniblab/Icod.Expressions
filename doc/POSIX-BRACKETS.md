@@ -54,7 +54,7 @@ The 288 managed bracket outcomes include 270 corpus results, the three
 regressions that fail on the merged baseline, exhaustive positive-set case
 closure over all 127 non-NUL ASCII characters for eight patterns in each
 dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
-concurrency and fixture validation. The full suite requires 856 passing
+concurrency and fixture validation. The full suite requires 1,129 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
 fixes. The public API snapshot remains unchanged.
 
