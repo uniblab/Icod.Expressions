@@ -40,7 +40,7 @@ visible. [Extraction baseline](Icod.Expressions-A05-Final-Candidate.md)
 Each decision must have current tests and accurate operation documentation.
 Retaining these gates is an explicit alpha limitation, not a requirement to
 finish general matching or optimize every native dispatch before releasing.
-[Terminal/script operation](PCRE-TERMINAL-SCRIPT-PARTIAL.md)
+[Terminal/script operation](https://github.com/uniblab/Icod.Expressions/blob/63c417e5ccd4fe93b8563253d304b9df770b8a85/doc/PCRE-TERMINAL-SCRIPT-PARTIAL.md)
 
 ## Release preparation and exact-commit evidence
 
@@ -78,4 +78,4 @@ PR validation stays .NET 8/Linux x64. Broader main, compatibility and release
 requirements are independent of that faster PR policy. Release preparation
 updates the version and candidate probes. Tagging, publication and production
 consumer migration follow their separate qualification steps.
-[Historical alpha.1 sequence](ALPHA-RELEASE.md) · [Roadmap](PCRE-ROADMAP-STATUS.md)
+[Historical alpha.1 sequence](ALPHA-RELEASE.md) · [Roadmap](https://github.com/uniblab/Icod.Expressions/blob/63c417e5ccd4fe93b8563253d304b9df770b8a85/doc/PCRE-ROADMAP-STATUS.md)

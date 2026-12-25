@@ -9,7 +9,7 @@ authoritative byte input.
 
 This repository contains the semantics-neutral extraction of the regex engine
 from [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-Version `0.1.0-alpha.2` is a **prerelease internal-engine checkpoint** retaining
+The published `0.1.0-alpha.2` is a **prerelease internal-engine checkpoint** retaining
 the original extraction baseline. Its [release notes](doc/ALPHA-2-RELEASE.md)
 describe the public/internal scope and alpha limitations; the
 [publish sequence](doc/ALPHA-2-PUBLISH.md) requires exact-commit qualification.
@@ -23,13 +23,10 @@ consumer without an explicit migration plan.
 The existing CommandFramework implementation remains in place. Extraction
 does not remove it, redirect consumers, or fix its known behavior differences.
 
-The internal PCRE engines have a reviewed [four-mode complete-match profile](doc/PCRE-SUPPORTED-PROFILES.md)
-for raw bytes, UTF8, raw 16-bit units and UTF16. The profile records supported,
-deferred and rejected representatives, compiled declarations and public delivery
-exit criteria. Qualified Soft/Hard partial matching now includes terminal controls
-and ordinary/atomic script runs. PCRE APIs remain internal; the package's public
-entry points are the inherited GNU providers. Iteration, substitution and public
-PCRE delivery remain later roadmap work. [Partial operation](doc/PCRE-TERMINAL-SCRIPT-PARTIAL.md)
+The internal PCRE engine, test suite and Unicode tools moved to
+[Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
+This source tree contains the GNU/POSIX providers. The published alpha.2
+package still contains the internal PCRE engine.
 
 ## SYNOPSIS
 

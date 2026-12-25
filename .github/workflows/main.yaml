@@ -58,43 +58,6 @@ jobs:
           -Framework net10.0
           -ContractPath packaging/test-results.json
 
-      - name: Verify pinned Unicode data regeneration
-        if: matrix.os == 'ubuntu-latest'
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --location --retry 3 \
-            https://raw.githubusercontent.com/PCRE2Project/pcre2/7978954dbd2efc6f2196869290553cf1871b4ce6/maint/Unicode.tables/DerivedGeneralCategory.txt \
-            --output "$RUNNER_TEMP/DerivedGeneralCategory.txt"
-          dotnet run --project tools/GeneratePcreUnicodeCategories -c Release -- --verify \
-            "$RUNNER_TEMP/DerivedGeneralCategory.txt" src/Pcre/PcreUnicodeCategories.Data.cs
-          curl --fail --silent --show-error --location --retry 3 \
-            https://raw.githubusercontent.com/PCRE2Project/pcre2/7978954dbd2efc6f2196869290553cf1871b4ce6/maint/Unicode.tables/CaseFolding.txt \
-            --output "$RUNNER_TEMP/CaseFolding.txt"
-          dotnet run --project tools/GeneratePcreUnicodeCaseFold -c Release -- --verify \
-            "$RUNNER_TEMP/CaseFolding.txt" src/Pcre/PcreUtf8CaseFold.Data.cs
-          for unicode_script_source in Scripts.txt ScriptExtensions.txt PropertyValueAliases.txt; do
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://raw.githubusercontent.com/PCRE2Project/pcre2/7978954dbd2efc6f2196869290553cf1871b4ce6/maint/Unicode.tables/$unicode_script_source" \
-              --output "$RUNNER_TEMP/$unicode_script_source"
-          done
-          dotnet run --project tools/GeneratePcreUnicodeScripts -c Release -- --verify \
-            "$RUNNER_TEMP/Scripts.txt" "$RUNNER_TEMP/ScriptExtensions.txt" "$RUNNER_TEMP/PropertyValueAliases.txt" \
-            src/Pcre/PcreUnicodeScripts.Data.cs
-          for unicode_property_source in PropList.txt DerivedCoreProperties.txt emoji-data.txt BidiMirroring.txt DerivedBidiClass.txt PropertyAliases.txt; do
-            curl --fail --silent --show-error --location --retry 3 \
-              "https://raw.githubusercontent.com/PCRE2Project/pcre2/7978954dbd2efc6f2196869290553cf1871b4ce6/maint/Unicode.tables/$unicode_property_source" \
-              --output "$RUNNER_TEMP/$unicode_property_source"
-          done
-          dotnet run --project tools/GeneratePcreUnicodeProperties -c Release -- --verify \
-            "$RUNNER_TEMP/PropList.txt" "$RUNNER_TEMP/DerivedCoreProperties.txt" "$RUNNER_TEMP/emoji-data.txt" \
-            "$RUNNER_TEMP/BidiMirroring.txt" "$RUNNER_TEMP/DerivedBidiClass.txt" "$RUNNER_TEMP/PropertyAliases.txt" \
-            "$RUNNER_TEMP/PropertyValueAliases.txt" src/Pcre/PcreUnicodeProperties.Data.cs
-          curl --fail --silent --show-error --location --retry 3 \
-            https://raw.githubusercontent.com/PCRE2Project/pcre2/7978954dbd2efc6f2196869290553cf1871b4ce6/maint/Unicode.tables/GraphemeBreakProperty.txt \
-            --output "$RUNNER_TEMP/GraphemeBreakProperty.txt"
-          dotnet run --project tools/GeneratePcreUnicodeGraphemes -c Release -- --verify \
-            "$RUNNER_TEMP/GraphemeBreakProperty.txt" "$RUNNER_TEMP/emoji-data.txt" src/Pcre/PcreUnicodeGraphemes.Data.cs
-
       - name: Verify exact extraction parity
         shell: bash
         run: |
@@ -106,14 +69,12 @@ jobs:
       - name: Verify A05 candidate corpus identities
         if: matrix.os == 'ubuntu-latest'
         run: sh tools/verify-a05-candidate.sh
-      - name: Verify compiled public and internal API members
+      - name: Verify compiled public API members
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           dotnet run --project tools/RegularExpressionApiSnapshot/RegularExpressionApiSnapshot.csproj -c ${{ env.CONFIGURATION }} > /tmp/icod-expressions-api.txt
           diff <(tail -n +2 doc/Icod.Expressions-A00-Compiled-API.txt) <(tail -n +2 /tmp/icod-expressions-api.txt)
-          dotnet run --project tools/RegularExpressionApiSnapshot/RegularExpressionApiSnapshot.csproj -c ${{ env.CONFIGURATION }} --no-build -- --pcre-internal > /tmp/icod-expressions-pcre-api.txt
-          diff -u doc/PCRE-INTERNAL-API.txt /tmp/icod-expressions-pcre-api.txt
       - name: Pack the single library project
         if: matrix.os == 'ubuntu-latest'
         run: dotnet pack Icod.Expressions.csproj -c ${{ env.CONFIGURATION }} --no-build --no-restore -o artifacts
@@ -124,7 +85,7 @@ jobs:
           Import-Module ./packaging/RepositoryTools.psm1 -Force
           $version = Get-MSBuildProperty -ProjectPath Icod.Expressions.csproj -Name Version -Configuration '${{ env.CONFIGURATION }}'
           ./packaging/VerifyPackageArtifact.ps1 -ArtifactDirectory artifacts -Configuration '${{ env.CONFIGURATION }}' -ExpectedVersion $version -ExpectedId Icod.Expressions -ExpectedPackageCount 1
-      - uses: ./.github/actions/pcre-package-consumer
+      - uses: ./.github/actions/package-consumer
         with:
           configuration: ${{ env.CONFIGURATION }}
 

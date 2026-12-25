@@ -12,10 +12,10 @@ is now in `Icod.Expressions.sln`. Its 193 runtime cases passed locally on
 targets .NET 8 and 9 for CI parity checks. The copied source
 temporarily retains its legacy namespaces for exact API and behavioral
 parity. See
-`../../doc/EXTRACTION-READINESS.md` and `../../tools/verify-frozen-corpus.sh`.
+`../doc/EXTRACTION-READINESS.md` and `../tools/verify-frozen-corpus.sh`.
 
 The directory also includes two separately identified additive files:
 five consumer-shaped cases and 16 A02 syntax-option cases. The current local
 .NET 10 frozen corpus total is 214; the original eleven-file, 193-case corpus
-is unchanged. New PCRE foundation tests live in `Pcre/` and run alongside the
-frozen corpus in the full suite.
+is unchanged. The PCRE tests now live in
+[Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).

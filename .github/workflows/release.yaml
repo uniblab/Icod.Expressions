@@ -132,7 +132,7 @@ jobs:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
         run: |
           ./packaging/VerifyPackageArtifact.ps1 -ArtifactDirectory artifacts -Configuration Release -ExpectedVersion $env:PACKAGE_VERSION -ExpectedId Icod.Expressions -ExpectedPackageCount 1
-      - uses: ./.github/actions/pcre-package-consumer
+      - uses: ./.github/actions/package-consumer
         with:
           configuration: ${{ env.CONFIGURATION }}
           framework: net10.0
