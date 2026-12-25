@@ -46,6 +46,16 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 		options ??= new RegularExpressionMatchOptions();
 		cancellationToken.ThrowIfCancellationRequested();
 		var decodedInput = RegexInput.Decode( input, cancellationToken );
+		return MatchDecoded( decodedInput, options, cancellationToken );
+	}
+
+	/// <summary>Searches decoded string input while preserving its original source coordinates.</summary>
+	internal RegularExpressionMatchResult MatchDecoded(
+		RegexInput decodedInput,
+		RegularExpressionMatchOptions options,
+		CancellationToken cancellationToken
+	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		if ( !decodedInput.TryGetUnitIndex( options.StartIndex, out var firstStart ) ) {
 			return RegularExpressionMatchResult.Failed(
 				new(
@@ -105,6 +115,16 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 			inputOptions,
 			cancellationToken
 		);
+		return MatchDecoded( decodedInput, matchOptions, cancellationToken );
+	}
+
+	/// <summary>Searches decoded byte input while retaining slices of the authoritative source.</summary>
+	internal RegularExpressionByteMatchResult MatchDecoded(
+		RegexInput decodedInput,
+		RegularExpressionByteMatchOptions matchOptions,
+		CancellationToken cancellationToken
+	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		if ( !decodedInput.TryGetUnitIndex( matchOptions.StartByteOffset, out var firstStart ) ) {
 			return RegularExpressionByteMatchResult.Failed(
 				new(

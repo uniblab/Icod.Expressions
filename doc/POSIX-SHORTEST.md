@@ -54,7 +54,7 @@ GNU syntax controls, BRE option behavior, UTF-16 and UTF-8 coordinates, work
 limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
-The full suite requires 1,487 passing outcomes on each target framework.
+The full suite requires 1,555 passing outcomes on each target framework.
 
 Thirty-three fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`
@@ -75,7 +75,7 @@ The shortest repetition change added the `Minimal` property. Execution-flag
 additions are documented in [POSIX-EXECUTION.md](POSIX-EXECUTION.md). The historical API
 snapshot and original 26-type preservation gate remain unchanged. The frozen
 35-source manifest, 214 GNU tests and 44-case parity fixture stay pinned. The
-current eight reviewed source corrections are recorded, leaving 27 original source
+current nine reviewed source corrections are recorded, leaving 26 original source
 blobs unchanged. Fresh package consumers exercise shortest spans and option
 inversion on .NET 8, 9 and 10.
 

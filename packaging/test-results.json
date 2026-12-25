@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1487,
+  "minimumTests": 1555,
   "subsets": [
     {
       "name": "frozen",
@@ -271,6 +271,22 @@
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CancellationAndFiniteBudgetsStillApply": 2,
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.InvalidOffsetsKeepPositioningDiagnostics": 2,
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CorpusRejectsMalformedEvidence": 8
+      }
+    },
+    {
+      "name": "input-decoding",
+      "classPrefix": "Icod.Expressions.Tests.InputDecoding.InputDecodingTests",
+      "expectedTests": 68,
+      "methods": {
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.PrefixRetryAllocationsGrowWithInputLength": 30,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.RetriesPreserveEarliestLongestCapturesAndCoordinates": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.BoundaryFlagsSurviveEveryRetry": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.MalformedBytePoliciesKeepSourceValuesAndFailureOrder": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.CancellationDuringRetriesDoesNotPersistBetweenCalls": 3,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.ConcurrentSearchesKeepIndependentDecodedSubjects": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InvalidStartsAndMalformedUtf16KeepTheirDiagnostics": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.FiniteBudgetsKeepTheirSearchAccounting": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.OrdinaryByteMatchesKeepAuthoritativeSourceSlices": 5
       }
     }
   ]

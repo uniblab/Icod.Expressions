@@ -20,8 +20,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "fd55252cf04c137060c9a3495de44f20b77b774f",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
+    "correctedBlob": "2383e3a1b40e37c751a25dda197560dde866fd05",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
@@ -46,5 +46,11 @@
     "originalBlob": "887246ee6e451254bab5e49f23431539b848c9f8",
     "correctedBlob": "9ce06a7f15bb8216ed45c5a8aa83a23a6eae0ca1",
     "reason": "Add default-false NotBeginningOfLine and NotEndOfLine execution options without changing existing option defaults. See POSIX-EXECUTION.md."
+  },
+  {
+    "path": "src/RegularExpressions/LiteralPrefixCompiledRegularExpression.cs",
+    "originalBlob": "7b236cef14a6063551c05e1b65ec9ab33a2800b0",
+    "correctedBlob": "452b85baad4a8f46f5e0639f3287e0ee3e71f18e",
+    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md."
   }
 ]

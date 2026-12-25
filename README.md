@@ -129,14 +129,16 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 1,487 tests, including the original 214 focused
+Each framework must pass all 1,555 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
 [bracket/quoting outcomes](doc/POSIX-BRACKETS.md), plus 273
 [grammar outcomes](doc/POSIX-GRAMMAR.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
-[execution-flag outcomes](doc/POSIX-EXECUTION.md). String and byte match options
+[execution-flag outcomes](doc/POSIX-EXECUTION.md) and 68
+[input-decoding outcomes](doc/INPUT-DECODING.md). Ordinary prefix retries reuse
+one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the
 question-mark repetition modifiers and `PosixRegularExpressionOptions.Minimal`.
 The [BRE](doc/POSIX-BRE-CONTRACT.md) and
