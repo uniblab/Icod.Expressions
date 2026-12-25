@@ -41,4 +41,7 @@ The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 The [input-decoding suite](../doc/INPUT-DECODING.md) adds 68 outcomes for prefix
 retry allocation growth, source coordinates, boundary flags, malformed input,
 cancellation, concurrency, finite budgets and byte-result ownership.
-The full suite requires 1,555 passing outcomes on every target framework.
+The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
+allocation growth, selection fingerprints, exact work budgets, coordinates,
+cancellation and concurrent reuse of immutable history views.
+The full suite requires 1,647 passing outcomes on every target framework.
