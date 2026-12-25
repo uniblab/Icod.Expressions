@@ -1,0 +1,62 @@
+# POSIX anchor corpus
+
+The [BRE](POSIX-BRE-CONTRACT.md) and [ERE](POSIX-ERE-CONTRACT.md) contracts
+start with 40 anchor cases in
+`tests/Conformance/posix-anchors.jsonl`. There are 14 BRE and 26 ERE cases,
+with 36 matching observations and four recorded GNU differences.
+
+## Fixture fields
+
+Each JSONL row identifies its dialect, classification and standards sections.
+It explicitly records C locale, ASCII encoding, search start zero and whether
+REG_NEWLINE semantics are enabled. The two expected result columns are
+`posix` and `gnu`.
+
+A result is an array of half-open spans, starting with the whole match and
+then captures in group order. An empty array means no match. `[0,0]` is a
+participating empty capture, while `[-1,-1]` is a nonparticipating group.
+ASCII makes the byte and UTF-16 offsets identical in this first corpus.
+
+All 40 rows are classified `standard-required`. Future additions must
+identify standard-invalid, undefined/unspecified, GNU-defined and managed-policy
+cases explicitly, with suitable expectation forms. An unspecified case must
+not be assigned a single portable answer because one native library returns it.
+
+The four differences are the ERE middle caret and dollar, caret before an
+alternative, and anchors inside a sequence containing LF. Dollar immediately
+before an alternative already anchors in the current GNU provider.
+They share `ere-context-independent-anchors` as the recorded implementation
+gap. BRE middle anchors, escaped ERE anchors and literal bracket members
+provide controls.
+
+## Executable checks
+
+The managed suite runs every row against the existing GNU provider using
+ordinary strings, prepared strings, raw bytes, UTF-8 and prepared bytes.
+It verifies the recorded GNU result and whether it agrees with the POSIX
+column. CI requires all 40 row identities on each .NET runtime.
+
+On Linux/glibc, run the independent native comparison from the repository root.
+
+```sh
+sh tools/PosixConformance/run.sh
+```
+
+The runner compiles a small C program against the host's real `regex_t`,
+`regmatch_t`, REG_EXTENDED and REG_NEWLINE declarations. It uses `regcomp`
+and `regexec` in the C locale, compares only the POSIX column and reports
+the glibc version, case identities and result count. It requires a C compiler
+and the .NET 10 SDK. Native behavior is an independent observation of this
+bounded corpus, with the host version recorded on every run. The runner does
+not pin a particular glibc release or certify the implementation against
+the entire standard.
+
+Standards references use POSIX.1-2024 Issue 8 chapter 9 and the
+`regcomp` interface. The [original semantic audit](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A01-POSIX-Semantic-Audit.md)
+already records the middle-anchor rule and the initial known differences.
+The corpus extends those records with executable branch and newline cases.
+
+The old 15-case glibc supplement remains an extraction record. This new
+corpus lives outside the frozen test directory and adds no production
+source correction. Implementing the strict APIs, completing the grammar,
+error and locale matrices, and extending beyond ASCII remain future work.

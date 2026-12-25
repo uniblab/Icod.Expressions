@@ -56,7 +56,7 @@ runs:
             dotnet run --project $project -c $env:BUILD_CONFIGURATION -f $framework --no-build -- --verify doc/Icod.Expressions-A04-Parity-Baseline.jsonl
             if ($LASTEXITCODE -ne 0) { throw "Parity check failed on $framework." }
         }
-    - name: Verify A05 identities, glibc behavior and public API
+    - name: Verify frozen baseline, POSIX anchors and public API
       if: runner.os == 'Linux' && runner.arch == 'X64'
       shell: bash
       env:
@@ -64,6 +64,7 @@ runs:
       run: |
         set -euo pipefail
         sh tools/verify-a05-candidate.sh
+        sh tools/PosixConformance/run.sh
         dotnet run --project tools/PosixRegexDifferential -c "$BUILD_CONFIGURATION"
         dotnet run --project tools/RegularExpressionApiSnapshot -c "$BUILD_CONFIGURATION" > "$RUNNER_TEMP/expressions-api.txt"
         diff <(tail -n +2 doc/Icod.Expressions-A00-Compiled-API.txt) <(tail -n +2 "$RUNNER_TEMP/expressions-api.txt")

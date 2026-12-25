@@ -21,3 +21,6 @@ on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE
 
 The separate `Regression/` directory contains 32 prefix-search cases. CI
 requires those identities as well as the original 214 cases on each runtime.
+
+The separate `Conformance/` directory holds 40 POSIX anchor fixtures and their
+recorded GNU observations. See [the corpus guide](../doc/POSIX-CONFORMANCE.md).
