@@ -15,6 +15,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private readonly RegularExpressionOptions options;
 	private readonly IRegularExpressionCharacterClassProvider characterClassProvider;
 	private readonly CancellationToken cancellationToken;
+	private readonly bool strictPosix;
 	private readonly HashSet<int> closedCaptures = [];
 	private int index;
 	private int captureCount;
@@ -27,12 +28,14 @@ internal sealed class GnuBasicRegularExpressionParser {
 		string pattern,
 		RegularExpressionOptions options,
 		IRegularExpressionCharacterClassProvider characterClassProvider,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		bool strictPosix = false
 	) {
 		this.pattern = pattern;
 		this.options = options;
 		this.characterClassProvider = characterClassProvider;
 		this.cancellationToken = cancellationToken;
+		this.strictPosix = strictPosix;
 	}
 
 	/// <summary>
@@ -60,7 +63,12 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private RegexNode ParseAlternation( bool insideSubexpression, int nestingDepth ) {
 		var alternatives = new List<RegexNode>();
 		while ( true ) {
-			alternatives.Add( ParseSequence( insideSubexpression, nestingDepth ) );
+			var sequence = ParseSequence( insideSubexpression, nestingDepth );
+			if ( strictPosix && sequence is EmptyRegexNode && diagnostic is null &&
+				( !insideSubexpression || IsClosingSubexpressionOperator( index ) || IsAlternationOperator( index ) ) ) {
+				Fail( RegularExpressionDiagnosticCode.UnsupportedSyntax, "empty expressions and alternatives are not supported by the strict grammar", index );
+			}
+			alternatives.Add( sequence );
 			if ( diagnostic is not null || !IsAlternationOperator( index ) ) {
 				break;
 			}
@@ -83,10 +91,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 		) {
 			cancellationToken.ThrowIfCancellationRequested();
 			ParsedAtom atom;
-			if ( '^' == pattern[ index ] && atBranchStart ) {
+			if ( '^' == pattern[ index ] && ( atBranchStart || ContextIndependentAnchors ) ) {
 				index++;
 				atom = new( new AssertionRegexNode( RegexAssertionKind.BeginLine ), false );
-			} else if ( '$' == pattern[ index ] && IsEndAnchor( insideSubexpression ) ) {
+			} else if ( '$' == pattern[ index ] && ( ContextIndependentAnchors || IsEndAnchor( insideSubexpression ) ) ) {
 				index++;
 				atom = new( new AssertionRegexNode( RegexAssertionKind.EndLine ), false );
 			} else {
@@ -110,6 +118,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 			return ParseSubexpression( nestingDepth, sourceIndex );
 		}
 		var current = pattern[ index ];
+		if ( strictPosix && IsClosingSubexpressionOperator( index ) ) {
+			Fail( RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression, "unmatched closing subexpression", index );
+			return new( EmptyRegexNode.Instance, false );
+		}
 		if ( IsLeadingRepetitionOperator( index ) ) {
 			if ( !options.AllowInvalidRepetitionOperators ) {
 				Fail(
@@ -146,6 +158,12 @@ internal sealed class GnuBasicRegularExpressionParser {
 			return new( EmptyRegexNode.Instance, false );
 		}
 		var escaped = pattern[ index + 1 ];
+		if ( strictPosix && !IsPosixEscape( escaped ) ) {
+			var code = escaped is >= '1' and <= '9'
+				? RegularExpressionDiagnosticCode.InvalidBackReference : RegularExpressionDiagnosticCode.UnsupportedSyntax;
+			Fail( code, "escape is not supported by the strict POSIX grammar", sourceIndex );
+			return new( EmptyRegexNode.Instance, false );
+		}
 		switch ( escaped ) {
 			case '(':
 			case ')':
@@ -327,6 +345,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 			index++;
 		}
 		var hasMinimum = minimumStart != index;
+		if ( strictPosix && !hasMinimum ) {
+			Fail( RegularExpressionDiagnosticCode.InvalidInterval, "a strict interval requires a lower bound", sourceIndex );
+			return false;
+		}
 		if ( hasMinimum && !TryParseIntervalBound(
 			pattern.AsSpan( minimumStart, index - minimumStart ),
 			out minimum
@@ -575,10 +597,16 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private int RepetitionOperatorLength =>
 		GnuRegularExpressionSyntax.Basic == options.Syntax ? 2 : 1;
 
+	private bool ContextIndependentAnchors => strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended;
+
+	private bool IsPosixEscape( char value ) => options.Syntax == GnuRegularExpressionSyntax.Basic
+		? value is '.' or '[' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or >= '1' and <= '9'
+		: value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '}' or '+' or '?' or '|';
+
 	private bool IsAlternationOperator( int sourceIndex ) =>
 		GnuRegularExpressionSyntax.Extended == options.Syntax
 			? IsUnescapedOperator( sourceIndex, '|' )
-			: IsEscapedOperator( sourceIndex, '|' );
+			: !strictPosix && IsEscapedOperator( sourceIndex, '|' );
 
 	private bool IsOpeningSubexpressionOperator( int sourceIndex ) =>
 		GnuRegularExpressionSyntax.Extended == options.Syntax
@@ -592,7 +620,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private bool IsPlusOrQuestionOperator( int sourceIndex, char value ) =>
 		GnuRegularExpressionSyntax.Basic == options.Syntax
-			? IsEscapedOperator( sourceIndex, value )
+			? !strictPosix && IsEscapedOperator( sourceIndex, value )
 			: IsUnescapedOperator( sourceIndex, value );
 
 	private bool IsIntervalOperator( int sourceIndex ) {
@@ -602,6 +630,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 		if ( !IsUnescapedOperator( sourceIndex, '{' ) ) {
 			return false;
 		}
+		if ( strictPosix ) { return true; }
 		var contentStart = sourceIndex + 1;
 		var close = pattern.IndexOf( '}', contentStart );
 		if ( 0 > close ) {

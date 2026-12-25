@@ -31,10 +31,11 @@ provide controls.
 
 ## Executable checks
 
-The managed suite runs every row against the existing GNU provider using
+The managed suite runs every row against both the new POSIX provider and the
+existing GNU provider using
 ordinary strings, prepared strings, raw bytes, UTF-8 and prepared bytes.
-It verifies the recorded GNU result and whether it agrees with the POSIX
-column. CI requires all 40 row identities on each .NET runtime.
+It verifies each provider's own result column. CI requires 80 anchor outcomes
+on each .NET runtime, plus 53 provider grammar and operational cases.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -57,6 +58,7 @@ already records the middle-anchor rule and the initial known differences.
 The corpus extends those records with executable branch and newline cases.
 
 The old 15-case glibc supplement remains an extraction record. This new
-corpus lives outside the frozen test directory and adds no production
-source correction. Implementing the strict APIs, completing the grammar,
-error and locale matrices, and extending beyond ASCII remain future work.
+corpus lives outside the frozen test directory. The initial providers add
+reviewed parser and diagnostic-enum corrections. Completing the grammar,
+capture, error and locale matrices and extending qualification beyond ASCII
+remain future work. See the [provider guide](POSIX-PROVIDERS.md).

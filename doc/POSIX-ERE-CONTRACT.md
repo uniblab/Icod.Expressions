@@ -1,8 +1,9 @@
 # Strict POSIX ERE contract
 
-This is the design contract for a separately selectable
-`Icod.Expressions.Ere` surface. The existing Extended provider exposes GNU
-behavior. A strict provider remains implementation work.
+`Icod.Expressions.Ere.PosixEreRegularExpressionProvider` implements the initial
+C-locale syntax surface. The [provider guide](POSIX-PROVIDERS.md) describes its
+API, rejection policies and remaining qualification. The existing GNU Extended
+provider retains its behavior. This contract remains the standards target.
 
 The language authority is [POSIX.1-2024 Issue 8, XBD chapter 9](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html),
 especially sections 9.1, 9.2 and 9.4. The [BRE contract](POSIX-BRE-CONTRACT.md)
@@ -31,7 +32,7 @@ Section 9.4.9 makes unescaped caret and dollar anchors wherever they occur
 outside bracket expressions. The strict parser must retain that meaning
 inside a sequence, group or alternative.
 
-| Case | Strict ERE result | Current GNU observation |
+| Case | New POSIX provider result | Existing GNU provider result |
 |---|---|---|
 | `a^b` on `a^b` | No match | Literal whole match |
 | `a$b` on `a$b` | No match | Literal whole match |
@@ -42,8 +43,8 @@ Dollar directly before an alternative, as in `a$|b`, already anchors in the
 current GNU provider and is an agreement control.
 
 The [corpus](../tests/Conformance/posix-anchors.jsonl) records these four
-differences under `ere-context-independent-anchors`. The standards answers
-remain explicit even while tests check the existing GNU column.
+differences under `ere-context-independent-anchors`. Tests now check the new
+provider against the POSIX column and the old provider against the GNU column.
 
 Escaped `a\^b` and `a\$b` match literal caret and dollar. Bracket members
 also retain their bracket meanings. The branch patterns `(^|foo)bar` and
@@ -61,8 +62,8 @@ ASCII and the C locale. Native observations check the POSIX column through
 the host's `regcomp` and `regexec`. Managed tests check the GNU column and
 require every observed difference to remain classified.
 
-Before introducing the strict provider, make it consume the POSIX column,
-implement the four anchor differences, add grammar and diagnostic fixtures,
-and verify capture priority, locale scope and managed coordinate policies.
-A passing GNU characterization test is evidence for the recorded GNU result.
-The POSIX column is the acceptance target for the future strict surface.
+The new provider passes all four anchor differences and the remaining corpus,
+with additional grammar and diagnostic tests. Capture priority, repeated groups,
+broader locale scope and further managed coordinate cases still need
+qualification. A passing GNU characterization test remains evidence for the
+recorded GNU result. The POSIX column tests the new surface independently.

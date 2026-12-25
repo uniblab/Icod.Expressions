@@ -1,10 +1,9 @@
 # Strict POSIX BRE contract
 
-This is the design contract for a separately selectable
-`Icod.Expressions.Bre` surface. The current public providers implement GNU
-profiles. This PR establishes the first executable standards fixtures and
-records their relationship to those providers. A strict provider remains
-implementation work.
+`Icod.Expressions.Bre.PosixBreRegularExpressionProvider` implements the initial
+C-locale syntax surface. See the [provider guide](POSIX-PROVIDERS.md) for the
+public API, rejection policies and remaining qualification. The GNU providers
+retain their separate profiles. This contract remains the standards target.
 
 The language authority is [POSIX.1-2024 Issue 8, XBD chapter 9](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html),
 especially sections 9.1, 9.2 and 9.3. The [ERE contract](POSIX-ERE-CONTRACT.md)
@@ -39,9 +38,8 @@ caret is a list member. An initial caret after the opening bracket instead
 negates the list. The first corpus covers the literal controls.
 
 BRE recognition of anchors at subexpression boundaries is a permitted
-implementation choice. Freeze that choice with dedicated cases before
-introducing the strict public surface. The initial corpus avoids depending
-on it.
+implementation choice. The initial provider enables it, with a dedicated
+escaped-group fixture. The shared anchor corpus avoids depending on it.
 
 The newline option in the corpus models [REG_NEWLINE](https://pubs.opengroup.org/onlinepubs/9799919799/functions/regcomp.html).
 When enabled, LF also supplies beginning and ending line boundaries. Without
@@ -62,7 +60,6 @@ priority, malformed-pattern or backreference conformance. UTF-16 and source
 byte coordinates, nonzero search starts, malformed encoding, cancellation
 and work limits need separately identified managed-policy cases.
 
-Before this contract can support a strict release, implement the public
-surface and make it pass the POSIX column, expand the remaining grammar and
-error matrix, decide BRE subexpression-anchor behavior, and state the supported
-locale scope. Preserve the frozen extraction corpus alongside new tests.
+The new provider passes the POSIX column. Before a strict release, expand the
+grammar and error matrix and qualify subexpression priority, repeated captures
+and locale behavior. Preserve the frozen extraction corpus alongside new tests.
