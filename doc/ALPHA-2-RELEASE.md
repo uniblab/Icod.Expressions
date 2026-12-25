@@ -50,8 +50,8 @@ The following admission decisions are retained for this alpha:
 
 Source, expansion, work and shared-frame ceilings remain bounded. Conformance
 evidence covers the reviewed profiles and fixtures, rather than every PCRE
-shape. See the [partial operation](PCRE-TERMINAL-SCRIPT-PARTIAL.md),
-[supported profiles](PCRE-SUPPORTED-PROFILES.md) and
+shape. See the [partial operation](https://github.com/uniblab/Icod.Expressions/blob/63c417e5ccd4fe93b8563253d304b9df770b8a85/doc/PCRE-TERMINAL-SCRIPT-PARTIAL.md),
+[supported profiles](https://github.com/uniblab/Icod.Expressions/blob/63c417e5ccd4fe93b8563253d304b9df770b8a85/doc/PCRE-SUPPORTED-PROFILES.md) and
 [readiness decisions](ALPHA-2-READINESS.md).
 
 The public GNU providers retain the inherited A05 baseline and known limits:

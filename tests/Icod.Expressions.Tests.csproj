@@ -13,93 +13,11 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
-		<PackageReference Include="PCRE.NET" Version="1.6.0" />
 		<PackageReference Include="xunit" Version="2.9.2" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-	</ItemGroup>
-	<ItemGroup>
-		<Compile Include="../samples/PackageSmoke/PcreAlternativeAnchorSkipCases.cs" Link="PackageSmoke/PcreAlternativeAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreLookaheadAnchorSkipCases.cs" Link="PackageSmoke/PcreLookaheadAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAtomicAnchorSkipCases.cs" Link="PackageSmoke/PcreAtomicAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreConditionalAnchorSkipCases.cs" Link="PackageSmoke/PcreConditionalAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAssertionConditionAnchorSkipCases.cs" Link="PackageSmoke/PcreAssertionConditionAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreRepeatAnchorSkipCases.cs" Link="PackageSmoke/PcreRepeatAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreZeroRepeatAnchorSkipCases.cs" Link="PackageSmoke/PcreZeroRepeatAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreStaticPrefixAnchorSkipCases.cs" Link="PackageSmoke/PcreStaticPrefixAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreVerbPrefixAnchorSkipCases.cs" Link="PackageSmoke/PcreVerbPrefixAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedSkipReplayCases.cs" Link="PackageSmoke/PcreInterpretedSkipReplayCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedForwardSkipCases.cs" Link="PackageSmoke/PcreInterpretedForwardSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedFirstLineCases.cs" Link="PackageSmoke/PcreInterpretedFirstLineCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedLookbehindEndCases.cs" Link="PackageSmoke/PcreInterpretedLookbehindEndCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedAcceptPolicyCases.cs" Link="PackageSmoke/PcreInterpretedAcceptPolicyCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAssertionAcceptStartCases.cs" Link="PackageSmoke/PcreAssertionAcceptStartCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedAcceptedCallMarkCases.cs" Link="PackageSmoke/PcreInterpretedAcceptedCallMarkCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreNoJitDirectiveCases.cs" Link="PackageSmoke/PcreNoJitDirectiveCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreNonAtomicAcceptDispatchCases.cs" Link="PackageSmoke/PcreNonAtomicAcceptDispatchCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreConditionalAcceptMarkCases.cs" Link="PackageSmoke/PcreConditionalAcceptMarkCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCaptureAnchorSkipCases.cs" Link="PackageSmoke/PcreCaptureAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreStartAnchorSkipCases.cs" Link="PackageSmoke/PcreStartAnchorSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAssertionSkipCases.cs" Link="PackageSmoke/PcreAssertionSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreUnmatchedSkipCases.cs" Link="PackageSmoke/PcreUnmatchedSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreReturnedSkipCases.cs" Link="PackageSmoke/PcreReturnedSkipCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCompiledAnchorCases.cs" Link="PackageSmoke/PcreCompiledAnchorCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedThenCases.cs" Link="PackageSmoke/PcreInterpretedThenCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedCutCases.cs" Link="PackageSmoke/PcreInterpretedCutCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreInterpretedBoundaryCases.cs" Link="PackageSmoke/PcreInterpretedBoundaryCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreOptionalRewindCases.cs" Link="PackageSmoke/PcreOptionalRewindCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreFragmentCaretCases.cs" Link="PackageSmoke/PcreFragmentCaretCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCommitFragmentCases.cs" Link="PackageSmoke/PcreCommitFragmentCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreMatchPolicyCases.cs" Link="PackageSmoke/PcreMatchPolicyCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreMatchPolicyConsumer.cs" Link="PackageSmoke/PcreMatchPolicyConsumer.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreNamedCaptureCases.cs" Link="PackageSmoke/PcreNamedCaptureCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreNamedCaptureConsumer.cs" Link="PackageSmoke/PcreNamedCaptureConsumer.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCaptureInfoCases.cs" Link="PackageSmoke/PcreCaptureInfoCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCaptureInfoConsumer.cs" Link="PackageSmoke/PcreCaptureInfoConsumer.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreFragmentAllocationCases.cs" Link="PackageSmoke/PcreFragmentAllocationCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreFragmentAllocationConsumer.cs" Link="PackageSmoke/PcreFragmentAllocationConsumer.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAllocationCases.cs" Link="PackageSmoke/PcreAllocationCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAllocationProbe.cs" Link="PackageSmoke/PcreAllocationProbe.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAllocationConsumer.cs" Link="PackageSmoke/PcreAllocationConsumer.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreCutMarkPartialSmoke.cs" Link="PackageSmoke/PcreCutMarkPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreTerminalScriptPartialSmoke.cs" Link="PackageSmoke/PcreTerminalScriptPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreConditionPartialSmoke.cs" Link="PackageSmoke/PcreConditionPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreReferenceCallPartialSmoke.cs" Link="PackageSmoke/PcreReferenceCallPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreWiderAssertionPartialSmoke.cs" Link="PackageSmoke/PcreWiderAssertionPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAssertionPartialSmoke.cs" Link="PackageSmoke/PcreAssertionPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAnchorBoundaryPartialSmoke.cs" Link="PackageSmoke/PcreAnchorBoundaryPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAtomicClusterPartialSmoke.cs" Link="PackageSmoke/PcreAtomicClusterPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreAtomRepeatPartialSmoke.cs" Link="PackageSmoke/PcreAtomRepeatPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreRegexPartialSmoke.cs" Link="PackageSmoke/PcreRegexPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreLiteralPartialSmoke.cs" Link="PackageSmoke/PcreLiteralPartialSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreWordSmoke.cs" Link="PackageSmoke/PcreWordSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreWordSmokeCases.cs" Link="PackageSmoke/PcreWordSmokeCases.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreSmoke.cs" Link="PackageSmoke/PcreSmoke.cs" />
-		<Compile Include="../samples/PackageSmoke/PcreSmokeCases.cs" Link="PackageSmoke/PcreSmokeCases.cs" />
-	</ItemGroup>
-	<ItemGroup>
-		<EmbeddedResource Include="Pcre/Native/cut-mark-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.CutMarkQueries" />
-		<EmbeddedResource Include="Pcre/Native/cut-mark-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.CutMarkProtocols" />
-		<EmbeddedResource Include="Pcre/Native/terminal-script-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.TerminalScriptQueries" />
-		<EmbeddedResource Include="Pcre/Native/terminal-script-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.TerminalScriptProtocols" />
-		<EmbeddedResource Include="Pcre/Native/condition-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.ConditionQueries" />
-		<EmbeddedResource Include="Pcre/Native/condition-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.ConditionProtocols" />
-		<EmbeddedResource Include="Pcre/Native/reference-call-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.ReferenceCallQueries" />
-		<EmbeddedResource Include="Pcre/Native/reference-call-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.ReferenceCallProtocols" />
-		<EmbeddedResource Include="Pcre/Native/wider-assertion-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.WiderAssertionQueries" />
-		<EmbeddedResource Include="Pcre/Native/wider-assertion-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.WiderAssertionProtocols" />
-		<EmbeddedResource Include="Pcre/Native/assertion-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AssertionQueries" />
-		<EmbeddedResource Include="Pcre/Native/assertion-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AssertionProtocols" />
-		<EmbeddedResource Include="Pcre/Native/anchor-boundary-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AnchorBoundaryQueries" />
-		<EmbeddedResource Include="Pcre/Native/anchor-boundary-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AnchorBoundaryProtocols" />
-		<EmbeddedResource Include="Pcre/Native/atomic-cluster-partial.queries" LogicalName="Icod.Expressions.Tests.Pcre.AtomicClusterQueries" />
-		<EmbeddedResource Include="Pcre/Native/atomic-cluster-partial.txt" LogicalName="Icod.Expressions.Tests.Pcre.AtomicClusterProtocols" />
-		<EmbeddedResource Include="Pcre/Native/partial-contract.txt" LogicalName="Icod.Expressions.Tests.Pcre.PartialProtocols" />
-		<EmbeddedResource Include="Pcre/Native/partial-contract.json" LogicalName="Icod.Expressions.Tests.Pcre.PartialManifest" />
-		<EmbeddedResource Include="Pcre/Native/partial-oracle.c" LogicalName="Icod.Expressions.Tests.Pcre.PartialOracle" />
-		<EmbeddedResource Include="../doc/PCRE-SUPPORTED-PROFILES.json" LogicalName="Icod.Expressions.Tests.Pcre.SupportedProfiles.json" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />

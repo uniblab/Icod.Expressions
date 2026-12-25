@@ -3,9 +3,10 @@
 Pull requests use one Ubuntu 24.04 Linux x64 build/test job targeting net8.0.
 The full test suite runs without filters, and its result contract still requires every
 result to pass, fresh complete identities and the frozen 214 cases from 120
-methods. The 38 distinct PCRE package records and 331 word protocols remain
-required. Frozen source/corpus, compiled APIs, Unicode regeneration, glibc,
-Gnulib and component workload checks remain on the Linux PR path.
+methods. Frozen source and test identities, compiled public API checks, the
+GNU/POSIX package consumer, glibc and Gnulib stay on the Linux PR path.
+The PCRE conformance suite moved to
+[Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
 
 | Validation path | Targets and hosts |
 |---|---|

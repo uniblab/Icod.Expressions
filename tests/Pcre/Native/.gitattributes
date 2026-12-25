@@ -1,3 +1,0 @@
-# Preserve the exact LF bytes recorded by the independent native fingerprints.
-partial-contract.txt text eol=lf
-partial-oracle.c text eol=lf
