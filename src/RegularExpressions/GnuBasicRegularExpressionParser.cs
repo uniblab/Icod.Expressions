@@ -20,6 +20,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private readonly HashSet<int> closedCaptures = [];
 	private int index;
 	private int captureCount;
+	private bool hasMinimalRepetitions;
 	private RegularExpressionDiagnostic? diagnostic;
 
 	/// <summary>
@@ -59,7 +60,8 @@ internal sealed class GnuBasicRegularExpressionParser {
 		return new(
 			diagnostic is null ? expression : null,
 			captureCount,
-			diagnostic
+			diagnostic,
+			hasMinimalRepetitions
 		);
 	}
 
@@ -333,6 +335,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				index++;
 			}
 			node = new RepeatRegexNode( node, minimum, maximum, minimal );
+			hasMinimalRepetitions |= minimal;
 			hasRepetition = true;
 			repetitionDepth++;
 		}

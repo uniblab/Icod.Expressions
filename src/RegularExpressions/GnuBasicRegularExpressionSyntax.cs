@@ -8,10 +8,12 @@ namespace Icod.CommandFramework.RegularExpressions;
 /// <param name="Expression">The expression value.</param>
 /// <param name="CaptureCount">The capture count value.</param>
 /// <param name="Diagnostic">The diagnostic value.</param>
+/// <param name="HasMinimalRepetitions">Whether the syntax contains a shortest repetition.</param>
 internal sealed record GnuBasicParseResult(
 	RegexNode? Expression,
 	int CaptureCount,
-	RegularExpressionDiagnostic? Diagnostic
+	RegularExpressionDiagnostic? Diagnostic,
+	bool HasMinimalRepetitions = false
 );
 
 /// <summary>
