@@ -46,6 +46,8 @@ The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
 fixtures, with required errors separated from undefined syntax and bound policy.
 The [work-limit suite](POSIX-WORK-LIMITS.md) adds 34 managed-policy outcomes
 for finite search budgets across the ordinary and prepared APIs.
+The [execution corpus](POSIX-EXECUTION.md) adds 285 outcomes over 128 native
+flag fixtures for `REG_NOTBOL`, `REG_NOTEOL` and internal LF boundaries.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 

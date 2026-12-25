@@ -81,6 +81,8 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatch
   method static bool op_Equality(Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? left, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? right)
   method static bool op_Inequality(Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? left, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? right)
   method string ToString()
+  property bool NotBeginningOfLine { get; init; }
+  property bool NotEndOfLine { get; init; }
   property bool RequireMatchAtStart { get; init; }
   property int StartByteOffset { get; init; }
 sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchResult
@@ -165,6 +167,8 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOpti
   method static bool op_Equality(Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? left, Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? right)
   method static bool op_Inequality(Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? left, Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? right)
   method string ToString()
+  property bool NotBeginningOfLine { get; init; }
+  property bool NotEndOfLine { get; init; }
   property bool RequireMatchAtStart { get; init; }
   property int StartIndex { get; init; }
 sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionMatchResult

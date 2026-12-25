@@ -11,7 +11,8 @@ subset in the same pass. Each runtime must pass all 214 frozen cases from
 anchor outcomes from two methods, 49 provider cases from six methods,
 114 capture outcomes from ten methods, 79 shortest outcomes from ten methods,
 288 bracket/quoting outcomes from eleven methods, 273 grammar outcomes
-from seven methods and 34 work-limit outcomes from twelve methods.
+from seven methods, 34 work-limit outcomes from twelve methods and 285
+execution-flag outcomes from twelve methods.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 

@@ -36,4 +36,6 @@ The 127-fixture [grammar and error corpus](../doc/POSIX-GRAMMAR.md) adds 273
 outcomes, including independent bounded interval and doubled-string checks.
 The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
 outcomes, including twelve regressions that fail against merged #426.
-The full suite requires 1,163 passing outcomes on every target framework.
+The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
+128-fixture boundary-flag corpus and managed operational controls.
+The full suite requires 1,448 passing outcomes on every target framework.

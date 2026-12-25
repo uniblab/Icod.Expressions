@@ -150,11 +150,11 @@ internal sealed class AssertionRegexNode( RegexAssertionKind kind ) : RegexNode 
 			&& !context.Input.IsOpaque( state.Position )
 			&& context.CharacterClassProvider.IsWordCharacter( context.Input[ state.Position ] );
 		var matches = kind switch {
-			RegexAssertionKind.BeginLine => 0 == state.Position
-				|| ( context.Options.NewLineSensitive
+			RegexAssertionKind.BeginLine => ( 0 == state.Position && !context.NotBeginningOfLine )
+				|| ( 0 < state.Position && context.Options.NewLineSensitive
 				&& context.Options.LineSeparator.Value == context.Input[ state.Position - 1 ].Value ),
-			RegexAssertionKind.EndLine => context.Input.Length == state.Position
-				|| ( context.Options.NewLineSensitive
+			RegexAssertionKind.EndLine => ( context.Input.Length == state.Position && !context.NotEndOfLine )
+				|| ( context.Input.Length > state.Position && context.Options.NewLineSensitive
 				&& context.Options.LineSeparator.Value == context.Input[ state.Position ].Value ),
 			RegexAssertionKind.BeginInput => 0 == state.Position,
 			RegexAssertionKind.EndInput => context.Input.Length == state.Position,

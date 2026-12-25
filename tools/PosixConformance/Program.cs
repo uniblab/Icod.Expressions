@@ -73,6 +73,21 @@ foreach ( var item in grammar ) {
 Console.WriteLine( $"{grammar.Count}/{grammar.Count} glibc grammar observations verified. " +
 	$"{grammar.Count( item => item.NativeDeviation is null )} agreements, {grammar.Count( item => item.NativeDeviation is not null )} classified policy differences." );
 
+using var executionSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-execution.jsonl" ) );
+var execution = PosixExecutionCorpus.Read( executionSource );
+foreach ( var item in execution ) {
+	var flags = ( item.NotBeginningOfLine ? 1 : 0 ) | ( item.NotEndOfLine ? 2 : 0 );
+	var output = ( await Invoke( oracle, [item.Dialect, item.NewLineSensitive ? "1" : "0", item.Pattern,
+		item.Input, "0", flags.ToString( CultureInfo.InvariantCulture )] ) ).Trim();
+	int[][] observed = output == "no-match" ? [] : output.Split( ';' )
+		.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+	if ( !PosixAnchorCorpus.SameSpans( item.Posix, observed ) ) {
+		throw new InvalidOperationException( $"Native execution result differs for {item.Id}. Got {output}. Review against POSIX before updating." );
+	}
+	Console.WriteLine( $"{item.Id} POSIX execution flags verified." );
+}
+Console.WriteLine( $"{execution.Count}/{execution.Count} POSIX execution flag fixtures verified. 0 recorded differences." );
+
 static async Task VerifyShortest( string oracle ) {
 	var version = ( await Invoke( oracle, ["--version"] ) ).Trim();
 	Console.WriteLine( version );
