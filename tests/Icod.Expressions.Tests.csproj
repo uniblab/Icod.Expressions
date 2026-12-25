@@ -28,5 +28,6 @@
 		<EmbeddedResource Include="Conformance/posix-brackets.jsonl" LogicalName="PosixBracketCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-grammar.jsonl" LogicalName="PosixGrammarCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-execution.jsonl" LogicalName="PosixExecutionCorpus.jsonl" />
+		<EmbeddedResource Include="Conformance/posix-case-folding.jsonl" LogicalName="PosixCaseFoldingCorpus.jsonl" />
 	</ItemGroup>
 </Project>

@@ -88,6 +88,22 @@ foreach ( var item in execution ) {
 }
 Console.WriteLine( $"{execution.Count}/{execution.Count} POSIX execution flag fixtures verified. 0 recorded differences." );
 
+using var caseSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-case-folding.jsonl" ) );
+var caseFolding = PosixCaseFoldingCorpus.Read( caseSource );
+foreach ( var item in caseFolding ) {
+	var flags = ( item.NotBeginningOfLine ? 1 : 0 ) | ( item.NotEndOfLine ? 2 : 0 );
+	var output = ( await Invoke( oracle, [item.Dialect, item.NewLineSensitive ? "1" : "0", item.Pattern,
+		item.Input, item.IgnoreCase ? "1" : "0", flags.ToString( CultureInfo.InvariantCulture )] ) ).Trim();
+	int[][] observed = output == "no-match" ? [] : output.Split( ';' )
+		.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+	if ( !PosixAnchorCorpus.SameSpans( item.Glibc, observed ) ) {
+		throw new InvalidOperationException( $"Recorded glibc case-folding observation changed for {item.Id}. Got {output}. Review against POSIX before updating." );
+	}
+	Console.WriteLine( $"{item.Id} glibc case-folding observation verified. Difference {( item.NativeDeviation ?? "none" )}." );
+}
+Console.WriteLine( $"{caseFolding.Count}/{caseFolding.Count} glibc case-folding observations verified. " +
+	$"{caseFolding.Count( item => item.NativeDeviation is null )} POSIX agreements, {caseFolding.Count( item => item.NativeDeviation is not null )} recorded native differences." );
+
 static async Task VerifyShortest( string oracle ) {
 	var version = ( await Invoke( oracle, ["--version"] ) ).Trim();
 	Console.WriteLine( version );

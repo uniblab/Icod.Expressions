@@ -75,3 +75,8 @@ characterization test remains evidence for the recorded GNU result. The POSIX co
 The [bracket corpus](POSIX-BRACKETS.md) adds matching, class, collating-symbol,
 newline and diagnostic coverage. Native range-folding observations are recorded
 separately from the required case-counterpart behavior.
+
+The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
+and insensitive C-locale cases, preserving original source text and coordinates.
+BRE references and ERE capture priority have separate strict, GNU and native
+expectations. Non-C locale and Unicode case-folding conformance remain open.

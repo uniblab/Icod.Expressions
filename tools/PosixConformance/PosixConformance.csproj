@@ -21,5 +21,7 @@
 		<Content Include="../../tests/Conformance/posix-grammar.jsonl" Link="posix-grammar.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Conformance/PosixExecutionCorpus.cs" Link="PosixExecutionCorpus.cs" />
 		<Content Include="../../tests/Conformance/posix-execution.jsonl" Link="posix-execution.jsonl" CopyToOutputDirectory="PreserveNewest" />
+		<Compile Include="../../tests/Conformance/PosixCaseFoldingCorpus.cs" Link="PosixCaseFoldingCorpus.cs" />
+		<Content Include="../../tests/Conformance/posix-case-folding.jsonl" Link="posix-case-folding.jsonl" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

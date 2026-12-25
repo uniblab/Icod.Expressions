@@ -44,4 +44,7 @@ cancellation, concurrency, finite budgets and byte-result ownership.
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
 cancellation and concurrent reuse of immutable history views.
-The full suite requires 1,647 passing outcomes on every target framework.
+The [case-folding suite](../doc/POSIX-CASE-FOLDING.md) adds 232 outcomes over
+98 paired fixtures, including case-insensitive BRE references and original
+source-value assertions.
+The full suite requires 1,879 passing outcomes on every target framework.

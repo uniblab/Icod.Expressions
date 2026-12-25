@@ -55,6 +55,15 @@ if ( repeatedMatch.Captures[0].ByteIndex != 1 || repeatedMatch.Captures[1].Succe
 	throw new InvalidOperationException( "POSIX repeated-capture scope failed." );
 }
 
+var foldedBre = PosixBreRegularExpressionProvider.Default.Compile( @"^\([ab]*\)\1$", new() { IgnoreCase = true } ).Expression!;
+var foldedReference = ( await foldedBre.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "abAB"u8.ToArray() ) ) ).Match;
+var foldedCaptures = strict.Compile( "(a|aa)(a*)", new() { IgnoreCase = true } ).Expression!.Match( "aAa" ).Match;
+if ( foldedReference is null || !foldedReference.Value.Span.SequenceEqual( "abAB"u8 ) ||
+	!foldedReference.Captures[0].Value.Span.SequenceEqual( "ab"u8 ) ||
+	foldedCaptures?.Captures[0].Value != "aA" || foldedCaptures.Captures[1].Value != "a" ) {
+	throw new InvalidOperationException( "POSIX case-insensitive references or original captures failed." );
+}
+
 var shortest = strict.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
 var minimum = strict.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
 var inverted = strict.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;

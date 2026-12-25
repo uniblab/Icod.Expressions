@@ -86,6 +86,11 @@ a complete conformance claim. Non-ASCII matching uses the existing managed
 scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.
 
+The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
+fixtures and 232 outcomes for literals, captures and BRE references. It checks
+original source values and keeps five native differences separately classified.
+All pass the existing engine. Broader locale qualification remains open.
+
 ## Source and API records
 
 The original 35-source manifest and 214-case extraction corpus remain pinned.
