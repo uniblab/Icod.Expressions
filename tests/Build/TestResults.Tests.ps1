@@ -51,6 +51,23 @@ function Reject([string]$Name, [scriptblock]$Mutation) {
 }
 try {
     if (-not (Test-Path $validator)) { throw 'Result validator not implemented.' }
+    $requiredTargets = 'net8.0;net9.0;net10.0'
+    $policy = Get-Content (Join-Path $root 'packaging/test-results.json') -Raw | ConvertFrom-Json
+    Assert-True (($policy.expectedFrameworks -join ';') -ceq $requiredTargets) 'CI must require reports for all three runtimes.'
+    $script:checks++
+    foreach ($path in @(
+        'Icod.Expressions.csproj',
+        'tests/Icod.Expressions.Tests.csproj',
+        'tools/RegularExpressionParityBaseline/RegularExpressionParityBaseline.csproj',
+        'samples/PackageSmoke/PackageSmoke.csproj'
+    )) {
+        [xml]$project = Get-Content (Join-Path $root $path) -Raw
+        $targets = $project.SelectSingleNode('/Project/PropertyGroup/TargetFrameworks')
+        $language = $project.SelectSingleNode('/Project/PropertyGroup/LangVersion')
+        Assert-True ($null -ne $targets -and $targets.InnerText -ceq $requiredTargets) "Missing target framework in $path."
+        Assert-True ($null -ne $language -and $language.InnerText -ceq '13.0') "Expected C# 13 in $path."
+        $script:checks += 2
+    }
     Write-Reports
     $summaries=@(& $validator -ResultsDirectory $temporary -ContractPath $contract)
     Assert-True ($summaries.Count -eq 3) 'Missing framework summaries.'
@@ -103,11 +120,11 @@ try {
     Write-Reports
     Remove-Item (Join-Path $temporary 'full_net9.0_fixture.trx'),(Join-Path $temporary 'full_net10.0_fixture.trx')
     $net8=@(& $validator -ResultsDirectory $temporary -ContractPath $selectionContract -Framework net8.0)
-    Assert-True ($net8.Count -eq 1 -and $net8[0].framework -eq 'net8.0' -and $net8[0].subsets[0].passed -eq 2) 'Lost PR .NET 8 full/frozen result verification.'
+    Assert-True ($net8.Count -eq 1 -and $net8[0].framework -eq 'net8.0' -and $net8[0].subsets[0].passed -eq 2) 'Lost selected .NET 8 full/frozen result verification.'
     $script:checks++
     $rejected=$false
     try { & $validator -ResultsDirectory $temporary -ContractPath $selectionContract | Out-Null } catch { $rejected=$true }
-    Assert-True $rejected 'Accepted PR-only reports as the default main result set.'
+    Assert-True $rejected 'Accepted selected-framework reports as the default result set.'
     $script:checks++
     $rejected=$false
     try { & $validator -ResultsDirectory $temporary -ContractPath $selectionContract -Framework net9.0 | Out-Null } catch { $rejected=$true }
@@ -116,7 +133,7 @@ try {
     Write-Reports
     Remove-Item (Join-Path $temporary 'full_net8.0_fixture.trx'),(Join-Path $temporary 'full_net9.0_fixture.trx')
     $main=@(& $validator -ResultsDirectory $temporary -ContractPath $selectionContract)
-    Assert-True ($main.Count -eq 1 -and $main[0].framework -eq 'net10.0' -and $main[0].subsets[0].passed -eq 2) 'Changed default .NET 10 main/release verification.'
+    Assert-True ($main.Count -eq 1 -and $main[0].framework -eq 'net10.0' -and $main[0].subsets[0].passed -eq 2) 'Ignored the fixture default of .NET 10.'
     $script:checks++
     foreach ($invalidSelection in @(@('net8.0'),@('net8.0','net10.0','net10.0'),@('net8.0','net10.0','invalid;framework'),@())) {
         $bad=Get-Content $selectionContract -Raw | ConvertFrom-Json -AsHashtable

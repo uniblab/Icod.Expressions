@@ -15,48 +15,44 @@ env:
 
 jobs:
   build:
-    name: Linux x64
-    # The frozen Gnulib oracle requires this host; ubuntu-latest (26.04) fails in S_TYPEISTMO.
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            arch: x64
+            name: Linux x64
+          - os: ubuntu-26.04-arm
+            arch: arm64
+            name: Linux ARM64
+          - os: windows-latest
+            arch: x64
+            name: Windows x64
+          - os: windows-11-arm
+            arch: arm64
+            name: Windows ARM64
+          - os: macos-26-intel
+            arch: x64
+            name: macOS x64
+          - os: macos-latest
+            arch: arm64
+            name: macOS ARM64
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
-      - name: Restore .NET 8 only
-        run: dotnet restore Icod.Expressions.sln -p:TargetFrameworks=net8.0
-      - name: Build .NET 8 only
-        run: dotnet build Icod.Expressions.sln -c ${{ env.CONFIGURATION }} --no-restore -p:ContinuousIntegrationBuild=true -p:TargetFrameworks=net8.0
-      - name: Run .NET 8 full suite and verify frozen results
-        shell: pwsh
-        run: >-
-          ./packaging/Invoke-Tests.ps1
-          -Path tests/Icod.Expressions.Tests.csproj
-          -Configuration '${{ env.CONFIGURATION }}'
-          -Framework net8.0
-          -ContractPath packaging/test-results.json
-
-      - name: Verify exact extraction parity
-        shell: bash
-        run: |
-          set -e
-          dotnet run --project tools/RegularExpressionParityBaseline/RegularExpressionParityBaseline.csproj -c ${{ env.CONFIGURATION }} -f net8.0 -p:TargetFrameworks=net8.0 -- --verify doc/Icod.Expressions-A04-Parity-Baseline.jsonl
-      - name: Compare POSIX ASCII cases with glibc
-        run: dotnet run --project tools/PosixRegexDifferential/PosixRegexDifferential.csproj -c Staging -f net8.0 -p:TargetFrameworks=net8.0
-      - name: Verify A05 candidate corpus identities
-        run: sh tools/verify-a05-candidate.sh
-      - name: Verify compiled public API members
-        shell: bash
-        run: |
-          dotnet run --project tools/RegularExpressionApiSnapshot/RegularExpressionApiSnapshot.csproj -c Staging -f net8.0 -p:TargetFrameworks=net8.0 > /tmp/icod-expressions-api.txt
-          diff <(tail -n +2 doc/Icod.Expressions-A00-Compiled-API.txt) <(tail -n +2 /tmp/icod-expressions-api.txt)
-      - uses: ./.github/actions/package-consumer
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/validate
         with:
           configuration: ${{ env.CONFIGURATION }}
-          framework: net8.0
-          single-framework: 'true'
+          architecture: ${{ matrix.arch }}
 
-      - name: Verify pinned Gnulib oracle
+  gnulib_oracle:
+    name: Pinned Gnulib oracle
+    # The pinned Gnulib revision requires S_TYPEISTMO, missing on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify frozen oracle and A05 identities
+        run: sh tools/verify-a05-candidate.sh
+      - name: Run pinned Gnulib included regex oracle
         run: sh tools/GnulibRegexOracle/run.sh

@@ -27,7 +27,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: version
@@ -59,56 +59,36 @@ jobs:
           - os: ubuntu-latest
             arch: x64
             name: Linux x64
-          - os: ubuntu-24.04-arm
-            arch: ARM64
+          - os: ubuntu-26.04-arm
+            arch: arm64
             name: Linux ARM64
           - os: windows-latest
             arch: x64
             name: Windows x64
           - os: windows-11-arm
-            arch: ARM64
+            arch: arm64
             name: Windows ARM64
-          - os: macos-15-intel
+          - os: macos-26-intel
             arch: x64
             name: macOS x64
           - os: macos-latest
-            arch: ARM64
+            arch: arm64
             name: macOS ARM64
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/validate
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
-      - name: Restore all target frameworks
-        run: dotnet restore Icod.Expressions.sln
-      - name: Build all target frameworks
-        run: dotnet build Icod.Expressions.sln -c ${{ env.CONFIGURATION }} --no-restore -p:ContinuousIntegrationBuild=true
-      - name: Run .NET 10 full suite and verify frozen results
-        shell: pwsh
-        run: >-
-          ./packaging/Invoke-Tests.ps1
-          -Path tests/Icod.Expressions.Tests.csproj
-          -Configuration '${{ env.CONFIGURATION }}'
-          -Framework net10.0
-          -ContractPath packaging/test-results.json
-
-      - name: Verify exact extraction parity
-        shell: bash
-        run: |
-          set -e
-          dotnet run --project tools/RegularExpressionParityBaseline/RegularExpressionParityBaseline.csproj -c ${{ env.CONFIGURATION }} -f net10.0 -- --verify doc/Icod.Expressions-A04-Parity-Baseline.jsonl
+          configuration: ${{ env.CONFIGURATION }}
+          architecture: ${{ matrix.arch }}
 
   package:
     needs: [metadata, validate]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
@@ -135,8 +115,7 @@ jobs:
       - uses: ./.github/actions/package-consumer
         with:
           configuration: ${{ env.CONFIGURATION }}
-          framework: net10.0
-          package-path: artifacts/Icod.Expressions.${{ needs.metadata.outputs.version }}.nupkg
+          package-directory: artifacts
       - uses: actions/upload-artifact@v4
         with:
           name: nuget-package
@@ -153,7 +132,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - uses: actions/download-artifact@v4
@@ -184,7 +163,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - uses: actions/download-artifact@v4
@@ -209,7 +188,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           name: nuget-package

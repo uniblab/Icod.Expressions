@@ -1,75 +1,55 @@
 name: Verify fresh GNU/POSIX package consumer
-description: Pack the built library, restore only that candidate in an isolated cache, and verify the public GNU/POSIX consumer.
+description: Restore the verified package from an isolated feed and exercise it on every target runtime.
 inputs:
   configuration:
     required: true
     description: Staging or Release configuration
-  framework:
-    default: net10.0
-    description: Framework used to execute the package consumer
-  single-framework:
-    default: 'false'
-    description: Restrict candidate pack, restore and build to the selected framework
-  package-path:
-    default: ''
-    description: Verify this already packed candidate; an empty value packs the built library
+  package-directory:
+    required: true
+    description: Directory containing the single verified candidate
 runs:
   using: composite
   steps:
-    - name: Build and verify isolated package-only GNU/POSIX consumer
+    - name: Test the exact package on .NET 8, 9 and 10
       shell: pwsh
       env:
-        SMOKE_PACKAGE_PATH: ${{ inputs.package-path }}
+        SMOKE_PACKAGE_DIRECTORY: ${{ inputs.package-directory }}
         SMOKE_CONFIGURATION: ${{ inputs.configuration }}
-        SMOKE_FRAMEWORK: ${{ inputs.framework }}
-        SMOKE_SINGLE_FRAMEWORK: ${{ inputs.single-framework }}
       run: |
         $ErrorActionPreference = 'Stop'
         Set-StrictMode -Version Latest
-        if ($env:SMOKE_FRAMEWORK -notmatch '^net(8|9|10)[.]0$') { throw 'Unsupported package consumer framework.' }
-        $frameworkArguments = @()
-        if ($env:SMOKE_SINGLE_FRAMEWORK -eq 'true') { $frameworkArguments = @("-p:TargetFrameworks=$env:SMOKE_FRAMEWORK") }
+        $candidates = @(Get-ChildItem -LiteralPath $env:SMOKE_PACKAGE_DIRECTORY -File -Filter '*.nupkg')
+        if ($candidates.Count -ne 1) { throw 'Expected one verified package.' }
+        $candidate = $candidates[0]
         $smokeRoot = Join-Path $env:RUNNER_TEMP ('icod-gnu-smoke-' + [Guid]::NewGuid().ToString('N'))
         $smokeFeed = Join-Path $smokeRoot 'feed'
         $smokeCache = Join-Path $smokeRoot 'cache'
         New-Item -ItemType Directory -Path $smokeFeed, $smokeCache | Out-Null
-        if ([string]::IsNullOrWhiteSpace($env:SMOKE_PACKAGE_PATH)) {
-          dotnet pack Icod.Expressions.csproj -c $env:SMOKE_CONFIGURATION --no-build --no-restore @frameworkArguments -o $smokeFeed
-          if ($LASTEXITCODE -ne 0) { throw 'GNU/POSIX candidate pack failed.' }
-        } else {
-          $candidate = Get-Item -LiteralPath $env:SMOKE_PACKAGE_PATH
-          if ($candidate.PSIsContainer -or $candidate.Extension -cne '.nupkg') { throw 'Expected one packed candidate file.' }
-          $copy = Join-Path $smokeFeed $candidate.Name
-          Copy-Item -LiteralPath $candidate.FullName -Destination $copy
-          $hash = (Get-FileHash -LiteralPath $candidate.FullName -Algorithm SHA256).Hash
-          if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -cne $hash) { throw 'Candidate copy differs from the release artifact.' }
-          Write-Host "Verifying existing candidate $($candidate.Name) SHA256 $hash"
-        }
+        $copy = Join-Path $smokeFeed $candidate.Name
+        Copy-Item -LiteralPath $candidate.FullName -Destination $copy
+        $hash = (Get-FileHash -LiteralPath $candidate.FullName -Algorithm SHA256).Hash
+        if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -cne $hash) { throw 'Candidate copy differs from the verified artifact.' }
+        Write-Host "Verifying $($candidate.Name) SHA256 $hash"
         $env:NUGET_PACKAGES = $smokeCache
-        # Prime SDK framework packs without referencing the candidate package.
-        # SDK compiler and installed targeting-pack patch versions can differ.
-        $targetFrameworks = $env:SMOKE_FRAMEWORK
-        if ($env:SMOKE_SINGLE_FRAMEWORK -ne 'true') {
-          $targetFrameworks = (& dotnet msbuild Icod.Expressions.csproj -nologo -getProperty:TargetFrameworks -property:Configuration=$env:SMOKE_CONFIGURATION).Trim()
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot read candidate target frameworks.' }
-        }
-        foreach ($target in $targetFrameworks.Split(';')) {
-          if ($target -notmatch '^net(8|9|10)[.]0$') { throw 'Unsupported candidate target framework.' }
-        }
-        $sdkRoot = Join-Path $smokeRoot 'sdk-packs'
-        New-Item -ItemType Directory -Path $sdkRoot | Out-Null
-        $sdkProject = Join-Path $sdkRoot 'SdkPacks.csproj'
-        $sdkText = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFrameworks>{0}</TargetFrameworks></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup></Project>' -f $targetFrameworks
+
+        # Restore SDK packs before switching the consumer to the isolated feed.
+        $targets = 'net8.0', 'net9.0', 'net10.0'
+        $sdkProject = Join-Path $smokeRoot 'SdkPacks.csproj'
+        $sdkText = '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFrameworks>{0}</TargetFrameworks></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup></Project>' -f ($targets -join ';')
         Set-Content -LiteralPath $sdkProject -Value $sdkText -Encoding utf8
         dotnet restore $sdkProject --source https://api.nuget.org/v3/index.json --no-cache --force-evaluate
         if ($LASTEXITCODE -ne 0) { throw 'SDK framework-pack restore failed.' }
-        dotnet restore samples/PackageSmoke/PackageSmoke.csproj --source $smokeFeed --no-cache --force-evaluate @frameworkArguments
+        $project = 'samples/PackageSmoke/PackageSmoke.csproj'
+        dotnet restore $project --source $smokeFeed --no-cache --force-evaluate
         if ($LASTEXITCODE -ne 0) { throw 'Isolated GNU/POSIX package restore failed.' }
-        dotnet build samples/PackageSmoke/PackageSmoke.csproj -c $env:SMOKE_CONFIGURATION --no-restore @frameworkArguments
+        dotnet build $project -c $env:SMOKE_CONFIGURATION --no-restore
         if ($LASTEXITCODE -ne 0) { throw 'GNU/POSIX package consumer build failed.' }
-        $smokeOutput = @(dotnet run --project samples/PackageSmoke/PackageSmoke.csproj -c $env:SMOKE_CONFIGURATION --no-build --no-restore -f $env:SMOKE_FRAMEWORK @frameworkArguments)
-        $smokeExitCode = $LASTEXITCODE
-        $smokeOutput | ForEach-Object { Write-Host $_ }
-        if ($smokeExitCode -ne 0) { throw 'GNU/POSIX package consumer failed.' }
-        $passed = @($smokeOutput | Where-Object { $_ -like 'Icod.Expressions package smoke passed on *' })
-        if ($passed.Count -ne 1) { throw 'Missing GNU/POSIX package consumer result.' }
+        foreach ($framework in $targets) {
+            $smokeOutput = @(dotnet run --project $project -c $env:SMOKE_CONFIGURATION --no-build --no-restore -f $framework)
+            $smokeExitCode = $LASTEXITCODE
+            $smokeOutput | ForEach-Object { Write-Host $_ }
+            if ($smokeExitCode -ne 0) { throw "GNU/POSIX package consumer failed on $framework." }
+            $version = $framework.Substring(3)
+            $passed = @($smokeOutput | Where-Object { $_ -like "Icod.Expressions package smoke passed on .NET $version.*" })
+            if ($passed.Count -ne 1) { throw "Missing package consumer result for $framework." }
+        }
