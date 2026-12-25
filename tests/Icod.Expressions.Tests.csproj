@@ -25,5 +25,6 @@
 		<EmbeddedResource Include="Conformance/posix-captures.jsonl" LogicalName="PosixCaptureCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-shortest.jsonl" LogicalName="PosixShortestCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-brackets.jsonl" LogicalName="PosixBracketCorpus.jsonl" />
+		<EmbeddedResource Include="Conformance/posix-grammar.jsonl" LogicalName="PosixGrammarCorpus.jsonl" />
 	</ItemGroup>
 </Project>

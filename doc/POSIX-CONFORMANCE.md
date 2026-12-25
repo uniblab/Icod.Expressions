@@ -42,6 +42,8 @@ The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 79 additional
 outcomes, including the four formerly unsupported forms.
 The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 288 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
+The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
+fixtures, with required errors separated from undefined syntax and bound policy.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -68,6 +70,8 @@ The corpus extends those records with executable branch and newline cases.
 
 The old 15-case glibc supplement remains an extraction record. This new
 corpus lives outside the frozen test directory. The initial providers add
-reviewed parser, diagnostic-enum and matcher corrections. Completing the grammar,
-mixed-nesting, error and locale matrices and extending qualification beyond
-ASCII remain future work. See the [provider guide](POSIX-PROVIDERS.md).
+reviewed parser, diagnostic-enum and matcher corrections. The bounded
+[grammar qualification](POSIX-GRAMMAR.md) now covers intervals, references
+and contextual syntax. Mixed nesting, broader error and locale matrices
+and qualification beyond ASCII remain future work. See the
+[provider guide](POSIX-PROVIDERS.md).

@@ -67,7 +67,9 @@ The new provider passes the POSIX column. The [capture corpus](POSIX-CAPTURES.md
 adds 12 BRE cases for subexpression priority, required empty repetitions,
 scoped repeated captures and backreferences. It also tests managed source
 coordinates and operational controls. Before a strict release, expand the
-remaining grammar, error and locale matrices. The bracket corpus now covers
-C-locale lists, ranges, case closure, classes and classified diagnostics.
+broader error and locale matrices. The [grammar corpus](POSIX-GRAMMAR.md)
+qualifies intervals, literal initial stars, reference numbering and invalid
+reference errors, with undefined syntax classified separately. The bracket
+corpus now covers C-locale lists, ranges, case closure, classes and classified diagnostics.
 Preserve the frozen extraction corpus
 alongside new tests.

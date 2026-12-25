@@ -77,8 +77,9 @@ and current exact API snapshot remain required.
 
 This qualification covers greedy C-locale ASCII captures. Non-ASCII tests
 verify managed coordinates without asserting portable C-locale semantics.
-Other locales, multi-character collating elements, the remaining grammar and
-error matrix, and mixed shortest/greedy nesting need further qualification.
+The [grammar corpus](POSIX-GRAMMAR.md) separately qualifies intervals and
+reference numbering. Other locales, multi-character collating elements, broader
+error qualification and mixed shortest/greedy nesting remain open.
 The [Issue 8 shortest guide](POSIX-SHORTEST.md) describes the implemented ERE
 forms, `Minimal` option, bounded corpus and explicit managed policy for
 ambiguous nested repetitions.

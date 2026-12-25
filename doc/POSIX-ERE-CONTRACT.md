@@ -67,9 +67,10 @@ The new provider passes all four anchor differences and the remaining corpus,
 with additional grammar and diagnostic tests. The [capture corpus](POSIX-CAPTURES.md)
 adds 37 ERE cases for greedy subpattern priority, chronological repetition,
 empty versus absent captures and final-parent scope. Broader locale scope,
-mixed nesting and the remaining grammar and error matrix still need
-qualification. A passing GNU characterization test remains evidence for the
-recorded GNU result. The POSIX column tests the new surface independently.
+mixed nesting and broader error qualification remain open. The
+[grammar corpus](POSIX-GRAMMAR.md) now qualifies intervals, contextual closing
+parentheses, quoting, alternation and explicit rejection policies. A passing GNU
+characterization test remains evidence for the recorded GNU result. The POSIX column tests the new surface independently.
 
 The [bracket corpus](POSIX-BRACKETS.md) adds matching, class, collating-symbol,
 newline and diagnostic coverage. Native range-folding observations are recorded
