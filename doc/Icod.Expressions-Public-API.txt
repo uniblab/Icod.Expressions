@@ -240,6 +240,7 @@ sealed class Icod.Expressions.Posix.PosixRegularExpressionOptions : System.IEqua
   method static bool op_Inequality(Icod.Expressions.Posix.PosixRegularExpressionOptions? left, Icod.Expressions.Posix.PosixRegularExpressionOptions? right)
   method string ToString()
   property bool IgnoreCase { get; init; }
+  property bool Minimal { get; init; }
   property bool NewLineSensitive { get; init; }
   property int MaximumMatchStates { get; init; }
   property int MaximumNestingDepth { get; init; }

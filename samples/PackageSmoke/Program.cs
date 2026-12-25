@@ -54,4 +54,12 @@ if ( repeatedMatch.Captures[0].ByteIndex != 1 || repeatedMatch.Captures[1].Succe
 	throw new InvalidOperationException( "POSIX repeated-capture scope failed." );
 }
 
+var shortest = strict.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
+var minimum = strict.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
+var inverted = strict.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
+var span = strict.Compile( "([ab]{6}|a)*?b" ).Expression!.Match( "aaaabbbb" ).Match!;
+if ( shortest.Captures[0].Length != 1 || shortest.Captures[1].Length != 2 ||
+	minimum.Length != 1 || inverted.Length != 3 || span.Length != 5 ) {
+	throw new InvalidOperationException( "Issue 8 shortest repetition or REG_MINIMAL behavior failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

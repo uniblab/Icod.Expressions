@@ -16,6 +16,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private readonly IRegularExpressionCharacterClassProvider characterClassProvider;
 	private readonly CancellationToken cancellationToken;
 	private readonly bool strictPosix;
+	private readonly bool minimalRepetitions;
 	private readonly HashSet<int> closedCaptures = [];
 	private int index;
 	private int captureCount;
@@ -29,13 +30,15 @@ internal sealed class GnuBasicRegularExpressionParser {
 		RegularExpressionOptions options,
 		IRegularExpressionCharacterClassProvider characterClassProvider,
 		CancellationToken cancellationToken,
-		bool strictPosix = false
+		bool strictPosix = false,
+		bool minimalRepetitions = false
 	) {
 		this.pattern = pattern;
 		this.options = options;
 		this.characterClassProvider = characterClassProvider;
 		this.cancellationToken = cancellationToken;
 		this.strictPosix = strictPosix;
+		this.minimalRepetitions = strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended && minimalRepetitions;
 	}
 
 	/// <summary>
@@ -254,11 +257,6 @@ internal sealed class GnuBasicRegularExpressionParser {
 			int minimum;
 			int? maximum;
 			var repetitionIndex = index;
-			if ( strictPosix && hasRepetition && options.Syntax == GnuRegularExpressionSyntax.Extended && pattern[index] == '?' ) {
-				Fail( RegularExpressionDiagnosticCode.UnsupportedSyntax,
-					"POSIX shortest-match repetition is not implemented", index );
-				break;
-			}
 			if ( '*' == pattern[ index ] ) {
 				if ( hasRepetition && !options.AllowInvalidRepetitionOperators ) {
 					Fail(
@@ -329,7 +327,12 @@ internal sealed class GnuBasicRegularExpressionParser {
 				);
 				break;
 			}
-			node = new RepeatRegexNode( node, minimum, maximum );
+			var minimal = minimalRepetitions;
+			if ( strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended && index < pattern.Length && pattern[index] == '?' ) {
+				minimal = !minimal;
+				index++;
+			}
+			node = new RepeatRegexNode( node, minimum, maximum, minimal );
 			hasRepetition = true;
 			repetitionDepth++;
 		}

@@ -78,10 +78,10 @@ and current exact API snapshot remain required.
 This qualification covers greedy C-locale ASCII captures. Non-ASCII tests
 verify managed coordinates without asserting portable C-locale semantics.
 Other locales, multi-character collating elements, the remaining grammar and
-error matrix, and Issue 8 shortest-match behavior remain open. Issue 8 ERE
-forms such as `a*?`, `a+?`, `a??` and `a{1,2}?` are standard syntax that this
-implementation currently diagnoses as `UnsupportedSyntax`. `REG_MINIMAL`
-has no public option yet. These are implementation gaps.
+error matrix, and mixed shortest/greedy nesting need further qualification.
+The [Issue 8 shortest guide](POSIX-SHORTEST.md) describes the implemented ERE
+forms, `Minimal` option, bounded corpus and explicit managed policy for
+ambiguous nested repetitions.
 
 The authorities are [POSIX Issue 8 chapter 9](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html),
 especially greedy matching and BRE repetition, and the capture reporting rules

@@ -512,6 +512,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 	internal RegexNode Expression => expression;
 	internal int Minimum => minimum;
 	internal int? Maximum => maximum;
+	internal bool Minimal { get; }
 	private readonly RegexNode expression;
 	private readonly int minimum;
 	private readonly int? maximum;
@@ -519,10 +520,11 @@ internal sealed class RepeatRegexNode : RegexNode {
 	/// <summary>
 	/// Initializes a new instance of the RepeatRegexNode class.
 	/// </summary>
-	internal RepeatRegexNode( RegexNode expression, int minimum, int? maximum ) {
+	internal RepeatRegexNode( RegexNode expression, int minimum, int? maximum, bool minimal = false ) {
 		this.expression = expression;
 		this.minimum = minimum;
 		this.maximum = maximum;
+		Minimal = minimal;
 	}
 
 	/// <inheritdoc/>

@@ -14,7 +14,7 @@ to GNU configuration and does not select this strict interface.
 
 | Area | Strict contract |
 |---|---|
-| Operators | Apply unescaped ERE grouping, alternation, plus, question mark, star and interval forms under 9.4. Use the quoting rules of 9.4.3. |
+| Operators | Apply unescaped ERE grouping, alternation, plus, question mark, star and interval forms under 9.4, including Issue 8 shortest modifiers. Use the quoting rules of 9.4.3. |
 | Selection and captures | Apply the whole-match and subexpression rules of 9.1. Verify numbered spans and distinguish participating empty captures from absent captures. |
 | Backreferences | GNU Extended backreferences are an extension. A strict ERE contract cannot promise them as portable ERE syntax. |
 | Brackets and locale | Apply the shared bracket rules, with explicit locale and collation scope. |
@@ -23,9 +23,9 @@ to GNU configuration and does not select this strict interface.
 The strict surface uses a 32,767 interval bound, fixed C-locale classification
 and the greedy capture ordering documented in [POSIX-CAPTURES.md]. Full locale
 conformance requires representable multi-character collating elements or a
-clearly scoped limitation. Issue 8 shortest-match quantifiers and `REG_MINIMAL`
-remain implementation gaps. The parser diagnoses those quantifier forms as
-`UnsupportedSyntax` rather than treating them as undefined syntax.
+clearly scoped limitation. Issue 8 shortest quantifiers and the ERE-only
+`Minimal` option are implemented with the bounded qualification and explicit
+mixed-nesting policy documented in [POSIX-SHORTEST.md].
 
 ## Context-independent anchors
 
@@ -67,6 +67,6 @@ The new provider passes all four anchor differences and the remaining corpus,
 with additional grammar and diagnostic tests. The [capture corpus](POSIX-CAPTURES.md)
 adds 37 ERE cases for greedy subpattern priority, chronological repetition,
 empty versus absent captures and final-parent scope. Broader locale scope,
-shortest-match behavior and the remaining grammar and error matrix still need
+mixed nesting and the remaining grammar and error matrix still need
 qualification. A passing GNU characterization test remains evidence for the
 recorded GNU result. The POSIX column tests the new surface independently.

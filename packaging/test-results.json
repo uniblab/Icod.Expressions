@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 496,
+  "minimumTests": 571,
   "subsets": [
     {
       "name": "frozen",
@@ -155,10 +155,10 @@
     {
       "name": "posix-providers",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixProviderTests",
-      "expectedTests": 56,
+      "expectedTests": 52,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 11,
-        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 38,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 34,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.OptionsAndOperationalControlsAreHonored": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.DiagnosticsRetainOriginalUtf16Positions": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.SearchStartDoesNotResetAnchors": 2,
@@ -180,6 +180,23 @@
         "Icod.Expressions.Tests.Conformance.PosixCaptureTests.CancellationDoesNotMutateReusableCaptureState": 1,
         "Icod.Expressions.Tests.Conformance.PosixCaptureTests.ConcurrentMatchesKeepIndependentCaptureHistories": 1,
         "Icod.Expressions.Tests.Conformance.PosixCaptureTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 5
+      }
+    },
+    {
+      "name": "posix-shortest",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixShortestTests",
+      "expectedTests": 79,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ShortestFormsMatchTheClassifiedCorpus": 53,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.MinimalIsIgnoredByBre": 2,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ExtraDuplicationSymbolsAreRejected": 8,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.GnuRepetitionSyntaxRemainsSeparate": 4,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ShorterMatchesPreserveAuthoritativeCoordinates": 1,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.BoundedSuffixSearchAgreesWithIndependentLengthEnumeration": 4,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.QualificationHonorsWorkLimits": 2,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.CancelledSearchCanReusePreparedInput": 1,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ConcurrentMatchesKeepIndependentShortestCandidates": 1,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.CorpusRejectsInvalidEvidence": 3
       }
     }
   ]

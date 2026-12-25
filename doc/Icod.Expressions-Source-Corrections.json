@@ -8,8 +8,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "e771f0575134f82f3f67705236ec90a1a5852134",
-    "reason": "Add opt-in POSIX parsing and its unsupported-syntax diagnostic while preserving default GNU behavior. See POSIX-PROVIDERS.md."
+    "correctedBlob": "5780de03a8b76c8b7c686922bde637de84842c20",
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
@@ -20,19 +20,19 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "c44e8fa82e6c0b46cd5122d64d70aaa9db2ea0a5",
-    "reason": "Preserve POSIX parse histories and select capture spans independently of GNU ordering. GNU providers keep their frozen capture behavior. See POSIX-CAPTURES.md."
+    "correctedBlob": "c67991ccf57eb5c830470ddb1747a835b3899c9c",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
     "originalBlob": "3a063843e0a84ef7cc37b7a85002ebd35ae6277c",
-    "correctedBlob": "ff7a6a4c41fb0a927d7949dbf3affe54796e43a6",
-    "reason": "Preserve POSIX parse histories and select capture spans independently of GNU ordering. GNU providers keep their frozen capture behavior. See POSIX-CAPTURES.md."
+    "correctedBlob": "504149f1c8c84fb15718db1fcc2100c1f4189b18",
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
     "originalBlob": "1cb059b57c5a359cf7c33dba01c13fe26e8fb211",
-    "correctedBlob": "3ef72a3b9948ed0e06af7ae937954ea6a28f5e2a",
-    "reason": "Preserve POSIX parse histories and select capture spans independently of GNU ordering. GNU providers keep their frozen capture behavior. See POSIX-CAPTURES.md."
+    "correctedBlob": "ab3c531cea51a60d2ab8f83a93af2f7adf6c3232",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md."
   }
 ]
