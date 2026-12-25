@@ -10,9 +10,10 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if (argc != 6 || !setlocale(LC_ALL, "C") ||
+    if ((argc != 6 && argc != 7) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
-        (strcmp(argv[3], "0") && strcmp(argv[3], "1"))) {
+        (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
+        (argc == 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -34,6 +35,8 @@ int main(int argc, char **argv) {
         syntax &= ~RE_DOT_NEWLINE;
         syntax |= RE_HAT_LISTS_NOT_NEWLINE;
     }
+    if (argc == 7 && atoi(argv[6])) { syntax |= RE_BACKSLASH_ESCAPE_IN_LISTS; }
+    else { syntax &= ~RE_BACKSLASH_ESCAPE_IN_LISTS; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);

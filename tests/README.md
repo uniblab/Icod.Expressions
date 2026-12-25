@@ -50,4 +50,7 @@ source-value assertions.
 The separate `Gnu/` suite adds 184 outcomes for the independent
 [pattern-newline option](../doc/GNU-NEWLINE-ALTERNATION.md), including 144
 classified GNU fixtures and six prefix regressions.
-The full suite requires 2,063 passing outcomes on every target framework.
+The [GNU bracket suite](../doc/GNU-BRACKET-QUOTING.md) adds 236 outcomes,
+including 192 classified fixtures, independent ASCII membership and native
+Gnulib observations.
+The full suite requires 2,299 passing outcomes on every target framework.

@@ -12,5 +12,7 @@
 		<Compile Include="../../tests/Conformance/PosixAnchorCorpus.cs" Link="PosixAnchorCorpus.cs" />
 		<Compile Include="../../tests/Gnu/GnuNewlineCorpus.cs" Link="GnuNewlineCorpus.cs" />
 		<Content Include="../../tests/Gnu/newline-alternation.jsonl" Link="newline-alternation.jsonl" CopyToOutputDirectory="PreserveNewest" />
+		<Compile Include="../../tests/Gnu/GnuBracketCorpus.cs" Link="GnuBracketCorpus.cs" />
+		<Content Include="../../tests/Gnu/bracket-quoting.jsonl" Link="bracket-quoting.jsonl" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 2063,
+  "minimumTests": 2299,
   "subsets": [
     {
       "name": "frozen",
@@ -333,6 +333,24 @@
         "Icod.Expressions.Tests.Gnu.GnuNewlineTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
         "Icod.Expressions.Tests.Gnu.GnuNewlineTests.StrictProvidersKeepLiteralPatternLf": 2,
         "Icod.Expressions.Tests.Gnu.GnuNewlineTests.CorpusRejectsMalformedEvidence": 16
+      }
+    },
+    {
+      "name": "gnu-brackets",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuBracketTests",
+      "expectedTests": 236,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.ProvidersMatchClassifiedBracketCases": 192,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.QuotesExcludeTheBackslashMember": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.DefaultsKeepLiteralBackslashes": 1,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.MembershipAgreesWithIndependentAsciiSets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.QuotingAndLineOptionsComposeIndependently": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.CoordinatesAndValuesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.DiagnosticsKeepOriginalUtf16Offsets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.CancellationAndFiniteLimitsRemainEffective": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.StrictProvidersKeepLiteralBracketBackslashes": 2,
+        "Icod.Expressions.Tests.Gnu.GnuBracketTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]
