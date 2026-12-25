@@ -118,10 +118,6 @@ internal sealed class GnuBasicRegularExpressionParser {
 			return ParseSubexpression( nestingDepth, sourceIndex );
 		}
 		var current = pattern[ index ];
-		if ( strictPosix && IsClosingSubexpressionOperator( index ) ) {
-			Fail( RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression, "unmatched closing subexpression", index );
-			return new( EmptyRegexNode.Instance, false );
-		}
 		if ( IsLeadingRepetitionOperator( index ) ) {
 			if ( !options.AllowInvalidRepetitionOperators ) {
 				Fail(

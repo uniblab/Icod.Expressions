@@ -157,8 +157,8 @@
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixProviderTests",
       "expectedTests": 53,
       "methods": {
-        "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 10,
-        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 36,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 11,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 35,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.OptionsAndOperationalControlsAreHonored": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.DiagnosticsRetainOriginalUtf16Positions": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.SearchStartDoesNotResetAnchors": 2,

@@ -30,12 +30,14 @@ column, including the four recorded differences.
 BRE uses escaped groups, numeric backreferences and escaped intervals. Bare
 parentheses, vertical bar, plus and question mark stay literal. The optional
 BRE behavior of recognizing anchors just inside groups is enabled and tested.
-ERE uses unescaped operators and rejects numeric backreferences. Both providers
+ERE uses unescaped operators and rejects numeric backreferences. An unmatched
+ERE closing parenthesis is literal under the context rule in section 9.4.3.
+Both providers
 reject GNU word/space/subject escapes and BRE escaped alternation, plus and
 question mark.
 
 The initial strict rejection policy also diagnoses empty expressions and
-alternatives, unmatched ERE closing parentheses, undefined ordinary-character
+alternatives, unsupported ordinary-character
 escapes, missing interval lower bounds and malformed interval text. Some of
 these cases are undefined or unspecified by POSIX. Their rejection is a library
 policy, separate from the standard's required errors. `UnsupportedSyntax`

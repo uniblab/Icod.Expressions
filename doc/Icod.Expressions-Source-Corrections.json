@@ -8,7 +8,7 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "c16b832cc9f05dfb1babbe9ad97531f50ca76ec2",
+    "correctedBlob": "de3e16377d119f56387f38b88fb0ca988d907085",
     "reason": "Add opt-in POSIX parsing and its unsupported-syntax diagnostic while preserving default GNU behavior. See POSIX-PROVIDERS.md."
   },
   {

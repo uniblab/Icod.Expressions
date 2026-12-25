@@ -19,6 +19,7 @@ public sealed class PosixProviderTests {
 	[InlineData( true, @"a\+b\?", "za+b?", 1, "a+b?" )]
 	[InlineData( true, "(ab)+c", "ababc", 0, "ababc" )]
 	[InlineData( true, "[a$^]+", "$^a", 0, "$^a" )]
+	[InlineData( true, ")", ")", 0, ")" )]
 	public void PortableGrammarMatches( bool extended, string pattern, string input, int index, string value ) {
 		var result = Provider( extended ).Compile( pattern );
 		Assert.True( result.IsSuccess, result.Diagnostic?.Message );
@@ -62,7 +63,6 @@ public sealed class PosixProviderTests {
 	[InlineData( false, "", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
 	[InlineData( false, @"\(a", RegularExpressionDiagnosticCode.UnterminatedSubexpression )]
 	[InlineData( false, @"\)", RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression )]
-	[InlineData( true, ")", RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression )]
 	[InlineData( true, "(", RegularExpressionDiagnosticCode.UnterminatedSubexpression )]
 	[InlineData( true, "a{32768}", RegularExpressionDiagnosticCode.InvalidInterval )]
 	[InlineData( false, "[[:missing:]]", RegularExpressionDiagnosticCode.InvalidCharacterClass )]
