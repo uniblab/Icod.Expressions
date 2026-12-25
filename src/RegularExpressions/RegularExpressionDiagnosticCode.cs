@@ -29,5 +29,7 @@ public enum RegularExpressionDiagnosticCode {
 	/// <summary>The requested source-byte start offset is invalid or splits a decoded UTF-8 unit.</summary>
 	InvalidStartByteOffset,
 	/// <summary>The configured match-state limit was exceeded.</summary>
-	MatchResourceLimitExceeded
+	MatchResourceLimitExceeded,
+	/// <summary>The selected strict grammar rejects an unsupported or undefined construct.</summary>
+	UnsupportedSyntax
 }

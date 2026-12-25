@@ -1,0 +1,16 @@
+namespace Icod.Expressions.Posix;
+
+/// <summary>Controls compilation and matching for the C-locale POSIX providers.</summary>
+public sealed record PosixRegularExpressionOptions {
+	/// <summary>Gets whether comparisons ignore ASCII case.</summary>
+	public bool IgnoreCase { get; init; }
+
+	/// <summary>Gets whether LF supplies additional line boundaries and is excluded by dot and negated lists.</summary>
+	public bool NewLineSensitive { get; init; }
+
+	/// <summary>Gets the maximum permitted syntax nesting depth.</summary>
+	public int MaximumNestingDepth { get; init; } = 256;
+
+	/// <summary>Gets the maximum match states created by one search.</summary>
+	public int MaximumMatchStates { get; init; } = int.MaxValue;
+}

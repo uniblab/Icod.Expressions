@@ -17,6 +17,9 @@ jobs:
       - name: Verify test result gates
         shell: pwsh
         run: ./tests/Build/TestResults.Tests.ps1
+      - name: Verify preservation of the original public API
+        shell: pwsh
+        run: ./tests/Build/PublicApi.Tests.ps1
       - name: Verify original source and reviewed correction guards
         shell: pwsh
         run: ./tests/Build/SourceManifest.Tests.ps1

@@ -2,6 +2,9 @@ using System.Text;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Conformance;
+using Icod.Expressions.Bre;
+using Icod.Expressions.Ere;
+using Icod.Expressions.Posix;
 using Xunit;
 
 namespace Icod.Expressions.Tests.Conformance;
@@ -13,6 +16,32 @@ public sealed class PosixAnchorTests {
 	);
 
 	public static IEnumerable<object[]> CaseIds() => Corpus.Select( item => new object[] { item.Id } );
+
+	[Theory]
+	[MemberData( nameof( CaseIds ) )]
+	public async Task PosixProvidersMatchTheStandardsColumn( string id ) {
+		var item = Assert.Single( Corpus, candidate => candidate.Id == id );
+		IPosixRegularExpressionProvider provider = item.Dialect == "BRE"
+			? PosixBreRegularExpressionProvider.Default : PosixEreRegularExpressionProvider.Default;
+		var compiled = await provider.CompileAsync( item.Pattern, new() { NewLineSensitive = item.NewLineSensitive } );
+		Assert.True( compiled.IsSuccess, compiled.Diagnostic?.Message );
+		var expression = compiled.Expression!;
+		Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, TextSpans( expression.Match( item.Input ) ) ), item.Id );
+		Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, TextSpans( await expression.MatchAsync( item.Input ) ) ), item.Id );
+		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
+		Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, TextSpans( prepared.MatchPrepared(
+			PreparedRegexInput.Prepare( item.Input ), new RegularExpressionMatchOptions()
+		) ) ), item.Id );
+		var bytes = Encoding.ASCII.GetBytes( item.Input );
+		foreach ( var mode in new[] { TextDecodingMode.Bytes, TextDecodingMode.Utf8 } ) {
+			var options = new RegularExpressionInputOptions { DecodingMode = mode };
+			Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, ByteSpans( expression.Match( bytes, options ) ) ), item.Id );
+			Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, ByteSpans( await expression.MatchAsync( bytes, options ) ) ), item.Id );
+			var owned = RegularExpressionPreparedByteInput.Prepare( bytes, options );
+			Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, ByteSpans( expression.Match( owned ) ) ), item.Id );
+			Assert.True( PosixAnchorCorpus.SameSpans( item.Posix, ByteSpans( await expression.MatchAsync( owned ) ) ), item.Id );
+		}
+	}
 
 	[Theory]
 	[MemberData( nameof( CaseIds ) )]

@@ -3,8 +3,9 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 
 // List public GNU/POSIX declarations for comparison with the frozen extraction.
-if ( args.Length != 0 ) {
-	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot" );
+var all = args.SequenceEqual( new[] { "--all" } );
+if ( args.Length != 0 && !all ) {
+	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot [--all]" );
 	Environment.ExitCode = 2;
 	return;
 }
@@ -12,6 +13,7 @@ var assembly = typeof( IRegularExpressionProvider ).Assembly;
 var nullable = new NullabilityInfoContext();
 var included = assembly.GetExportedTypes()
 	.Where( type => type.Namespace == "Icod.CommandFramework.RegularExpressions"
+		|| ( all && type.Namespace is { } ns && ns.StartsWith( "Icod.Expressions.", StringComparison.Ordinal ) )
 		|| type == typeof( TextDecodingMode )
 		|| type == typeof( InvalidEncodingPolicy ) )
 	.OrderBy( type => type.FullName, StringComparer.Ordinal )
@@ -19,7 +21,7 @@ var included = assembly.GetExportedTypes()
 
 Console.WriteLine( $"# {assembly.GetName().Name} {assembly.GetName().Version} compiled regex API" );
 Console.WriteLine( "# Public declared members, including compiler-generated record members; inherited framework members excluded." );
-Console.WriteLine( $"# Top-level regex types: {included.Count( type => type.Namespace == "Icod.CommandFramework.RegularExpressions" && !type.IsNested )}" );
+Console.WriteLine( $"# Top-level regex types: {included.Count( type => !type.IsNested && type != typeof( TextDecodingMode ) && type != typeof( InvalidEncodingPolicy ) )}" );
 Console.WriteLine( "# Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy" );
 
 foreach ( var type in included ) {

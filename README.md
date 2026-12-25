@@ -129,12 +129,13 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 286 tests, including the original 214 focused
-cases, 32 prefix regressions and 40 [POSIX anchor fixtures](doc/POSIX-CONFORMANCE.md).
-The [BRE](doc/POSIX-BRE-CONTRACT.md) and [ERE](doc/POSIX-ERE-CONTRACT.md)
-contracts define the standards targets for future strict providers. The original source manifest, tests and
-44-case fixture remain pinned. The [prefix correction](doc/PREFIX-OPTIMIZATION-FIX.md)
-records the one intentional source change separately. Run `sh tools/verify-a05-candidate.sh` to check
+Each framework must pass all 379 tests, including the original 214 focused
+cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
+53 POSIX provider cases. The [BRE](doc/POSIX-BRE-CONTRACT.md) and
+[ERE](doc/POSIX-ERE-CONTRACT.md) providers implement the initial strict syntax
+surfaces with [documented qualification limits](doc/POSIX-PROVIDERS.md). The original source manifest, tests and
+44-case fixture remain pinned. Reviewed prefix, parser and diagnostic-enum
+changes are recorded separately in the source correction ledger. Run `sh tools/verify-a05-candidate.sh` to check
 the consolidated source, corpus, and oracle-tool identities.
 
 To inspect a local, unpublished package and its independent consumer:

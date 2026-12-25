@@ -4,5 +4,17 @@
     "originalBlob": "e517d9abb49d329c9470095d2dfbb3aabdeff762",
     "correctedBlob": "78ae27023c8e1079bd382af0fd6bb2a305c106f4",
     "reason": "Optional BRE repetitions and permissive ERE adjacent repetitions must preserve the earliest match. See PREFIX-OPTIMIZATION-FIX.md."
+  },
+  {
+    "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
+    "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
+    "correctedBlob": "de3e16377d119f56387f38b88fb0ca988d907085",
+    "reason": "Add opt-in POSIX parsing and its unsupported-syntax diagnostic while preserving default GNU behavior. See POSIX-PROVIDERS.md."
+  },
+  {
+    "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
+    "originalBlob": "5fa8c1c570845b7d13e52d78f442e54e9491cc88",
+    "correctedBlob": "fc8c07a50ab7084d435789f5b61384c968b2ce5f",
+    "reason": "Add opt-in POSIX parsing and its unsupported-syntax diagnostic while preserving default GNU behavior. See POSIX-PROVIDERS.md."
   }
 ]

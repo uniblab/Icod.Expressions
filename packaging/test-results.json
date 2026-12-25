@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 286,
+  "minimumTests": 379,
   "subsets": [
     {
       "name": "frozen",
@@ -145,10 +145,24 @@
     },
     {
       "name": "posix-anchors",
-      "classPrefix": "Icod.Expressions.Tests.Conformance.",
-      "expectedTests": 40,
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixAnchorTests",
+      "expectedTests": 80,
       "methods": {
-        "Icod.Expressions.Tests.Conformance.PosixAnchorTests.GnuBehaviorMatchesTheRecordedColumn": 40
+        "Icod.Expressions.Tests.Conformance.PosixAnchorTests.GnuBehaviorMatchesTheRecordedColumn": 40,
+        "Icod.Expressions.Tests.Conformance.PosixAnchorTests.PosixProvidersMatchTheStandardsColumn": 40
+      }
+    },
+    {
+      "name": "posix-providers",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixProviderTests",
+      "expectedTests": 53,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 11,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 35,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.OptionsAndOperationalControlsAreHonored": 2,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.DiagnosticsRetainOriginalUtf16Positions": 2,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.SearchStartDoesNotResetAnchors": 2,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.ContextIndependentAnchorsRetainUnicodeCoordinates": 1
       }
     }
   ]
