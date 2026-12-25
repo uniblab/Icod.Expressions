@@ -452,7 +452,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 					} else if ( 0 < characterClassProvider.Compare(
 						rangeStart,
 						rangeEnd,
-						options.IgnoreCase
+						!strictPosix && options.IgnoreCase
 					) ) {
 						if ( options.AllowEmptyRanges ) {
 							terms.Add( BracketNeverTerm.Instance );
@@ -464,7 +464,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 							);
 						}
 					} else {
-						terms.Add( new BracketRangeTerm( rangeStart, rangeEnd ) );
+						terms.Add( strictPosix
+							? new PosixBracketRangeTerm( rangeStart, rangeEnd )
+							: new BracketRangeTerm( rangeStart, rangeEnd ) );
 					}
 				} else {
 					terms.Add( element.Term );
@@ -607,7 +609,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private bool ContextIndependentAnchors => strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended;
 
 	private bool IsPosixEscape( char value ) => options.Syntax == GnuRegularExpressionSyntax.Basic
-		? value is '.' or '[' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or >= '1' and <= '9'
+		? value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '+' or '?' or '|' or >= '1' and <= '9'
 		: value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '}' or '+' or '?' or '|';
 
 	private bool IsAlternationOperator( int sourceIndex ) =>

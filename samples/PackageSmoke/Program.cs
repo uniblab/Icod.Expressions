@@ -36,7 +36,7 @@ if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 }
 if ( !PosixBreRegularExpressionProvider.Default.Compile( @"\(ab\)\1" ).Expression!.Match( "abab" ).IsMatch ||
 	strict.Compile( @"\w" ).IsSuccess ||
-	PosixBreRegularExpressionProvider.Default.Compile( @"a\+" ).IsSuccess ) {
+	PosixBreRegularExpressionProvider.Default.Compile( @"\w" ).IsSuccess ) {
 	throw new InvalidOperationException( "POSIX grammar separation failed." );
 }
 
@@ -61,5 +61,11 @@ var span = strict.Compile( "([ab]{6}|a)*?b" ).Expression!.Match( "aaaabbbb" ).Ma
 if ( shortest.Captures[0].Length != 1 || shortest.Captures[1].Length != 2 ||
 	minimum.Length != 1 || inverted.Length != 3 || span.Length != 5 ) {
 	throw new InvalidOperationException( "Issue 8 shortest repetition or REG_MINIMAL behavior failed." );
+}
+if ( !strict.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( "_" ).IsMatch ||
+	!strict.Compile( "[Z-a]", new() { IgnoreCase = true } ).Expression!.Match( "z" ).IsMatch ||
+	!PosixBreRegularExpressionProvider.Default.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||
+	PosixBreRegularExpressionProvider.Default.Compile( @"a\+" ).Expression!.Match( "a+" ).Match!.Length != 2 ) {
+	throw new InvalidOperationException( "POSIX bracket case closure or BRE literal quoting failed." );
 }
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

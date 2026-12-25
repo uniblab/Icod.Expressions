@@ -8,8 +8,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "6ef8e142cd84c1d609a45ba9a40774de7a5c4997",
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md."
+    "correctedBlob": "da40a28f1f44c61615faadde6547f0b93217257c",
+    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",

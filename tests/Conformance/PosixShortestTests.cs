@@ -35,8 +35,9 @@ public sealed class PosixShortestTests {
 			var compiled = PosixBreRegularExpressionProvider.Default.Compile( pattern, new() { Minimal = minimal } );
 			Assert.True( compiled.IsSuccess, compiled.Diagnostic?.Message );
 			await AssertSurfaces( compiled.Expression!, input, [[0, length]] );
-			Assert.Equal( RegularExpressionDiagnosticCode.UnsupportedSyntax,
-				PosixBreRegularExpressionProvider.Default.Compile( @"a\?", new() { Minimal = minimal } ).Diagnostic!.Code );
+			var quoted = PosixBreRegularExpressionProvider.Default.Compile( @"a\?", new() { Minimal = minimal } );
+			Assert.True( quoted.IsSuccess, quoted.Diagnostic?.Message );
+			await AssertSurfaces( quoted.Expression!, "a?", [[0, 2]] );
 		}
 	}
 

@@ -32,9 +32,10 @@ parentheses, vertical bar, plus and question mark stay literal. The optional
 BRE behavior of recognizing anchors just inside groups is enabled and tested.
 ERE uses unescaped operators and rejects numeric backreferences. An unmatched
 ERE closing parenthesis is literal under the context rule in section 9.4.3.
-Both providers
-reject GNU word/space/subject escapes and BRE escaped alternation, plus and
-question mark.
+Both providers reject GNU word/space/subject escapes. BRE `\]` matches a
+literal closing bracket. For Issue 8's implementation-defined BRE `\+`, `\?`
+and `\|`, the strict provider chooses literal meanings. The GNU provider
+retains its operator profile. See [brackets and quoting](POSIX-BRACKETS.md).
 
 The initial strict rejection policy also diagnoses empty expressions and
 alternatives, unsupported ordinary-character
@@ -68,7 +69,9 @@ covered. Tests also cover finite work limits, empty repetitions, concurrency
 and source coordinates. Native capture observations have their own column
 because some glibc results differ from POSIX.
 
-The shortest corpus adds 53 fixtures and 79 test outcomes. This remains a
+The shortest corpus adds 53 fixtures and 79 test outcomes. The bracket/quoting
+corpus adds 135 classified fixtures and 288 outcomes, including strict
+C-locale range case closure and required diagnostics. This remains a
 bounded qualification. Mixed nesting, the remaining grammar and error matrix,
 and non-C locale behavior need further work before
 a complete conformance claim. Non-ASCII matching uses the existing managed

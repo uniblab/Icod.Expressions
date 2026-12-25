@@ -11,17 +11,20 @@ int main(int argc, char **argv) {
         printf("glibc %s regcomp/regexec, C locale, ASCII, byte offsets\n", gnu_get_libc_version());
         return 0;
     }
-    if (argc != 5 || (strcmp(argv[1], "BRE") != 0 && strcmp(argv[1], "ERE") != 0)
+    if ((argc != 5 && argc != 6) || (strcmp(argv[1], "BRE") != 0 && strcmp(argv[1], "ERE") != 0)
         || (strcmp(argv[2], "0") != 0 && strcmp(argv[2], "1") != 0)
+        || (argc == 6 && strcmp(argv[5], "0") != 0 && strcmp(argv[5], "1") != 0)
         || setlocale(LC_ALL, "C") == NULL) {
         fprintf(stderr, "Expected dialect, newline flag, pattern and subject in the C locale.\n");
         return 2;
     }
     int flags = strcmp(argv[1], "ERE") == 0 ? REG_EXTENDED : 0;
     if (strcmp(argv[2], "1") == 0) { flags |= REG_NEWLINE; }
+    if (argc == 6 && strcmp(argv[5], "1") == 0) { flags |= REG_ICASE; }
     regex_t expression;
     int status = regcomp(&expression, argv[3], flags);
     if (status != 0) {
+        if (argc == 6) { puts("compile-error"); return 0; }
         fprintf(stderr, "regcomp failed with code %d.\n", status);
         return 2;
     }
