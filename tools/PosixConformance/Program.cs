@@ -2,6 +2,10 @@ using System.Diagnostics;
 using System.Globalization;
 using Icod.Expressions.Conformance;
 
+if ( args.Length == 2 && args[0] == "--shortest-oracle" ) {
+	await VerifyShortest( Path.GetFullPath( args[1] ) );
+	return;
+}
 if ( args.Length != 2 || args[0] != "--oracle" ) {
 	throw new ArgumentException( "Expected --oracle followed by the compiled C oracle path." );
 }
@@ -38,6 +42,35 @@ foreach ( var item in captures ) {
 }
 Console.WriteLine( $"{captures.Count}/{captures.Count} glibc capture observations verified. " +
 	$"{captures.Count( c => c.NativeDeviation is null )} POSIX agreements, {captures.Count( c => c.NativeDeviation is not null )} recorded native differences." );
+
+static async Task VerifyShortest( string oracle ) {
+	var version = ( await Invoke( oracle, ["--version"] ) ).Trim();
+	Console.WriteLine( version );
+	if ( !version.StartsWith( "shortest-supported ", StringComparison.Ordinal ) ) {
+		if ( OperatingSystem.IsMacOS() ) { throw new InvalidOperationException( "macOS shortest oracle support was lost." ); }
+		Console.WriteLine( "Native shortest comparison unavailable on this host. Managed qualification remains required." );
+		return;
+	}
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-shortest.jsonl" ) );
+	var corpus = PosixShortestCorpus.Read( source ).Where( item => item.NativeCheck ).ToArray();
+	var differences = new List<string>();
+	foreach ( var item in corpus ) {
+		var output = ( await Invoke( oracle, [item.Minimal ? "1" : "0", item.Pattern, item.Input] ) ).Trim();
+		int[][] observed = output == "no-match" ? [] : output.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( !PosixAnchorCorpus.SameSpans( item.NativeObservation ?? item.Posix, observed ) ) {
+			differences.Add( item.Id );
+			Console.WriteLine( $"Native shortest observation changed for {item.Id}. Got {output}." );
+		} else {
+			Console.WriteLine( $"{item.Id} native shortest observation verified. POSIX difference {( item.NativeDeviation ?? "none" )}." );
+		}
+	}
+	if ( differences.Count > 0 ) {
+		throw new InvalidOperationException( $"Review {String.Join( ", ", differences )} against POSIX before changing native observations." );
+	}
+	Console.WriteLine( $"{corpus.Length}/{corpus.Length} native shortest observations verified in the C locale. " +
+		$"{corpus.Count( item => item.NativeDeviation is not null )} recorded differences." );
+}
 
 static async Task<string> Invoke( string executable, string[] arguments ) {
 	var start = new ProcessStartInfo( executable ) {

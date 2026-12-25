@@ -28,9 +28,12 @@ internal static class PosixRegularExpressionCompiler {
 			MaximumNestingDepth = options.MaximumNestingDepth, MaximumMatchStates = options.MaximumMatchStates
 		};
 		var classes = PosixCLocaleRegularExpressionCharacterClassProvider.Instance;
-		var parsed = new GnuBasicRegularExpressionParser( pattern, effective, classes, cancellationToken, strictPosix: true ).Parse();
+		var parsed = new GnuBasicRegularExpressionParser( pattern, effective, classes, cancellationToken,
+			strictPosix: true, minimalRepetitions: options.Minimal ).Parse();
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }
-		if ( parsed.CaptureCount > 0 ) { expression = PosixCaptureSelection.Decorate( expression, cancellationToken ); }
+		if ( parsed.CaptureCount > 0 || parsed.HasMinimalRepetitions ) {
+			expression = PosixCaptureSelection.Decorate( expression, cancellationToken );
+		}
 		ICompiledRegularExpression compiled = new GnuBasicCompiledRegularExpression(
 			pattern, expression, parsed.CaptureCount, effective, classes
 		);

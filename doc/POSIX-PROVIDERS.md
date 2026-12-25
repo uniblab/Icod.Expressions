@@ -13,7 +13,7 @@ var compiled = provider.Compile("a$\n^b", new() { NewLineSensitive = true });
 var result = compiled.Expression!.Match("a\nb");
 ```
 
-The public options are `IgnoreCase`, `NewLineSensitive`,
+The public options are `IgnoreCase`, `NewLineSensitive`, `Minimal`,
 `MaximumNestingDepth` and `MaximumMatchStates`. Classification uses the C-locale
 provider and the line separator is LF. GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
@@ -46,10 +46,11 @@ backreferences, intervals, classes, ranges and groups. The interval bound is
 32,767. NUL and malformed UTF-16 patterns are diagnosed without rewriting
 the pattern or its UTF-16 diagnostic positions.
 
-Issue 8 shortest-match ERE quantifiers are a remaining implementation gap.
-Forms such as `a*?`, `a+?`, `a??` and `a{1,2}?` produce `UnsupportedSyntax`.
-They must not be classified as undefined adjacent repetitions. There is no
-`REG_MINIMAL` option yet.
+Issue 8 shortest ERE forms such as `a*?`, `a+?`, `a??` and `a{1,2}?` are
+supported. `Minimal` enables the ERE-only `REG_MINIMAL` policy and reverses
+the modifier's effect. Further adjacent duplication symbols are diagnosed.
+See the [shortest repetition guide](POSIX-SHORTEST.md) for selection, native
+checks and the managed policy for ambiguous mixed nesting.
 
 ## Evidence and remaining qualification
 
@@ -67,8 +68,9 @@ covered. Tests also cover finite work limits, empty repetitions, concurrency
 and source coordinates. Native capture observations have their own column
 because some glibc results differ from POSIX.
 
-This remains a bounded qualification. Shortest-match behavior, the remaining
-grammar and error matrix, and non-C locale behavior need further work before
+The shortest corpus adds 53 fixtures and 79 test outcomes. This remains a
+bounded qualification. Mixed nesting, the remaining grammar and error matrix,
+and non-C locale behavior need further work before
 a complete conformance claim. Non-ASCII matching uses the existing managed
 scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.
@@ -81,8 +83,8 @@ source blobs unchanged. These cover the prefix correction, parser, diagnostic
 enum and three matcher files. POSIX parsing and history ranking are opt-in.
 Every GNU call retains its default behavior.
 
-The full current API snapshot records the four new public types and appended
-`UnsupportedSyntax` diagnostic value. CI compares that snapshot exactly and
+The full current API snapshot records the four new public types, appended
+`UnsupportedSyntax` diagnostic value and ERE `Minimal` option. CI compares that snapshot exactly and
 also requires every original public type declaration and member to remain
 present. The historical API snapshot stays unchanged. API guard tests reject
 removed types, removed members, changed signatures and renumbered enum values.

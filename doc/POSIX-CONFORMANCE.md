@@ -35,9 +35,11 @@ The managed suite runs every row against both the new POSIX provider and the
 existing GNU provider using
 ordinary strings, prepared strings, raw bytes, UTF-8 and prepared bytes.
 It verifies each provider's own result column. CI requires 80 anchor outcomes
-on each .NET runtime, plus 56 provider grammar and operational cases.
+on each .NET runtime, plus 52 provider grammar and operational cases.
 The separate [capture corpus](POSIX-CAPTURES.md) requires another 114 outcomes,
 including GNU compatibility and managed operational tests.
+The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 79 additional
+outcomes, including the four formerly unsupported forms.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -64,5 +66,5 @@ The corpus extends those records with executable branch and newline cases.
 The old 15-case glibc supplement remains an extraction record. This new
 corpus lives outside the frozen test directory. The initial providers add
 reviewed parser, diagnostic-enum and matcher corrections. Completing the grammar,
-shortest-match, error and locale matrices and extending qualification beyond
+mixed-nesting, error and locale matrices and extending qualification beyond
 ASCII remain future work. See the [provider guide](POSIX-PROVIDERS.md).

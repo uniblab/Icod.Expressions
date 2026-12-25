@@ -6,17 +6,91 @@ internal sealed class PosixCaptureTrace( PosixCaptureTrace? previous, PosixCaptu
 	internal PosixCaptureValue Value { get; } = value;
 }
 
-internal sealed class PosixCaptureValue( int id, int start, int end, PosixCaptureValue?[] children ) {
+internal sealed class PosixCaptureValue( int id, int start, int end, PosixCaptureValue?[] children, bool minimal, bool hasMinimal ) {
 	internal int Id { get; } = id;
 	internal int Start { get; } = start;
 	internal int Length { get; } = end - start;
 	internal PosixCaptureValue?[] Children { get; } = children;
+	internal bool Minimal { get; } = minimal;
+	internal bool HasMinimal { get; } = hasMinimal;
 }
 
 internal static class PosixCaptureSelection {
 	internal static RegexNode Decorate( RegexNode expression, CancellationToken cancellationToken ) {
 		var nextId = 0;
-		return Build( expression, ref nextId, cancellationToken );
+		var decorated = Build( expression, ref nextId, cancellationToken );
+		return decorated.HasMinimal || decorated.LastCapture > 0 ? decorated : expression;
+	}
+
+	internal static RegexMatchState? Select( IEnumerable<RegexMatchState> candidates, RegexMatchContext context ) {
+		RegexMatchState? best = null;
+		List<ShortestCandidate>? shortest = null;
+		var keys = new SortedSet<(int Id, int Occurrence)>();
+		foreach ( var candidate in candidates ) {
+			context.CancellationToken.ThrowIfCancellationRequested();
+			if ( candidate.PosixTrace?.Value.HasMinimal == true ) {
+				shortest ??= [];
+				var occurrences = ReadMinimalOccurrences( candidate.PosixTrace.Value, context );
+				foreach ( var key in occurrences.Keys ) { keys.Add( key ); }
+				shortest.Add( new( candidate, occurrences ) );
+			} else if ( Prefer( candidate, best, context.CancellationToken ) ) {
+				best = candidate;
+			}
+		}
+		if ( shortest is null ) { return best; }
+		// Eliminate longer uses of each shortest repetition before comparing whole spans.
+		// An alternative that does not use that repetition remains eligible. A streaming
+		// pairwise comparison would let an absent branch hide an earlier shorter use.
+		foreach ( var key in keys ) {
+			PosixCaptureValue? minimum = null;
+			foreach ( var candidate in shortest ) {
+				context.RegisterState();
+				if ( candidate.Rejected || !candidate.Occurrences.TryGetValue( key, out var value ) ) { continue; }
+				if ( minimum is null || value.Start < minimum.Start ||
+					( value.Start == minimum.Start && value.Length < minimum.Length ) ) { minimum = value; }
+			}
+			if ( minimum is null ) { continue; }
+			foreach ( var candidate in shortest ) {
+				context.RegisterState();
+				if ( candidate.Occurrences.TryGetValue( key, out var value ) &&
+					( value.Start != minimum.Start || value.Length != minimum.Length ) ) { candidate.Rejected = true; }
+			}
+		}
+		foreach ( var candidate in shortest ) {
+			context.CancellationToken.ThrowIfCancellationRequested();
+			if ( !candidate.Rejected && Prefer( candidate.State, best, context.CancellationToken ) ) { best = candidate.State; }
+		}
+		return best;
+	}
+
+	private static Dictionary<(int Id, int Occurrence), PosixCaptureValue> ReadMinimalOccurrences(
+		PosixCaptureValue root, RegexMatchContext context
+	) {
+		var values = new Dictionary<(int Id, int Occurrence), PosixCaptureValue>();
+		var counts = new Dictionary<int, int>();
+		var pending = new Stack<PosixCaptureValue>();
+		pending.Push( root );
+		while ( pending.TryPop( out var value ) ) {
+			context.RegisterState();
+			if ( !value.HasMinimal ) { continue; }
+			if ( value.Minimal ) {
+				counts.TryGetValue( value.Id, out var count );
+				values.Add( ( value.Id, count ), value );
+				counts[value.Id] = count + 1;
+			}
+			for ( var index = value.Children.Length - 1; index >= 0; index-- ) {
+				if ( value.Children[index] is { HasMinimal: true } child ) { pending.Push( child ); }
+			}
+		}
+		return values;
+	}
+
+	private sealed class ShortestCandidate(
+		RegexMatchState state, Dictionary<(int Id, int Occurrence), PosixCaptureValue> occurrences
+	) {
+		internal RegexMatchState State { get; } = state;
+		internal Dictionary<(int Id, int Occurrence), PosixCaptureValue> Occurrences { get; } = occurrences;
+		internal bool Rejected { get; set; }
 	}
 
 	internal static bool Prefer( RegexMatchState candidate, RegexMatchState? best, CancellationToken cancellationToken ) {
@@ -64,22 +138,25 @@ internal static class PosixCaptureSelection {
 				break;
 			case RepeatRegexNode repetition:
 				children.Add( Build( repetition.Expression, ref nextId, cancellationToken ) );
-				node = new RepeatRegexNode( children[0], repetition.Minimum, repetition.Maximum );
+				node = new RepeatRegexNode( children[0], repetition.Minimum, repetition.Maximum, repetition.Minimal );
 				break;
 			default:
 				node = source;
 				break;
 		}
 		var lastCapture = Math.Max( capture, children.Count == 0 ? 0 : children.Max( child => child.LastCapture ) );
-		return new PosixCaptureNode( node, id, capture, lastCapture,
+		var minimal = source is RepeatRegexNode { Minimal: true };
+		var hasMinimal = minimal || children.Any( child => child.HasMinimal );
+		return new PosixCaptureNode( node, id, capture, lastCapture, minimal, hasMinimal,
 			source is AlternationRegexNode ? children.Select( child => child.Id ).ToArray() : null );
 	}
 
 	private sealed class PosixCaptureNode(
-		RegexNode inner, int id, int capture, int lastCapture, int[]? alternatives
+		RegexNode inner, int id, int capture, int lastCapture, bool minimal, bool hasMinimal, int[]? alternatives
 	) : RegexNode {
 		internal int Id => id;
 		internal int LastCapture => lastCapture;
+		internal bool HasMinimal => hasMinimal;
 
 		internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 			context.RegisterState();
@@ -98,7 +175,7 @@ internal static class PosixCaptureSelection {
 				children.Reverse();
 				PosixCaptureValue?[] values = alternatives is null ? children.ToArray()
 					: alternatives.Select( branch => children.SingleOrDefault( value => value.Id == branch ) ).ToArray();
-				var value = new PosixCaptureValue( id, start, result.Position, values );
+				var value = new PosixCaptureValue( id, start, result.Position, values, minimal, hasMinimal );
 				yield return result.WithPosixTrace( new PosixCaptureTrace( prefix, value ) );
 			}
 		}

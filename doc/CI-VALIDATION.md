@@ -23,7 +23,8 @@ package from a local feed in a fresh cache.
 | Reviewed version tag | Release | Qualify the same commit and publish the verified artifact after all six native jobs pass |
 
 Linux x64 also checks the A05 identities, glibc comparisons and compiled
-public API. The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
+public API. Both macOS jobs independently check the bounded Issue 8 shortest
+corpus with their system regex implementation. The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
 Ubuntu 24.04 because its frozen source requires `S_TYPEISTMO`. The release
 workflow requires all seven main jobs and the three compatibility jobs to
 succeed at the release commit.

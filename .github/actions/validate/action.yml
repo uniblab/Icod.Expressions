@@ -69,6 +69,12 @@ runs:
         dotnet run --project tools/RegularExpressionApiSnapshot -c "$BUILD_CONFIGURATION" -- --all > "$RUNNER_TEMP/expressions-api.txt"
         diff <(tail -n +2 doc/Icod.Expressions-Public-API.txt) <(tail -n +2 "$RUNNER_TEMP/expressions-api.txt")
         pwsh -NoProfile -File packaging/VerifyPublicApi.ps1 -SnapshotPath "$RUNNER_TEMP/expressions-api.txt"
+    - name: Verify Issue 8 shortest matches with system regex
+      if: runner.os == 'macOS'
+      shell: bash
+      env:
+        BUILD_CONFIGURATION: ${{ inputs.configuration }}
+      run: sh tools/PosixConformance/run-shortest.sh
     - name: Pack and verify the candidate library
       shell: pwsh
       run: |

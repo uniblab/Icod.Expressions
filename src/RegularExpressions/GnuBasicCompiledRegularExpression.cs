@@ -156,13 +156,8 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 			var finalStart = requireMatchAtStart ? firstStart : input.Length;
 			for ( var start = firstStart; finalStart >= start; start++ ) {
 				cancellationToken.ThrowIfCancellationRequested();
-				RegexMatchState? best = null;
 				var initial = new RegexMatchState( start, CaptureCount );
-				foreach ( var candidate in expression.Match( context, initial ) ) {
-					if ( PosixCaptureSelection.Prefer( candidate, best, cancellationToken ) ) {
-						best = candidate;
-					}
-				}
+				var best = PosixCaptureSelection.Select( expression.Match( context, initial ), context );
 				if ( best is RegexMatchState selected ) {
 					return new( start, selected, null );
 				}
