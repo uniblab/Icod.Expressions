@@ -89,9 +89,11 @@ collating elements remain unsupported.
 ## Source and API records
 
 The original 35-source manifest and 214-case extraction corpus remain pinned.
-The source correction ledger records eight reviewed blobs, leaving 27 original
-source blobs unchanged. These cover the prefix correction, parser, diagnostic
-enum, three matcher files and two match-option records. POSIX parsing and
+The source correction ledger records nine reviewed blobs, leaving 26 original
+source blobs unchanged. These cover prefix analysis, the parser, diagnostic
+enum, four matcher files and two match-option records. The
+[input-decoding correction](INPUT-DECODING.md) reuses one decoded subject across
+ordinary prefix retries. POSIX parsing and
 history ranking are opt-in.
 Existing GNU matching defaults are preserved.
 

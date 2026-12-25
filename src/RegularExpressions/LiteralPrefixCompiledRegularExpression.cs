@@ -7,14 +7,14 @@ using System.Text;
 /// Accelerates searches when a required leading literal run can be proven conservatively.
 /// </summary>
 internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularExpression {
-	private readonly ICompiledRegularExpression inner;
+	private readonly GnuBasicCompiledRegularExpression inner;
 	private readonly Rune[] prefix;
 	private readonly bool completeLiteral;
 	private readonly RegularExpressionOptions options;
 	private readonly IRegularExpressionCharacterClassProvider characterClassProvider;
 
 	private LiteralPrefixCompiledRegularExpression(
-		ICompiledRegularExpression inner,
+		GnuBasicCompiledRegularExpression inner,
 		Rune[] prefix,
 		bool completeLiteral,
 		RegularExpressionOptions options,
@@ -41,14 +41,14 @@ internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularE
 		ArgumentNullException.ThrowIfNull( options );
 		ArgumentNullException.ThrowIfNull( characterClassProvider );
 
-		if ( int.MaxValue != options.MaximumMatchStates ) {
+		if ( inner is not GnuBasicCompiledRegularExpression compiled || int.MaxValue != options.MaximumMatchStates ) {
 			return inner;
 		}
 
 		var completePrefix = TryGetPlainLiteralPrefix( pattern );
 		if ( 0 < completePrefix.Length && 0 == inner.CaptureCount ) {
 			return new LiteralPrefixCompiledRegularExpression(
-				inner,
+				compiled,
 				completePrefix,
 				true,
 				options,
@@ -60,7 +60,7 @@ internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularE
 		return 0 == requiredPrefix.Length
 			? inner
 			: new LiteralPrefixCompiledRegularExpression(
-				inner,
+				compiled,
 				requiredPrefix,
 				false,
 				options,
@@ -137,8 +137,8 @@ internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularE
 				);
 			}
 
-			var result = inner.Match(
-				input,
+			var result = inner.MatchDecoded(
+				decodedInput,
 				options with {
 					StartIndex = matchStart,
 					RequireMatchAtStart = true
@@ -238,9 +238,8 @@ internal sealed class LiteralPrefixCompiledRegularExpression : ICompiledRegularE
 				);
 			}
 
-			var result = inner.Match(
-				input,
-				inputOptions,
+			var result = inner.MatchDecoded(
+				decodedInput,
 				matchOptions with {
 					StartByteOffset = matchStart,
 					RequireMatchAtStart = true

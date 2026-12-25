@@ -45,7 +45,9 @@ History construction counts against `MaximumMatchStates`. Compilation,
 evaluation and rank comparison observe cancellation. The exhaustive matcher
 can still use exponential work for ambiguous patterns. This change does not
 establish a linear-time bound. Capturing POSIX expressions use the general
-search path rather than the literal-prefix shortcut. GNU expressions do not
+matcher at each candidate. A safe literal prefix may restrict candidate starts
+for ordinary and prepared searches. Ordinary retries reuse the
+[same decoded subject](INPUT-DECODING.md). GNU expressions do not
 allocate POSIX histories or change capture semantics.
 
 ## Evidence and native observations
@@ -68,8 +70,8 @@ inputs and fixture validation. Each corpus row exercises synchronous and async
 strings, prepared strings, raw bytes, UTF-8 and prepared bytes. The fresh package
 consumer also checks representative ambiguous and repeated captures.
 
-The 35-source extraction manifest remains frozen. Eight reviewed corrections
-are recorded separately, leaving 27 original source blobs unchanged. The
+The 35-source extraction manifest remains frozen. Nine reviewed corrections
+are recorded separately, leaving 26 original source blobs unchanged. The
 214 frozen GNU tests, 44-case parity fixture, original API preservation checks
 and current exact API snapshot remain required.
 

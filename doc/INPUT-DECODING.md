@@ -1,0 +1,94 @@
+# Reuse decoded input during prefix searches
+
+Ordinary string and byte searches now decode their subject once and reuse that
+representation across literal-prefix retries. The change applies to strict BRE
+and ERE and the GNU Basic, Extended and Emacs providers.
+
+A search for ERE `a(b)` in a long string of `a` characters tries many candidate
+starts before returning no match. Previously, the prefix wrapper decoded the
+subject and called the inner matcher's public search for each candidate. Every
+call decoded the complete original subject again. Even this simple pattern
+therefore incurred quadratic decoding work and allocations.
+
+## Implementation and contracts
+
+`GnuBasicCompiledRegularExpression` has two internal `MatchDecoded` overloads
+for string and byte searches. The public methods perform their existing
+argument checks and decoding, then use those overloads for source-boundary
+validation, matching and result construction. The prefix wrapper calls the
+same overloads with the decoded subject it already holds. It wraps the managed
+matcher that supports these internal calls and otherwise returns the supplied
+expression directly.
+
+The source map and input buffers belong to one synchronous search. Async calls
+continue to perform that same CPU-bound operation without thread-pool offloading.
+Compiled expressions keep no subject cache. Each candidate retains a fresh
+match context and the existing selection, flags and cancellation behavior.
+Concurrent searches remain independent.
+
+- String results keep original UTF-16 positions and source substrings.
+- Ordinary byte results and captures retain slices of the caller's original
+  memory, including when the supplied input is a slice of a larger buffer.
+- Public prepared byte input continues to own its snapshot and return copies
+  of matched values. Its search implementation is unchanged.
+- Invalid start positions keep their diagnostics. Malformed UTF-8 is decoded
+  across the full supplied input before searching, preserving the selected
+  preserve, replace or throw policy and its error ordering. Malformed UTF-16
+  subjects retain the existing replacement-unit and original-source behavior.
+- Finite `MaximumMatchStates` continues to bypass prefix acceleration. Per-search
+  work accounting and resource-limit diagnostics are unchanged.
+
+## Allocation evidence
+
+The [recorded measurements](INPUT-DECODING-ALLOCATIONS.csv) compare merged
+`de34d7e` with this correction on Linux x64, Debian 13, Release, C# 13 and
+.NET 8.0.34, 9.0.23 and 10.0.16. Both strict providers were tested with
+`a[bc]` and their respective grouped `a(b)` spellings. Each subject consists
+entirely of ASCII `a` characters and every search returns no match.
+
+Compilation, input construction and preparation occur before measurement.
+Each expression and input mode first searches a 32-character subject to warm
+the path. The counter delta around one subsequent synchronous call records
+cumulative managed allocations. Peak live memory and elapsed time were not
+measured. The CSV also records the prepared-input call at each size.
+
+Representative .NET 10 results for 2,048 characters follow, in MiB.
+
+| Strict ERE pattern | Input | Before | After |
+|---|---|---:|---:|
+| `a[bc]` | String | 69.67 | 1.16 |
+| `a[bc]` | Raw bytes | 37.43 | 1.14 |
+| `a[bc]` | UTF-8 | 73.79 | 1.16 |
+| `a(b)` | String | 72.10 | 3.58 |
+| `a(b)` | Raw bytes | 39.85 | 3.56 |
+| `a(b)` | UTF-8 | 76.22 | 3.58 |
+
+The larger-input allocation is about twice the 1,024-character result after
+the correction. Both strict providers and all three measured runtimes show
+the same improvement. Capture-history construction and the exhaustive matcher
+still allocate. This correction does not establish a general linear-time
+or bounded-memory engine. Reducing capture-history copying remains separate work.
+
+## Regression checks and extraction
+
+The 68 outcomes in `tests/InputDecoding/InputDecodingTests.cs` include 30
+allocation-growth regressions across five providers, two pattern shapes and
+three input modes. All 30 fail against merged `de34d7e` and pass with this
+correction. These checks warm each path, take the minimum of three synchronous
+allocation samples, and compare 512- and 1,024-character no-match subjects.
+The upper bound is 2.75 times the smaller allocation plus 128 KiB of allowance
+for runtime overhead. This catches the former quadratic growth without using
+wall-clock timing.
+
+The other 38 outcomes cover earliest and longest matches, numbered captures,
+nonzero starts, UTF-16 and byte coordinates, source values, boundary flags,
+malformed encodings, cancellation during retries, concurrent calls, finite
+budgets and byte-result ownership. Ordinary, async and prepared APIs are
+compared where applicable. The existing package consumer and all conformance
+corpora remain required.
+
+The full suite requires 1,555 passes on each target runtime. The public API
+snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
+fixture remain pinned. The correction ledger updates the compiled matcher
+entry and adds the prefix wrapper, giving nine reviewed correction records
+and 26 unchanged original source blobs. No public API changes are required.

@@ -38,4 +38,7 @@ The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
 outcomes, including twelve regressions that fail against merged #426.
 The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 128-fixture boundary-flag corpus and managed operational controls.
-The full suite requires 1,487 passing outcomes on every target framework.
+The [input-decoding suite](../doc/INPUT-DECODING.md) adds 68 outcomes for prefix
+retry allocation growth, source coordinates, boundary flags, malformed input,
+cancellation, concurrency, finite budgets and byte-result ownership.
+The full suite requires 1,555 passing outcomes on every target framework.

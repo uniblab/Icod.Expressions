@@ -12,7 +12,9 @@ anchor outcomes from two methods, 49 provider cases from six methods,
 114 capture outcomes from ten methods, 79 shortest outcomes from ten methods,
 327 bracket/quoting outcomes from fifteen methods, 273 grammar outcomes
 from seven methods, 34 work-limit outcomes from twelve methods and 285
-execution-flag outcomes from twelve methods.
+execution-flag outcomes from twelve methods, plus 68 input-decoding outcomes
+from nine methods. The decoding subset includes 30 allocation-growth checks
+for strict BRE/ERE and all three GNU providers.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 
