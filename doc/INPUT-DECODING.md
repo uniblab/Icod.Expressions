@@ -67,7 +67,8 @@ The larger-input allocation is about twice the 1,024-character result after
 the correction. Both strict providers and all three measured runtimes show
 the same improvement. Capture-history construction and the exhaustive matcher
 still allocate. This correction does not establish a general linear-time
-or bounded-memory engine. Reducing capture-history copying remains separate work.
+or bounded-memory engine. The subsequent [capture-history optimization](CAPTURE-HISTORY.md)
+addresses repeated child-array copying separately.
 
 ## Regression checks and extraction
 
@@ -87,7 +88,7 @@ budgets and byte-result ownership. Ordinary, async and prepared APIs are
 compared where applicable. The existing package consumer and all conformance
 corpora remain required.
 
-The full suite requires 1,555 passes on each target runtime. The public API
+The full suite requires 1,647 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
 fixture remain pinned. The correction ledger updates the compiled matcher
 entry and adds the prefix wrapper, giving nine reviewed correction records

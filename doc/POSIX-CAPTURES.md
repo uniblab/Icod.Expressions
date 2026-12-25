@@ -41,6 +41,10 @@ when their earlier iterations differ. Empty-cycle detection separately compares
 positions and registers, without history identity. Both ordinary and prepared
 matching use the same final candidate comparison.
 
+History children now use [immutable trace views](CAPTURE-HISTORY.md). Repetition
+prefixes share existing trace nodes, with absent alternative branches retained
+in their original syntax slots. This removes the repeated child-array copies.
+
 History construction counts against `MaximumMatchStates`. Compilation,
 evaluation and rank comparison observe cancellation. The exhaustive matcher
 can still use exponential work for ambiguous patterns. This change does not

@@ -14,7 +14,9 @@ anchor outcomes from two methods, 49 provider cases from six methods,
 from seven methods, 34 work-limit outcomes from twelve methods and 285
 execution-flag outcomes from twelve methods, plus 68 input-decoding outcomes
 from nine methods. The decoding subset includes 30 allocation-growth checks
-for strict BRE/ERE and all three GNU providers.
+for strict BRE/ERE and all three GNU providers. Another 92 capture-history
+outcomes from six methods qualify allocation growth and preserve baseline
+selection and exact state budgets.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 

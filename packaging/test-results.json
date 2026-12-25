@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1555,
+  "minimumTests": 1647,
   "subsets": [
     {
       "name": "frozen",
@@ -287,6 +287,19 @@
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InvalidStartsAndMalformedUtf16KeepTheirDiagnostics": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.FiniteBudgetsKeepTheirSearchAccounting": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.OrdinaryByteMatchesKeepAuthoritativeSourceSlices": 5
+      }
+    },
+    {
+      "name": "capture-history",
+      "classPrefix": "Icod.Expressions.Tests.History.CaptureHistoryTests",
+      "expectedTests": 92,
+      "methods": {
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.RepetitionHistoryAllocationsGrowWithInputLength": 18,
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.SelectionMatchesTheMergedBaseline": 34,
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.StateBudgetsMatchTheMergedBaseline": 34,
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.RepeatedScopesKeepOriginalCoordinates": 2,
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.CancelledSearchLeavesReusableHistoryIndependent": 2,
+        "Icod.Expressions.Tests.History.CaptureHistoryTests.ConcurrentSearchesKeepIndependentTraceViews": 2
       }
     }
   ]

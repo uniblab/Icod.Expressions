@@ -21,6 +21,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
+		<EmbeddedResource Include="History/selection-baseline.json" LogicalName="CaptureHistoryBaseline.json" />
 		<EmbeddedResource Include="Conformance/posix-anchors.jsonl" LogicalName="PosixAnchorCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-captures.jsonl" LogicalName="PosixCaptureCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-shortest.jsonl" LogicalName="PosixShortestCorpus.jsonl" />

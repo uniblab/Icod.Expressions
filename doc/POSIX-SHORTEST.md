@@ -34,6 +34,9 @@ could discard prematurely. Empty and absent captures remain distinct and the
 existing repeated-parent capture scope remains in effect.
 
 Only expressions containing shortest repetitions buffer completed candidates.
+Their [child histories share immutable trace segments](CAPTURE-HISTORY.md).
+The shortest-occurrence traversal skips subtrees known to contain no shortest
+repetition while preserving chronological occurrence order and state charges.
 Greedy POSIX captures and GNU matching retain their streaming selection path.
 History traversal and qualification count against `MaximumMatchStates` and
 observe cancellation. Ordinary and prepared matching share the same selector.
@@ -54,7 +57,7 @@ GNU syntax controls, BRE option behavior, UTF-16 and UTF-8 coordinates, work
 limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
-The full suite requires 1,555 passing outcomes on each target framework.
+The full suite requires 1,647 passing outcomes on each target framework.
 
 Thirty-three fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`

@@ -4,15 +4,68 @@ namespace Icod.CommandFramework.RegularExpressions;
 internal sealed class PosixCaptureTrace( PosixCaptureTrace? previous, PosixCaptureValue value ) {
 	internal PosixCaptureTrace? Previous { get; } = previous;
 	internal PosixCaptureValue Value { get; } = value;
+	internal int Depth { get; } = ( previous?.Depth ?? 0 ) + 1;
 }
 
-internal sealed class PosixCaptureValue( int id, int start, int end, PosixCaptureValue?[] children, bool minimal, bool hasMinimal ) {
+// A view keeps the existing trace segment alive without copying each repetition prefix.
+internal readonly struct PosixCaptureChildren {
+	private readonly PosixCaptureTrace? end;
+	private readonly PosixCaptureTrace? start;
+	private readonly int[]? alternatives;
+	internal int Count { get; }
+
+	internal PosixCaptureChildren( PosixCaptureTrace? end, PosixCaptureTrace? start, int[]? alternatives ) {
+		this.end = end;
+		this.start = start;
+		this.alternatives = alternatives;
+		var count = ( end?.Depth ?? 0 ) - ( start?.Depth ?? 0 );
+		if ( count < 0 || ( alternatives is not null && count != 1 ) ) {
+			throw new InvalidOperationException( "POSIX parse trace lost its parent." );
+		}
+		Count = alternatives?.Length ?? count;
+	}
+
+	internal ReverseEnumerator Reverse() => new( end, start, alternatives );
+
+	internal struct ReverseEnumerator {
+		private readonly PosixCaptureTrace? start;
+		private readonly PosixCaptureValue? selected;
+		private readonly int[]? alternatives;
+		private PosixCaptureTrace? next;
+		private int index;
+		internal PosixCaptureValue? Current { get; private set; }
+		internal ReverseEnumerator( PosixCaptureTrace? end, PosixCaptureTrace? start, int[]? alternatives ) {
+			this.start = start;
+			this.alternatives = alternatives;
+			selected = end?.Value;
+			next = end;
+			index = ( alternatives?.Length ?? 0 ) - 1;
+		}
+		internal bool MoveNext() {
+			if ( alternatives is not null ) {
+				if ( index < 0 ) { return false; }
+				Current = selected!.Id == alternatives[index--] ? selected : null;
+				return true;
+			}
+			if ( ReferenceEquals( next, start ) ) { return false; }
+			if ( next is null ) { throw new InvalidOperationException( "POSIX parse trace lost its parent." ); }
+			Current = next.Value;
+			next = next.Previous;
+			return true;
+		}
+	}
+}
+
+internal sealed class PosixCaptureValue(
+	int id, int start, int end, PosixCaptureChildren children, bool minimal, bool hasMinimal, bool hasMinimalChildren
+) {
 	internal int Id { get; } = id;
 	internal int Start { get; } = start;
 	internal int Length { get; } = end - start;
-	internal PosixCaptureValue?[] Children { get; } = children;
+	internal PosixCaptureChildren Children { get; } = children;
 	internal bool Minimal { get; } = minimal;
 	internal bool HasMinimal { get; } = hasMinimal;
+	internal bool HasMinimalChildren { get; } = hasMinimalChildren;
 }
 
 internal static class PosixCaptureSelection {
@@ -78,8 +131,10 @@ internal static class PosixCaptureSelection {
 				values.Add( ( value.Id, count ), value );
 				counts[value.Id] = count + 1;
 			}
-			for ( var index = value.Children.Length - 1; index >= 0; index-- ) {
-				if ( value.Children[index] is { HasMinimal: true } child ) { pending.Push( child ); }
+			if ( !value.HasMinimalChildren ) { continue; }
+			var children = value.Children.Reverse();
+			while ( children.MoveNext() ) {
+				if ( children.Current is { HasMinimal: true } child ) { pending.Push( child ); }
 			}
 		}
 		return values;
@@ -109,9 +164,14 @@ internal static class PosixCaptureSelection {
 			if ( right is null ) { return true; }
 			if ( left.Length != right.Length ) { return left.Length > right.Length; }
 			if ( left.Start != right.Start ) { return left.Start < right.Start; }
-			for ( var index = Math.Max( left.Children.Length, right.Children.Length ) - 1; index >= 0; index-- ) {
-				pending.Push( ( index < left.Children.Length ? left.Children[index] : null,
-					index < right.Children.Length ? right.Children[index] : null ) );
+			var leftChildren = left.Children.Reverse();
+			var rightChildren = right.Children.Reverse();
+			for ( var index = Math.Max( left.Children.Count, right.Children.Count ) - 1; index >= 0; index-- ) {
+				PosixCaptureValue? leftChild = null;
+				PosixCaptureValue? rightChild = null;
+				if ( index < left.Children.Count && leftChildren.MoveNext() ) { leftChild = leftChildren.Current; }
+				if ( index < right.Children.Count && rightChildren.MoveNext() ) { rightChild = rightChildren.Current; }
+				pending.Push( ( leftChild, rightChild ) );
 			}
 		}
 		return false;
@@ -146,13 +206,14 @@ internal static class PosixCaptureSelection {
 		}
 		var lastCapture = Math.Max( capture, children.Count == 0 ? 0 : children.Max( child => child.LastCapture ) );
 		var minimal = source is RepeatRegexNode { Minimal: true };
-		var hasMinimal = minimal || children.Any( child => child.HasMinimal );
-		return new PosixCaptureNode( node, id, capture, lastCapture, minimal, hasMinimal,
+		var hasMinimalChildren = children.Any( child => child.HasMinimal );
+		var hasMinimal = minimal || hasMinimalChildren;
+		return new PosixCaptureNode( node, id, capture, lastCapture, minimal, hasMinimal, hasMinimalChildren,
 			source is AlternationRegexNode ? children.Select( child => child.Id ).ToArray() : null );
 	}
 
 	private sealed class PosixCaptureNode(
-		RegexNode inner, int id, int capture, int lastCapture, bool minimal, bool hasMinimal, int[]? alternatives
+		RegexNode inner, int id, int capture, int lastCapture, bool minimal, bool hasMinimal, bool hasMinimalChildren, int[]? alternatives
 	) : RegexNode {
 		internal int Id => id;
 		internal int LastCapture => lastCapture;
@@ -166,16 +227,8 @@ internal static class PosixCaptureSelection {
 			if ( capture > 0 ) { state = state.ClearCaptures( capture - 1, lastCapture - capture + 1 ); }
 			foreach ( var result in inner.Match( context, state ) ) {
 				context.RegisterState();
-				var children = new List<PosixCaptureValue>();
-				for ( var trace = result.PosixTrace; !ReferenceEquals( trace, prefix ); trace = trace.Previous ) {
-					context.CancellationToken.ThrowIfCancellationRequested();
-					if ( trace is null ) { throw new InvalidOperationException( "POSIX parse trace lost its parent." ); }
-					children.Add( trace.Value );
-				}
-				children.Reverse();
-				PosixCaptureValue?[] values = alternatives is null ? children.ToArray()
-					: alternatives.Select( branch => children.SingleOrDefault( value => value.Id == branch ) ).ToArray();
-				var value = new PosixCaptureValue( id, start, result.Position, values, minimal, hasMinimal );
+				var children = new PosixCaptureChildren( result.PosixTrace, prefix, alternatives );
+				var value = new PosixCaptureValue( id, start, result.Position, children, minimal, hasMinimal, hasMinimalChildren );
 				yield return result.WithPosixTrace( new PosixCaptureTrace( prefix, value ) );
 			}
 		}

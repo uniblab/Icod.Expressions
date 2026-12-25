@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ere-0",
+    "dialect": "ERE",
+    "pattern": "(a*)",
+    "minimal": false,
+    "digest": "79CD8A8A4BD353B8845FF7C10153C1B6DCCDEB4C387583F33792291A36A13A37",
+    "budget": 49
+  },
+  {
+    "id": "ere-1",
+    "dialect": "ERE",
+    "pattern": "(a*){2}",
+    "minimal": false,
+    "digest": "0346AA651360352429904BFCFC5E22D64FC5B33F44A0FEC309CA64F9D1C10F67",
+    "budget": 302
+  },
+  {
+    "id": "ere-2",
+    "dialect": "ERE",
+    "pattern": "(a*){3}",
+    "minimal": false,
+    "digest": "0346AA651360352429904BFCFC5E22D64FC5B33F44A0FEC309CA64F9D1C10F67",
+    "budget": 1002
+  },
+  {
+    "id": "ere-3",
+    "dialect": "ERE",
+    "pattern": "((a)*)*",
+    "minimal": false,
+    "digest": "DDE08C3799019603CF5E8B30E9C7B2CECD538B43903607F5EB13B4D036A1182C",
+    "budget": 2541
+  },
+  {
+    "id": "ere-4",
+    "dialect": "ERE",
+    "pattern": "(a|aa)*",
+    "minimal": false,
+    "digest": "269094821C301DC02E92940CCA8A6A87D1EE7066DD9D7E910F20ACFD3F589BC9",
+    "budget": 476
+  },
+  {
+    "id": "ere-5",
+    "dialect": "ERE",
+    "pattern": "(aa|a)*",
+    "minimal": false,
+    "digest": "269094821C301DC02E92940CCA8A6A87D1EE7066DD9D7E910F20ACFD3F589BC9",
+    "budget": 476
+  },
+  {
+    "id": "ere-6",
+    "dialect": "ERE",
+    "pattern": "((a)|(b))*",
+    "minimal": false,
+    "digest": "5A589965551F2D0AB08E378D0E3AC6977996813A48693A1041A7BCF3517E5F18",
+    "budget": 99
+  },
+  {
+    "id": "ere-7",
+    "dialect": "ERE",
+    "pattern": "((a*)b)*",
+    "minimal": false,
+    "digest": "E735A4F1A2AB90A2764E0AF5BEE6933868955E63161A8CDA9F0106DA8438F31D",
+    "budget": 61
+  },
+  {
+    "id": "ere-8",
+    "dialect": "ERE",
+    "pattern": "(a|ab)(b|a)*",
+    "minimal": false,
+    "digest": "0000BE889836F117D2C9537F1CA99DA6D11EE70C8C62F380082D14065DCB061B",
+    "budget": 88
+  },
+  {
+    "id": "ere-9",
+    "dialect": "ERE",
+    "pattern": "((ab)|(a)|(b))*",
+    "minimal": false,
+    "digest": "4E7BD085E8129FAF526D939B5E6B04712C08D5B0EEE647808EABC92FAEB25296",
+    "budget": 138
+  },
+  {
+    "id": "ere-10",
+    "dialect": "ERE",
+    "pattern": "a*(a*)",
+    "minimal": false,
+    "digest": "0346AA651360352429904BFCFC5E22D64FC5B33F44A0FEC309CA64F9D1C10F67",
+    "budget": 287
+  },
+  {
+    "id": "ere-11",
+    "dialect": "ERE",
+    "pattern": "((a?)?b)*",
+    "minimal": false,
+    "digest": "8278648BE9E7BD727BA0C5A44A47CBFF8AF312108C1EAB244FE30724CCB2ED05",
+    "budget": 28
+  },
+  {
+    "id": "ere-12",
+    "dialect": "ERE",
+    "pattern": "(a|b)?(a*)",
+    "minimal": false,
+    "digest": "35B6CB1FD884BDF03FFBF4C20EC6799EFAAC058A3789C46E1DE3931A037DF0AE",
+    "budget": 132
+  },
+  {
+    "id": "ere-13",
+    "dialect": "ERE",
+    "pattern": "(a*?)(a*)",
+    "minimal": false,
+    "digest": "6FA278228B4E18F9A8C09CB206A2D3A82255353F8CEC8FB99C00DF8A03450D9B",
+    "budget": 442
+  },
+  {
+    "id": "ere-14",
+    "dialect": "ERE",
+    "pattern": "(a\u002B?b?)|(aaa)",
+    "minimal": false,
+    "digest": "5690968D4B83F9CE41FEE23E25BF8F8B673169B802D90DA8C5D42042E0F42971",
+    "budget": 144
+  },
+  {
+    "id": "ere-15",
+    "dialect": "ERE",
+    "pattern": "(aaa)|(a\u002B?b?)",
+    "minimal": false,
+    "digest": "A435819973EF4F72EF14710F7983566D701E7190768D93E9EB986AD8CB622B3B",
+    "budget": 144
+  },
+  {
+    "id": "ere-16",
+    "dialect": "ERE",
+    "pattern": "(a*?b)*",
+    "minimal": false,
+    "digest": "8B31E659BD678C2C9F43FB4B6914B4FFDE70C35FCDB4B26B8EA16F83AED69B29",
+    "budget": 47
+  },
+  {
+    "id": "ere-17",
+    "dialect": "ERE",
+    "pattern": "(a\u002B?)\u002B?",
+    "minimal": false,
+    "digest": "52BA5F1A1A14CDE7CD5BD0A4052FED99E4DA487F95BF34269AA28CF69D69F23B",
+    "budget": 1774
+  },
+  {
+    "id": "ere-18",
+    "dialect": "ERE",
+    "pattern": "(a\u002B)\u002B?",
+    "minimal": false,
+    "digest": "52BA5F1A1A14CDE7CD5BD0A4052FED99E4DA487F95BF34269AA28CF69D69F23B",
+    "budget": 949
+  },
+  {
+    "id": "ere-19",
+    "dialect": "ERE",
+    "pattern": "(a\u002B?)\u002B",
+    "minimal": false,
+    "digest": "A084CCE472A7DA9E06101AF9889028CBE37FF2F3156B77DD4AE9776C6B67FA0E",
+    "budget": 1963
+  },
+  {
+    "id": "ere-20",
+    "dialect": "ERE",
+    "pattern": "((a)??b)\u002B",
+    "minimal": false,
+    "digest": "EC7F93658849249B793760208309282B0234331A28B70B03B2D430631A7D8043",
+    "budget": 105
+  },
+  {
+    "id": "ere-21",
+    "dialect": "ERE",
+    "pattern": "(aaa??)*|(aaa?)*",
+    "minimal": false,
+    "digest": "A3F7D6C301120C09EE83D97C2EF5131DBE3817A7A2016402F4FDEAFF6240F5A3",
+    "budget": 422
+  },
+  {
+    "id": "bre-0",
+    "dialect": "BRE",
+    "pattern": "\\(a*\\)",
+    "minimal": false,
+    "digest": "79CD8A8A4BD353B8845FF7C10153C1B6DCCDEB4C387583F33792291A36A13A37",
+    "budget": 49
+  },
+  {
+    "id": "bre-1",
+    "dialect": "BRE",
+    "pattern": "\\(a*\\)\\{2\\}",
+    "minimal": false,
+    "digest": "0346AA651360352429904BFCFC5E22D64FC5B33F44A0FEC309CA64F9D1C10F67",
+    "budget": 302
+  },
+  {
+    "id": "bre-2",
+    "dialect": "BRE",
+    "pattern": "\\(\\(a\\)*\\)*",
+    "minimal": false,
+    "digest": "DDE08C3799019603CF5E8B30E9C7B2CECD538B43903607F5EB13B4D036A1182C",
+    "budget": 2541
+  },
+  {
+    "id": "bre-3",
+    "dialect": "BRE",
+    "pattern": "\\(a*\\)\\1",
+    "minimal": false,
+    "digest": "E260F0D7E56B59F92C28F32027276C0CDC40BA2317E213236EDC49F0C994A2B9",
+    "budget": 73
+  },
+  {
+    "id": "bre-4",
+    "dialect": "BRE",
+    "pattern": "^\\(ab*\\)*\\1$",
+    "minimal": false,
+    "digest": "2363ACE967A6E74633343831932D87329E2470F58C8D3237D92988D42FE02C2F",
+    "budget": 126
+  },
+  {
+    "id": "bre-5",
+    "dialect": "BRE",
+    "pattern": "\\(a\\(b\\)*\\)*\\2",
+    "minimal": false,
+    "digest": "E41F798D50D9077D279E7E895E4354857440C113CE43FC8E50AC6A475102BAAB",
+    "budget": 413
+  },
+  {
+    "id": "bre-6",
+    "dialect": "BRE",
+    "pattern": "\\(a*\\)\\{2\\}\\1",
+    "minimal": false,
+    "digest": "0346AA651360352429904BFCFC5E22D64FC5B33F44A0FEC309CA64F9D1C10F67",
+    "budget": 395
+  },
+  {
+    "id": "bre-7",
+    "dialect": "BRE",
+    "pattern": "\\(\\(a*\\)b\\)*\\2",
+    "minimal": false,
+    "digest": "EE0FA7879239127179E54EB37B12D30079CD4DA2C818D107A2BE0BEDB75E3EA4",
+    "budget": 273
+  },
+  {
+    "id": "minimal-0",
+    "dialect": "ERE",
+    "pattern": "(a*)(b?)",
+    "minimal": true,
+    "digest": "93A2E40E4040BB366C60305B9C93DFCB6329A5F7EF7F1F91BCA5F316FB394870",
+    "budget": 176
+  },
+  {
+    "id": "minimal-1",
+    "dialect": "ERE",
+    "pattern": "(a*?)(b*)",
+    "minimal": true,
+    "digest": "93A2E40E4040BB366C60305B9C93DFCB6329A5F7EF7F1F91BCA5F316FB394870",
+    "budget": 148
+  },
+  {
+    "id": "minimal-2",
+    "dialect": "ERE",
+    "pattern": "a|aaa",
+    "minimal": true,
+    "digest": "EB9D41A65EE856A37D426E8D4F07B5C7A8EA1D21A8CE744844A0AE42992458BF",
+    "budget": 6
+  },
+  {
+    "id": "minimal-3",
+    "dialect": "ERE",
+    "pattern": "((a*)b)*",
+    "minimal": true,
+    "digest": "4FC79E84DC34AD308FC56A2755F4477A7C5442B50979579F33F4AE946409DCFB",
+    "budget": 64
+  }
+]
