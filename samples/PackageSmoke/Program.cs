@@ -4,6 +4,7 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Bre;
 using Icod.Expressions.Ere;
+using Icod.Expressions.Posix;
 
 if ( typeof( GnuExtendedRegularExpressionProvider ).Assembly.GetName().Name != "Icod.Expressions" ) {
 	throw new InvalidOperationException( "The package consumer loaded the wrong assembly." );
@@ -67,5 +68,20 @@ if ( !strict.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( 
 	!PosixBreRegularExpressionProvider.Default.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||
 	PosixBreRegularExpressionProvider.Default.Compile( @"a\+" ).Expression!.Match( "a+" ).Match!.Length != 2 ) {
 	throw new InvalidOperationException( "POSIX bracket case closure or BRE literal quoting failed." );
+}
+foreach ( IPosixRegularExpressionProvider strictProvider in new IPosixRegularExpressionProvider[] {
+	PosixBreRegularExpressionProvider.Default, PosixEreRegularExpressionProvider.Default
+} ) {
+	var bounded = strictProvider.Compile( "z", new() { MaximumMatchStates = 2 } ).Expression!;
+	var failedText = bounded.Match( "aaaa" );
+	var failedPrepared = await bounded.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aaaa"u8.ToArray() ) );
+	if ( failedText.IsSuccess || failedText.Match is not null ||
+		failedText.Diagnostic?.Code != RegularExpressionDiagnosticCode.MatchResourceLimitExceeded ||
+		failedPrepared.IsSuccess || failedPrepared.Match is not null ||
+		failedPrepared.Diagnostic?.Code != RegularExpressionDiagnosticCode.MatchResourceLimitExceeded ||
+		bounded.Match( "z" ).Match?.Value != "z" ||
+		strictProvider.Compile( "z", new() { MaximumMatchStates = 3 } ).Expression!.Match( "xz" ).Match?.Index != 1 ) {
+		throw new InvalidOperationException( "POSIX search-start budget accounting failed." );
+	}
 }
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

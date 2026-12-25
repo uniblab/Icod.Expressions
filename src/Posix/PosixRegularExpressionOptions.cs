@@ -14,6 +14,6 @@ public sealed record PosixRegularExpressionOptions {
 	/// <summary>Gets the maximum permitted syntax nesting depth.</summary>
 	public int MaximumNestingDepth { get; init; } = 256;
 
-	/// <summary>Gets the maximum match states created by one search.</summary>
+	/// <summary>Gets the per-search matching-state and history-work limit. Limits below <see cref="Int32.MaxValue"/> charge every attempted starting position.</summary>
 	public int MaximumMatchStates { get; init; } = int.MaxValue;
 }

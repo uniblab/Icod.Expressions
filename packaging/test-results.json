@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1129,
+  "minimumTests": 1163,
   "subsets": [
     {
       "name": "frozen",
@@ -229,6 +229,25 @@
         "Icod.Expressions.Tests.Conformance.PosixGrammarTests.DeclaredIntervalBoundaryIsAcceptedWithoutNativeExpansion": 2,
         "Icod.Expressions.Tests.Conformance.PosixGrammarTests.GrammarDiagnosticsKeepOriginalUtf16Offsets": 2,
         "Icod.Expressions.Tests.Conformance.PosixGrammarTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 12
+      }
+    },
+    {
+      "name": "posix-work-limits",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests",
+      "expectedTests": 34,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.FailedStartsConsumeBudget": 12,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.ExhaustedSearchChargesEveryStart": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.SuccessfulSearchChargesFailedStartsAndTransition": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.SearchStartAndAnchoringLimitCandidateCount": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.EmptyMatchesStillChargeInitialState": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.UnicodeAndByteModesUseTheirMatchingUnits": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.MalformedUtf8RetainsPolicyBeforeBudget": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.InvalidSourceOffsetsKeepDiagnostics": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.BudgetResetsForSequentialCalls": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.CancellationPrecedesBudgetFailure": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.ConcurrentPreparedSearchesUseIndependentBudgets": 2,
+        "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.GnuFiniteLimitsKeepFrozenBehavior": 2
       }
     }
   ]
