@@ -35,11 +35,13 @@ The managed suite runs every row against both the new POSIX provider and the
 existing GNU provider using
 ordinary strings, prepared strings, raw bytes, UTF-8 and prepared bytes.
 It verifies each provider's own result column. CI requires 80 anchor outcomes
-on each .NET runtime, plus 52 provider grammar and operational cases.
+on each .NET runtime, plus 49 provider grammar and operational cases.
 The separate [capture corpus](POSIX-CAPTURES.md) requires another 114 outcomes,
 including GNU compatibility and managed operational tests.
 The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 79 additional
 outcomes, including the four formerly unsupported forms.
+The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 288 outcomes over 135
+classified fixtures. Its native comparison records 20 separate differences.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -56,7 +58,8 @@ bounded corpus, with the host version recorded on every run. The runner does
 not pin a particular glibc release or certify the implementation against
 the entire standard. For capture fixtures it verifies the separate glibc
 observation column. It reports 33 standard agreements and 16 native differences
-without treating native differences as the POSIX expectation.
+without treating native differences as the POSIX expectation. Bracket and
+quoting observations have an independent column for the same reason.
 
 Standards references use POSIX.1-2024 Issue 8 chapter 9 and the
 `regcomp` interface. The [original semantic audit](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A01-POSIX-Semantic-Audit.md)

@@ -23,10 +23,12 @@ The separate `Regression/` directory contains 32 prefix-search cases. CI
 requires those identities as well as the original 214 cases on each runtime.
 
 The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked against both providers, plus
-52 provider grammar and operational cases. The separate 49-fixture capture
+49 provider grammar and operational cases. The separate 49-fixture capture
 corpus supplies 98 strict and GNU outcomes, with 16 additional operational,
 bounded exhaustive and evidence-validation cases. See the
 [corpus guide](../doc/POSIX-CONFORMANCE.md) and [capture guide](../doc/POSIX-CAPTURES.md).
 The Issue 8 shortest corpus adds 53 classified fixtures and 79 test outcomes.
 See the [shortest guide](../doc/POSIX-SHORTEST.md) for the native macOS comparison
 and mixed-nesting policy. Capture and shortest suites share assertion helpers.
+The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 288
+outcomes, with native observations and explicit policy classifications.

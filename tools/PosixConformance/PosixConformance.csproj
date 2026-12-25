@@ -12,8 +12,10 @@
 		<Compile Include="../../tests/Conformance/PosixAnchorCorpus.cs" Link="PosixAnchorCorpus.cs" />
 		<Compile Include="../../tests/Conformance/PosixCaptureCorpus.cs" Link="PosixCaptureCorpus.cs" />
 		<Compile Include="../../tests/Conformance/PosixShortestCorpus.cs" Link="PosixShortestCorpus.cs" />
+		<Compile Include="../../tests/Conformance/PosixBracketCorpus.cs" Link="PosixBracketCorpus.cs" />
 		<Content Include="../../tests/Conformance/posix-anchors.jsonl" Link="posix-anchors.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="../../tests/Conformance/posix-captures.jsonl" Link="posix-captures.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="../../tests/Conformance/posix-shortest.jsonl" Link="posix-shortest.jsonl" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="../../tests/Conformance/posix-brackets.jsonl" Link="posix-brackets.jsonl" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

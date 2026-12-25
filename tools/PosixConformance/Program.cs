@@ -43,6 +43,21 @@ foreach ( var item in captures ) {
 Console.WriteLine( $"{captures.Count}/{captures.Count} glibc capture observations verified. " +
 	$"{captures.Count( c => c.NativeDeviation is null )} POSIX agreements, {captures.Count( c => c.NativeDeviation is not null )} recorded native differences." );
 
+using var bracketSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-brackets.jsonl" ) );
+var brackets = PosixBracketCorpus.Read( bracketSource );
+foreach ( var item in brackets ) {
+	var output = ( await Invoke( oracle, [item.Dialect, item.NewLineSensitive ? "1" : "0",
+		item.Pattern, item.Input, item.IgnoreCase ? "1" : "0"] ) ).Trim();
+	int[][]? observed = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
+		.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+	if ( !PosixBracketCorpus.SameOutcome( item.Glibc, observed ) ) {
+		throw new InvalidOperationException( $"Recorded glibc bracket observation changed for {item.Id}. Got {output}. Review against POSIX before updating." );
+	}
+	Console.WriteLine( $"{item.Id} glibc bracket observation verified. Difference {( item.NativeDeviation ?? "none" )}." );
+}
+Console.WriteLine( $"{brackets.Count}/{brackets.Count} glibc bracket observations verified. " +
+	$"{brackets.Count( item => item.NativeDeviation is null )} agreements, {brackets.Count( item => item.NativeDeviation is not null )} classified differences." );
+
 static async Task VerifyShortest( string oracle ) {
 	var version = ( await Invoke( oracle, ["--version"] ) ).Trim();
 	Console.WriteLine( version );

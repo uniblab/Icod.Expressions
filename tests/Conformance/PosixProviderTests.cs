@@ -32,9 +32,6 @@ public sealed class PosixProviderTests {
 	}
 
 	[Theory]
-	[InlineData( false, @"a\+", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
-	[InlineData( false, @"a\?", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
-	[InlineData( false, @"a\|b", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
 	[InlineData( false, @"\w", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
 	[InlineData( false, @"\b", RegularExpressionDiagnosticCode.UnsupportedSyntax )]
 	[InlineData( false, @"\s", RegularExpressionDiagnosticCode.UnsupportedSyntax )]

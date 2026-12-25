@@ -20,8 +20,11 @@ records the inherited behavior and open standards questions.
 | Selection | Apply 9.1 to the earliest whole match and its longest endpoint, then the applicable subexpression rules. Capture priority requires its own fixtures. |
 | Brackets and locale | Apply 9.3.5 to lists, negation, ranges, named classes, collating symbols and equivalence classes. State the supported locale and representation limits. |
 
-GNU word escapes and escaped alternation are extensions. They belong to the
-GNU API and require an explicit classification if encountered by a strict API.
+GNU word escapes remain extensions. Issue 8 makes BRE escaped plus, question
+mark and alternation implementation-defined. The strict provider selects
+literal meanings for all three. The GNU API keeps its operator meanings.
+The explicitly required literal `\]` is supported. See the
+[bracket and quoting contract](POSIX-BRACKETS.md).
 An unspecified or undefined construct does not automatically require a POSIX
 error. When the library chooses to diagnose such a construct, document that
 choice as managed policy. Cases expressly specified as invalid must fail
@@ -64,5 +67,7 @@ The new provider passes the POSIX column. The [capture corpus](POSIX-CAPTURES.md
 adds 12 BRE cases for subexpression priority, required empty repetitions,
 scoped repeated captures and backreferences. It also tests managed source
 coordinates and operational controls. Before a strict release, expand the
-grammar, error and locale matrices. Preserve the frozen extraction corpus
+remaining grammar, error and locale matrices. The bracket corpus now covers
+C-locale lists, ranges, case closure, classes and classified diagnostics.
+Preserve the frozen extraction corpus
 alongside new tests.

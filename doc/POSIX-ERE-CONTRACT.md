@@ -17,7 +17,7 @@ to GNU configuration and does not select this strict interface.
 | Operators | Apply unescaped ERE grouping, alternation, plus, question mark, star and interval forms under 9.4, including Issue 8 shortest modifiers. Use the quoting rules of 9.4.3. |
 | Selection and captures | Apply the whole-match and subexpression rules of 9.1. Verify numbered spans and distinguish participating empty captures from absent captures. |
 | Backreferences | GNU Extended backreferences are an extension. A strict ERE contract cannot promise them as portable ERE syntax. |
-| Brackets and locale | Apply the shared bracket rules, with explicit locale and collation scope. |
+| Brackets and locale | Apply the shared bracket rules, preserving C-locale ordinal range members under ASCII case closure, with explicit locale and collation scope. |
 | Invalid syntax | Distinguish required errors from undefined or unspecified constructs. Record any additional rejection policy separately. |
 
 The strict surface uses a 32,767 interval bound, fixed C-locale classification
@@ -70,3 +70,7 @@ empty versus absent captures and final-parent scope. Broader locale scope,
 mixed nesting and the remaining grammar and error matrix still need
 qualification. A passing GNU characterization test remains evidence for the
 recorded GNU result. The POSIX column tests the new surface independently.
+
+The [bracket corpus](POSIX-BRACKETS.md) adds matching, class, collating-symbol,
+newline and diagnostic coverage. Native range-folding observations are recorded
+separately from the required case-counterpart behavior.

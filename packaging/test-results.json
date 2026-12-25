@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 571,
+  "minimumTests": 856,
   "subsets": [
     {
       "name": "frozen",
@@ -155,10 +155,10 @@
     {
       "name": "posix-providers",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixProviderTests",
-      "expectedTests": 52,
+      "expectedTests": 49,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 11,
-        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 34,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 31,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.OptionsAndOperationalControlsAreHonored": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.DiagnosticsRetainOriginalUtf16Positions": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.SearchStartDoesNotResetAnchors": 2,
@@ -197,6 +197,24 @@
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.CancelledSearchCanReusePreparedInput": 1,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.ConcurrentMatchesKeepIndependentShortestCandidates": 1,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.CorpusRejectsInvalidEvidence": 3
+      }
+    },
+    {
+      "name": "posix-brackets",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixBracketTests",
+      "expectedTests": 288,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.StrictProvidersMatchClassifiedBracketAndQuotingCases": 135,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.GnuProvidersKeepRecordedBracketBehavior": 135,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.IgnoreCasePreservesOriginalRangeMembers": 2,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.BreSupportsRequiredAndChosenLiteralEscapes": 1,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.OriginalPositiveSetsAndTheirCaseCounterpartsRemainMatched": 2,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.OriginalDiagnosticPositionsRemainUtf16Offsets": 2,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CaseClosedRangesPreserveSourceCoordinates": 2,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CaseClosedRangeMatchingHonorsWorkLimits": 2,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CancelledMatchDoesNotChangePreparedInput": 1,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.ConcurrentRangeMatchesUseIndependentStates": 1,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsMalformedClassificationsAndOutcomes": 5
       }
     }
   ]
