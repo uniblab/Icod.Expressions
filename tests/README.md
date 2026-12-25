@@ -18,3 +18,6 @@ The directory also includes two separately identified additive files:
 five consumer-shaped cases and 16 A02 syntax-option cases. Local and CI builds run all 214 cases
 on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE tests now live in
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
+
+The separate `Regression/` directory contains 32 prefix-search cases. CI
+requires those identities as well as the original 214 cases on each runtime.

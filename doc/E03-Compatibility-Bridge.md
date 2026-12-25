@@ -259,7 +259,7 @@ separate, reviewed PRs.
    CommandFramework implementation in production during those migrations;
    use isolated build outputs or explicit aliasing where duplicate public
    names make a direct reference ambiguous. Use the
-   [A03 call-site matrix in PR #16](https://github.com/uniblab/Icod.CommandFramework/blob/docs/icod-expressions-a00-in-situ-inventory/doc/Icod.Expressions-A03-Consumer-Compatibility-Matrix.md)
+   [A03 call-site matrix in PR #16](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A03-Consumer-Compatibility-Matrix.md)
    as the source-pinned inventory. Start with string-only ProcPs and
    DiffUtils, then CoreUtils `expr`/`nl`/`csplit`/`ptx`/`tac` and LineEditor's
    Sed/Ed repeated searches and replacement ownership. Migrate Grep last,

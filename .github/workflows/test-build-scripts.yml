@@ -17,6 +17,9 @@ jobs:
       - name: Verify test result gates
         shell: pwsh
         run: ./tests/Build/TestResults.Tests.ps1
+      - name: Verify original source and reviewed correction guards
+        shell: pwsh
+        run: ./tests/Build/SourceManifest.Tests.ps1
       - name: Verify complete main job prerequisite
         if: matrix.os == 'ubuntu-latest'
         shell: bash

@@ -1,6 +1,15 @@
 name: compatibility
 
 on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'packaging/**'
+      - 'doc/Icod.Expressions-A05-Source-Blobs.txt'
+      - 'doc/Icod.Expressions-Source-Corrections.json'
+      - '.github/workflows/compatibility.yml'
   push:
     branches: [main]
   workflow_dispatch:
@@ -32,6 +41,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - name: Verify original source and reviewed correction guards
+        shell: pwsh
+        run: ./tests/Build/SourceManifest.Tests.ps1
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |

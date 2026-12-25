@@ -7,7 +7,7 @@ TRX reports to a fresh directory. All three reports are required by
 
 `packaging/VerifyTestResults.ps1` checks the full results and the frozen
 subset in the same pass. Each runtime must pass all 214 frozen cases from
-120 methods. Missing or duplicate reports, stale results, failures, skipped
+120 methods, plus 32 prefix regression cases from three methods. Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 
 `tests/Build/TestResults.Tests.ps1` checks the repository targets and uses

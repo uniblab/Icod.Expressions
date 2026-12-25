@@ -33,16 +33,17 @@ internal static class RequiredLiteralPrefixAnalyzer {
 					return prefix.Count == 0 ? [] : [ .. prefix ];
 				}
 				var escaped = pattern[ index + consumed ];
-				if ( escaped is '|' or '{' ) {
+				// A later repetition may make the preceding literal optional.
+				if ( escaped is '|' or '{' or '?' or '+' ) {
 					return [];
 				}
 				return prefix.Count == 0 ? [] : [ .. prefix ];
 			}
 
-			if ( value.Value is '*' or '?' or '{' or '|' ) {
+			if ( value.Value is '*' or '?' or '{' or '|' or '+' ) {
 				return [];
 			}
-			if ( value.Value is '.' or '[' or '(' or ')' or '^' or '$' or '+' ) {
+			if ( value.Value is '.' or '[' or '(' or ')' or '^' or '$' ) {
 				break;
 			}
 

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 214,
+  "minimumTests": 246,
   "subsets": [
     {
       "name": "frozen",
@@ -131,6 +131,16 @@
         "Icod.CommandFramework.Tests.R2_4RegularExpressionClosureTests.PreparedAndOrdinaryBytePreparationThrowForMalformedUtf8UnderThrowPolicy": 1,
         "Icod.CommandFramework.Tests.R2_4RegularExpressionClosureTests.PreparedMatchingHonorsCancellationOnComplexSearch": 2,
         "Icod.CommandFramework.Tests.R2_4RegularExpressionClosureTests.PreparedAndOrdinaryByteMatchingAgreeWhenPrefixAccelerationIsUnavailable": 2
+      }
+    },
+    {
+      "name": "prefix-regressions",
+      "classPrefix": "Icod.Expressions.Tests.Regression.",
+      "expectedTests": 32,
+      "methods": {
+        "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.OptionalPrefixesPreserveEarliestStart": 14,
+        "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.SearchesAgreeWithEveryStartPosition": 16,
+        "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.SearchOffsetsPreserveCaptures": 2
       }
     }
   ]
