@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1448,
+  "minimumTests": 1487,
   "subsets": [
     {
       "name": "frozen",
@@ -202,7 +202,7 @@
     {
       "name": "posix-brackets",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixBracketTests",
-      "expectedTests": 288,
+      "expectedTests": 327,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.StrictProvidersMatchClassifiedBracketAndQuotingCases": 135,
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.GnuProvidersKeepRecordedBracketBehavior": 135,
@@ -214,7 +214,11 @@
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.CaseClosedRangeMatchingHonorsWorkLimits": 2,
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.CancelledMatchDoesNotChangePreparedInput": 1,
         "Icod.Expressions.Tests.Conformance.PosixBracketTests.ConcurrentRangeMatchesUseIndependentStates": 1,
-        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsMalformedClassificationsAndOutcomes": 5
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsMalformedClassificationsAndOutcomes": 5,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRecordsCorrectedClassifications": 13,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsInvalidPolicyEvidence": 20,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsMalformedJson": 4,
+        "Icod.Expressions.Tests.Conformance.PosixBracketTests.CorpusRejectsEmptyOrDuplicateEvidence": 2
       }
     },
     {

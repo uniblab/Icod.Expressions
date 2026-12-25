@@ -31,10 +31,55 @@ classes remain covered. GNU word/space escapes remain outside the strict API.
 ## Evidence
 
 The [corpus](../tests/Conformance/posix-brackets.jsonl) contains 135 ASCII
-C-locale fixtures. There are 101 required matching cases, 16 standard-invalid
-cases, eight implementation-defined quoting cases and ten managed-policy
-cases. Every row records dialect, ignore-case and newline flags, the strict
-expectation, GNU observation and separate glibc observation.
+C-locale fixtures. Every row records dialect, ignore-case and newline flags,
+standards sections, a `policy` field, the strict result, GNU observation and
+separate glibc observation.
+
+| Classification | Cases | Meaning of the strict result |
+|---|---:|---|
+| `standard-required` | 101 | Required matching behavior, with a null policy |
+| `standard-invalid` | 2 | Required rejection of `[[.ab.]]` in the C locale, with a null policy |
+| `undefined` | 18 | The library's explicit rejection policy for syntax without a portable result |
+| `unspecified` | 6 | The library's explicit rejection policy where the standard leaves a choice |
+| `implementation-defined` | 8 | The documented BRE literal-escape choice |
+
+### Required errors and selected rejection policies
+
+[XBD 9.1](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_01_07)
+reserves required rejection for constructs explicitly described as invalid.
+A grammar violation alone has undefined results. The error names listed by
+`regcomp` describe diagnostics without converting every malformed pattern
+into a required error.
+
+| Patterns in both dialects | Classification | Policy and authority |
+|---|---|---|
+| `[`, `[]`, `[^]`, `[[:digit:]`, `[[.a]]`, `[[=a]]` | `undefined` | `reject-malformed-bracket` under 9.1, 9.3.3 or 9.4.3, and 9.3.5 |
+| `[[:missing:]]`, `[[::]]` | `undefined` | `reject-character-class` under 9.1 and 9.3.5 |
+| `[a-[:digit:]]` | `undefined` | `reject-class-range-endpoint` under 9.1 and 9.3.5 |
+| `[z-a]`, `[a-Z]` | `unspecified` | `reject-empty-range` under 9.3.5 |
+| `[[=a=]-b]` | `unspecified` | `reject-equivalence-range-endpoint` under 9.3.5 |
+| `[[.ab.]]` | `standard-invalid` | 9.3.5 requires rejection because `ab` is absent from C-locale collating elements |
+
+The first `]` in a list is literal, including after an initial caret. Thus
+`[]` and `[^]` are unterminated lists. Unknown and empty class names violate
+the class syntax without an explicit invalid designation in 9.3.5. A class
+range endpoint also violates the syntax, while an equivalence-class endpoint
+has explicitly unspecified results. Reversed ranges may be rejected or
+accepted as empty sets. This library selects rejection for each of these cases.
+
+The [C-locale collation definition](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_02_06)
+excludes multi-character collating elements. Section 9.3.5 explicitly makes
+a symbol absent from the current locale invalid. Both strict providers
+therefore must reject `[[.ab.]]`. The particular managed diagnostic,
+`UnsupportedCollatingElement`, remains a library choice. Support for a valid
+multi-character element in another locale is a separate representation limit.
+
+BRE `\+`, `\?` and `\|` use `bre-literal-escape-choice` as their policy.
+All `undefined`, `unspecified` and `implementation-defined` rows require a
+named policy. The `posix` column on these rows records that policy's result.
+The corpus reader checks its classification, diagnostic and standards sections
+together. Missing policies, incompatible policies and unclassified differences
+fail validation. Both standards-required categories require a null policy.
 
 An outcome array starts with the whole span and then captures. `[]` means a
 successful compile with no match. `null` means a compile failure, with a named
@@ -50,18 +95,25 @@ implementation-defined quoting choices. A native observation never replaces
 the strict expectation. CI records the host version and rejects unclassified
 changes. Existing anchor, capture and shortest native checks remain in place.
 
-The 288 managed bracket outcomes include 270 corpus results, the three
-regressions that fail on the merged baseline, exhaustive positive-set case
+The 327 managed bracket outcomes include 270 corpus results, the three
+original range/quoting regressions, exhaustive positive-set case
 closure over all 127 non-NUL ASCII characters for eight patterns in each
 dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
-concurrency and fixture validation. The full suite requires 1,448 passing
+concurrency and fixture validation. The 39 additional outcomes check 13
+corrected classification families across both dialects and 26 malformed or
+inconsistent evidence cases. All 13 classification checks fail against the
+previous fixture metadata. The full suite requires 1,487 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
 fixes. The current API and original-member preservation gates remain required.
 
 The original 35-source manifest, 214 frozen GNU tests and 44-case fixture stay
 pinned. The parser's existing correction entry is updated. There are currently eight
-reviewed corrections and 27 unchanged original source blobs. The new range
-term is internal and is used only by the strict providers.
+reviewed corrections and 27 unchanged original source blobs. The range
+term is internal and is used only by the strict providers. The classification
+correction changes fixture metadata, its validator, tests and documentation.
+All 135 fixture identities, inputs, options, diagnostics, spans and native
+observations retain their previous values. No matcher or public API changes
+are needed.
 
 ## Scope and authority
 
@@ -69,8 +121,9 @@ The language authority is [Issue 8 XBD 9.3.2 and 9.3.5](https://pubs.opengroup.o
 with ERE brackets sharing the rules through 9.4.5. The case-counterpart
 requirement is in [XBD 4.1](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html#tag_04_01).
 The choice to reject empty/reversed ranges is a documented policy where the
-standard permits rejection or an empty set. Unsupported multi-scalar collating
-elements and unspecified range endpoints are separately classified policies.
+standard permits rejection or an empty set. Required invalid collating-symbol
+errors, undefined malformed syntax and unspecified range endpoints have
+separate classifications and authorities.
 This bounded corpus does not establish other locales, general collation,
 mixed-nesting semantics or the entire syntax/error matrix. Non-ASCII tests
 verify managed source coordinates only.

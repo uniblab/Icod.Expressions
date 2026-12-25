@@ -54,7 +54,7 @@ GNU syntax controls, BRE option behavior, UTF-16 and UTF-8 coordinates, work
 limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
-The full suite requires 1,448 passing outcomes on each target framework.
+The full suite requires 1,487 passing outcomes on each target framework.
 
 Thirty-three fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`
