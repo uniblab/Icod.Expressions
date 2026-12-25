@@ -159,7 +159,7 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 				RegexMatchState? best = null;
 				var initial = new RegexMatchState( start, CaptureCount );
 				foreach ( var candidate in expression.Match( context, initial ) ) {
-					if ( best is null || candidate.Position > best.Position ) {
+					if ( PosixCaptureSelection.Prefer( candidate, best, cancellationToken ) ) {
 						best = candidate;
 					}
 				}
@@ -278,9 +278,10 @@ internal sealed class RegexMatchState {
 		Captures = new RegexCaptureSpan?[ captureCount ];
 	}
 
-	private RegexMatchState( int position, RegexCaptureSpan?[] captures ) {
+	private RegexMatchState( int position, RegexCaptureSpan?[] captures, PosixCaptureTrace? trace ) {
 		Position = position;
 		Captures = captures;
+		PosixTrace = trace;
 	}
 
 	/// <summary>
@@ -292,11 +293,18 @@ internal sealed class RegexMatchState {
 	/// Gets the captures value.
 	/// </summary>
 	internal RegexCaptureSpan?[] Captures { get; }
+	internal PosixCaptureTrace? PosixTrace { get; }
+	internal RegexMatchState WithPosixTrace( PosixCaptureTrace trace ) => new( Position, Captures, trace );
+	internal RegexMatchState ClearCaptures( int first, int count ) {
+		var captures = (RegexCaptureSpan?[])Captures.Clone();
+		Array.Clear( captures, first, count );
+		return new( Position, captures, PosixTrace );
+	}
 
 	/// <summary>
 	/// Creates a copy with position.
 	/// </summary>
-	internal RegexMatchState WithPosition( int position ) => new( position, Captures );
+	internal RegexMatchState WithPosition( int position ) => new( position, Captures, PosixTrace );
 
 	/// <summary>
 	/// Creates a copy with capture.
@@ -304,7 +312,7 @@ internal sealed class RegexMatchState {
 	internal RegexMatchState WithCapture( int captureNumber, RegexCaptureSpan capture ) {
 		var captures = (RegexCaptureSpan?[])Captures.Clone();
 		captures[ captureNumber - 1 ] = capture;
-		return new( Position, captures );
+		return new( Position, captures, PosixTrace );
 	}
 }
 
@@ -316,8 +324,11 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 	/// Performs the new operation.
 	/// </summary>
 	internal static RegexMatchStateComparer Instance { get; } = new();
+	internal static RegexMatchStateComparer CapturesOnly { get; } = new( false );
+	private readonly bool includeTrace;
 
-	private RegexMatchStateComparer() {
+	private RegexMatchStateComparer( bool includeTrace = true ) {
+		this.includeTrace = includeTrace;
 	}
 
 	/// <inheritdoc/>
@@ -328,6 +339,8 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 		if ( left is null || right is null ) {
 			return false;
 		}
+		// POSIX paths with equal final registers can still have different earlier iterations.
+		if ( includeTrace && !ReferenceEquals( left.PosixTrace, right.PosixTrace ) ) { return false; }
 		if ( left.Position != right.Position ) {
 			return false;
 		}
@@ -345,6 +358,7 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 	/// <inheritdoc/>
 	public int GetHashCode( RegexMatchState value ) {
 		var hash = new HashCode();
+		if ( includeTrace && value.PosixTrace is { } trace ) { hash.Add( trace ); }
 		hash.Add( value.Position );
 		foreach ( var capture in value.Captures ) {
 			hash.Add( capture );

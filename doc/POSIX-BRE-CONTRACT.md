@@ -60,6 +60,9 @@ priority, malformed-pattern or backreference conformance. UTF-16 and source
 byte coordinates, nonzero search starts, malformed encoding, cancellation
 and work limits need separately identified managed-policy cases.
 
-The new provider passes the POSIX column. Before a strict release, expand the
-grammar and error matrix and qualify subexpression priority, repeated captures
-and locale behavior. Preserve the frozen extraction corpus alongside new tests.
+The new provider passes the POSIX column. The [capture corpus](POSIX-CAPTURES.md)
+adds 12 BRE cases for subexpression priority, required empty repetitions,
+scoped repeated captures and backreferences. It also tests managed source
+coordinates and operational controls. Before a strict release, expand the
+grammar, error and locale matrices. Preserve the frozen extraction corpus
+alongside new tests.

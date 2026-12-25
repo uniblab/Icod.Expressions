@@ -23,4 +23,7 @@ The separate `Regression/` directory contains 32 prefix-search cases. CI
 requires those identities as well as the original 214 cases on each runtime.
 
 The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked against both providers, plus
-53 provider grammar and operational cases. See [the corpus guide](../doc/POSIX-CONFORMANCE.md).
+56 provider grammar and operational cases. The separate 49-fixture capture
+corpus supplies 98 strict and GNU outcomes, with 16 additional operational,
+bounded exhaustive and evidence-validation cases. See the
+[corpus guide](../doc/POSIX-CONFORMANCE.md) and [capture guide](../doc/POSIX-CAPTURES.md).

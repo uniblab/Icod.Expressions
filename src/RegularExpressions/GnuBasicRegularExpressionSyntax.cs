@@ -323,6 +323,7 @@ internal sealed class BracketRegexNode(
 /// Provides the sequence regex node implementation.
 /// </summary>
 internal sealed class SequenceRegexNode : RegexNode {
+	internal IReadOnlyList<RegexNode> Nodes => nodes;
 	private readonly bool isSingleSuccessorNonCapturing;
 	private readonly IReadOnlyList<RegexNode> nodes;
 
@@ -418,6 +419,7 @@ internal sealed class SequenceRegexNode : RegexNode {
 /// Provides the alternation regex node implementation.
 /// </summary>
 internal sealed class AlternationRegexNode : RegexNode {
+	internal IReadOnlyList<RegexNode> Alternatives => alternatives;
 	private readonly IReadOnlyList<RegexNode> alternatives;
 
 	/// <summary>
@@ -447,6 +449,8 @@ internal sealed class AlternationRegexNode : RegexNode {
 /// <param name="captureNumber">The capture number value.</param>
 /// <param name="expression">The expression value.</param>
 internal sealed class GroupRegexNode( int captureNumber, RegexNode expression ) : RegexNode {
+	internal int CaptureNumber => captureNumber;
+	internal RegexNode Expression => expression;
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		var start = state.Position;
@@ -505,6 +509,9 @@ internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
 /// Provides the repeat regex node implementation.
 /// </summary>
 internal sealed class RepeatRegexNode : RegexNode {
+	internal RegexNode Expression => expression;
+	internal int Minimum => minimum;
+	internal int? Maximum => maximum;
 	private readonly RegexNode expression;
 	private readonly int minimum;
 	private readonly int? maximum;
@@ -521,7 +528,8 @@ internal sealed class RepeatRegexNode : RegexNode {
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		var yielded = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
-		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance ) { state };
+		// Parse histories distinguish candidates but must not make empty cycles distinct.
+		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.CapturesOnly ) { state };
 		var stack = new Stack<RepeatTraversalFrame>();
 		stack.Push( new( state, 0, true ) );
 		try {

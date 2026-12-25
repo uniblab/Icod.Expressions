@@ -20,11 +20,12 @@ to GNU configuration and does not select this strict interface.
 | Brackets and locale | Apply the shared bracket rules, with explicit locale and collation scope. |
 | Invalid syntax | Distinguish required errors from undefined or unspecified constructs. Record any additional rejection policy separately. |
 
-The current 32,767 interval bound, culture-based scalar comparisons and
-inherited GNU capture ordering are existing implementation choices.
-Characterize them before selecting the strict surface's corresponding limits
-and policies. Full locale conformance requires representable multi-character
-collating elements or a clearly scoped limitation.
+The strict surface uses a 32,767 interval bound, fixed C-locale classification
+and the greedy capture ordering documented in [POSIX-CAPTURES.md]. Full locale
+conformance requires representable multi-character collating elements or a
+clearly scoped limitation. Issue 8 shortest-match quantifiers and `REG_MINIMAL`
+remain implementation gaps. The parser diagnoses those quantifier forms as
+`UnsupportedSyntax` rather than treating them as undefined syntax.
 
 ## Context-independent anchors
 
@@ -63,7 +64,9 @@ the host's `regcomp` and `regexec`. Managed tests check the GNU column and
 require every observed difference to remain classified.
 
 The new provider passes all four anchor differences and the remaining corpus,
-with additional grammar and diagnostic tests. Capture priority, repeated groups,
-broader locale scope and further managed coordinate cases still need
+with additional grammar and diagnostic tests. The [capture corpus](POSIX-CAPTURES.md)
+adds 37 ERE cases for greedy subpattern priority, chronological repetition,
+empty versus absent captures and final-parent scope. Broader locale scope,
+shortest-match behavior and the remaining grammar and error matrix still need
 qualification. A passing GNU characterization test remains evidence for the
 recorded GNU result. The POSIX column tests the new surface independently.

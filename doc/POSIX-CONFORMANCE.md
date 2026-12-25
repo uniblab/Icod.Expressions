@@ -35,7 +35,9 @@ The managed suite runs every row against both the new POSIX provider and the
 existing GNU provider using
 ordinary strings, prepared strings, raw bytes, UTF-8 and prepared bytes.
 It verifies each provider's own result column. CI requires 80 anchor outcomes
-on each .NET runtime, plus 53 provider grammar and operational cases.
+on each .NET runtime, plus 56 provider grammar and operational cases.
+The separate [capture corpus](POSIX-CAPTURES.md) requires another 114 outcomes,
+including GNU compatibility and managed operational tests.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -45,12 +47,14 @@ sh tools/PosixConformance/run.sh
 
 The runner compiles a small C program against the host's real `regex_t`,
 `regmatch_t`, REG_EXTENDED and REG_NEWLINE declarations. It uses `regcomp`
-and `regexec` in the C locale, compares only the POSIX column and reports
+and `regexec` in the C locale, compares the anchor POSIX column and reports
 the glibc version, case identities and result count. It requires a C compiler
 and the .NET 10 SDK. Native behavior is an independent observation of this
 bounded corpus, with the host version recorded on every run. The runner does
 not pin a particular glibc release or certify the implementation against
-the entire standard.
+the entire standard. For capture fixtures it verifies the separate glibc
+observation column. It reports 33 standard agreements and 16 native differences
+without treating native differences as the POSIX expectation.
 
 Standards references use POSIX.1-2024 Issue 8 chapter 9 and the
 `regcomp` interface. The [original semantic audit](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A01-POSIX-Semantic-Audit.md)
@@ -59,6 +63,6 @@ The corpus extends those records with executable branch and newline cases.
 
 The old 15-case glibc supplement remains an extraction record. This new
 corpus lives outside the frozen test directory. The initial providers add
-reviewed parser and diagnostic-enum corrections. Completing the grammar,
-capture, error and locale matrices and extending qualification beyond ASCII
-remain future work. See the [provider guide](POSIX-PROVIDERS.md).
+reviewed parser, diagnostic-enum and matcher corrections. Completing the grammar,
+shortest-match, error and locale matrices and extending qualification beyond
+ASCII remain future work. See the [provider guide](POSIX-PROVIDERS.md).
