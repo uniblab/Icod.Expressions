@@ -1,8 +1,9 @@
 # A05 accepted extraction corpus
 
-Current development preserves this extraction record. The [prefix correction](PREFIX-OPTIMIZATION-FIX.md)
-and [POSIX providers](POSIX-PROVIDERS.md) record six reviewed source changes
-separately, with 29 unchanged sources. Additional regression and provider tests
+Current development preserves this extraction record. The [prefix correction](PREFIX-OPTIMIZATION-FIX.md),
+[POSIX providers](POSIX-PROVIDERS.md) and [GNU newline option](GNU-NEWLINE-ALTERNATION.md)
+record ten reviewed source changes
+separately, with 25 unchanged sources. Additional regression and provider tests
 run outside the frozen corpus. The frozen 214 cases and 44-case fixture stay intact.
 
 **Status:** Accepted on 2026-10-23 as the bounded extraction baseline, with

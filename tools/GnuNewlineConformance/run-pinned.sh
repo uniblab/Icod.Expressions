@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+cd "$root"
+# Reuse the frozen runner's single build without changing that audited script.
+TMPDIR="$work" sh tools/GnulibRegexOracle/run.sh
+set -- "$work"/*/oracle
+if test "$#" -ne 1 || ! test -d "$1"; then
+    echo 'Expected one isolated Gnulib oracle build.' >&2
+    exit 1
+fi
+oracle=$1
+checkout=$(dirname "$oracle")/gnulib
+revision=fb7312fa8d3df29f0ca0678f669b9a5b88a078ec
+test "$(git -C "$checkout" rev-parse HEAD)" = "$revision"
+(
+    cd "$oracle"
+    cc -std=c11 -Wall -Wextra -Werror -DHAVE_CONFIG_H -I. -Igllib \
+        "$root/tools/GnuNewlineConformance/oracle.c" gllib/libgnu.a -o "$work/newline-oracle"
+    symbol=$(nm gllib/regex.o | grep -E ' [TW] [^ ]*regcomp$' | head -n 1)
+    test -n "$symbol"
+    name=${symbol##* }
+    nm "$work/newline-oracle" | grep -F " $name" | grep -Eq ' [TW] '
+)
+printf 'GNU newline oracle linked to included regex at %s.\n' "$revision"
+dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" -- --oracle "$work/newline-oracle"

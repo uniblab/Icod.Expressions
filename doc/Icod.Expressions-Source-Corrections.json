@@ -8,8 +8,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "da40a28f1f44c61615faadde6547f0b93217257c",
-    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md."
+    "correctedBlob": "79860931ec867e1a7c6e48b64116b3a69d564386",
+    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
@@ -32,8 +32,8 @@
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
     "originalBlob": "1cb059b57c5a359cf7c33dba01c13fe26e8fb211",
-    "correctedBlob": "86cef915d61997d90869400e6a7b319e4af53f03",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
+    "correctedBlob": "a948d67de8d59fb4a0de8f9a229e6b97d628d3ae",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionMatchOptions.cs",
@@ -50,7 +50,13 @@
   {
     "path": "src/RegularExpressions/LiteralPrefixCompiledRegularExpression.cs",
     "originalBlob": "7b236cef14a6063551c05e1b65ec9ab33a2800b0",
-    "correctedBlob": "452b85baad4a8f46f5e0639f3287e0ee3e71f18e",
-    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md."
+    "correctedBlob": "9326005c4d8edf27345aac0a078e6303e3b6b878",
+    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
+  },
+  {
+    "path": "src/RegularExpressions/RegularExpressionOptions.cs",
+    "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
+    "correctedBlob": "f43a76273648c69f57e5ec6004493310006266bf",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
   }
 ]

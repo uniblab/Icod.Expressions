@@ -94,9 +94,11 @@ All pass the existing engine. Broader locale qualification remains open.
 ## Source and API records
 
 The original 35-source manifest and 214-case extraction corpus remain pinned.
-The source correction ledger records nine reviewed blobs, leaving 26 original
+The source correction ledger records ten reviewed blobs, leaving 25 original
 source blobs unchanged. These cover prefix analysis, the parser, diagnostic
-enum, four matcher files and two match-option records. The
+enum, four matcher files, two match-option records and the GNU compile-options
+record. The independent [GNU newline option](GNU-NEWLINE-ALTERNATION.md) is
+outside the strict provider surface. The
 [input-decoding correction](INPUT-DECODING.md) reuses one decoded subject across
 ordinary prefix retries. POSIX parsing and
 history ranking are opt-in.

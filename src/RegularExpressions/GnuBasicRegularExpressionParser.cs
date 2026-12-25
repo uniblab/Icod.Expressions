@@ -77,7 +77,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			if ( diagnostic is not null || !IsAlternationOperator( index ) ) {
 				break;
 			}
-			index += AlternationOperatorLength;
+			index += pattern[ index ] == '\n' ? 1 : AlternationOperatorLength;
 			cancellationToken.ThrowIfCancellationRequested();
 		}
 		return 1 == alternatives.Count
@@ -613,9 +613,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 		: value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '}' or '+' or '?' or '|';
 
 	private bool IsAlternationOperator( int sourceIndex ) =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax
+		( !strictPosix && options.NewlineIsAlternation && IsUnescapedOperator( sourceIndex, '\n' ) )
+		|| ( GnuRegularExpressionSyntax.Extended == options.Syntax
 			? IsUnescapedOperator( sourceIndex, '|' )
-			: !strictPosix && IsEscapedOperator( sourceIndex, '|' );
+			: !strictPosix && IsEscapedOperator( sourceIndex, '|' ) );
 
 	private bool IsOpeningSubexpressionOperator( int sourceIndex ) =>
 		GnuRegularExpressionSyntax.Extended == options.Syntax

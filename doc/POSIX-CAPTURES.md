@@ -74,8 +74,8 @@ inputs and fixture validation. Each corpus row exercises synchronous and async
 strings, prepared strings, raw bytes, UTF-8 and prepared bytes. The fresh package
 consumer also checks representative ambiguous and repeated captures.
 
-The 35-source extraction manifest remains frozen. Nine reviewed corrections
-are recorded separately, leaving 26 original source blobs unchanged. The
+The 35-source extraction manifest remains frozen. Ten reviewed corrections
+are recorded separately, leaving 25 original source blobs unchanged. The
 214 frozen GNU tests, 44-case parity fixture, original API preservation checks
 and current exact API snapshot remain required.
 

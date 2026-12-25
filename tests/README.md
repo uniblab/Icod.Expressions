@@ -47,4 +47,7 @@ cancellation and concurrent reuse of immutable history views.
 The [case-folding suite](../doc/POSIX-CASE-FOLDING.md) adds 232 outcomes over
 98 paired fixtures, including case-insensitive BRE references and original
 source-value assertions.
-The full suite requires 1,879 passing outcomes on every target framework.
+The separate `Gnu/` suite adds 184 outcomes for the independent
+[pattern-newline option](../doc/GNU-NEWLINE-ALTERNATION.md), including 144
+classified GNU fixtures and six prefix regressions.
+The full suite requires 2,063 passing outcomes on every target framework.
