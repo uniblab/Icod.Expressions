@@ -20,19 +20,31 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "c67991ccf57eb5c830470ddb1747a835b3899c9c",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md."
+    "correctedBlob": "fd55252cf04c137060c9a3495de44f20b77b774f",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
     "originalBlob": "3a063843e0a84ef7cc37b7a85002ebd35ae6277c",
-    "correctedBlob": "6c1f2727902b151ab4df7c71f527a1386e491926",
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md."
+    "correctedBlob": "df6d68dadd1110ef47f02ac56e0db566d9c0f99a",
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
     "originalBlob": "1cb059b57c5a359cf7c33dba01c13fe26e8fb211",
-    "correctedBlob": "ab3c531cea51a60d2ab8f83a93af2f7adf6c3232",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md."
+    "correctedBlob": "86cef915d61997d90869400e6a7b319e4af53f03",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
+  },
+  {
+    "path": "src/RegularExpressions/RegularExpressionMatchOptions.cs",
+    "originalBlob": "7d55fff95e1d780a1e2ee3d0244ff8839ac75055",
+    "correctedBlob": "344e963f32ab724f267afc659ae86bcda2b423fb",
+    "reason": "Add default-false NotBeginningOfLine and NotEndOfLine execution options without changing existing option defaults. See POSIX-EXECUTION.md."
+  },
+  {
+    "path": "src/RegularExpressions/RegularExpressionByteMatchOptions.cs",
+    "originalBlob": "887246ee6e451254bab5e49f23431539b848c9f8",
+    "correctedBlob": "9ce06a7f15bb8216ed45c5a8aa83a23a6eae0ca1",
+    "reason": "Add default-false NotBeginningOfLine and NotEndOfLine execution options without changing existing option defaults. See POSIX-EXECUTION.md."
   }
 ]

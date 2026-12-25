@@ -58,6 +58,8 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 			decodedInput,
 			firstStart,
 			options.RequireMatchAtStart,
+			options.NotBeginningOfLine,
+			options.NotEndOfLine,
 			cancellationToken
 		);
 		if ( search.Diagnostic is RegularExpressionDiagnostic diagnostic ) {
@@ -115,6 +117,8 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 			decodedInput,
 			firstStart,
 			matchOptions.RequireMatchAtStart,
+			matchOptions.NotBeginningOfLine,
+			matchOptions.NotEndOfLine,
 			cancellationToken
 		);
 		if ( search.Diagnostic is RegularExpressionDiagnostic diagnostic ) {
@@ -144,6 +148,8 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 		RegexInput input,
 		int firstStart,
 		bool requireMatchAtStart,
+		bool notBeginningOfLine,
+		bool notEndOfLine,
 		CancellationToken cancellationToken
 	) {
 		try {
@@ -151,6 +157,8 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 				input,
 				this.options,
 				characterClassProvider,
+				notBeginningOfLine,
+				notEndOfLine,
 				cancellationToken
 			);
 			var finalStart = requireMatchAtStart ? firstStart : input.Length;
@@ -375,11 +383,15 @@ internal sealed class RegexMatchContext {
 		RegexInput input,
 		RegularExpressionOptions options,
 		IRegularExpressionCharacterClassProvider characterClassProvider,
+		bool notBeginningOfLine,
+		bool notEndOfLine,
 		CancellationToken cancellationToken
 	) {
 		Input = input;
 		Options = options;
 		CharacterClassProvider = characterClassProvider;
+		NotBeginningOfLine = notBeginningOfLine;
+		NotEndOfLine = notEndOfLine;
 		CancellationToken = cancellationToken;
 	}
 
@@ -397,6 +409,9 @@ internal sealed class RegexMatchContext {
 	/// Gets the character class provider value.
 	/// </summary>
 	internal IRegularExpressionCharacterClassProvider CharacterClassProvider { get; }
+
+	internal bool NotBeginningOfLine { get; }
+	internal bool NotEndOfLine { get; }
 
 	/// <summary>
 	/// Gets the cancellation token value.

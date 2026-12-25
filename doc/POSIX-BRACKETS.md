@@ -54,13 +54,13 @@ The 288 managed bracket outcomes include 270 corpus results, the three
 regressions that fail on the merged baseline, exhaustive positive-set case
 closure over all 127 non-NUL ASCII characters for eight patterns in each
 dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
-concurrency and fixture validation. The full suite requires 1,163 passing
+concurrency and fixture validation. The full suite requires 1,448 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
-fixes. The public API snapshot remains unchanged.
+fixes. The current API and original-member preservation gates remain required.
 
 The original 35-source manifest, 214 frozen GNU tests and 44-case fixture stay
-pinned. The parser's existing correction entry is updated. There remain six
-reviewed corrections and 29 unchanged original source blobs. The new range
+pinned. The parser's existing correction entry is updated. There are currently eight
+reviewed corrections and 27 unchanged original source blobs. The new range
 term is internal and is used only by the strict providers.
 
 ## Scope and authority

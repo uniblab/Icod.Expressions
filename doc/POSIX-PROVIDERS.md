@@ -22,6 +22,9 @@ the common string, byte, prepared-input, async and source-coordinate APIs.
 Configured finite work limits charge every attempted search start, including
 failed literal attempts. See the [work-limit contract](POSIX-WORK-LIMITS.md)
 for budget boundaries, input units and managed operational policies.
+Per-search `NotBeginningOfLine` and `NotEndOfLine` flags suppress only the
+corresponding outer subject boundary. Internal LF boundaries remain available
+under `NewLineSensitive`. See the [execution contract](POSIX-EXECUTION.md).
 
 ## Grammar and anchor behavior
 
@@ -86,13 +89,16 @@ collating elements remain unsupported.
 ## Source and API records
 
 The original 35-source manifest and 214-case extraction corpus remain pinned.
-The source correction ledger records six reviewed blobs, leaving 29 original
+The source correction ledger records eight reviewed blobs, leaving 27 original
 source blobs unchanged. These cover the prefix correction, parser, diagnostic
-enum and three matcher files. POSIX parsing and history ranking are opt-in.
-Every GNU call retains its default behavior.
+enum, three matcher files and two match-option records. POSIX parsing and
+history ranking are opt-in.
+Existing GNU matching defaults are preserved.
 
 The full current API snapshot records the four new public types, appended
-`UnsupportedSyntax` diagnostic value and ERE `Minimal` option. CI compares that snapshot exactly and
-also requires every original public type declaration and member to remain
+`UnsupportedSyntax` diagnostic value and ERE `Minimal` option. The execution
+extension adds four default-false properties to the two existing match-option
+records. CI compares the current snapshot exactly and requires
+every original public type declaration and member to remain
 present. The historical API snapshot stays unchanged. API guard tests reject
 removed types, removed members, changed signatures and renumbered enum values.

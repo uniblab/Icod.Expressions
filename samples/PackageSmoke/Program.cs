@@ -73,6 +73,17 @@ foreach ( IPosixRegularExpressionProvider strictProvider in new IPosixRegularExp
 	PosixBreRegularExpressionProvider.Default, PosixEreRegularExpressionProvider.Default
 } ) {
 	var bounded = strictProvider.Compile( "z", new() { MaximumMatchStates = 2 } ).Expression!;
+	var anchored = strictProvider.Compile( "^a$" ).Expression!;
+	var internalLine = strictProvider.Compile( "^a$", new() { NewLineSensitive = true } ).Expression!;
+	var lineMatch = await internalLine.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "x\na\nx"u8.ToArray() ),
+		new() { NotBeginningOfLine = true, NotEndOfLine = true } );
+	var prefixMatch = await strictProvider.Compile( "ab$" ).Expression!.MatchAsync(
+		RegularExpressionPreparedByteInput.Prepare( "abxab"u8.ToArray() ), new() { NotEndOfLine = true } );
+	if ( anchored.Match( "a", new() { NotBeginningOfLine = true } ).IsMatch ||
+		anchored.Match( "a", new() { NotEndOfLine = true } ).IsMatch ||
+		!lineMatch.IsSuccess || lineMatch.Match?.ByteIndex != 2 || !prefixMatch.IsSuccess || prefixMatch.IsMatch ) {
+		throw new InvalidOperationException( "POSIX execution boundary flags failed." );
+	}
 	var failedText = bounded.Match( "aaaa" );
 	var failedPrepared = await bounded.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aaaa"u8.ToArray() ) );
 	if ( failedText.IsSuccess || failedText.Match is not null ||

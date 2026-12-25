@@ -134,6 +134,8 @@ internal sealed class PreparedCompiledRegularExpression :
 			return SearchPreparedTextByPrefix(
 				decoded,
 				firstStart,
+				options.NotBeginningOfLine,
+				options.NotEndOfLine,
 				cancellationToken
 			);
 		}
@@ -144,6 +146,8 @@ internal sealed class PreparedCompiledRegularExpression :
 				decoded,
 				firstStart,
 				options.RequireMatchAtStart,
+				options.NotBeginningOfLine,
+				options.NotEndOfLine,
 				cancellationToken
 			),
 			cancellationToken
@@ -187,6 +191,8 @@ internal sealed class PreparedCompiledRegularExpression :
 			return SearchPreparedBytesByPrefix(
 				decoded,
 				firstStart,
+				options.NotBeginningOfLine,
+				options.NotEndOfLine,
 				cancellationToken
 			);
 		}
@@ -197,6 +203,8 @@ internal sealed class PreparedCompiledRegularExpression :
 				decoded,
 				firstStart,
 				options.RequireMatchAtStart,
+				options.NotBeginningOfLine,
+				options.NotEndOfLine,
 				cancellationToken
 			),
 			cancellationToken
@@ -206,6 +214,8 @@ internal sealed class PreparedCompiledRegularExpression :
 	private RegularExpressionMatchResult SearchPreparedTextByPrefix(
 		RegexInput input,
 		int firstStart,
+		bool notBeginningOfLine,
+		bool notEndOfLine,
 		CancellationToken cancellationToken
 	) {
 		var candidateStart = firstStart;
@@ -222,7 +232,7 @@ internal sealed class PreparedCompiledRegularExpression :
 				return CreateCompleteTextLiteralResult( input, candidate );
 			}
 
-			var search = Search( input, candidate, true, cancellationToken );
+			var search = Search( input, candidate, true, notBeginningOfLine, notEndOfLine, cancellationToken );
 			if ( search.Diagnostic is not null || search.State is not null ) {
 				return CreateTextResult( input, search, cancellationToken );
 			}
@@ -233,6 +243,8 @@ internal sealed class PreparedCompiledRegularExpression :
 	private RegularExpressionByteMatchResult SearchPreparedBytesByPrefix(
 		RegexInput input,
 		int firstStart,
+		bool notBeginningOfLine,
+		bool notEndOfLine,
 		CancellationToken cancellationToken
 	) {
 		var candidateStart = firstStart;
@@ -249,7 +261,7 @@ internal sealed class PreparedCompiledRegularExpression :
 				return CreateCompleteByteLiteralResult( input, candidate );
 			}
 
-			var search = Search( input, candidate, true, cancellationToken );
+			var search = Search( input, candidate, true, notBeginningOfLine, notEndOfLine, cancellationToken );
 			if ( search.Diagnostic is not null || search.State is not null ) {
 				return CreateByteResult( input, search, cancellationToken );
 			}
@@ -357,6 +369,8 @@ internal sealed class PreparedCompiledRegularExpression :
 		RegexInput input,
 		int firstStart,
 		bool requireMatchAtStart,
+		bool notBeginningOfLine,
+		bool notEndOfLine,
 		CancellationToken cancellationToken
 	) {
 		try {
@@ -364,6 +378,8 @@ internal sealed class PreparedCompiledRegularExpression :
 				input,
 				this.options,
 				this.characterClassProvider,
+				notBeginningOfLine,
+				notEndOfLine,
 				cancellationToken
 			);
 			var finalStart = requireMatchAtStart ? firstStart : input.Length;

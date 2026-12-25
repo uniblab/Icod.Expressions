@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1163,
+  "minimumTests": 1448,
   "subsets": [
     {
       "name": "frozen",
@@ -248,6 +248,25 @@
         "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.CancellationPrecedesBudgetFailure": 2,
         "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.ConcurrentPreparedSearchesUseIndependentBudgets": 2,
         "Icod.Expressions.Tests.Conformance.PosixWorkLimitTests.GnuFiniteLimitsKeepFrozenBehavior": 2
+      }
+    },
+    {
+      "name": "posix-execution",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixExecutionTests",
+      "expectedTests": 285,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.StrictExecutionMatchesStandardCases": 128,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.GnuExecutionMatchesSharedCases": 128,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.ExecutionFlagsSuppressSubjectEdges": 4,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.DefaultFlagsPreserveExistingOptions": 1,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.GnuSubjectAndWordAssertionsKeepTheirMeanings": 3,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.SearchOffsetsDoNotRedefineSubjectBoundaries": 2,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.FlagsPreserveUtf16AndSourceByteCoordinates": 2,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.GnuCustomSeparatorsRetainInternalBoundaries": 3,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.ConcurrentPreparedSearchesKeepIndependentFlags": 2,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CancellationAndFiniteBudgetsStillApply": 2,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.InvalidOffsetsKeepPositioningDiagnostics": 2,
+        "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CorpusRejectsMalformedEvidence": 8
       }
     }
   ]

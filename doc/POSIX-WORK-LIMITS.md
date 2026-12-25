@@ -66,8 +66,9 @@ recorded finite-budget behavior. The correction affects only strict searches
 with configured limits below `Int32.MaxValue` and without an existing POSIX
 history decorator.
 
-The full suite requires 1,163 passing outcomes on each runtime. All existing
+The full suite requires 1,448 passing outcomes on each runtime. All existing
 language corpora and native comparisons remain required. The frozen original
-35-source manifest, six reviewed correction records, 214 GNU tests, 44-case
-fixture and public API snapshots stay unchanged. The added search-start node
+35-source manifest, 214 GNU tests, 44-case fixture and historical API snapshot
+stay pinned. The current API and source gates remain required, with eight
+reviewed correction records. The added search-start node
 is internal and lives with the strict provider implementation.
