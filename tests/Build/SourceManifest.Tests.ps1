@@ -6,7 +6,7 @@ $temporary = Join-Path ([IO.Path]::GetTempPath()) ('icod-source-' + [guid]::NewG
 $manifest = 'doc/Icod.Expressions-A05-Source-Blobs.txt'
 $corrections = 'doc/Icod.Expressions-Source-Corrections.json'
 $source = 'src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs'
-$frozen = 'src/RegularExpressions/GnuBasicCompiledRegularExpression.cs'
+$frozen = 'src/RegularExpressions/PosixCLocaleRegularExpressionCharacterClassProvider.cs'
 $checks = 0
 
 function Reset-Fixture {

@@ -10,6 +10,8 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="../../tests/Conformance/PosixAnchorCorpus.cs" Link="PosixAnchorCorpus.cs" />
+		<Compile Include="../../tests/Conformance/PosixCaptureCorpus.cs" Link="PosixCaptureCorpus.cs" />
 		<Content Include="../../tests/Conformance/posix-anchors.jsonl" Link="posix-anchors.jsonl" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="../../tests/Conformance/posix-captures.jsonl" Link="posix-captures.jsonl" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

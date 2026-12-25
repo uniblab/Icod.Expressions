@@ -54,7 +54,7 @@ internal static class PosixAnchorCorpus {
 	internal static bool SameSpans( int[][] left, int[][] right ) =>
 		left.Length == right.Length && left.Zip( right ).All( pair => pair.First.SequenceEqual( pair.Second ) );
 
-	private static void ValidateSpans( int[][] spans, int inputLength ) {
+	internal static void ValidateSpans( int[][] spans, int inputLength ) {
 		for ( var index = 0; index < spans.Length; index++ ) {
 			var span = spans[index];
 			if ( span.Length != 2 ) { throw new InvalidDataException( "Invalid capture span." ); }

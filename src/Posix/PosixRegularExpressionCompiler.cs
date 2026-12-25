@@ -30,6 +30,7 @@ internal static class PosixRegularExpressionCompiler {
 		var classes = PosixCLocaleRegularExpressionCharacterClassProvider.Instance;
 		var parsed = new GnuBasicRegularExpressionParser( pattern, effective, classes, cancellationToken, strictPosix: true ).Parse();
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }
+		if ( parsed.CaptureCount > 0 ) { expression = PosixCaptureSelection.Decorate( expression, cancellationToken ); }
 		ICompiledRegularExpression compiled = new GnuBasicCompiledRegularExpression(
 			pattern, expression, parsed.CaptureCount, effective, classes
 		);

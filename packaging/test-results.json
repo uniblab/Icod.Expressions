@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 379,
+  "minimumTests": 496,
   "subsets": [
     {
       "name": "frozen",
@@ -155,14 +155,31 @@
     {
       "name": "posix-providers",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixProviderTests",
-      "expectedTests": 53,
+      "expectedTests": 56,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.PortableGrammarMatches": 11,
-        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 35,
+        "Icod.Expressions.Tests.Conformance.PosixProviderTests.UnsupportedAndInvalidSyntaxHasDiagnostics": 38,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.OptionsAndOperationalControlsAreHonored": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.DiagnosticsRetainOriginalUtf16Positions": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.SearchStartDoesNotResetAnchors": 2,
         "Icod.Expressions.Tests.Conformance.PosixProviderTests.ContextIndependentAnchorsRetainUnicodeCoordinates": 1
+      }
+    },
+    {
+      "name": "posix-captures",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaptureTests",
+      "expectedTests": 114,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.PosixCapturesMatchTheStandardsColumn": 49,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.GnuCapturesKeepTheRecordedColumn": 49,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.RepeatedAlternativesPreferLongestIterationsBeforeReportingTheLast": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.EveryShortBinarySubjectReportsChildrenOnlyWithinTheLastParent": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.RequiredEmptyIterationsTerminateAndSupplyTheFinalCapture": 4,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.SelectionPreservesUtf16AndUtf8CoordinatesAtNonzeroSearchStarts": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.ParseRankingHonorsWorkLimitsOnSuccessfulAndFailingSearches": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.CancellationDoesNotMutateReusableCaptureState": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.ConcurrentMatchesKeepIndependentCaptureHistories": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 5
       }
     }
   ]

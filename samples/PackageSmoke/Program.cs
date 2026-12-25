@@ -40,4 +40,18 @@ if ( !PosixBreRegularExpressionProvider.Default.Compile( @"\(ab\)\1" ).Expressio
 	throw new InvalidOperationException( "POSIX grammar separation failed." );
 }
 
+var posixCaptures = strict.Compile( "(a|aa)(a*)" ).Expression!.Match( "aaa" ).Match!;
+var gnuCaptures = provider.Compile( "(a|aa)(a*)" ).Expression!.Match( "aaa" ).Match!;
+if ( posixCaptures.Captures[0].Value != "aa" || posixCaptures.Captures[1].Value != "a" ||
+	gnuCaptures.Captures[0].Value != "a" || gnuCaptures.Captures[1].Value != "aa" ) {
+	throw new InvalidOperationException( "POSIX and GNU capture selection failed." );
+}
+var repeated = strict.Compile( "((a)|b)*" ).Expression!;
+var repeatedBytes = RegularExpressionPreparedByteInput.Prepare( Encoding.ASCII.GetBytes( "ab" ) );
+var repeatedMatch = ( await repeated.MatchAsync( repeatedBytes ) ).Match!;
+if ( repeatedMatch.Captures[0].ByteIndex != 1 || repeatedMatch.Captures[1].Success ||
+	PosixBreRegularExpressionProvider.Default.Compile( @"\(a\(b\)*\)*\2" ).Expression!.Match( "abab" ).IsMatch ) {
+	throw new InvalidOperationException( "POSIX repeated-capture scope failed." );
+}
+
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

@@ -22,5 +22,6 @@
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
 		<EmbeddedResource Include="Conformance/posix-anchors.jsonl" LogicalName="PosixAnchorCorpus.jsonl" />
+		<EmbeddedResource Include="Conformance/posix-captures.jsonl" LogicalName="PosixCaptureCorpus.jsonl" />
 	</ItemGroup>
 </Project>

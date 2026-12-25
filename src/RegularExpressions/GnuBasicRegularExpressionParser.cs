@@ -254,6 +254,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 			int minimum;
 			int? maximum;
 			var repetitionIndex = index;
+			if ( strictPosix && hasRepetition && options.Syntax == GnuRegularExpressionSyntax.Extended && pattern[index] == '?' ) {
+				Fail( RegularExpressionDiagnosticCode.UnsupportedSyntax,
+					"POSIX shortest-match repetition is not implemented", index );
+				break;
+			}
 			if ( '*' == pattern[ index ] ) {
 				if ( hasRepetition && !options.AllowInvalidRepetitionOperators ) {
 					Fail(

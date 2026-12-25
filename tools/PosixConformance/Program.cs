@@ -24,6 +24,21 @@ foreach ( var item in corpus ) {
 }
 Console.WriteLine( $"{verified}/{corpus.Count} POSIX anchor fixtures verified. {corpus.Count( c => c.Deviation is not null )} recorded GNU differences." );
 
+using var captureSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-captures.jsonl" ) );
+var captures = PosixCaptureCorpus.Read( captureSource );
+foreach ( var item in captures ) {
+	var output = ( await Invoke( oracle, [item.Dialect, "0", item.Pattern, item.Input] ) ).Trim();
+	int[][] observed = output == "no-match" ? [] : output.Split( ';' )
+		.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+	// Native capture selection has known deviations. Keep those observations separate from the standard.
+	if ( !PosixAnchorCorpus.SameSpans( item.Glibc, observed ) ) {
+		throw new InvalidOperationException( $"Recorded glibc capture observation changed for {item.Id}. Got {output}. Review against POSIX before updating." );
+	}
+	Console.WriteLine( $"{item.Id} glibc observation verified. POSIX difference {( item.NativeDeviation ?? "none" )}." );
+}
+Console.WriteLine( $"{captures.Count}/{captures.Count} glibc capture observations verified. " +
+	$"{captures.Count( c => c.NativeDeviation is null )} POSIX agreements, {captures.Count( c => c.NativeDeviation is not null )} recorded native differences." );
+
 static async Task<string> Invoke( string executable, string[] arguments ) {
 	var start = new ProcessStartInfo( executable ) {
 		UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true

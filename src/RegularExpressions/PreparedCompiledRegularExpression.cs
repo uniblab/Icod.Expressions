@@ -372,7 +372,7 @@ internal sealed class PreparedCompiledRegularExpression :
 				RegexMatchState? best = null;
 				var initial = new RegexMatchState( start, this.captureCount );
 				foreach ( var candidate in this.expression.Match( context, initial ) ) {
-					if ( best is null || candidate.Position > best.Position ) {
+					if ( PosixCaptureSelection.Prefer( candidate, best, cancellationToken ) ) {
 						best = candidate;
 					}
 				}
