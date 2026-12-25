@@ -1,9 +1,13 @@
 # A05 accepted extraction corpus
 
+Current development preserves this extraction record. The [prefix correction](PREFIX-OPTIMIZATION-FIX.md)
+records one reviewed source change separately, with 34 unchanged sources and
+32 additional regression cases. The frozen 214 cases and 44-case fixture stay intact.
+
 **Status:** Accepted on 2026-10-23 as the bounded extraction baseline, with
 the classified A01–A04 gaps carried forward. This is not strict POSIX/Gnulib
 conformance, a stable release, or an ownership change. The authoritative in-situ
-[A05 candidate and gap ledger](https://github.com/uniblab/Icod.CommandFramework/blob/docs/icod-expressions-a00-in-situ-inventory/doc/Icod.Expressions-A05-Final-Candidate.md)
+[A05 candidate and gap ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A05-Final-Candidate.md)
 is in CommandFramework PR #16. The first 193-test/44-case copy-time
 checkpoint remains unchanged.
 
@@ -28,7 +32,7 @@ This satisfies the executable verification gate. The user accepted the bounded
 A05/E02 review and the classified limits on 2026-10-23; the recorded corpus
 and its source identities stay frozen for later comparisons.
 
-The [A01–A04 ledger in CommandFramework](https://github.com/uniblab/Icod.CommandFramework/blob/docs/icod-expressions-a00-in-situ-inventory/doc/Icod.Expressions-A05-Final-Candidate.md#classified-limits-of-this-extraction-contract)
+The [A01–A04 ledger in CommandFramework](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A05-Final-Candidate.md#classified-limits-of-this-extraction-contract)
 classifies the two defined middle-anchor ERE divergences, the missing strict
 BRE/ERE surfaces, incomplete Gnulib bit/profile control, locale/collation
 limits, bounded oracle coverage, and deferred `tac`/`diff -I` fixes. The

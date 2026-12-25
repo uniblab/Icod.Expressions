@@ -1,0 +1,8 @@
+[
+  {
+    "path": "src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs",
+    "originalBlob": "e517d9abb49d329c9470095d2dfbb3aabdeff762",
+    "correctedBlob": "78ae27023c8e1079bd382af0fd6bb2a305c106f4",
+    "reason": "Optional BRE repetitions and permissive ERE adjacent repetitions must preserve the earliest match. See PREFIX-OPTIMIZATION-FIX.md."
+  }
+]

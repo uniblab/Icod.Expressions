@@ -45,7 +45,7 @@ names and pass results do not compare every intermediate value beyond the
 assertions; the JSONL supplies exact results for its 44 selected cases.
 The old engine remains available as an oracle for later changes.
 
-The [A05 limit ledger](https://github.com/uniblab/Icod.CommandFramework/blob/docs/icod-expressions-a00-in-situ-inventory/doc/Icod.Expressions-A05-Final-Candidate.md#classified-limits-of-this-extraction-contract)
+The [A05 limit ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A05-Final-Candidate.md#classified-limits-of-this-extraction-contract)
 still governs interpretation: inherited ERE middle-anchor divergence,
 missing strict BRE/ERE surfaces, incomplete GNU syntax/profile controls,
 locale and collation boundaries, and finite differential coverage.

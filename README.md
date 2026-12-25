@@ -129,10 +129,10 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 214 focused tests, including the original 193-test
-copy-time corpus, five consumer-shaped cases, and 16 A02 syntax-option cases.
-The copied production files and original tests
-retain their pinned Git blobs. Run `sh tools/verify-a05-candidate.sh` to check
+Each framework must pass all 246 tests, including the original 214 focused
+cases and 32 prefix regression cases. The original source manifest, tests and
+44-case fixture remain pinned. The [prefix correction](doc/PREFIX-OPTIMIZATION-FIX.md)
+records the one intentional source change separately. Run `sh tools/verify-a05-candidate.sh` to check
 the consolidated source, corpus, and oracle-tool identities.
 
 To inspect a local, unpublished package and its independent consumer:
