@@ -169,6 +169,117 @@ public sealed class PosixBracketTests {
 		Assert.Throws<InvalidDataException>( () => PosixBracketCorpus.Read( mutated ) );
 	}
 
+	[Theory]
+	[InlineData( "unclosed", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "empty-list", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "empty-negation", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "unknown-class", "undefined", "reject-character-class" )]
+	[InlineData( "empty-class", "undefined", "reject-character-class" )]
+	[InlineData( "unclosed-class", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "unclosed-collating", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "unclosed-equivalence", "undefined", "reject-malformed-bracket" )]
+	[InlineData( "multi-collating", "standard-invalid", null )]
+	[InlineData( "reverse-range", "unspecified", "reject-empty-range" )]
+	[InlineData( "folded-reverse-policy", "unspecified", "reject-empty-range" )]
+	[InlineData( "equivalence-endpoint", "unspecified", "reject-equivalence-range-endpoint" )]
+	[InlineData( "class-endpoint", "undefined", "reject-class-range-endpoint" )]
+	public void CorpusRecordsCorrectedClassifications( string suffix, string classification, string? policy ) {
+		foreach ( var dialect in new[] { "bre", "ere" } ) {
+			var row = ReadFixture( String.Concat( dialect, "-", suffix ) );
+			Assert.Equal( classification, row["classification"]!.GetValue<string>() );
+			Assert.True( row.ContainsKey( "policy" ) );
+			Assert.Equal( policy, row["policy"]?.GetValue<string>() );
+		}
+	}
+
+	[Theory]
+	[InlineData( "missing-policy" )]
+	[InlineData( "null-policy" )]
+	[InlineData( "unknown-policy" )]
+	[InlineData( "wrong-policy" )]
+	[InlineData( "policy-on-required" )]
+	[InlineData( "policy-on-invalid" )]
+	[InlineData( "invalid-with-matching-result" )]
+	[InlineData( "required-with-error" )]
+	[InlineData( "invalid-with-wrong-diagnostic" )]
+	[InlineData( "invalid-with-wrong-section" )]
+	[InlineData( "undefined-with-wrong-diagnostic" )]
+	[InlineData( "unspecified-with-wrong-policy" )]
+	[InlineData( "unspecified-with-wrong-section" )]
+	[InlineData( "implementation-with-ere" )]
+	[InlineData( "implementation-with-wrong-section" )]
+	[InlineData( "null-sections" )]
+	[InlineData( "unknown-section" )]
+	[InlineData( "null-pattern" )]
+	[InlineData( "null-input" )]
+	[InlineData( "null-span" )]
+	public void CorpusRejectsInvalidPolicyEvidence( string mutation ) {
+		var id = mutation switch {
+			"policy-on-required" or "required-with-error" or "null-span" => "bre-list",
+			"policy-on-invalid" or "invalid-with-matching-result" or "invalid-with-wrong-diagnostic" or
+				"invalid-with-wrong-section" => "bre-multi-collating",
+			"unspecified-with-wrong-policy" or "unspecified-with-wrong-section" => "bre-reverse-range",
+			"implementation-with-ere" or "implementation-with-wrong-section" => "bre-literal-plus-choice",
+			_ => "bre-unclosed"
+		};
+		var row = ReadFixture( id );
+		switch ( mutation ) {
+			case "missing-policy": row.Remove( "policy" ); break;
+			case "null-policy": row["policy"] = null; break;
+			case "unknown-policy": row["policy"] = "accept-malformed-bracket"; break;
+			case "wrong-policy": row["policy"] = "bre-literal-escape-choice"; break;
+			case "policy-on-required":
+			case "policy-on-invalid": row["policy"] = "reject-malformed-bracket"; break;
+			case "invalid-with-matching-result": row["posix"] = JsonNode.Parse( "[]" ); break;
+			case "required-with-error": row["posix"] = null; break;
+			case "invalid-with-wrong-diagnostic": row["diagnostic"] = "UnterminatedBracketExpression"; break;
+			case "invalid-with-wrong-section": row["sections"] = JsonNode.Parse( "[\"XBD9.3.5\"]" ); break;
+			case "undefined-with-wrong-diagnostic": row["diagnostic"] = "InvalidRange"; break;
+			case "unspecified-with-wrong-policy": row["policy"] = "reject-class-range-endpoint"; break;
+			case "unspecified-with-wrong-section": row["sections"] = JsonNode.Parse( "[\"XBD9.1\",\"XBD9.3.5\"]" ); break;
+			case "implementation-with-ere": row["dialect"] = "ERE"; break;
+			case "implementation-with-wrong-section": row["sections"] = JsonNode.Parse( "[\"XBD9.3.5\"]" ); break;
+			case "null-sections": row["sections"] = null; break;
+			case "unknown-section": row["sections"] = JsonNode.Parse( "[\"XBD9.9\"]" ); break;
+			case "null-pattern": row["pattern"] = null; break;
+			case "null-input": row["input"] = null; break;
+			case "null-span": row["posix"] = JsonNode.Parse( "[null]" ); break;
+			default: throw new ArgumentOutOfRangeException( nameof( mutation ) );
+		}
+		using var source = new MemoryStream( Encoding.UTF8.GetBytes( row.ToJsonString() ) );
+		Assert.Throws<InvalidDataException>( () => PosixBracketCorpus.Read( source ) );
+	}
+
+	[Theory]
+	[InlineData( "null" )]
+	[InlineData( "{" )]
+	[InlineData( "{}" )]
+	[InlineData( "[]" )]
+	public void CorpusRejectsMalformedJson( string json ) {
+		using var source = new MemoryStream( Encoding.UTF8.GetBytes( json ) );
+		Assert.Throws<InvalidDataException>( () => PosixBracketCorpus.Read( source ) );
+	}
+
+	[Theory]
+	[InlineData( false )]
+	[InlineData( true )]
+	public void CorpusRejectsEmptyOrDuplicateEvidence( bool duplicate ) {
+		var row = ReadFixture( "bre-list" ).ToJsonString();
+		var json = duplicate ? String.Concat( row, Environment.NewLine, row ) : String.Empty;
+		using var source = new MemoryStream( Encoding.UTF8.GetBytes( json ) );
+		Assert.Throws<InvalidDataException>( () => PosixBracketCorpus.Read( source ) );
+	}
+
+	private static JsonObject ReadFixture( string id ) {
+		using var source = typeof( PosixBracketTests ).Assembly.GetManifestResourceStream( "PosixBracketCorpus.jsonl" )!;
+		using var reader = new StreamReader( source );
+		while ( reader.ReadLine() is { } line ) {
+			var row = JsonNode.Parse( line )!.AsObject();
+			if ( row["id"]!.GetValue<string>() == id ) { return row; }
+		}
+		throw new InvalidDataException( String.Concat( "Missing bracket fixture ", id ) );
+	}
+
 	private static async Task AssertOutcome( RegularExpressionCompileResult result, string input,
 		int[][]? spans, string? diagnostic, int? patternIndex ) {
 		if ( spans is null ) {

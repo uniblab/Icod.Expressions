@@ -30,7 +30,7 @@ bounded exhaustive and evidence-validation cases. See the
 The Issue 8 shortest corpus adds 53 classified fixtures and 79 test outcomes.
 See the [shortest guide](../doc/POSIX-SHORTEST.md) for the native macOS comparison
 and mixed-nesting policy. Capture and shortest suites share assertion helpers.
-The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 288
+The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 327
 outcomes, with native observations and explicit policy classifications.
 The 127-fixture [grammar and error corpus](../doc/POSIX-GRAMMAR.md) adds 273
 outcomes, including independent bounded interval and doubled-string checks.
@@ -38,4 +38,4 @@ The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
 outcomes, including twelve regressions that fail against merged #426.
 The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 128-fixture boundary-flag corpus and managed operational controls.
-The full suite requires 1,448 passing outcomes on every target framework.
+The full suite requires 1,487 passing outcomes on every target framework.

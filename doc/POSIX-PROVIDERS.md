@@ -76,7 +76,7 @@ and source coordinates. Native capture observations have their own column
 because some glibc results differ from POSIX.
 
 The shortest corpus adds 53 fixtures and 79 test outcomes. The bracket/quoting
-corpus adds 135 classified fixtures and 288 outcomes, including strict
+corpus adds 135 classified fixtures and 327 outcomes, including strict
 C-locale range case closure and required diagnostics. This remains a
 bounded qualification. The [grammar corpus](POSIX-GRAMMAR.md) adds 127 fixtures
 and 273 outcomes for intervals, references, contextual syntax and classified

@@ -40,7 +40,7 @@ The separate [capture corpus](POSIX-CAPTURES.md) requires another 114 outcomes,
 including GNU compatibility and managed operational tests.
 The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 79 additional
 outcomes, including the four formerly unsupported forms.
-The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 288 outcomes over 135
+The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 327 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
 The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
 fixtures, with required errors separated from undefined syntax and bound policy.
