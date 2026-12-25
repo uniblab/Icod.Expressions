@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 246,
+  "minimumTests": 286,
   "subsets": [
     {
       "name": "frozen",
@@ -141,6 +141,14 @@
         "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.OptionalPrefixesPreserveEarliestStart": 14,
         "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.SearchesAgreeWithEveryStartPosition": 16,
         "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.SearchOffsetsPreserveCaptures": 2
+      }
+    },
+    {
+      "name": "posix-anchors",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.",
+      "expectedTests": 40,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixAnchorTests.GnuBehaviorMatchesTheRecordedColumn": 40
       }
     }
   ]
