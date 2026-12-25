@@ -44,6 +44,8 @@ The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 288 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
 The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
 fixtures, with required errors separated from undefined syntax and bound policy.
+The [work-limit suite](POSIX-WORK-LIMITS.md) adds 34 managed-policy outcomes
+for finite search budgets across the ordinary and prepared APIs.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 

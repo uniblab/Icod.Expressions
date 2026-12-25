@@ -33,6 +33,8 @@ internal static class PosixRegularExpressionCompiler {
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }
 		if ( parsed.CaptureCount > 0 || parsed.HasMinimalRepetitions ) {
 			expression = PosixCaptureSelection.Decorate( expression, cancellationToken );
+		} else if ( effective.MaximumMatchStates < int.MaxValue ) {
+			expression = new PosixSearchStartRegexNode( expression );
 		}
 		ICompiledRegularExpression compiled = new GnuBasicCompiledRegularExpression(
 			pattern, expression, parsed.CaptureCount, effective, classes

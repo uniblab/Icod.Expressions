@@ -19,6 +19,9 @@ provider and the line separator is LF. GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
 options. Both compile methods accept cancellation. Returned expressions retain
 the common string, byte, prepared-input, async and source-coordinate APIs.
+Configured finite work limits charge every attempted search start, including
+failed literal attempts. See the [work-limit contract](POSIX-WORK-LIMITS.md)
+for budget boundaries, input units and managed operational policies.
 
 ## Grammar and anchor behavior
 

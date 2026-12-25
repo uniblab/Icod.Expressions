@@ -34,4 +34,6 @@ The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 288
 outcomes, with native observations and explicit policy classifications.
 The 127-fixture [grammar and error corpus](../doc/POSIX-GRAMMAR.md) adds 273
 outcomes, including independent bounded interval and doubled-string checks.
-The full suite requires 1,129 passing outcomes on every target framework.
+The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
+outcomes, including twelve regressions that fail against merged #426.
+The full suite requires 1,163 passing outcomes on every target framework.
