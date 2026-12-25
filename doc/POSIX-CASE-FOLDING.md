@@ -59,7 +59,7 @@ initial glibc 2.41 comparison has 93 standard agreements and five differences.
 
 | Difference | Rows | Meaning |
 |---|---:|---|
-| `subpattern-selection` | 2 | Case folding retains the existing ERE capture-ranking difference for `(a|aa)(a*)` and `(a|aa)*`. |
+| `subpattern-selection` | 2 | Case folding retains the existing ERE capture-ranking difference for `(a\|aa)(a*)` and `(a\|aa)*`. |
 | `repeated-capture-scope` | 1 | The native implementation retains an earlier nested BRE capture that is absent from the final parent iteration. |
 | `empty-repeated-backreference` | 2 | Native `\(a*\)\{2\}\1` reports no match on `AAA` in both modes. The required final empty repetition supplies an empty reference under the strict contract. |
 
