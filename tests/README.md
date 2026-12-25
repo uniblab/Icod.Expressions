@@ -15,7 +15,6 @@ parity. See
 `../doc/EXTRACTION-READINESS.md` and `../tools/verify-frozen-corpus.sh`.
 
 The directory also includes two separately identified additive files:
-five consumer-shaped cases and 16 A02 syntax-option cases. The current local
-.NET 10 frozen corpus total is 214; the original eleven-file, 193-case corpus
-is unchanged. The PCRE tests now live in
+five consumer-shaped cases and 16 A02 syntax-option cases. Local and CI builds run all 214 cases
+on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE tests now live in
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).

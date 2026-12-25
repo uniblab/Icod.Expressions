@@ -85,7 +85,8 @@ do not offload synchronous matching to a thread pool.
 
 ## BUILD AND TEST
 
-Install the .NET 8, 9, and 10 SDKs or targeting packs and runtimes.
+Install the .NET 8, 9, and 10 SDKs. On Windows 10 x64, use the x64 SDKs and run
+`build.cmd` to build and test all three frameworks locally.
 The local build scripts follow the shared `uniblab/.github` Debug sequence:
 `clean → restore → build → test → pack → validate`. The package check
 requires exactly one `Icod.Expressions` package containing its README and
@@ -118,24 +119,19 @@ On Linux/glibc, run the additional C-locale ASCII differential:
 dotnet run --project tools/PosixRegexDifferential/PosixRegexDifferential.csproj -c Staging
 ```
 
-The library and parity runner target `net8.0`, `net9.0`, and `net10.0` with
-C# 13. Pull requests compile and run the complete suite only on Linux x64 targeting
-`net8.0`. The PR overrides `TargetFrameworks` for the solution, test project,
-validation tools and isolated package consumer. SDK 10 supplies the C# 13
-compiler; the PR application and test outputs target .NET 8.
+Pull requests use Staging. Pushes to `main`, release validation and version tags
+use Release. All three workflows build with C# 13 and test .NET 8, 9 and 10
+on x64 and ARM64 versions of Ubuntu, Windows and macOS. Each of the six jobs
+also verifies extraction parity and runs a fresh consumer of the locally
+built NuGet package on every runtime. See the [CI matrix](doc/CI-VALIDATION.md).
 
-The test project defaults to `net10.0` for local builds and the existing main
-and release paths. Main retains all six OS/architecture combinations, library
-builds for .NET 8/9/10 and .NET 10 tests. Release validation retains its full
-existing target/package gates. The full three-platform frozen comparison and
-old-client consumer probes run after main pushes and by manual dispatch in
-[compatibility CI](https://github.com/uniblab/Icod.Expressions/actions/workflows/compatibility.yml).
-Build-script qualification runs on Linux for PRs and all three operating
-systems for main pushes. See the [PR validation policy](doc/CI-PR-NET8-LINUX.md).
-CI requires 214 focused tests: the original 193-test
+The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions/workflows/compatibility.yml)
+runs the frozen comparison and old-client probes after main pushes and on
+manual dispatch. Only a reviewed version tag can publish a package.
+
+Each framework must pass all 214 focused tests, including the original 193-test
 copy-time corpus, five consumer-shaped cases, and 16 A02 syntax-option cases.
-It also checks the original 44-case parity fixture on .NET 10 across
-Windows, Linux, and macOS. The copied production files and original tests
+The copied production files and original tests
 retain their pinned Git blobs. Run `sh tools/verify-a05-candidate.sh` to check
 the consolidated source, corpus, and oracle-tool identities.
 

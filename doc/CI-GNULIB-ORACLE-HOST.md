@@ -1,5 +1,8 @@
 # Preserve the pinned Gnulib oracle host
 
+This record describes the original host change. The [current CI matrix](CI-VALIDATION.md)
+runs this oracle on every PR and main push alongside the six native jobs.
+
 Main run 44082512644 after merged #268 passed all 98,546 .NET tests on every
 native host. Linux x64 then failed in the pinned included-regex oracle:
 same-inode.h:88 calls S_TYPEISTMO, unavailable on the new ubuntu-26.04 image.
