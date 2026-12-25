@@ -16,7 +16,9 @@ execution-flag outcomes from twelve methods, plus 68 input-decoding outcomes
 from nine methods. The decoding subset includes 30 allocation-growth checks
 for strict BRE/ERE and all three GNU providers. Another 92 capture-history
 outcomes from six methods qualify allocation growth and preserve baseline
-selection and exact state budgets.
+selection and exact state budgets. The case-folding subset adds 232 outcomes
+from nine methods for paired C-locale observations, independent BRE reference
+and alphabet checks, source values, operational controls and fixture validation.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 

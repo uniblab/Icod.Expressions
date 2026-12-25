@@ -64,7 +64,7 @@ and CI records the host version and rejects changed observations.
 The 285 managed outcomes include the 256 corpus results, four boundary
 regressions, default-value controls, GNU subject/word and custom-separator
 controls, nonzero and Unicode offsets, concurrency, cancellation, limits,
-diagnostics and malformed-fixture checks. The full suite requires 1,647 passes
+diagnostics and malformed-fixture checks. The full suite requires 1,879 passes
 on each runtime. Fresh package consumers exercise boundary suppression and
 internal-line matching with both flags enabled.
 

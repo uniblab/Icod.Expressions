@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 1647,
+  "minimumTests": 1879,
   "subsets": [
     {
       "name": "frozen",
@@ -300,6 +300,22 @@
         "Icod.Expressions.Tests.History.CaptureHistoryTests.RepeatedScopesKeepOriginalCoordinates": 2,
         "Icod.Expressions.Tests.History.CaptureHistoryTests.CancelledSearchLeavesReusableHistoryIndependent": 2,
         "Icod.Expressions.Tests.History.CaptureHistoryTests.ConcurrentSearchesKeepIndependentTraceViews": 2
+      }
+    },
+    {
+      "name": "posix-case-folding",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests",
+      "expectedTests": 232,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.StrictCaseFoldingMatchesStandardCases": 98,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.GnuCaseFoldingKeepsRecordedBehavior": 98,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.BreBackreferencesAgreeWithIndependentCasePairs": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CaseClosureRespectsPatternAlphabet": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CaseFoldingPreservesSourceCoordinates": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.StrictCaseFoldingIgnoresCurrentCulture": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.ConcurrentSearchesKeepIndependentCaseOptions": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CaseFoldingHonorsCancellationAndLimits": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CorpusRejectsMalformedEvidence": 24
       }
     }
   ]

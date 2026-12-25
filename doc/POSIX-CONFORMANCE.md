@@ -49,6 +49,10 @@ for finite search budgets across the ordinary and prepared APIs.
 The [execution corpus](POSIX-EXECUTION.md) adds 285 outcomes over 128 native
 flag fixtures for `REG_NOTBOL`, `REG_NOTEOL` and internal LF boundaries.
 
+The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 232 outcomes over 98
+paired fixtures for literals, positive brackets, captures and BRE references.
+Its native comparison records 93 agreements and five separate differences.
+
 On Linux/glibc, run the independent native comparison from the repository root.
 
 ```sh

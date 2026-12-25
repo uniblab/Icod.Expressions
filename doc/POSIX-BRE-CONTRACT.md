@@ -73,3 +73,8 @@ reference errors, with undefined syntax classified separately. The bracket
 corpus now covers C-locale lists, ranges, case closure, classes and classified diagnostics.
 Preserve the frozen extraction corpus
 alongside new tests.
+
+The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
+and insensitive C-locale cases, preserving original source text and coordinates.
+BRE references and ERE capture priority have separate strict, GNU and native
+expectations. Non-C locale and Unicode case-folding conformance remain open.
