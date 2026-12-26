@@ -1,5 +1,10 @@
 # Strict POSIX BRE contract
 
+The strict provider exposes default-false `SuppressCaptures` for the
+[`REG_NOSUB` result policy](POSIX-CAPTURE-RESULTS.md). Numbered results can be
+omitted while whole-match data, compiled group counts and BRE references remain
+available. Internal group tracking and POSIX selection are preserved.
+
 `Icod.Expressions.Bre.PosixBreRegularExpressionProvider` implements the initial
 C-locale syntax surface. See the [provider guide](POSIX-PROVIDERS.md) for the
 public API, rejection policies and remaining qualification. The GNU providers

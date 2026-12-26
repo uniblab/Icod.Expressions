@@ -13,7 +13,7 @@ var compiled = provider.Compile("a$\n^b", new() { NewLineSensitive = true });
 var result = compiled.Expression!.Match("a\nb");
 ```
 
-The public options are `IgnoreCase`, `NewLineSensitive`, `Minimal`,
+The public options are `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`, `Minimal`,
 `MaximumNestingDepth` and `MaximumMatchStates`. Classification uses the C-locale
 provider and the line separator is LF. GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
@@ -25,6 +25,14 @@ for budget boundaries, input units and managed operational policies.
 Per-search `NotBeginningOfLine` and `NotEndOfLine` flags suppress only the
 corresponding outer subject boundary. Internal LF boundaries remain available
 under `NewLineSensitive`. See the [execution contract](POSIX-EXECUTION.md).
+
+`SuppressCaptures` supplies the result policy corresponding to `REG_NOSUB`.
+It defaults to false. When enabled, returned `Captures` collections are empty;
+whole-match values and source offsets remain available and compiled `CaptureCount`
+still reports the pattern's group count. Groups continue to participate in BRE
+backreferences, POSIX selection and shortest/`Minimal` matching. See the
+[capture-result contract](POSIX-CAPTURE-RESULTS.md) for the managed/native
+interface distinction and portable native checks.
 
 ## Grammar and anchor behavior
 
@@ -105,7 +113,8 @@ history ranking are opt-in.
 Existing GNU matching defaults are preserved.
 
 The full current API snapshot records the four new public types, appended
-`UnsupportedSyntax` diagnostic value and ERE `Minimal` option. The execution
+`UnsupportedSyntax` diagnostic value, ERE `Minimal` and strict `SuppressCaptures`
+options. The execution
 extension adds four default-false properties to the two existing match-option
 records. CI compares the current snapshot exactly and requires
 every original public type declaration and member to remain

@@ -25,6 +25,7 @@ internal static class PosixRegularExpressionCompiler {
 		var effective = new RegularExpressionOptions {
 			Syntax = extended ? GnuRegularExpressionSyntax.Extended : GnuRegularExpressionSyntax.Basic,
 			IgnoreCase = options.IgnoreCase, NewLineSensitive = options.NewLineSensitive,
+			SuppressCaptures = options.SuppressCaptures,
 			MaximumNestingDepth = options.MaximumNestingDepth, MaximumMatchStates = options.MaximumMatchStates
 		};
 		var classes = PosixCLocaleRegularExpressionCharacterClassProvider.Instance;

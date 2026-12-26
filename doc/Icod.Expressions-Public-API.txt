@@ -253,5 +253,6 @@ sealed class Icod.Expressions.Posix.PosixRegularExpressionOptions : System.IEqua
   property bool IgnoreCase { get; init; }
   property bool Minimal { get; init; }
   property bool NewLineSensitive { get; init; }
+  property bool SuppressCaptures { get; init; }
   property int MaximumMatchStates { get; init; }
   property int MaximumNestingDepth { get; init; }

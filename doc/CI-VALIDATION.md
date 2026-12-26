@@ -24,7 +24,10 @@ package from a local feed in a fresh cache.
 
 Linux x64 also checks the A05 identities, glibc comparisons and compiled
 public API. Both macOS jobs independently check the bounded Issue 8 shortest
-corpus with their system regex implementation. The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
+corpus with their system regex implementation. Linux x64 and both macOS jobs
+also run the portable [POSIX capture-result oracle](POSIX-CAPTURE-RESULTS.md),
+including actual `REG_NOSUB` calls and sentinel-register checks.
+The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
 Ubuntu 24.04 because its frozen source requires `S_TYPEISTMO`. The release
 workflow requires all seven main jobs and the three compatibility jobs to
 succeed at the release commit.

@@ -5,6 +5,10 @@ provide `NotBeginningOfLine` and `NotEndOfLine`. They default to false and
 apply to one search, including prepared and async calls. The strict and GNU
 providers share these controls.
 
+These flags also compose with strict-provider `SuppressCaptures`; suppression
+does not change anchor boundaries or search positioning. See the
+[capture-result contract](POSIX-CAPTURE-RESULTS.md).
+
 | Option | POSIX counterpart | Effect |
 |---|---|---|
 | `NotBeginningOfLine` | `REG_NOTBOL` | `^` cannot match the start of the supplied subject |

@@ -70,7 +70,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty invalid fixture mutations. Independent enumeration checks each of
 the ten escaped characters over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The complete
-suite requires 3,557 passing outcomes per runtime.
+suite requires 3,793 passing outcomes per runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 GNU-operator-disable switch after its numeric-reference switch. Earlier argument
