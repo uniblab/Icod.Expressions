@@ -43,6 +43,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether GNU escapes from backslash-one through backslash-nine match literal digits instead of backreferences. Defaults to false.</summary>
 	public bool DisableBackReferences { get; init; }
 
+	/// <summary>Gets or initializes whether GNU character-class, word-boundary and subject-boundary escapes match literal characters instead of operators. Defaults to false.</summary>
+	public bool DisableGnuOperators { get; init; }
+
 	/// <summary>Gets or initializes whether plus, question mark and vertical bar are GNU literals instead of operators. Pattern LF alternation is independent. Defaults to false.</summary>
 	public bool LimitedOperators { get; init; }
 
