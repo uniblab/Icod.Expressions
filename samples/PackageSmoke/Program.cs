@@ -65,6 +65,14 @@ if ( literalGnuOperators.Match( "awb" ).Match?.Value != "wb" ||
 	throw new InvalidOperationException( "GNU literal escapes with GNU operators disabled failed." );
 }
 
+var suppressedCaptures = provider.Compile( @"(a)\1", new() { SuppressCaptures = true } ).Expression!;
+var suppressedText = suppressedCaptures.Match( "aa" ).Match;
+var suppressedBytes = ( await suppressedCaptures.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aa"u8.ToArray() ) ) ).Match;
+if ( suppressedCaptures.CaptureCount != 1 || suppressedText?.Value != "aa" || suppressedText.Captures.Count != 0 ||
+	suppressedBytes?.ByteLength != 2 || suppressedBytes.Captures.Count != 0 ) {
+	throw new InvalidOperationException( "GNU capture-result suppression failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

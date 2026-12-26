@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 3295,
+  "minimumTests": 3557,
   "subsets": [
     {
       "name": "frozen",
@@ -422,6 +422,24 @@
         "Icod.Expressions.Tests.Gnu.GnuOperatorTests.LiteralOperatorsRemainRepeatable": 3,
         "Icod.Expressions.Tests.Gnu.GnuOperatorTests.StrictProvidersKeepTheirOwnEscapeGrammars": 2,
         "Icod.Expressions.Tests.Gnu.GnuOperatorTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-capture-results",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests",
+      "expectedTests": 262,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.OptionsDefaultToReturnedCaptures": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.SuppressesOnlyReturnedCaptures": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.WholeMatchesAgreeWithIndependentEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.SyntaxOptionsAndBoundaryFlagsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.WholeMatchValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.ExactBudgetsDiagnosticsAndCancellationRemainStable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.ConcurrentOptionCopiesKeepIndependentResults": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.AvoidsPublicCaptureMaterialization": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.StrictProvidersKeepReturningTheirCaptures": 2,
+        "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.CorpusRejectsMalformedEvidence": 22
       }
     }
   ]

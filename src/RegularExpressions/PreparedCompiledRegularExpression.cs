@@ -416,9 +416,12 @@ internal sealed class PreparedCompiledRegularExpression :
 		RegexMatchState state,
 		CancellationToken cancellationToken
 	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		var source = input.TextSource!;
-		var captures = new RegularExpressionCapture[ this.captureCount ];
-		for ( var captureIndex = 0; this.captureCount > captureIndex; captureIndex++ ) {
+		var captures = this.options.SuppressCaptures
+			? Array.Empty<RegularExpressionCapture>()
+			: new RegularExpressionCapture[ this.captureCount ];
+		for ( var captureIndex = 0; captures.Length > captureIndex; captureIndex++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			var capture = state.Captures[ captureIndex ];
 			if ( capture is not RegexCaptureSpan captureSpan ) {
@@ -450,9 +453,12 @@ internal sealed class PreparedCompiledRegularExpression :
 		RegexMatchState state,
 		CancellationToken cancellationToken
 	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		var source = input.ByteSource;
-		var captures = new RegularExpressionByteCapture[ this.captureCount ];
-		for ( var captureIndex = 0; this.captureCount > captureIndex; captureIndex++ ) {
+		var captures = this.options.SuppressCaptures
+			? Array.Empty<RegularExpressionByteCapture>()
+			: new RegularExpressionByteCapture[ this.captureCount ];
+		for ( var captureIndex = 0; captures.Length > captureIndex; captureIndex++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			var capture = state.Captures[ captureIndex ];
 			if ( capture is not RegexCaptureSpan captureSpan ) {

@@ -61,4 +61,7 @@ The [GNU backreference-control suite](../doc/GNU-BACKREFERENCE-CONTROL.md) adds 
 including 216 classified success/error fixtures and independent searches for all nine escaped digits.
 The [GNU operator-control suite](../doc/GNU-OPERATOR-CONTROL.md) adds 260 outcomes,
 including 216 classified fixtures and independent searches for all ten disabled operators.
-The full suite requires 3,295 passing outcomes on every target framework.
+The [GNU capture-result suite](../doc/GNU-CAPTURE-RESULTS.md) adds 262 outcomes,
+including 216 fixtures, capture metadata, exact work budgets and allocation regressions
+for all four result paths.
+The full suite requires 3,557 passing outcomes on every target framework.
