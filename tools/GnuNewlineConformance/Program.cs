@@ -3,8 +3,12 @@ using System.Globalization;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle or --anchors-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle or --limited-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
+if ( args[0] == "--limited-oracle" ) {
+	await VerifyLimited( executable );
+	return;
+}
 if ( args[0] == "--anchors-oracle" ) {
 	await VerifyAnchors( executable );
 	return;
@@ -59,6 +63,23 @@ static async Task VerifyAnchors( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU anchor result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU context-independent anchor observations verified in the C locale." );
+}
+
+static async Task VerifyLimited( string executable ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "limited-operators.jsonl" ) );
+	var corpus = GnuLimitedCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var observed = await Invoke( executable, [item.Syntax, item.NewlineIsAlternation ? "1" : "0", item.NewLineSensitive ? "1" : "0",
+			item.Pattern, item.Input, item.BackslashEscapeInBrackets ? "1" : "0", item.ContextIndependentAnchors ? "1" : "0", item.LimitedOperators ? "1" : "0"] );
+		int[][]? spans = observed == "compile-error" ? null : observed == "no-match" ? [] : observed.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( ( item.Expected is null ) != ( spans is null ) ||
+			( item.Expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) ) {
+			throw new InvalidOperationException( $"GNU limited-operator result changed for {item.Id}: {observed}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} GNU limited-operator result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU limited-operator observations verified in the C locale." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {

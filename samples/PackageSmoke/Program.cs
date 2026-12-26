@@ -47,6 +47,12 @@ if ( independentAnchors.Match( "a\nb" ).Match?.Length != 3 ||
 	throw new InvalidOperationException( "GNU context-independent anchors failed." );
 }
 
+var limitedOperators = provider.Compile( "a+?|", new() { LimitedOperators = true } ).Expression!;
+if ( limitedOperators.Match( "xa+?|" ).Match?.Length != 4 ||
+	( await limitedOperators.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "xa+?|"u8.ToArray() ) ) ).Match?.ByteLength != 4 ) {
+	throw new InvalidOperationException( "GNU limited operators failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

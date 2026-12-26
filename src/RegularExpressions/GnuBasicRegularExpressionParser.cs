@@ -615,15 +615,17 @@ internal sealed class GnuBasicRegularExpressionParser {
 		? options.Syntax == GnuRegularExpressionSyntax.Extended
 		: options.ContextIndependentAnchors;
 
+	private bool LimitedOperators => !strictPosix && options.LimitedOperators;
+
 	private bool IsPosixEscape( char value ) => options.Syntax == GnuRegularExpressionSyntax.Basic
 		? value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '+' or '?' or '|' or >= '1' and <= '9'
 		: value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '}' or '+' or '?' or '|';
 
 	private bool IsAlternationOperator( int sourceIndex ) =>
 		( !strictPosix && options.NewlineIsAlternation && IsUnescapedOperator( sourceIndex, '\n' ) )
-		|| ( GnuRegularExpressionSyntax.Extended == options.Syntax
+		|| ( !LimitedOperators && ( GnuRegularExpressionSyntax.Extended == options.Syntax
 			? IsUnescapedOperator( sourceIndex, '|' )
-			: !strictPosix && IsEscapedOperator( sourceIndex, '|' ) );
+			: !strictPosix && IsEscapedOperator( sourceIndex, '|' ) ) );
 
 	private bool IsOpeningSubexpressionOperator( int sourceIndex ) =>
 		GnuRegularExpressionSyntax.Extended == options.Syntax
@@ -636,9 +638,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 			: IsEscapedOperator( sourceIndex, ')' );
 
 	private bool IsPlusOrQuestionOperator( int sourceIndex, char value ) =>
-		GnuRegularExpressionSyntax.Basic == options.Syntax
+		!LimitedOperators && ( GnuRegularExpressionSyntax.Basic == options.Syntax
 			? !strictPosix && IsEscapedOperator( sourceIndex, value )
-			: IsUnescapedOperator( sourceIndex, value );
+			: IsUnescapedOperator( sourceIndex, value ) );
 
 	private bool IsIntervalOperator( int sourceIndex ) {
 		if ( GnuRegularExpressionSyntax.Extended != options.Syntax ) {

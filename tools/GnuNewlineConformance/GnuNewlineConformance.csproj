@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuLimitedCorpus.cs" Link="GnuLimitedCorpus.cs" />
+		<Content Include="../../tests/Gnu/limited-operators.jsonl" Link="limited-operators.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuAnchorCorpus.cs" Link="GnuAnchorCorpus.cs" />
 		<Content Include="../../tests/Gnu/context-independent-anchors.jsonl" Link="context-independent-anchors.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Conformance/PosixAnchorCorpus.cs" Link="PosixAnchorCorpus.cs" />

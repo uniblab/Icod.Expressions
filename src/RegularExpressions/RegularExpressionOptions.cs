@@ -40,6 +40,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether unescaped caret and dollar are anchors in every GNU expression context. Defaults to false.</summary>
 	public bool ContextIndependentAnchors { get; init; }
 
+	/// <summary>Gets or initializes whether plus, question mark and vertical bar are GNU literals instead of operators. Pattern LF alternation is independent. Defaults to false.</summary>
+	public bool LimitedOperators { get; init; }
+
 	/// <summary>Gets or initializes whether an unescaped LF outside brackets separates GNU pattern alternatives. Defaults to false.</summary>
 	public bool NewlineIsAlternation { get; init; }
 

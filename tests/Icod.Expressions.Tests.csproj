@@ -21,6 +21,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
+		<EmbeddedResource Include="Gnu/limited-operators.jsonl" LogicalName="GnuLimitedCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/context-independent-anchors.jsonl" LogicalName="GnuAnchorCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/bracket-quoting.jsonl" LogicalName="GnuBracketCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/newline-alternation.jsonl" LogicalName="GnuNewlineCorpus.jsonl" />
