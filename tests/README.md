@@ -89,4 +89,8 @@ The [GNU plus/question-mark spelling suite](../doc/GNU-PLUS-QUESTION-MARK.md)
 adds 341 outcomes, including 288 success/error fixtures, independent search
 enumeration, limited-operator precedence, capture/reference composition, leading
 contexts, source coordinates, exact budgets, cancellation and concurrent copies.
-The full suite requires 5,277 passing outcomes on every target framework.
+The [GNU interval-brace spelling suite](../doc/GNU-INTERVAL-BRACES.md) adds
+380 outcomes, including 324 success/error fixtures, independent interval searches,
+recognition precedence, capture/reference composition, leading contexts,
+malformed fallback, source coordinates, exact budgets and concurrent copies.
+The full suite requires 5,657 passing outcomes on every target framework.
