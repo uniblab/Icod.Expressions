@@ -205,4 +205,13 @@ if ( intervalBracesBasic.Match( "aaa" ).Match?.Length != 2 ||
 	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\{2\}" ).Expression!.Match( "aaa" ).IsMatch ) {
 	throw new InvalidOperationException( "GNU interval-brace spelling failed." );
 }
+var groupParenthesesBasic = GnuBasicRegularExpressionProvider.Default.Compile( @"(ab)\1", new() { BareGroupParentheses = true } ).Expression!;
+var groupParenthesesExtended = GnuExtendedRegularExpressionProvider.Default.Compile( @"\(ab\)\1", new() { BareGroupParentheses = false } ).Expression!;
+var groupParenthesesInput = RegularExpressionPreparedByteInput.Prepare( "abab"u8.ToArray() );
+if ( groupParenthesesBasic.CaptureCount != 1 || groupParenthesesBasic.Match( "abab" ).Match?.Captures[0].Value != "ab" ||
+	( await groupParenthesesExtended.MatchAsync( groupParenthesesInput ) ).Match?.ByteLength != 4 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( "(ab)" ).Expression!.CaptureCount != 0 ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( @"\(ab\)" ).Expression!.CaptureCount != 0 ) {
+	throw new InvalidOperationException( "GNU group-parenthesis spelling failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

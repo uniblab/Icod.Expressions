@@ -122,6 +122,14 @@ internal sealed class GnuBasicRegularExpressionParser {
 		if ( IsOpeningSubexpressionOperator( index ) ) {
 			return ParseSubexpression( nestingDepth, sourceIndex );
 		}
+		if ( GnuRegularExpressionSyntax.Extended != options.Syntax && IsClosingSubexpressionOperator( index ) ) {
+			Fail(
+				RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression,
+				"unmatched closing subexpression operator",
+				sourceIndex
+			);
+			return new( EmptyRegexNode.Instance, false );
+		}
 		var current = pattern[ index ];
 		if ( IsLeadingRepetitionOperator( index ) ) {
 			if ( !options.AllowInvalidRepetitionOperators ) {
@@ -181,17 +189,6 @@ internal sealed class GnuBasicRegularExpressionParser {
 				if ( GnuRegularExpressionSyntax.Extended == options.Syntax ) {
 					index += 2;
 					return new( new LiteralRegexNode( new Rune( escaped ) ), true );
-				}
-				if ( '(' == escaped ) {
-					return ParseSubexpression( nestingDepth, sourceIndex );
-				}
-				if ( ')' == escaped ) {
-					Fail(
-						RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression,
-						"unmatched closing subexpression operator",
-						sourceIndex
-					);
-					return new( EmptyRegexNode.Instance, false );
 				}
 				if ( '{' == escaped && !BareIntervalBraces && ( strictPosix || options.RecognizeIntervals ) && !options.AllowInvalidRepetitionOperators ) {
 					Fail(
@@ -609,7 +606,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
 
 	private int SubexpressionOperatorLength =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
+		BareGroupParentheses ? 1 : 2;
+
+	private bool BareGroupParentheses => strictPosix
+		? GnuRegularExpressionSyntax.Extended == options.Syntax
+		: options.BareGroupParentheses ?? ( GnuRegularExpressionSyntax.Extended == options.Syntax );
 
 	private int IntervalOperatorLength =>
 		BareIntervalBraces ? 1 : 2;
@@ -641,12 +642,12 @@ internal sealed class GnuBasicRegularExpressionParser {
 			: !strictPosix && IsEscapedOperator( sourceIndex, '|' ) ) );
 
 	private bool IsOpeningSubexpressionOperator( int sourceIndex ) =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax
+		BareGroupParentheses
 			? IsUnescapedOperator( sourceIndex, '(' )
 			: IsEscapedOperator( sourceIndex, '(' );
 
 	private bool IsClosingSubexpressionOperator( int sourceIndex ) =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax
+		BareGroupParentheses
 			? IsUnescapedOperator( sourceIndex, ')' )
 			: IsEscapedOperator( sourceIndex, ')' );
 

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 5657,
+  "minimumTests": 6037,
   "subsets": [
     {
       "name": "frozen",
@@ -585,6 +585,28 @@
         "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.StrictProvidersKeepTheirRequiredSpellings": 2,
         "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.CorpusRejectsMalformedEvidence": 20,
         "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.MalformedIntervalsRetainProfileFallback": 3
+      }
+    },
+    {
+      "name": "gnu-group-parentheses",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests",
+      "expectedTests": 380,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.ProvidersMatchTheClassifiedCorpus": 324,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.OptionsPreserveProviderDefaults": 1,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.GroupCapturesAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.InactiveAndMixedParenthesesRetainLiteralBinding": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.OtherOperatorsAndCaptureControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.CaptureNumberingAndClosedReferenceScopesRemainStable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.EquivalentSpellingsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.UnmatchedParenthesesRetainProfilePolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.OnlyActiveGroupsChargeNestingDepth": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.StrictProvidersKeepTheirRequiredSpellings": 2,
+        "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

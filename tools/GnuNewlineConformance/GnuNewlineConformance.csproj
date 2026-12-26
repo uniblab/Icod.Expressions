@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuGroupParenthesisCorpus.cs" Link="GnuGroupParenthesisCorpus.cs" />
+		<Content Include="../../tests/Gnu/group-parentheses.jsonl" Link="group-parentheses.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuIntervalBraceCorpus.cs" Link="GnuIntervalBraceCorpus.cs" />
 		<Content Include="../../tests/Gnu/interval-braces.jsonl" Link="interval-braces.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuPlusQuestionCorpus.cs" Link="GnuPlusQuestionCorpus.cs" />
