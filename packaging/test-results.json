@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 4936,
+  "minimumTests": 5277,
   "subsets": [
     {
       "name": "frozen",
@@ -542,6 +542,27 @@
         "Icod.Expressions.Tests.Gnu.GnuIntervalTests.ConcurrentCopiesKeepIndependentIntervalPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuIntervalTests.StrictProvidersKeepRequiredIntervals": 2,
         "Icod.Expressions.Tests.Gnu.GnuIntervalTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-plus-question",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests",
+      "expectedTests": 341,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.ProvidersMatchTheClassifiedCorpus": 288,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.OptionsPreserveProviderDefaults": 1,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.RepetitionsAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.InactiveSpellingsAndBracketMembersStayLiteral": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.LimitedOperatorsOverrideBothSpellings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.OtherOperatorsAndCaptureControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.EquivalentSpellingsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.LeadingContextsRetainProfileRules": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.StrictProvidersKeepTheirRequiredSpellings": 2,
+        "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

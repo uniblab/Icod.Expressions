@@ -187,4 +187,13 @@ foreach ( IPosixRegularExpressionProvider strictProvider in new IPosixRegularExp
 		throw new InvalidOperationException( "POSIX search-start budget accounting failed." );
 	}
 }
+var plusSpellingBasic = GnuBasicRegularExpressionProvider.Default.Compile( "a+", new() { BackslashPlusQuestionMark = false } ).Expression!;
+var plusSpellingExtended = GnuExtendedRegularExpressionProvider.Default.Compile( @"a\+", new() { BackslashPlusQuestionMark = true } ).Expression!;
+var plusSpellingInput = RegularExpressionPreparedByteInput.Prepare( "aaa"u8.ToArray() );
+if ( plusSpellingBasic.Match( "aaa" ).Match?.Length != 3 ||
+	( await plusSpellingExtended.MatchAsync( plusSpellingInput ) ).Match?.ByteLength != 3 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( "a+" ).Expression!.Match( "aaa" ).IsMatch ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\+" ).Expression!.Match( "aaa" ).IsMatch ) {
+	throw new InvalidOperationException( "GNU plus/question-mark spelling failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

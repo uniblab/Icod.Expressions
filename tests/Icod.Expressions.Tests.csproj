@@ -21,6 +21,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
+		<EmbeddedResource Include="Gnu/plus-question-mark.jsonl" LogicalName="GnuPlusQuestionCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/interval-recognition.jsonl" LogicalName="GnuIntervalCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/character-class-recognition.jsonl" LogicalName="GnuCharacterClassCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/negated-bracket-newline.jsonl" LogicalName="GnuNegatedNewlineCorpus.jsonl" />
