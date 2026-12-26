@@ -70,6 +70,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether GNU interval repetitions use bare rather than escaped braces. Null preserves the selected syntax's defaults. Interval recognition remains independently selectable.</summary>
 	public bool? BareIntervalBraces { get; init; }
 
+	/// <summary>Gets or initializes whether GNU capturing groups use bare rather than escaped parentheses. Null preserves the selected syntax's defaults. Unmatched-parenthesis handling retains the selected profile's policy.</summary>
+	public bool? BareGroupParentheses { get; init; }
+
 	/// <summary>Gets or initializes whether dot matches the configured line separator. Null preserves the syntax and line-sensitivity defaults; true includes the separator and false excludes it. NUL exclusions still apply independently.</summary>
 	public bool? DotMatchesNewline { get; init; }
 
