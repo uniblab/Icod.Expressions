@@ -8,8 +8,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "81c18778052922f41c34b1b34d7074201923201f",
-    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md."
+    "correctedBlob": "60270370b2fd725a209a10aaf8419a28e4a3c8af",
+    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
@@ -56,7 +56,7 @@
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
-    "correctedBlob": "25e5b29215301f518759dae21ab8de4a971d49f7",
-    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md."
+    "correctedBlob": "6efd0f569a877af36500509ebc6258306750d243",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md."
   }
 ]

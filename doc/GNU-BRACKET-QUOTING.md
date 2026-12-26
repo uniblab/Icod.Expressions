@@ -66,7 +66,7 @@ for both option modes in all three providers. Other cases cover option defaults,
 case/line composition, supplementary scalars, original values and coordinates,
 UTF-16 diagnostic positions, cancellation, finite work limits, concurrent reuse,
 strict-provider controls and 20 malformed-fixture checks. The complete suite
-requires 3,035 passes on each runtime. Fixtures remain outside the frozen tests.
+requires 3,295 passes on each runtime. Fixtures remain outside the frozen tests.
 
 The shared [native GNU harness](../tools/GnuNewlineConformance/oracle.c) now
 accepts an optional bracket-quoting switch. The existing five arguments retain
@@ -96,8 +96,8 @@ This closes the independent bracket-backslash control in the
 Together with LF alternation, [context-independent anchors](GNU-CONTEXT-INDEPENDENT-ANCHORS.md),
 and [limited operators](GNU-LIMITED-OPERATORS.md), four controls gained independent
 options. The [backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth.
-Two of the original seven remain: disabling GNU operators and capture
-result suppression. Thirteen partial controls and thirteen named macro
+The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth. Capture-result
+suppression remains from the original seven. Thirteen partial controls and thirteen named macro
 compositions still need qualification and implementation. First-success
 selection remains deferred.
 

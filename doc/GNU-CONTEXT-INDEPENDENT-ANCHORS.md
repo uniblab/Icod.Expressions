@@ -61,7 +61,7 @@ positions, supplementary scalars and UTF-8 byte slices, cancellation, finite
 work limits, concurrent reuse and sixteen invalid fixture mutations. Independent
 enumeration checks all 127 subjects over `a` and LF through length six at every
 search offset, both with and without `RequireMatchAtStart`. The complete suite
-requires 3,035 passing outcomes on each runtime.
+requires 3,295 passing outcomes on each runtime.
 
 The existing [GNU harness](../tools/GnuNewlineConformance/oracle.c) accepts an
 additional optional anchor switch after its bracket switch. Earlier argument
@@ -90,9 +90,9 @@ This closes the third of the original seven missing required controls in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md),
 following pattern LF alternation and bracket backslash quoting. The later
 [limited-operator option](GNU-LIMITED-OPERATORS.md) closes a fourth, and the
-[backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth. Two remain:
-disabling GNU operators and
-capture-result suppression. Thirteen partial controls and thirteen named
+[backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth. The
+[GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth; capture-result
+suppression remains. Thirteen partial controls and thirteen named
 macro compositions still require qualification and implementation. First-success
 selection remains deferred. Broader locale, Unicode case-folding and mixed
 shortest/greedy qualification remain separate work.
