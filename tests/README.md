@@ -81,4 +81,8 @@ The [GNU named-class recognition suite](../doc/GNU-CHARACTER-CLASS-RECOGNITION.m
 adds 269 outcomes, including 216 success/error fixtures, independent membership
 for all twelve classes, literalized searches, syntax/capture composition,
 provider-query checks, source coordinates, exact budgets and concurrency.
-The full suite requires 4,667 passing outcomes on every target framework.
+The [GNU interval recognition suite](../doc/GNU-INTERVAL-RECOGNITION.md) adds
+269 outcomes, including 216 success/error fixtures, independent literal searches,
+closing-brace binding, class/interval combinations, nesting limits, source
+coordinates, exact budgets, cancellation and concurrent option copies.
+The full suite requires 4,936 passing outcomes on every target framework.

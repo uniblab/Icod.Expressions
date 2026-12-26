@@ -59,7 +59,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, provider queri
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent explicit literal sets are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The full suite requires 4,667 passing outcomes per
+mutations are rejected. The full suite requires 4,936 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
@@ -68,7 +68,7 @@ final `0`/`1` argument after the negated-bracket override to clear/set
 dot/bracket overrides and actual suppression checks. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--classes-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all ten GNU corpora, totaling 2,100 observations.
+included Gnulib build for all eleven GNU corpora, totaling 2,316 observations.
 Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec` with revision and link-symbol checks.
 
@@ -85,7 +85,7 @@ originally partial controls in the
 This is bounded ASCII C-locale qualification. Unicode source-coordinate and
 literal-member checks are managed policy, not native locale parity. The
 [native anchor-mode bounds](GNU-CONTEXT-INDEPENDENT-ANCHORS.md) still apply.
-Changed native observations fail for review. Ten partial controls and thirteen
+Changed native observations fail for review. Nine partial controls and thirteen
 named macro compositions remain; first-success selection stays deferred.
 Broader locale, Unicode case folding, mixed shortest/greedy nesting and further
 error qualification remain separate work.

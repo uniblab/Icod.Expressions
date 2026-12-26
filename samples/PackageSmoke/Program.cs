@@ -71,6 +71,13 @@ var dotWithinLines = provider.Compile( ".", new() { DotMatchesNewline = false } 
 var bracketAcrossLines = provider.Compile( "a[^x]b", new() { NewLineSensitive = true, NegatedBracketExcludesNewline = false } ).Expression!;
 var bracketWithinLines = provider.Compile( "[^x]", new() { NegatedBracketExcludesNewline = true } ).Expression!;
 var classLiterals = provider.Compile( "[[:alpha:]]", new() { RecognizeCharacterClasses = false } ).Expression!;
+var literalIntervals = provider.Compile( "a{2}", new() { RecognizeIntervals = false } ).Expression!;
+if ( literalIntervals.Match( "a{2}" ).Match?.Value != "a{2}" ||
+	provider.Compile( "a{2}" ).Expression!.Match( "aaa" ).Match?.Length != 2 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( @"a\{2\}", new() { RecognizeIntervals = false } ).Expression!.Match( "a{2}" ).Match?.Length != 4 ||
+	( await literalIntervals.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a{2}"u8.ToArray() ) ) ).Match?.ByteLength != 4 ) {
+	throw new InvalidOperationException( "Independent GNU interval recognition failed." );
+}
 if ( classLiterals.Match( "a]" ).Match?.Value != "a]" ||
 	provider.Compile( "[[:alpha:]]" ).Expression!.Match( "a]" ).Match?.Value != "a" ||
 	!provider.Compile( "[[:bogus:]]", new() { RecognizeCharacterClasses = false } ).IsSuccess ||
