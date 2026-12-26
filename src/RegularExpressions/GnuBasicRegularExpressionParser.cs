@@ -165,6 +165,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 			Fail( code, "escape is not supported by the strict POSIX grammar", sourceIndex );
 			return new( EmptyRegexNode.Instance, false );
 		}
+		if ( !strictPosix && options.DisableGnuOperators &&
+			( escaped is 'w' or 'W' or 's' or 'S' or '<' or '>' or 'b' or 'B' or '`' or '\'' ) ) {
+			index += 2;
+			return new( new LiteralRegexNode( new Rune( escaped ) ), true );
+		}
 		switch ( escaped ) {
 			case '(':
 			case ')':

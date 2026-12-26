@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuOperatorCorpus.cs" Link="GnuOperatorCorpus.cs" />
+		<Content Include="../../tests/Gnu/gnu-operator-control.jsonl" Link="gnu-operator-control.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuBackReferenceCorpus.cs" Link="GnuBackReferenceCorpus.cs" />
 		<Content Include="../../tests/Gnu/backreference-control.jsonl" Link="backreference-control.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuLimitedCorpus.cs" Link="GnuLimitedCorpus.cs" />

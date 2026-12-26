@@ -69,7 +69,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty malformed-fixture checks. Independent enumeration tests each of
 the nine escaped digits over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The full
-suite requires 3,035 passing outcomes per runtime.
+suite requires 3,295 passing outcomes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
@@ -96,8 +96,8 @@ and [numeric-escape tokenizer](https://github.com/coreutils/gnulib/blob/fb7312fa
 This closes the fifth of the original seven missing required controls in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md),
 following LF alternation, bracket quoting, context-independent anchors and
-limited operators. Two remain: disabling GNU operators and capture-result
-suppression. Thirteen partial controls and thirteen named macro compositions
+limited operators. The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes
+a sixth; capture-result suppression remains. Thirteen partial controls and thirteen named macro compositions
 still require qualification and implementation. First-success selection remains
 deferred. Broader locale, Unicode case-folding and mixed shortest/greedy
 qualification remain separate work.

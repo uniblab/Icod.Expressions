@@ -59,6 +59,12 @@ if ( literalDigits.Match( "a1" ).Match?.Value != "a1" ||
 	throw new InvalidOperationException( "GNU literal digits with backreferences disabled failed." );
 }
 
+var literalGnuOperators = provider.Compile( @"(\w\b)", new() { DisableGnuOperators = true } ).Expression!;
+if ( literalGnuOperators.Match( "awb" ).Match?.Value != "wb" ||
+	( await literalGnuOperators.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "awb"u8.ToArray() ) ) ).Match?.Captures[0].ByteLength != 2 ) {
+	throw new InvalidOperationException( "GNU literal escapes with GNU operators disabled failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||
