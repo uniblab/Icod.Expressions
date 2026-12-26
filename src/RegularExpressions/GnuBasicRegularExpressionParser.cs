@@ -615,7 +615,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
 
 	private int RepetitionOperatorLength =>
-		GnuRegularExpressionSyntax.Basic == options.Syntax ? 2 : 1;
+		BackslashPlusQuestionMark ? 2 : 1;
+
+	private bool BackslashPlusQuestionMark => !strictPosix
+		&& ( options.BackslashPlusQuestionMark ?? ( GnuRegularExpressionSyntax.Basic == options.Syntax ) );
 
 	private bool ContextIndependentAnchors => strictPosix
 		? options.Syntax == GnuRegularExpressionSyntax.Extended
@@ -644,8 +647,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 			: IsEscapedOperator( sourceIndex, ')' );
 
 	private bool IsPlusOrQuestionOperator( int sourceIndex, char value ) =>
-		!LimitedOperators && ( GnuRegularExpressionSyntax.Basic == options.Syntax
-			? !strictPosix && IsEscapedOperator( sourceIndex, value )
+		!LimitedOperators && !( strictPosix && GnuRegularExpressionSyntax.Basic == options.Syntax )
+		&& ( BackslashPlusQuestionMark
+			? IsEscapedOperator( sourceIndex, value )
 			: IsUnescapedOperator( sourceIndex, value ) );
 
 	private bool IsIntervalOperator( int sourceIndex ) {
@@ -683,11 +687,14 @@ internal sealed class GnuBasicRegularExpressionParser {
 				|| IsIntervalOperator( sourceIndex )
 			: IsIntervalOperator( sourceIndex );
 
-	private void SkipLeadingExtendedRepetitionOperator() => index++;
+	private void SkipLeadingExtendedRepetitionOperator() {
+		index += IsPlusOrQuestionOperator( index, '+' ) || IsPlusOrQuestionOperator( index, '?' )
+			? RepetitionOperatorLength : 1;
+	}
 
 	private Rune ReadLeadingRepetitionLiteral() {
 		if ( IsPlusOrQuestionOperator( index, '+' ) || IsPlusOrQuestionOperator( index, '?' ) ) {
-			var value = new Rune( GnuRegularExpressionSyntax.Basic == options.Syntax
+			var value = new Rune( BackslashPlusQuestionMark
 				? pattern[ index + 1 ]
 				: pattern[ index ] );
 			index += RepetitionOperatorLength;

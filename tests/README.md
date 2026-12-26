@@ -85,4 +85,8 @@ The [GNU interval recognition suite](../doc/GNU-INTERVAL-RECOGNITION.md) adds
 269 outcomes, including 216 success/error fixtures, independent literal searches,
 closing-brace binding, class/interval combinations, nesting limits, source
 coordinates, exact budgets, cancellation and concurrent option copies.
-The full suite requires 4,936 passing outcomes on every target framework.
+The [GNU plus/question-mark spelling suite](../doc/GNU-PLUS-QUESTION-MARK.md)
+adds 341 outcomes, including 288 success/error fixtures, independent search
+enumeration, limited-operator precedence, capture/reference composition, leading
+contexts, source coordinates, exact budgets, cancellation and concurrent copies.
+The full suite requires 5,277 passing outcomes on every target framework.

@@ -65,7 +65,7 @@ coordinates, original capture values, cancellation, finite limits, concurrent
 reuse, strict-provider controls and twenty invalid fixture mutations. Independent
 enumeration checks all 127 binary subjects through length six for each of plus,
 question mark and bar at every search offset, both with and without
-`RequireMatchAtStart`. The full suite requires 4,936 passes per target runtime.
+`RequireMatchAtStart`. The full suite requires 5,277 passes per target runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 limited-operator switch after its bracket and anchor switches. All previous
@@ -97,7 +97,7 @@ The later [backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth.
 The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth, and
 [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the last of the
 original seven missing controls.
-Nine partial controls and thirteen named
+Eight partial controls and thirteen named
 macro compositions still need qualification and implementation. First-success
 selection remains deferred. Broader locale, Unicode case-folding and mixed
 shortest/greedy qualification remain separate work.
