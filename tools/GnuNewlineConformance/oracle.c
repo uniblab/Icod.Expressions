@@ -10,7 +10,7 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if ((argc < 6 || argc > 17) || !setlocale(LC_ALL, "C") ||
+    if ((argc < 6 || argc > 18) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
         (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
         (argc >= 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1")) ||
@@ -23,7 +23,8 @@ int main(int argc, char **argv) {
         (argc >= 14 && strcmp(argv[13], "-") && strcmp(argv[13], "0") && strcmp(argv[13], "1")) ||
         (argc >= 15 && strcmp(argv[14], "0") && strcmp(argv[14], "1")) ||
         (argc >= 16 && strcmp(argv[15], "0") && strcmp(argv[15], "1")) ||
-        (argc == 17 && strcmp(argv[16], "-") && strcmp(argv[16], "0") && strcmp(argv[16], "1"))) {
+        (argc >= 17 && strcmp(argv[16], "-") && strcmp(argv[16], "0") && strcmp(argv[16], "1")) ||
+        (argc == 18 && strcmp(argv[17], "-") && strcmp(argv[17], "0") && strcmp(argv[17], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -67,8 +68,10 @@ int main(int argc, char **argv) {
     else if (argc >= 15) { syntax &= ~RE_CHAR_CLASSES; }
     if (argc >= 16 && atoi(argv[15])) { syntax |= RE_INTERVALS; }
     else if (argc >= 16) { syntax &= ~RE_INTERVALS; }
-    if (argc == 17 && !strcmp(argv[16], "1")) { syntax |= RE_BK_PLUS_QM; }
-    else if (argc == 17 && !strcmp(argv[16], "0")) { syntax &= ~RE_BK_PLUS_QM; }
+    if (argc >= 17 && !strcmp(argv[16], "1")) { syntax |= RE_BK_PLUS_QM; }
+    else if (argc >= 17 && !strcmp(argv[16], "0")) { syntax &= ~RE_BK_PLUS_QM; }
+    if (argc == 18 && !strcmp(argv[17], "1")) { syntax |= RE_NO_BK_BRACES; }
+    else if (argc == 18 && !strcmp(argv[17], "0")) { syntax &= ~RE_NO_BK_BRACES; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);

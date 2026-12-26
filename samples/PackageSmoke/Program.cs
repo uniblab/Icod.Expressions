@@ -196,4 +196,13 @@ if ( plusSpellingBasic.Match( "aaa" ).Match?.Length != 3 ||
 	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\+" ).Expression!.Match( "aaa" ).IsMatch ) {
 	throw new InvalidOperationException( "GNU plus/question-mark spelling failed." );
 }
+var intervalBracesBasic = GnuBasicRegularExpressionProvider.Default.Compile( "a{2}", new() { BareIntervalBraces = true } ).Expression!;
+var intervalBracesExtended = GnuExtendedRegularExpressionProvider.Default.Compile( @"a\{2\}", new() { BareIntervalBraces = false } ).Expression!;
+var intervalBracesInput = RegularExpressionPreparedByteInput.Prepare( "aaa"u8.ToArray() );
+if ( intervalBracesBasic.Match( "aaa" ).Match?.Length != 2 ||
+	( await intervalBracesExtended.MatchAsync( intervalBracesInput ) ).Match?.ByteLength != 2 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( "a{2}" ).Expression!.Match( "aaa" ).IsMatch ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\{2\}" ).Expression!.Match( "aaa" ).IsMatch ) {
+	throw new InvalidOperationException( "GNU interval-brace spelling failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

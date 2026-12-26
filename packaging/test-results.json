@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 5277,
+  "minimumTests": 5657,
   "subsets": [
     {
       "name": "frozen",
@@ -563,6 +563,28 @@
         "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.StrictProvidersKeepTheirRequiredSpellings": 2,
         "Icod.Expressions.Tests.Gnu.GnuPlusQuestionTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-interval-braces",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests",
+      "expectedTests": 380,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.ProvidersMatchTheClassifiedCorpus": 324,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.OptionsPreserveProviderDefaults": 1,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.IntervalsAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.InactiveSpellingsAndBracketMembersStayLiteral": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.RecognitionOverridesBothSpellings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.OtherOperatorsAndCaptureControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.EquivalentSpellingsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.LeadingContextsRetainProfileRules": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.StrictProvidersKeepTheirRequiredSpellings": 2,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.CorpusRejectsMalformedEvidence": 20,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalBraceTests.MalformedIntervalsRetainProfileFallback": 3
       }
     }
   ]

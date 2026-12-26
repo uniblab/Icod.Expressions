@@ -61,7 +61,7 @@ positions, supplementary scalars and UTF-8 byte slices, cancellation, finite
 work limits, concurrent reuse and sixteen invalid fixture mutations. Independent
 enumeration checks all 127 subjects over `a` and LF through length six at every
 search offset, both with and without `RequireMatchAtStart`. The complete suite
-requires 5,277 passing outcomes on each runtime.
+requires 5,657 passing outcomes on each runtime.
 
 The existing [GNU harness](../tools/GnuNewlineConformance/oracle.c) accepts an
 additional optional anchor switch after its bracket switch. Earlier argument
@@ -93,7 +93,7 @@ following pattern LF alternation and bracket backslash quoting. The later
 [backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth. The
 [GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth, and
 [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the last of the
-original seven. Eight partial controls and thirteen named
+original seven. Seven partial controls and thirteen named
 macro compositions still require qualification and implementation. First-success
 selection remains deferred. Broader locale, Unicode case-folding and mixed
 shortest/greedy qualification remain separate work.

@@ -51,15 +51,15 @@ values and coordinates, leading-context diagnostics and permissive skipping,
 cancellation and concurrent option copies. Equivalent spellings are compared
 at every work budget from 1 through 64, requiring both failures and successes.
 Twenty malformed-fixture mutations are rejected. The full suite requires
-5,277 passing outcomes per runtime, with fresh package consumers on all three.
+5,657 passing outcomes per runtime, with fresh package consumers on all three.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
-final `-`/`0`/`1` argument after interval recognition. It preserves, clears or
+`-`/`0`/`1` argument after interval recognition. It preserves, clears or
 sets `RE_BK_PLUS_QM` respectively. Every earlier argument form retains its
 meaning, including actual capture suppression. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--plus-question-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all twelve GNU corpora, totaling 2,604 observations.
+included Gnulib build for all thirteen GNU corpora, totaling 2,928 observations.
 Local qualification uses glibc; CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including revision and link-symbol
 verification. Changed native observations fail for review.
@@ -77,7 +77,7 @@ unchanged.
 
 This closes `RE_BK_PLUS_QM`, the fifth of thirteen originally partial controls
 in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Eight partial controls and thirteen named macro compositions remain. Evidence
+Seven partial controls and thirteen named macro compositions remain. Evidence
 is bounded to ASCII C-locale cases; Unicode coordinate checks are managed
 policy, not native locale parity. Broader repetition-context/error differences,
 locale support, Unicode case folding, mixed shortest/greedy nesting and

@@ -193,7 +193,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 					);
 					return new( EmptyRegexNode.Instance, false );
 				}
-				if ( '{' == escaped && ( strictPosix || options.RecognizeIntervals ) && !options.AllowInvalidRepetitionOperators ) {
+				if ( '{' == escaped && !BareIntervalBraces && ( strictPosix || options.RecognizeIntervals ) && !options.AllowInvalidRepetitionOperators ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidRepetitionOperator,
 						"interval operator has no preceding expression",
@@ -612,7 +612,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
 
 	private int IntervalOperatorLength =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
+		BareIntervalBraces ? 1 : 2;
+
+	private bool BareIntervalBraces => strictPosix
+		? GnuRegularExpressionSyntax.Extended == options.Syntax
+		: options.BareIntervalBraces ?? ( GnuRegularExpressionSyntax.Extended == options.Syntax );
 
 	private int RepetitionOperatorLength =>
 		BackslashPlusQuestionMark ? 2 : 1;
@@ -654,15 +658,12 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private bool IsIntervalOperator( int sourceIndex ) {
 		if ( !strictPosix && !options.RecognizeIntervals ) { return false; }
-		if ( GnuRegularExpressionSyntax.Extended != options.Syntax ) {
-			return IsEscapedOperator( sourceIndex, '{' );
-		}
-		if ( !IsUnescapedOperator( sourceIndex, '{' ) ) {
+		if ( !( BareIntervalBraces ? IsUnescapedOperator( sourceIndex, '{' ) : IsEscapedOperator( sourceIndex, '{' ) ) ) {
 			return false;
 		}
-		if ( strictPosix ) { return true; }
-		var contentStart = sourceIndex + 1;
-		var close = pattern.IndexOf( '}', contentStart );
+		if ( strictPosix || GnuRegularExpressionSyntax.Extended != options.Syntax ) { return true; }
+		var contentStart = sourceIndex + IntervalOperatorLength;
+		var close = pattern.IndexOf( BareIntervalBraces ? "}" : @"\}", contentStart, StringComparison.Ordinal );
 		if ( 0 > close ) {
 			return false;
 		}
@@ -675,7 +676,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	}
 
 	private bool IsClosingIntervalOperator( int sourceIndex ) =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax
+		BareIntervalBraces
 			? IsUnescapedOperator( sourceIndex, '}' )
 			: IsEscapedOperator( sourceIndex, '}' );
 
@@ -688,8 +689,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 			: IsIntervalOperator( sourceIndex );
 
 	private void SkipLeadingExtendedRepetitionOperator() {
-		index += IsPlusOrQuestionOperator( index, '+' ) || IsPlusOrQuestionOperator( index, '?' )
-			? RepetitionOperatorLength : 1;
+		if ( IsPlusOrQuestionOperator( index, '+' ) || IsPlusOrQuestionOperator( index, '?' ) ) {
+			index += RepetitionOperatorLength;
+			return;
+		}
+		index += IsIntervalOperator( index ) ? IntervalOperatorLength : 1;
 	}
 
 	private Rune ReadLeadingRepetitionLiteral() {
