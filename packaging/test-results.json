@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 4667,
+  "minimumTests": 4936,
   "subsets": [
     {
       "name": "frozen",
@@ -521,6 +521,27 @@
         "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.ConcurrentCopiesKeepIndependentClassPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.StrictProvidersKeepRequiredCharacterClasses": 2,
         "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-intervals",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuIntervalTests",
+      "expectedTests": 269,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.OptionsRecognizeIntervalsByDefault": 1,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.IntervalsCanBeDisabledInEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.LiteralIntervalsAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.LiteralClosingBracesKeepTheirRepetitionBinding": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.OtherOperatorsAndLiteralBracesRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.ClassRecognitionAndOtherSyntaxControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.EquivalentLiteralPatternsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.DisabledIntervalsDoNotChargeRepetitionNesting": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.ConcurrentCopiesKeepIndependentIntervalPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.StrictProvidersKeepRequiredIntervals": 2,
+        "Icod.Expressions.Tests.Gnu.GnuIntervalTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

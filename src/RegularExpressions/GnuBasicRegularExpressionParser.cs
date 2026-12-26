@@ -193,7 +193,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 					);
 					return new( EmptyRegexNode.Instance, false );
 				}
-				if ( '{' == escaped && !options.AllowInvalidRepetitionOperators ) {
+				if ( '{' == escaped && ( strictPosix || options.RecognizeIntervals ) && !options.AllowInvalidRepetitionOperators ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidRepetitionOperator,
 						"interval operator has no preceding expression",
@@ -649,6 +649,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			: IsUnescapedOperator( sourceIndex, value ) );
 
 	private bool IsIntervalOperator( int sourceIndex ) {
+		if ( !strictPosix && !options.RecognizeIntervals ) { return false; }
 		if ( GnuRegularExpressionSyntax.Extended != options.Syntax ) {
 			return IsEscapedOperator( sourceIndex, '{' );
 		}
