@@ -48,13 +48,17 @@ invoke it. Fifty-two suppressed observations exercise successful and no-match
 searches. The corpus covers BRE/ERE groups, offsets, absent/empty/nested/
 repeated groups, intervals, literal prefixes, ninth/tenth groups, no-group
 patterns, case folding, LF boundaries, execution flags and BRE references.
-These deterministic ASCII C-locale observations avoid known native ambiguous
-capture-selection differences; the existing separately classified capture
-corpus remains authoritative for those differences.
+Known ambiguous native subpattern-selection differences remain in the existing
+capture corpus. This corpus separately records two macOS observations for
+the case-insensitive BRE reference `\(ab\)\1` on `abAB`: native matching reports
+no match, with suppression both off and on. The required POSIX/managed match
+is preserved in its own column. Linux agrees with all 104 standard outcomes;
+macOS has 102 agreements and these two classified differences. Native truth
+and untouched-register checks remain required for every suppressed row.
 
 ## Managed evidence and preservation
 
-The 236 additional outcomes include all 104 paired observations, all 49
+The 238 additional outcomes include all 104 paired observations, all 49
 existing POSIX capture fixtures with suppression enabled, and all 53 shortest
 fixtures with their standard-required or managed-policy classification
 preserved. Every successful compilation checks original capture metadata;
@@ -63,12 +67,13 @@ bytes, synchronous and asynchronous entry points.
 
 Other checks cover defaults and immutable copies, original UTF-16/UTF-8
 coordinates and values, search offsets and boundary flags, concurrency,
-cancellation, unchanged errors and sixteen malformed-fixture mutations.
+cancellation, unchanged errors and eighteen malformed-fixture mutations,
+including unclassified or invalid native differences.
 Finite-budget comparisons check every limit from 1 through 128, require both
 failure and success, and preserve internal selection charging. Independent
 BRE reference checks enumerate all 127 binary subjects through length six at
 every offset, with and without a required start match. The complete suite
-requires 3,793 passing outcomes per runtime.
+requires 3,795 passing outcomes per runtime.
 
 Only the strict options record and its compiler mapping change in production.
 The shared materializers already avoid public capture arrays, objects and

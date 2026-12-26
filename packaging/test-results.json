@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 3793,
+  "minimumTests": 3795,
   "subsets": [
     {
       "name": "frozen",
@@ -445,7 +445,7 @@
     {
       "name": "posix-capture-results",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests",
-      "expectedTests": 236,
+      "expectedTests": 238,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ProvidersMatchThePairedCorpus": 104,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CaptureSelectionKeepsTheStandardWholeMatch": 49,
@@ -458,7 +458,7 @@
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ConcurrentOptionsKeepIndependentResults": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.StrictGrammarAndDiagnosticsRemainUnchanged": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.BreReferencesAgreeWithIndependentEnumeration": 1,
-        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CorpusRejectsMalformedEvidence": 16
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CorpusRejectsMalformedEvidence": 18
       }
     }
   ]

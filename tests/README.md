@@ -65,7 +65,8 @@ The [GNU capture-result suite](../doc/GNU-CAPTURE-RESULTS.md) adds 262 outcomes,
 including 216 fixtures, capture metadata, exact work budgets and allocation regressions
 for all four result paths.
 The [strict POSIX capture-result suite](../doc/POSIX-CAPTURE-RESULTS.md) adds
-236 outcomes: 104 paired fixtures, every existing capture/shortest fixture,
+238 outcomes: 104 paired fixtures, every existing capture/shortest fixture,
 BRE reference enumeration, exact budgets, source values, boundary flags,
-cancellation, concurrency and sixteen malformed-fixture checks.
-The full suite requires 3,793 passing outcomes on every target framework.
+cancellation, concurrency and eighteen malformed-fixture checks. Two macOS
+case-insensitive BRE reference observations retain separate native classifications.
+The full suite requires 3,795 passing outcomes on every target framework.

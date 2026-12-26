@@ -147,13 +147,15 @@ static async Task VerifyCaptureResults( string oracle ) {
 			item.Pattern, item.Input] ) ).Trim();
 		int[][] observed = output == "no-match" ? [] : output.Split( ';' )
 			.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
-		if ( !PosixAnchorCorpus.SameSpans( item.Posix, observed ) ) {
+		var expected = OperatingSystem.IsMacOS() ? item.Macos ?? item.Posix : item.Posix;
+		if ( !PosixAnchorCorpus.SameSpans( expected, observed ) ) {
 			throw new InvalidOperationException( $"Native capture-result observation differs for {item.Id}. Got {output}." );
 		}
-		Console.WriteLine( $"{item.Id} native capture-result observation verified." );
+		Console.WriteLine( $"{item.Id} native capture-result observation verified. POSIX difference {( OperatingSystem.IsMacOS() ? item.MacosDeviation ?? "none" : "none" )}." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} native POSIX capture-result observations verified in the C locale. " +
-		$"{corpus.Count( item => item.SuppressCaptures )} REG_NOSUB searches preserved result registers and match truth; whole spans came from ordinary mirrors." );
+		$"{corpus.Count( item => item.SuppressCaptures )} REG_NOSUB searches preserved result registers and match truth; whole spans came from ordinary mirrors. " +
+		$"{corpus.Count( item => OperatingSystem.IsMacOS() && item.MacosDeviation is not null )} recorded native differences." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {

@@ -20,6 +20,8 @@ internal sealed record PosixCaptureResultCase {
 	public required string Pattern { get; init; }
 	public required string Input { get; init; }
 	public required int[][] Posix { get; init; }
+	public required int[][]? Macos { get; init; }
+	public required string? MacosDeviation { get; init; }
 }
 
 internal static class PosixCaptureResultCorpus {
@@ -48,6 +50,17 @@ internal static class PosixCaptureResultCorpus {
 			if ( item.Posix.Length > 0 && item.Posix.Length != ( item.SuppressCaptures ? 1 : item.CaptureCount + 1 ) ) {
 				throw new InvalidDataException( $"Invalid capture-result shape in {item.Id}." );
 			}
+			if ( item.Macos is { } native ) {
+				if ( native.Any( span => span is null ) ) { throw new InvalidDataException( $"Null native spans in {item.Id}." ); }
+				PosixAnchorCorpus.ValidateSpans( native, item.Input.Length );
+				if ( item.MacosDeviation != "case-insensitive-backreference" || item.Dialect != "BRE" || !item.IgnoreCase ||
+					!Enumerable.Range( '1', 9 ).Any( digit => item.Pattern.Contains( String.Concat( "\\", (char)digit ), StringComparison.Ordinal ) ) ||
+					native.Length != 0 || item.Posix.Length == 0 ) {
+					throw new InvalidDataException( $"Unclassified macOS capture-result difference in {item.Id}." );
+				}
+			} else if ( item.MacosDeviation is not null ) {
+				throw new InvalidDataException( $"Missing native observation in {item.Id}." );
+			}
 			cases.Add( item );
 		}
 		if ( cases.Count == 0 ) { throw new InvalidDataException( "Empty capture-result corpus." ); }
@@ -58,6 +71,8 @@ internal static class PosixCaptureResultCorpus {
 				rows[0].CaptureCount != rows[1].CaptureCount || rows[0].IgnoreCase != rows[1].IgnoreCase ||
 				rows[0].NewLineSensitive != rows[1].NewLineSensitive || rows[0].NotBeginningOfLine != rows[1].NotBeginningOfLine ||
 				rows[0].NotEndOfLine != rows[1].NotEndOfLine ||
+				rows[0].MacosDeviation != rows[1].MacosDeviation ||
+				!PosixAnchorCorpus.SameSpans( ( rows[0].Macos ?? rows[0].Posix ).Take( 1 ).ToArray(), ( rows[1].Macos ?? rows[1].Posix ).Take( 1 ).ToArray() ) ||
 				!PosixAnchorCorpus.SameSpans( rows[0].Posix.Take( 1 ).ToArray(), rows[1].Posix.Take( 1 ).ToArray() ) ) {
 				throw new InvalidDataException( $"Incomplete or inconsistent capture-result pair {pair.Key}." );
 			}

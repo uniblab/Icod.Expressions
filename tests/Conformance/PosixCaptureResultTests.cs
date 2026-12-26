@@ -208,6 +208,8 @@ public sealed class PosixCaptureResultTests {
 	[InlineData( "duplicate" )]
 	[InlineData( "null-span" )]
 	[InlineData( "reversed-span" )]
+	[InlineData( "unclassified-native" )]
+	[InlineData( "invalid-native-category" )]
 	public void CorpusRejectsMalformedEvidence( string mutation ) {
 		using var source = Open( "PosixCaptureResultCorpus.jsonl" );
 		using var reader = new StreamReader( source );
@@ -230,6 +232,8 @@ public sealed class PosixCaptureResultTests {
 			case "duplicate": second["id"] = first["id"]!.DeepClone(); break;
 			case "null-span": first["posix"]![0] = null; break;
 			case "reversed-span": first["posix"]![0] = new JsonArray( 1, 0 ); break;
+			case "unclassified-native": first["macos"] = new JsonArray(); break;
+			case "invalid-native-category": first["macos"] = new JsonArray(); first["macosDeviation"] = "case-insensitive-backreference"; break;
 		}
 		using var mutated = new MemoryStream( Encoding.UTF8.GetBytes( String.Concat( first.ToJsonString(), "\n", second.ToJsonString(), "\n" ) ) );
 		Assert.Throws<InvalidDataException>( () => PosixCaptureResultCorpus.Read( mutated ) );
