@@ -53,6 +53,12 @@ if ( limitedOperators.Match( "xa+?|" ).Match?.Length != 4 ||
 	throw new InvalidOperationException( "GNU limited operators failed." );
 }
 
+var literalDigits = provider.Compile( @"(a)\1", new() { DisableBackReferences = true } ).Expression!;
+if ( literalDigits.Match( "a1" ).Match?.Value != "a1" ||
+	( await literalDigits.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a1"u8.ToArray() ) ) ).Match?.Captures[0].ByteLength != 1 ) {
+	throw new InvalidOperationException( "GNU literal digits with backreferences disabled failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

@@ -57,4 +57,6 @@ The [GNU anchor suite](../doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md) adds 216 outco
 including 180 classified fixtures and independent enumeration of line boundaries.
 The [GNU limited-operator suite](../doc/GNU-LIMITED-OPERATORS.md) adds 260 outcomes,
 including 216 classified success/error fixtures and independent literal searches.
-The full suite requires 2,775 passing outcomes on every target framework.
+The [GNU backreference-control suite](../doc/GNU-BACKREFERENCE-CONTROL.md) adds 260 outcomes,
+including 216 classified success/error fixtures and independent searches for all nine escaped digits.
+The full suite requires 3,035 passing outcomes on every target framework.

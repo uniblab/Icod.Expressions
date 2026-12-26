@@ -229,7 +229,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				index += 2;
 				return new( new AssertionRegexNode( RegexAssertionKind.EndInput ), false );
 			default:
-				if ( escaped is >= '1' and <= '9' ) {
+				if ( ( escaped is >= '1' and <= '9' ) && ( strictPosix || !options.DisableBackReferences ) ) {
 					index += 2;
 					var referencedCapture = escaped - '0';
 					if ( !closedCaptures.Contains( referencedCapture ) ) {
