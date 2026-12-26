@@ -1,5 +1,10 @@
 # Strict POSIX ERE contract
 
+The strict provider exposes default-false `SuppressCaptures` for the
+[`REG_NOSUB` result policy](POSIX-CAPTURE-RESULTS.md). Numbered results can be
+omitted while whole-match data, compiled group counts and POSIX selection remain
+available, including shortest and `Minimal` repetition behavior.
+
 `Icod.Expressions.Ere.PosixEreRegularExpressionProvider` implements the initial
 C-locale syntax surface. The [provider guide](POSIX-PROVIDERS.md) describes its
 API, rejection policies and remaining qualification. The existing GNU Extended

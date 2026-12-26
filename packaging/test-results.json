@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 3557,
+  "minimumTests": 3795,
   "subsets": [
     {
       "name": "frozen",
@@ -440,6 +440,25 @@
         "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.AvoidsPublicCaptureMaterialization": 3,
         "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.StrictProvidersKeepReturningTheirCaptures": 2,
         "Icod.Expressions.Tests.Gnu.GnuCaptureResultTests.CorpusRejectsMalformedEvidence": 22
+      }
+    },
+    {
+      "name": "posix-capture-results",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests",
+      "expectedTests": 238,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ProvidersMatchThePairedCorpus": 104,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CaptureSelectionKeepsTheStandardWholeMatch": 49,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ShortestAndMinimalKeepTheClassifiedWholeMatch": 53,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.OptionsDefaultToReturnedCaptures": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ValuesAndCoordinatesRetainOriginalInput": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.SearchOffsetsAndBoundaryFlagsCompose": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ExactWorkBudgetsRetainInternalSelection": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CancellationLeavesReusableExpressionsIndependent": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ConcurrentOptionsKeepIndependentResults": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.StrictGrammarAndDiagnosticsRemainUnchanged": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.BreReferencesAgreeWithIndependentEnumeration": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CorpusRejectsMalformedEvidence": 18
       }
     }
   ]

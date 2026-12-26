@@ -8,6 +8,11 @@ the strict result from the existing GNU result.
 
 ## Selection and reporting
 
+`PosixRegularExpressionOptions.SuppressCaptures` can omit numbered results.
+It preserves all selection rules and internal group state described here,
+along with whole-match data and compiled capture counts. See the
+[result contract](POSIX-CAPTURE-RESULTS.md) for `REG_NOSUB` qualification.
+
 The earliest whole-match start takes priority, followed by the longest whole
 match. Among candidates with the same whole span, subpatterns are ranked in
 syntactic order with containing expressions ahead of their children. This

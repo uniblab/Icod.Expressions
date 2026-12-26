@@ -74,6 +74,17 @@ if ( suppressedCaptures.CaptureCount != 1 || suppressedText?.Value != "aa" || su
 }
 
 var strict = PosixEreRegularExpressionProvider.Default;
+foreach ( var extended in new[] { false, true } ) {
+	IPosixRegularExpressionProvider strictProvider = extended ? strict : PosixBreRegularExpressionProvider.Default;
+	var suppressed = strictProvider.Compile( extended ? "(a|aa)(a*)" : @"\(a\)\1", new() { SuppressCaptures = true } ).Expression!;
+	var input = extended ? "aaa" : "aa";
+	var strictSuppressedText = suppressed.Match( input ).Match;
+	var strictSuppressedBytes = ( await suppressed.MatchAsync( RegularExpressionPreparedByteInput.Prepare( Encoding.ASCII.GetBytes( input ) ) ) ).Match;
+	if ( suppressed.CaptureCount != ( extended ? 2 : 1 ) || strictSuppressedText?.Value != input || strictSuppressedText.Captures.Count != 0 ||
+		strictSuppressedBytes?.ByteLength != input.Length || strictSuppressedBytes.Captures.Count != 0 ) {
+		throw new InvalidOperationException( "Strict POSIX capture-result suppression failed." );
+	}
+}
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||
 	!strict.Compile( "a$\n^b", new() { NewLineSensitive = true } ).Expression!.Match( "a\nb" ).IsMatch ) {

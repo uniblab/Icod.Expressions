@@ -20,8 +20,10 @@ not rewrite groups as non-capturing syntax, disable references or relax their
 diagnostics. It retains whole-match selection, including GNU ordering, repeated
 captures needed internally, empty matches and successful no-match results.
 All other syntax controls, case comparison, separators and execution boundary
-flags continue to compose independently. Strict BRE/ERE keep returning their
-captures; their public options do not expose this GNU policy.
+flags continue to compose independently. The strict providers expose their own
+default-false `PosixRegularExpressionOptions.SuppressCaptures`, with the
+[POSIX result contract](POSIX-CAPTURE-RESULTS.md). Both provider families return
+captures by default.
 
 ## Managed and native contracts
 
@@ -80,7 +82,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 3,557 passing outcomes per runtime.
+The complete suite requires 3,795 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier

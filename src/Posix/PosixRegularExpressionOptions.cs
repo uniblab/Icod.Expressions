@@ -8,6 +8,9 @@ public sealed record PosixRegularExpressionOptions {
 	/// <summary>Gets whether LF supplies additional line boundaries and is excluded by dot and negated lists.</summary>
 	public bool NewLineSensitive { get; init; }
 
+	/// <summary>Gets whether numbered captures are omitted from results. Whole-match data, compiled capture counts and internal capture state remain available.</summary>
+	public bool SuppressCaptures { get; init; }
+
 	/// <summary>Gets whether ERE repetitions default to shortest matching and a question-mark modifier selects longest matching. Ignored for BRE.</summary>
 	public bool Minimal { get; init; }
 

@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Conformance/PosixCaptureResultCorpus.cs" Link="PosixCaptureResultCorpus.cs" />
+		<Content Include="../../tests/Conformance/posix-capture-results.jsonl" Link="posix-capture-results.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Conformance/PosixAnchorCorpus.cs" Link="PosixAnchorCorpus.cs" />
 		<Compile Include="../../tests/Conformance/PosixCaptureCorpus.cs" Link="PosixCaptureCorpus.cs" />
 		<Compile Include="../../tests/Conformance/PosixShortestCorpus.cs" Link="PosixShortestCorpus.cs" />
