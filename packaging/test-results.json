@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 2775,
+  "minimumTests": 3035,
   "subsets": [
     {
       "name": "frozen",
@@ -386,6 +386,24 @@
         "Icod.Expressions.Tests.Gnu.GnuLimitedTests.EnabledLiteralOperatorsRemainRepeatable": 3,
         "Icod.Expressions.Tests.Gnu.GnuLimitedTests.StrictProvidersKeepTheirOwnOperatorGrammars": 2,
         "Icod.Expressions.Tests.Gnu.GnuLimitedTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-backreferences",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests",
+      "expectedTests": 260,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.OptionsDefaultToBackReferences": 1,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.ReferencesBecomeLiteralDigits": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.DigitEscapesAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.OtherSyntaxControlsRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.CoordinatesAndValuesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.DiagnosticsLimitsAndCancellationRetainTheirContracts": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.LiteralDigitsRemainRepeatable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.StrictProvidersKeepTheirOwnReferenceGrammars": 2,
+        "Icod.Expressions.Tests.Gnu.GnuBackReferenceTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]
