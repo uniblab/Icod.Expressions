@@ -70,6 +70,13 @@ var dotAcrossLines = provider.Compile( "a.b", new() { NewLineSensitive = true, D
 var dotWithinLines = provider.Compile( ".", new() { DotMatchesNewline = false } ).Expression!;
 var bracketAcrossLines = provider.Compile( "a[^x]b", new() { NewLineSensitive = true, NegatedBracketExcludesNewline = false } ).Expression!;
 var bracketWithinLines = provider.Compile( "[^x]", new() { NegatedBracketExcludesNewline = true } ).Expression!;
+var classLiterals = provider.Compile( "[[:alpha:]]", new() { RecognizeCharacterClasses = false } ).Expression!;
+if ( classLiterals.Match( "a]" ).Match?.Value != "a]" ||
+	provider.Compile( "[[:alpha:]]" ).Expression!.Match( "a]" ).Match?.Value != "a" ||
+	!provider.Compile( "[[:bogus:]]", new() { RecognizeCharacterClasses = false } ).IsSuccess ||
+	( await classLiterals.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a]"u8.ToArray() ) ) ).Match?.ByteLength != 2 ) {
+	throw new InvalidOperationException( "Independent GNU named-character-class recognition failed." );
+}
 if ( bracketAcrossLines.Match( "a\nb" ).Match?.Value != "a\nb" || bracketWithinLines.Match( "\n" ).IsMatch ||
 	( await bracketAcrossLines.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a\nb"u8.ToArray() ) ) ).Match?.ByteLength != 3 ||
 	GnuEmacsRegularExpressionProvider.Default.Compile( "[^x]", new() { NegatedBracketExcludesNewline = true } ).Expression!.Match( "\n" ).IsMatch ) {

@@ -58,6 +58,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether literal and back-reference comparisons ignore case.</summary>
 	public bool IgnoreCase { get; init; }
 
+	/// <summary>Gets or initializes whether GNU brackets recognize POSIX named character classes. Defaults to true. Disabling classes leaves ranges, collating/equivalence constructs and GNU class escapes available.</summary>
+	public bool RecognizeCharacterClasses { get; init; } = true;
+
 	/// <summary>Gets or initializes whether dot matches the configured line separator. Null preserves the syntax and line-sensitivity defaults; true includes the separator and false excludes it. NUL exclusions still apply independently.</summary>
 	public bool? DotMatchesNewline { get; init; }
 

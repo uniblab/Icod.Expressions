@@ -501,6 +501,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			pattern.Length > index + 1
 			&& '[' == pattern[ index ]
 			&& pattern[ index + 1 ] is ':' or '.' or '='
+			&& ( pattern[ index + 1 ] != ':' || strictPosix || options.RecognizeCharacterClasses )
 		) {
 			var delimiter = pattern[ index + 1 ];
 			var contentStart = index + 2;

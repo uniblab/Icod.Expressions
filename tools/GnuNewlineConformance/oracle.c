@@ -10,7 +10,7 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if ((argc < 6 || argc > 14) || !setlocale(LC_ALL, "C") ||
+    if ((argc < 6 || argc > 15) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
         (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
         (argc >= 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1")) ||
@@ -20,7 +20,8 @@ int main(int argc, char **argv) {
         (argc >= 11 && strcmp(argv[10], "0") && strcmp(argv[10], "1")) ||
         (argc >= 12 && strcmp(argv[11], "0") && strcmp(argv[11], "1")) ||
         (argc >= 13 && strcmp(argv[12], "-") && strcmp(argv[12], "0") && strcmp(argv[12], "1")) ||
-        (argc == 14 && strcmp(argv[13], "-") && strcmp(argv[13], "0") && strcmp(argv[13], "1"))) {
+        (argc >= 14 && strcmp(argv[13], "-") && strcmp(argv[13], "0") && strcmp(argv[13], "1")) ||
+        (argc == 15 && strcmp(argv[14], "0") && strcmp(argv[14], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -58,8 +59,10 @@ int main(int argc, char **argv) {
     /* '-' retains the selected syntax and newline defaults. */
     if (argc >= 13 && !strcmp(argv[12], "1")) { syntax |= RE_DOT_NEWLINE; }
     else if (argc >= 13 && !strcmp(argv[12], "0")) { syntax &= ~RE_DOT_NEWLINE; }
-    if (argc == 14 && !strcmp(argv[13], "1")) { syntax |= RE_HAT_LISTS_NOT_NEWLINE; }
-    else if (argc == 14 && !strcmp(argv[13], "0")) { syntax &= ~RE_HAT_LISTS_NOT_NEWLINE; }
+    if (argc >= 14 && !strcmp(argv[13], "1")) { syntax |= RE_HAT_LISTS_NOT_NEWLINE; }
+    else if (argc >= 14 && !strcmp(argv[13], "0")) { syntax &= ~RE_HAT_LISTS_NOT_NEWLINE; }
+    if (argc == 15 && atoi(argv[14])) { syntax |= RE_CHAR_CLASSES; }
+    else if (argc == 15) { syntax &= ~RE_CHAR_CLASSES; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);
