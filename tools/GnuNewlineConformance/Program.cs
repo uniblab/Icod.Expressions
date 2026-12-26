@@ -3,8 +3,12 @@ using System.Globalization;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle or --negated-newline-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle or --classes-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
+if ( args[0] == "--classes-oracle" ) {
+	await VerifyCharacterClasses( executable );
+	return;
+}
 if ( args[0] == "--negated-newline-oracle" ) {
 	await VerifyNegatedNewline( executable );
 	return;
@@ -188,6 +192,23 @@ static async Task VerifyNegatedNewline( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU negated-bracket newline result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU negated-bracket newline observations verified in the C locale." );
+}
+
+static async Task VerifyCharacterClasses( string executable ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "character-class-recognition.jsonl" ) );
+	var corpus = GnuCharacterClassCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var observed = await Invoke( executable, [item.Syntax, "0", "0", item.Pattern, item.Input,
+			"0", "0", "0", "0", "0", item.SuppressCaptures ? "1" : "0", "-", "-", item.RecognizeCharacterClasses ? "1" : "0"] );
+		int[][]? spans = observed == "compile-error" ? null : observed == "no-match" ? [] : observed.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( ( item.Expected is null ) != ( spans is null ) ||
+			( item.Expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) ) {
+			throw new InvalidOperationException( $"GNU character-class result changed for {item.Id}: {observed}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} GNU character-class result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU character-class observations verified in the C locale." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {

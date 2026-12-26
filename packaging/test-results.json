@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 4398,
+  "minimumTests": 4667,
   "subsets": [
     {
       "name": "frozen",
@@ -500,6 +500,27 @@
         "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.StrictProvidersKeepRegNewlineCoupling": 2,
         "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.CorpusRejectsMalformedEvidence": 18,
         "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ExplicitMembersAndComplementClassesStayIndependent": 3
+      }
+    },
+    {
+      "name": "gnu-character-classes",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests",
+      "expectedTests": 269,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.OptionsRecognizeClassesByDefault": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.ClassesCanBeDisabledInEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.MembershipAgreesWithIndependentAsciiDefinitions": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.LiteralizedClassesAgreeWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.CollationRangesAndGnuEscapesRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.QuotingAndOtherSyntaxControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.EquivalentLiteralSetsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.DisabledClassesBypassNamedClassProviderQueries": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.ConcurrentCopiesKeepIndependentClassPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.StrictProvidersKeepRequiredCharacterClasses": 2,
+        "Icod.Expressions.Tests.Gnu.GnuCharacterClassTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

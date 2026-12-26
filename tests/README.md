@@ -77,4 +77,8 @@ The [GNU negated-bracket newline suite](../doc/GNU-NEGATED-BRACKET-NEWLINE.md)
 adds 339 outcomes, including 288 classified fixtures, independent search
 enumeration, all ASCII word/space complements, explicit membership, dot/anchor
 separation, custom/NUL separators, coordinates, exact budgets and concurrency.
-The full suite requires 4,398 passing outcomes on every target framework.
+The [GNU named-class recognition suite](../doc/GNU-CHARACTER-CLASS-RECOGNITION.md)
+adds 269 outcomes, including 216 success/error fixtures, independent membership
+for all twelve classes, literalized searches, syntax/capture composition,
+provider-query checks, source coordinates, exact budgets and concurrency.
+The full suite requires 4,667 passing outcomes on every target framework.
