@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 2515,
+  "minimumTests": 2775,
   "subsets": [
     {
       "name": "frozen",
@@ -368,6 +368,24 @@
         "Icod.Expressions.Tests.Gnu.GnuAnchorTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
         "Icod.Expressions.Tests.Gnu.GnuAnchorTests.StrictProvidersKeepTheirOwnAnchorGrammars": 1,
         "Icod.Expressions.Tests.Gnu.GnuAnchorTests.CorpusRejectsMalformedEvidence": 16
+      }
+    },
+    {
+      "name": "gnu-limited",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuLimitedTests",
+      "expectedTests": 260,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.OptionsDefaultToFullOperators": 1,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.LimitedOperatorsUseLiteralPunctuation": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.LiteralPunctuationAgreesWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.LfAlternationAndBracketQuotingRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.CoordinatesAndValuesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.DiagnosticsLimitsAndCancellationRetainTheirContracts": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.EnabledLiteralOperatorsRemainRepeatable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.StrictProvidersKeepTheirOwnOperatorGrammars": 2,
+        "Icod.Expressions.Tests.Gnu.GnuLimitedTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

@@ -10,11 +10,12 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if ((argc < 6 || argc > 8) || !setlocale(LC_ALL, "C") ||
+    if ((argc < 6 || argc > 9) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
         (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
         (argc >= 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1")) ||
-        (argc == 8 && strcmp(argv[7], "0") && strcmp(argv[7], "1"))) {
+        (argc >= 8 && strcmp(argv[7], "0") && strcmp(argv[7], "1")) ||
+        (argc == 9 && strcmp(argv[8], "0") && strcmp(argv[8], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -38,8 +39,10 @@ int main(int argc, char **argv) {
     }
     if (argc >= 7 && atoi(argv[6])) { syntax |= RE_BACKSLASH_ESCAPE_IN_LISTS; }
     else { syntax &= ~RE_BACKSLASH_ESCAPE_IN_LISTS; }
-    if (argc == 8 && atoi(argv[7])) { syntax |= RE_CONTEXT_INDEP_ANCHORS; }
+    if (argc >= 8 && atoi(argv[7])) { syntax |= RE_CONTEXT_INDEP_ANCHORS; }
     else { syntax &= ~RE_CONTEXT_INDEP_ANCHORS; }
+    if (argc == 9 && atoi(argv[8])) { syntax |= RE_LIMITED_OPS; }
+    else { syntax &= ~RE_LIMITED_OPS; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);

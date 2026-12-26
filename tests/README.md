@@ -55,4 +55,6 @@ including 192 classified fixtures, independent ASCII membership and native
 Gnulib observations.
 The [GNU anchor suite](../doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md) adds 216 outcomes,
 including 180 classified fixtures and independent enumeration of line boundaries.
-The full suite requires 2,515 passing outcomes on every target framework.
+The [GNU limited-operator suite](../doc/GNU-LIMITED-OPERATORS.md) adds 260 outcomes,
+including 216 classified success/error fixtures and independent literal searches.
+The full suite requires 2,775 passing outcomes on every target framework.
