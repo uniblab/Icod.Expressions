@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuNegatedNewlineCorpus.cs" Link="GnuNegatedNewlineCorpus.cs" />
+		<Content Include="../../tests/Gnu/negated-bracket-newline.jsonl" Link="negated-bracket-newline.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuDotNewlineCorpus.cs" Link="GnuDotNewlineCorpus.cs" />
 		<Content Include="../../tests/Gnu/dot-newline.jsonl" Link="dot-newline.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuCaptureResultCorpus.cs" Link="GnuCaptureResultCorpus.cs" />

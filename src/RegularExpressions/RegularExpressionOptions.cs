@@ -61,14 +61,17 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether dot matches the configured line separator. Null preserves the syntax and line-sensitivity defaults; true includes the separator and false excludes it. NUL exclusions still apply independently.</summary>
 	public bool? DotMatchesNewline { get; init; }
 
+	/// <summary>Gets or initializes whether negated brackets exclude the configured line separator. Null preserves the line-sensitivity default; false removes only the implicit separator exclusion, without changing explicit bracket membership.</summary>
+	public bool? NegatedBracketExcludesNewline { get; init; }
+
 	/// <summary>
 	/// Gets or initializes whether the configured <see cref="LineSeparator"/> delimits logical lines for anchors, dot, and negated bracket expressions.
-	/// The selected syntax profile supplies dot defaults; <see cref="DotMatchesNewline"/> can override dot without changing anchors or brackets.
+	/// The selected syntax profile supplies dot defaults; <see cref="DotMatchesNewline"/> and <see cref="NegatedBracketExcludesNewline"/> override their respective policies without changing anchors.
 	/// </summary>
 	public bool NewLineSensitive { get; init; }
 
 	/// <summary>
-	/// Gets or initializes the Unicode scalar used for logical line boundaries and the dot/newline policy. Defaults to LF.
+	/// Gets or initializes the Unicode scalar used for logical line boundaries and the dot and negated-bracket policies. Defaults to LF.
 	/// </summary>
 	public Rune LineSeparator { get; init; } = new( '\n' );
 

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 4059,
+  "minimumTests": 4398,
   "subsets": [
     {
       "name": "frozen",
@@ -479,6 +479,27 @@
         "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.ConcurrentCopiesKeepIndependentDotPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.StrictProvidersKeepRegNewlineCoupling": 2,
         "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.CorpusRejectsMalformedEvidence": 18
+      }
+    },
+    {
+      "name": "gnu-negated-newline",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests",
+      "expectedTests": 339,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ProvidersMatchTheClassifiedCorpus": 288,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.OptionsPreserveInheritedPoliciesByDefault": 1,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.WholeMatchesAgreeWithIndependentEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.DotAndAnchorPoliciesStayIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.CustomSeparatorsIncludeNullWithoutDotRestrictions": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.OtherSyntaxAndCaptureControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.EquivalentPoliciesKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ConcurrentCopiesKeepIndependentBracketPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.StrictProvidersKeepRegNewlineCoupling": 2,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.CorpusRejectsMalformedEvidence": 18,
+        "Icod.Expressions.Tests.Gnu.GnuNegatedNewlineTests.ExplicitMembersAndComplementClassesStayIndependent": 3
       }
     }
   ]

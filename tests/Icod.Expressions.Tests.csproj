@@ -21,6 +21,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
+		<EmbeddedResource Include="Gnu/negated-bracket-newline.jsonl" LogicalName="GnuNegatedNewlineCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/dot-newline.jsonl" LogicalName="GnuDotNewlineCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-capture-results.jsonl" LogicalName="PosixCaptureResultCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/capture-results.jsonl" LogicalName="GnuCaptureResultCorpus.jsonl" />
