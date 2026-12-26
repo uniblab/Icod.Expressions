@@ -41,6 +41,12 @@ if ( quotedBracket.Match( @"\a" ).Match?.Index != 1 ||
 	throw new InvalidOperationException( "GNU bracket backslash quoting failed." );
 }
 
+var independentAnchors = provider.Compile( "a$\n^b", new() { ContextIndependentAnchors = true, NewLineSensitive = true } ).Expression!;
+if ( independentAnchors.Match( "a\nb" ).Match?.Length != 3 ||
+	( await independentAnchors.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a\nb"u8.ToArray() ) ) ).Match?.ByteLength != 3 ) {
+	throw new InvalidOperationException( "GNU context-independent anchors failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

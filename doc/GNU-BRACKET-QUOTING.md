@@ -66,7 +66,7 @@ for both option modes in all three providers. Other cases cover option defaults,
 case/line composition, supplementary scalars, original values and coordinates,
 UTF-16 diagnostic positions, cancellation, finite work limits, concurrent reuse,
 strict-provider controls and 20 malformed-fixture checks. The complete suite
-requires 2,299 passes on each runtime. Fixtures remain outside the frozen tests.
+requires 2,515 passes on each runtime. Fixtures remain outside the frozen tests.
 
 The shared [native GNU harness](../tools/GnuNewlineConformance/oracle.c) now
 accepts an optional bracket-quoting switch. The existing five arguments retain
@@ -93,9 +93,9 @@ folding, every malformed GNU expression or complete Awk/Grep profile behavior.
 
 This closes the independent bracket-backslash control in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Together with LF alternation, two of its seven missing required controls now
-have independent options. Five remain: context-independent anchors, limited
-operators, disabling numeric references, disabling GNU operators and capture
+Together with LF alternation and [context-independent anchors](GNU-CONTEXT-INDEPENDENT-ANCHORS.md),
+three of its seven missing required controls now have independent options.
+Four remain: limited operators, disabling numeric references, disabling GNU operators and capture
 result suppression. Thirteen partial controls and thirteen named macro
 compositions still need qualification and implementation. First-success
 selection remains deferred.

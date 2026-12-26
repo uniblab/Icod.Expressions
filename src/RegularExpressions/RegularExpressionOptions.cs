@@ -37,6 +37,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether backslash quotes the next character inside GNU brackets. Defaults to false.</summary>
 	public bool BackslashEscapeInBrackets { get; init; }
 
+	/// <summary>Gets or initializes whether unescaped caret and dollar are anchors in every GNU expression context. Defaults to false.</summary>
+	public bool ContextIndependentAnchors { get; init; }
+
 	/// <summary>Gets or initializes whether an unescaped LF outside brackets separates GNU pattern alternatives. Defaults to false.</summary>
 	public bool NewlineIsAlternation { get; init; }
 

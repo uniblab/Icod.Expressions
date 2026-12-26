@@ -611,7 +611,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private int RepetitionOperatorLength =>
 		GnuRegularExpressionSyntax.Basic == options.Syntax ? 2 : 1;
 
-	private bool ContextIndependentAnchors => strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended;
+	private bool ContextIndependentAnchors => strictPosix
+		? options.Syntax == GnuRegularExpressionSyntax.Extended
+		: options.ContextIndependentAnchors;
 
 	private bool IsPosixEscape( char value ) => options.Syntax == GnuRegularExpressionSyntax.Basic
 		? value is '.' or '[' or ']' or '*' or '^' or '$' or '\\' or '(' or ')' or '{' or '+' or '?' or '|' or >= '1' and <= '9'
