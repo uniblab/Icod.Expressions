@@ -192,6 +192,7 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionOptions :
   property bool AllowEmptyRanges { get; init; }
   property bool AllowInvalidRepetitionOperators { get; init; }
   property bool BackslashEscapeInBrackets { get; init; }
+  property bool ContextIndependentAnchors { get; init; }
   property bool DotMatchesNull { get; init; }
   property bool IgnoreCase { get; init; }
   property bool NewLineSensitive { get; init; }

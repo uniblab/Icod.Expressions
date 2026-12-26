@@ -8,8 +8,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "60dd6e0dc45ca808cb75e39a8e5ab1431299b67d",
-    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md."
+    "correctedBlob": "5fcd1ee301b9bdbdeba4d9ff6b3adb88b2ecc4f7",
+    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
@@ -56,7 +56,7 @@
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
-    "correctedBlob": "b7bae66c62922a4ef8d7fe49fa366f46ae342cbc",
-    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md."
+    "correctedBlob": "19307cac266da31592fdd7e22b6f2aeda3083c54",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md."
   }
 ]

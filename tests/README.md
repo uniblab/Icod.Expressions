@@ -53,4 +53,6 @@ classified GNU fixtures and six prefix regressions.
 The [GNU bracket suite](../doc/GNU-BRACKET-QUOTING.md) adds 236 outcomes,
 including 192 classified fixtures, independent ASCII membership and native
 Gnulib observations.
-The full suite requires 2,299 passing outcomes on every target framework.
+The [GNU anchor suite](../doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md) adds 216 outcomes,
+including 180 classified fixtures and independent enumeration of line boundaries.
+The full suite requires 2,515 passing outcomes on every target framework.

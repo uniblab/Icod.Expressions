@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 2299,
+  "minimumTests": 2515,
   "subsets": [
     {
       "name": "frozen",
@@ -351,6 +351,23 @@
         "Icod.Expressions.Tests.Gnu.GnuBracketTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
         "Icod.Expressions.Tests.Gnu.GnuBracketTests.StrictProvidersKeepLiteralBracketBackslashes": 2,
         "Icod.Expressions.Tests.Gnu.GnuBracketTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-anchors",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuAnchorTests",
+      "expectedTests": 216,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.ProvidersMatchTheClassifiedCorpus": 180,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.OptionsDefaultToContextDependentAnchors": 1,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.MidBranchAnchorsUseZeroWidthAssertions": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.AnchorsAgreeWithIndependentLineEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.LineSeparatorsAndBoundaryFlagsRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.CoordinatesAndValuesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.DiagnosticsLimitsAndCancellationRetainTheirContracts": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.ConcurrentOptionCopiesKeepIndependentMeanings": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.StrictProvidersKeepTheirOwnAnchorGrammars": 1,
+        "Icod.Expressions.Tests.Gnu.GnuAnchorTests.CorpusRejectsMalformedEvidence": 16
       }
     }
   ]

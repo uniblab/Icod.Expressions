@@ -60,7 +60,7 @@ concurrency, strict-provider and validator checks. Independent enumeration
 compares all 127 binary subjects through length six at every search offset,
 with both values of `RequireMatchAtStart`. Unicode cases verify UTF-16 and
 UTF-8 source coordinates and original capture values as managed policy.
-The complete suite requires 2,299 passes on each runtime.
+The complete suite requires 2,515 passes on each runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) uses the actual
 GNU `re_set_syntax`, `re_compile_pattern` and `regexec` interfaces. Local
@@ -89,8 +89,9 @@ buffer's newline-anchor control. Changed observations fail for review.
 This closes the independent `RE_NEWLINE_ALT` control in the
 [A02 syntax ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
 The later [bracket quoting option](GNU-BRACKET-QUOTING.md) closes a second
-missing control. Of the original seven, five remain: context-independent anchors,
-limited operators, disabling references, disabling GNU operators and capture-result
+missing control. The [context-independent anchor option](GNU-CONTEXT-INDEPENDENT-ANCHORS.md)
+closes a third. Of the original seven, four remain: limited operators,
+disabling references, disabling GNU operators and capture-result
 suppression. Its thirteen partial controls and thirteen named macro compositions
 need further work. The first-success
 selection policy remains deferred. This option does not close those items.
