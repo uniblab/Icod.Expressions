@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 3795,
+  "minimumTests": 4059,
   "subsets": [
     {
       "name": "frozen",
@@ -459,6 +459,26 @@
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.StrictGrammarAndDiagnosticsRemainUnchanged": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.BreReferencesAgreeWithIndependentEnumeration": 1,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CorpusRejectsMalformedEvidence": 18
+      }
+    },
+    {
+      "name": "gnu-dot-newline",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests",
+      "expectedTests": 264,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.ProvidersMatchTheClassifiedCorpus": 216,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.OptionsPreserveInheritedPoliciesByDefault": 1,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.WholeMatchesAgreeWithIndependentEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.AnchorsAndBracketsKeepIndependentLineRules": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.CustomSeparatorsAndNullPolicyStayIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.OtherSyntaxAndCaptureControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.EquivalentPoliciesKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.CancellationAndDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.ConcurrentCopiesKeepIndependentDotPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.StrictProvidersKeepRegNewlineCoupling": 2,
+        "Icod.Expressions.Tests.Gnu.GnuDotNewlineTests.CorpusRejectsMalformedEvidence": 18
       }
     }
   ]

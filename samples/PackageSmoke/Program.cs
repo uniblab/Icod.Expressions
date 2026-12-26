@@ -66,6 +66,13 @@ if ( literalGnuOperators.Match( "awb" ).Match?.Value != "wb" ||
 }
 
 var suppressedCaptures = provider.Compile( @"(a)\1", new() { SuppressCaptures = true } ).Expression!;
+var dotAcrossLines = provider.Compile( "a.b", new() { NewLineSensitive = true, DotMatchesNewline = true } ).Expression!;
+var dotWithinLines = provider.Compile( ".", new() { DotMatchesNewline = false } ).Expression!;
+if ( dotAcrossLines.Match( "a\nb" ).Match?.Value != "a\nb" || dotWithinLines.Match( "\n" ).IsMatch ||
+	( await dotAcrossLines.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a\nb"u8.ToArray() ) ) ).Match?.ByteLength != 3 ||
+	GnuEmacsRegularExpressionProvider.Default.Compile( ".", new() { DotMatchesNewline = true } ).Expression!.Match( "\n" ).Match?.Length != 1 ) {
+	throw new InvalidOperationException( "Independent GNU dot/newline matching failed." );
+}
 var suppressedText = suppressedCaptures.Match( "aa" ).Match;
 var suppressedBytes = ( await suppressedCaptures.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aa"u8.ToArray() ) ) ).Match;
 if ( suppressedCaptures.CaptureCount != 1 || suppressedText?.Value != "aa" || suppressedText.Captures.Count != 0 ||

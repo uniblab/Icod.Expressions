@@ -69,4 +69,8 @@ The [strict POSIX capture-result suite](../doc/POSIX-CAPTURE-RESULTS.md) adds
 BRE reference enumeration, exact budgets, source values, boundary flags,
 cancellation, concurrency and eighteen malformed-fixture checks. Two macOS
 case-insensitive BRE reference observations retain separate native classifications.
-The full suite requires 3,795 passing outcomes on every target framework.
+The [GNU dot/newline suite](../doc/GNU-DOT-NEWLINE.md) adds 264 outcomes,
+including 216 classified fixtures, inherited/explicit policies, independent
+search enumeration, custom separators and NUL precedence, source values,
+exact budgets, boundary and syntax composition, concurrency and cancellation.
+The full suite requires 4,059 passing outcomes on every target framework.
