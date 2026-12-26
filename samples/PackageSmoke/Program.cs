@@ -35,6 +35,12 @@ if ( ( await newlineAlternatives.MatchAsync( RegularExpressionPreparedByteInput.
 	throw new InvalidOperationException( "GNU pattern newline alternatives failed." );
 }
 
+var quotedBracket = provider.Compile( @"[\a]", new() { BackslashEscapeInBrackets = true } ).Expression!;
+if ( quotedBracket.Match( @"\a" ).Match?.Index != 1 ||
+	( await quotedBracket.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "\\a"u8.ToArray() ) ) ).Match?.ByteIndex != 1 ) {
+	throw new InvalidOperationException( "GNU bracket backslash quoting failed." );
+}
+
 var strict = PosixEreRegularExpressionProvider.Default;
 if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
 	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||

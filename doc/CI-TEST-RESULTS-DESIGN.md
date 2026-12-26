@@ -21,6 +21,8 @@ from nine methods for paired C-locale observations, independent BRE reference
 and alphabet checks, source values, operational controls and fixture validation.
 The GNU newline subset adds 184 outcomes from ten methods, including 144
 classified observations and six prefix regressions.
+The GNU bracket subset adds 236 outcomes from eleven methods, including 192
+classified success/error observations and 20 fixture-validator cases.
 Missing or duplicate reports, stale results, failures, skipped
 tests and changes to frozen identities fail the job.
 

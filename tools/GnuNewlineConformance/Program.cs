@@ -3,24 +3,17 @@ using System.Globalization;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] != "--oracle" ) { throw new ArgumentException( "Expected --oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" ) ) { throw new ArgumentException( "Expected --oracle or --brackets-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
+if ( args[0] == "--brackets-oracle" ) {
+	await VerifyBrackets( executable );
+	return;
+}
 using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "newline-alternation.jsonl" ) );
 var corpus = GnuNewlineCorpus.Read( source );
 foreach ( var item in corpus ) {
-	var start = new ProcessStartInfo( executable ) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-	foreach ( var argument in new[] { item.Syntax, item.NewlineIsAlternation ? "1" : "0", item.NewLineSensitive ? "1" : "0", item.Pattern, item.Input } ) {
-		start.ArgumentList.Add( argument );
-	}
-	using var process = Process.Start( start ) ?? throw new InvalidOperationException( "Could not start GNU oracle." );
-	var output = process.StandardOutput.ReadToEndAsync();
-	var error = process.StandardError.ReadToEndAsync();
-	await process.WaitForExitAsync();
-	var observed = ( await output ).Trim();
-	var diagnostic = await error;
-	if ( process.ExitCode != 0 || observed == "compile-error" ) {
-		throw new InvalidOperationException( $"GNU oracle failed for {item.Id}: {process.ExitCode}, {observed}, {diagnostic}." );
-	}
+	var observed = await Invoke( executable, [item.Syntax, item.NewlineIsAlternation ? "1" : "0", item.NewLineSensitive ? "1" : "0", item.Pattern, item.Input] );
+	if ( observed == "compile-error" ) { throw new InvalidOperationException( $"GNU oracle rejected {item.Id}." ); }
 	int[][] spans = observed == "no-match" ? [] : observed.Split( ';' )
 		.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
 	if ( !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) {
@@ -29,3 +22,33 @@ foreach ( var item in corpus ) {
 	Console.WriteLine( $"{item.Id} GNU newline alternative result verified." );
 }
 Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU newline alternation observations verified in the C locale." );
+
+static async Task VerifyBrackets( string executable ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "bracket-quoting.jsonl" ) );
+	var corpus = GnuBracketCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var observed = await Invoke( executable, [item.Syntax, item.NewlineIsAlternation ? "1" : "0", item.NewLineSensitive ? "1" : "0",
+			item.Pattern, item.Input, item.BackslashEscapeInBrackets ? "1" : "0"] );
+		int[][]? spans = observed == "compile-error" ? null : observed == "no-match" ? [] : observed.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( ( item.Expected is null ) != ( spans is null ) ||
+			( item.Expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) ) {
+			throw new InvalidOperationException( $"GNU bracket result changed for {item.Id}: {observed}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} GNU bracket quoting result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU bracket quoting observations verified in the C locale." );
+}
+
+static async Task<string> Invoke( string executable, string[] arguments ) {
+	var start = new ProcessStartInfo( executable ) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+	foreach ( var argument in arguments ) { start.ArgumentList.Add( argument ); }
+	using var process = Process.Start( start ) ?? throw new InvalidOperationException( "Could not start GNU oracle." );
+	var output = process.StandardOutput.ReadToEndAsync();
+	var error = process.StandardError.ReadToEndAsync();
+	await process.WaitForExitAsync();
+	var observed = ( await output ).Trim();
+	var diagnostic = await error;
+	if ( process.ExitCode != 0 ) { throw new InvalidOperationException( $"GNU oracle failed: {process.ExitCode}, {observed}, {diagnostic}." ); }
+	return observed;
+}

@@ -487,6 +487,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private ParsedBracketElement ParseBracketElement() {
 		var sourceIndex = index;
+		if ( !strictPosix && options.BackslashEscapeInBrackets && pattern[ index ] == '\\' && index + 1 < pattern.Length ) {
+			index++;
+			var quoted = ReadPatternRune();
+			return new( new BracketLiteralTerm( quoted ), quoted );
+		}
 		if (
 			pattern.Length > index + 1
 			&& '[' == pattern[ index ]

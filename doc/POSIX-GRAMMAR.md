@@ -67,7 +67,7 @@ backreference check over all 127 binary subjects through length six, two
 boundary compile checks, two managed UTF-16 diagnostic checks and twelve
 fixture validation cases. Successful matching checks strings, prepared strings,
 raw bytes, UTF-8 and prepared bytes, including async APIs. Non-ASCII diagnostic
-tests establish managed offsets only. CI requires all 2,063 suite outcomes
+tests establish managed offsets only. CI requires all 2,299 suite outcomes
 on each runtime.
 
 The original 35-source manifest, 214 frozen GNU tests, 44-case extraction
