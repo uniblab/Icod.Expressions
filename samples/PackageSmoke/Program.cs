@@ -68,6 +68,13 @@ if ( literalGnuOperators.Match( "awb" ).Match?.Value != "wb" ||
 var suppressedCaptures = provider.Compile( @"(a)\1", new() { SuppressCaptures = true } ).Expression!;
 var dotAcrossLines = provider.Compile( "a.b", new() { NewLineSensitive = true, DotMatchesNewline = true } ).Expression!;
 var dotWithinLines = provider.Compile( ".", new() { DotMatchesNewline = false } ).Expression!;
+var bracketAcrossLines = provider.Compile( "a[^x]b", new() { NewLineSensitive = true, NegatedBracketExcludesNewline = false } ).Expression!;
+var bracketWithinLines = provider.Compile( "[^x]", new() { NegatedBracketExcludesNewline = true } ).Expression!;
+if ( bracketAcrossLines.Match( "a\nb" ).Match?.Value != "a\nb" || bracketWithinLines.Match( "\n" ).IsMatch ||
+	( await bracketAcrossLines.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a\nb"u8.ToArray() ) ) ).Match?.ByteLength != 3 ||
+	GnuEmacsRegularExpressionProvider.Default.Compile( "[^x]", new() { NegatedBracketExcludesNewline = true } ).Expression!.Match( "\n" ).IsMatch ) {
+	throw new InvalidOperationException( "Independent GNU negated-bracket newline matching failed." );
+}
 if ( dotAcrossLines.Match( "a\nb" ).Match?.Value != "a\nb" || dotWithinLines.Match( "\n" ).IsMatch ||
 	( await dotAcrossLines.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "a\nb"u8.ToArray() ) ) ).Match?.ByteLength != 3 ||
 	GnuEmacsRegularExpressionProvider.Default.Compile( ".", new() { DotMatchesNewline = true } ).Expression!.Match( "\n" ).Match?.Length != 1 ) {

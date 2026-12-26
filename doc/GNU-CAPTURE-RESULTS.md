@@ -82,14 +82,15 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 4,059 passing outcomes per runtime.
+The complete suite requires 4,398 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier
 argument forms retain their meanings. The [wrapper](../tools/GnuNewlineConformance/run-pinned.sh)
-reuses one included Gnulib build for all eight GNU corpora: 144 newline,
+reuses one included Gnulib build for all nine GNU corpora: 144 newline,
 192 bracket, 180 anchor, 216 limited-operator, 216 backreference-control,
-216 GNU-operator, 216 capture-result and 216 dot/newline observations. It checks source revision
+216 GNU-operator, 216 capture-result, 216 dot/newline and 288 negated-bracket
+newline observations. It checks source revision
 and the linked included-regex symbol and retains the frozen runner unchanged.
 Local qualification uses glibc; CI uses included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`.
@@ -109,9 +110,10 @@ the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f4
 It completes that missing-control cohort, following LF alternation, bracket
 quoting, independent anchors, limited operators, numeric-reference disabling
 and GNU-operator disabling. It does not complete GNU/POSIX conformance overall.
-Twelve partial controls and thirteen named macro compositions still need
+Eleven partial controls and thirteen named macro compositions still need
 qualification and implementation. First-success selection remains deferred.
 The independent [dot/newline control](GNU-DOT-NEWLINE.md) closes the first
 of the thirteen originally partial controls.
+The [negated-bracket newline control](GNU-NEGATED-BRACKET-NEWLINE.md) closes a second.
 Broader locale, Unicode case-folding and mixed shortest/greedy qualification
 remain separate work.

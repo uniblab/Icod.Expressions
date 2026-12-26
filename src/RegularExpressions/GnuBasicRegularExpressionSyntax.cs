@@ -310,7 +310,7 @@ internal sealed class BracketRegexNode(
 		}
 		var matches = isNegated ? !any : any;
 		if ( isNegated
-			&& context.Options.NewLineSensitive
+			&& ( context.Options.NegatedBracketExcludesNewline ?? context.Options.NewLineSensitive )
 			&& context.Options.LineSeparator.Value == value.Value ) {
 			matches = false;
 		}

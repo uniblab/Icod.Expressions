@@ -73,4 +73,8 @@ The [GNU dot/newline suite](../doc/GNU-DOT-NEWLINE.md) adds 264 outcomes,
 including 216 classified fixtures, inherited/explicit policies, independent
 search enumeration, custom separators and NUL precedence, source values,
 exact budgets, boundary and syntax composition, concurrency and cancellation.
-The full suite requires 4,059 passing outcomes on every target framework.
+The [GNU negated-bracket newline suite](../doc/GNU-NEGATED-BRACKET-NEWLINE.md)
+adds 339 outcomes, including 288 classified fixtures, independent search
+enumeration, all ASCII word/space complements, explicit membership, dot/anchor
+separation, custom/NUL separators, coordinates, exact budgets and concurrency.
+The full suite requires 4,398 passing outcomes on every target framework.

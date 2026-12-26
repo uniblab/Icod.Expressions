@@ -3,8 +3,12 @@ using System.Globalization;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle or --dot-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle or --negated-newline-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
+if ( args[0] == "--negated-newline-oracle" ) {
+	await VerifyNegatedNewline( executable );
+	return;
+}
 if ( args[0] == "--dot-oracle" ) {
 	await VerifyDotNewline( executable );
 	return;
@@ -165,6 +169,25 @@ static async Task VerifyDotNewline( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU dot/newline result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU dot/newline observations verified in the C locale." );
+}
+
+static async Task VerifyNegatedNewline( string executable ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "negated-bracket-newline.jsonl" ) );
+	var corpus = GnuNegatedNewlineCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var observed = await Invoke( executable, [item.Syntax, item.NewlineIsAlternation ? "1" : "0", item.NewLineSensitive ? "1" : "0",
+			item.Pattern, item.Input, "0", "0", "0", "0", "0", item.SuppressCaptures ? "1" : "0",
+			item.DotMatchesNewline is null ? "-" : item.DotMatchesNewline.Value ? "1" : "0",
+			item.NegatedBracketExcludesNewline is null ? "-" : item.NegatedBracketExcludesNewline.Value ? "1" : "0"] );
+		if ( observed == "compile-error" ) { throw new InvalidOperationException( $"GNU oracle rejected {item.Id}." ); }
+		int[][] spans = observed == "no-match" ? [] : observed.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) {
+			throw new InvalidOperationException( $"GNU negated-bracket newline result changed for {item.Id}: {observed}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} GNU negated-bracket newline result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU negated-bracket newline observations verified in the C locale." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {
