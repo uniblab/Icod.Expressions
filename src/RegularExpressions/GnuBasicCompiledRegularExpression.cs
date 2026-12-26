@@ -213,9 +213,12 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 		RegexMatchState state,
 		CancellationToken cancellationToken
 	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		var source = input.TextSource!;
-		var captures = new RegularExpressionCapture[ CaptureCount ];
-		for ( var captureIndex = 0; CaptureCount > captureIndex; captureIndex++ ) {
+		var captures = this.options.SuppressCaptures
+			? Array.Empty<RegularExpressionCapture>()
+			: new RegularExpressionCapture[ CaptureCount ];
+		for ( var captureIndex = 0; captures.Length > captureIndex; captureIndex++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			var capture = state.Captures[ captureIndex ];
 			if ( capture is not RegexCaptureSpan captureSpan ) {
@@ -247,9 +250,12 @@ internal sealed class GnuBasicCompiledRegularExpression : ICompiledRegularExpres
 		RegexMatchState state,
 		CancellationToken cancellationToken
 	) {
+		cancellationToken.ThrowIfCancellationRequested();
 		var source = input.ByteSource;
-		var captures = new RegularExpressionByteCapture[ CaptureCount ];
-		for ( var captureIndex = 0; CaptureCount > captureIndex; captureIndex++ ) {
+		var captures = this.options.SuppressCaptures
+			? Array.Empty<RegularExpressionByteCapture>()
+			: new RegularExpressionByteCapture[ CaptureCount ];
+		for ( var captureIndex = 0; captures.Length > captureIndex; captureIndex++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			var capture = state.Captures[ captureIndex ];
 			if ( capture is not RegexCaptureSpan captureSpan ) {

@@ -21,6 +21,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Icod.Expressions.csproj" />
+		<EmbeddedResource Include="Gnu/capture-results.jsonl" LogicalName="GnuCaptureResultCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/gnu-operator-control.jsonl" LogicalName="GnuOperatorCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/backreference-control.jsonl" LogicalName="GnuBackReferenceCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/limited-operators.jsonl" LogicalName="GnuLimitedCorpus.jsonl" />

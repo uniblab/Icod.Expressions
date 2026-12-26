@@ -20,8 +20,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "2383e3a1b40e37c751a25dda197560dde866fd05",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md."
+    "correctedBlob": "6e36b5d09e9bc21ecccebfb590651b3323e13c5b",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
@@ -32,8 +32,8 @@
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
     "originalBlob": "1cb059b57c5a359cf7c33dba01c13fe26e8fb211",
-    "correctedBlob": "a948d67de8d59fb4a0de8f9a229e6b97d628d3ae",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
+    "correctedBlob": "d0cf4add00e32a1312390beed2d5874b78d121be",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionMatchOptions.cs",
@@ -56,7 +56,7 @@
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
-    "correctedBlob": "6efd0f569a877af36500509ebc6258306750d243",
-    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md."
+    "correctedBlob": "c87863ae1dc666f7ffa59b1c12ce84108d3af723",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
   }
 ]

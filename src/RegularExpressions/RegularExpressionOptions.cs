@@ -46,6 +46,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether GNU character-class, word-boundary and subject-boundary escapes match literal characters instead of operators. Defaults to false.</summary>
 	public bool DisableGnuOperators { get; init; }
 
+	/// <summary>Gets or initializes whether returned matches omit numbered captures. Whole-match data and compiled capture counts remain available, and matching still tracks captures internally. Defaults to false.</summary>
+	public bool SuppressCaptures { get; init; }
+
 	/// <summary>Gets or initializes whether plus, question mark and vertical bar are GNU literals instead of operators. Pattern LF alternation is independent. Defaults to false.</summary>
 	public bool LimitedOperators { get; init; }
 

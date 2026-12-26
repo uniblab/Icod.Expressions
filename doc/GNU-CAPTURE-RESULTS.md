@@ -1,0 +1,113 @@
+# GNU capture-result policy
+
+`RegularExpressionOptions.SuppressCaptures` supplies the managed submatch-result
+policy corresponding to GNU `RE_NO_SUB`. It defaults to false for Basic,
+Extended and Emacs providers and all compatibility presets. When enabled,
+successful matches have an empty `Captures` collection. Whole-match index,
+length and original value remain available, and compiled `CaptureCount` still
+reports the number of parenthesized subexpressions in the pattern.
+
+```csharp
+var expression = GnuExtendedRegularExpressionProvider.Default.Compile(@"(a)\1", new() {
+    SuppressCaptures = true
+}).Expression!;
+var result = expression.Match("aa");
+// CaptureCount == 1; whole value == "aa"; returned Captures.Count == 0.
+```
+
+Groups still participate in matching and numeric references. Suppression does
+not rewrite groups as non-capturing syntax, disable references or relax their
+diagnostics. It retains whole-match selection, including GNU ordering, repeated
+captures needed internally, empty matches and successful no-match results.
+All other syntax controls, case comparison, separators and execution boundary
+flags continue to compose independently. Strict BRE/ERE keep returning their
+captures; their public options do not expose this GNU policy.
+
+## Managed and native contracts
+
+The managed API returns match objects, so it preserves whole-match data and
+suppresses only numbered submatch results. Native POSIX `regexec` with no-sub
+set ignores its entire match-register array, including register zero. These
+are different result interfaces. GNU `re_search` and `re_match` can still
+return start and length with `no_sub` set, while withholding capture registers.
+The native qualification uses those entry points without clearing the flag.
+
+The [oracle](../tools/GnuNewlineConformance/oracle.c) compiles with `RE_NO_SUB`,
+asserts the resulting `no_sub` field, fills every register with sentinels,
+and verifies that `regexec` leaves all registers untouched on both success
+and no-match. It checks agreement with `re_search` and obtains the whole
+length from `re_match`. This validates match existence and whole spans under
+native suppression without presenting native `regexec` as a managed match API.
+Normal rows continue to obtain full registers through `regexec`.
+
+## Implementation and preservation
+
+Ordinary and prepared string/byte materializers omit capture arrays, capture
+objects and their value slices/copies when suppression is enabled. The existing
+whole-match ownership and source-coordinate paths stay in place. Internal
+capture state, search, selection, prefix acceleration and work counters are
+unchanged. Matching still tracks captures, including unreferenced groups, to
+preserve backreferences, ordering and exact finite-budget behavior. This is
+result-allocation suppression, not an existence-only matcher optimization.
+
+The public API snapshot gains one property. Existing options and ordinary/
+prepared materializer entries receive reviewed hashes: ten reviewed source
+corrections and 25 original blobs unchanged. The historical API, 35-source
+manifest, 214 frozen cases, exact 44-case extraction fixture and frozen native
+runner stay pinned. Fresh package consumers verify metadata, backreferences,
+whole values and empty result captures through string and prepared-byte APIs.
+
+## Evidence and bounds
+
+The [corpus](../tests/Gnu/capture-results.jsonl) contains 216 manually specified
+ASCII C-locale observations: thirty-six scenarios through all three providers
+with suppression off and on. It covers no-group patterns, adjacent/nested/
+optional/empty/repeated groups, GNU capture ordering, ninth/tenth groups,
+backreferences including empty/absent captures, intervals, prefix retries,
+line boundaries, other syntax controls and preserved errors. Twenty-four rows
+remain compile errors. `expected: null` denotes an error with a diagnostic and
+original offset; `expected: []` denotes successful no-match. Other rows carry
+half-open spans: whole plus every capture normally, whole only when suppressed.
+Each successful compilation also checks the unchanged compiled capture count.
+Fixture IDs remain distinct in xUnit/TRX output; malformed capture counts and
+result shapes are rejected by the reader.
+
+The 262 new outcomes include three regressions that fail before materialization
+is changed, defaults/copies, independent enumeration over all 127 binary subjects
+through length six at every search offset with both anchored-start modes,
+supplementary-scalar and UTF-8 source data, cancellation, diagnostics, concurrent
+reuse, strict-provider controls and twenty-two malformed-fixture checks.
+Finite-budget tests compare suppression off/on at every limit from 1 through
+64 and require both failing and successful limits. Four-path allocation
+regressions require at least 3 KiB saved per 128-capture match after warmup.
+The complete suite requires 3,557 passing outcomes per runtime.
+
+The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
+The optional suppression argument follows the GNU-operator switch; all earlier
+argument forms retain their meanings. The [wrapper](../tools/GnuNewlineConformance/run-pinned.sh)
+reuses one included Gnulib build for all seven GNU corpora: 144 newline,
+192 bracket, 180 anchor, 216 limited-operator, 216 backreference-control,
+216 GNU-operator and 216 capture-result observations. It checks source revision
+and the linked included-regex symbol and retains the frozen runner unchanged.
+Local qualification uses glibc; CI uses included Gnulib at
+`fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`.
+
+This is bounded ASCII C-locale qualification, not complete named-profile or
+locale parity. The native newline-mode bounds in the
+[anchor guide](GNU-CONTEXT-INDEPENDENT-ANCHORS.md) still apply. Expectations
+are independent of the implementation; changed observations fail for review.
+
+Primary sources: pinned [compiler](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c)
+and [execution/result entry points](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c).
+
+## Planning
+
+This supplies the seventh of the seven originally missing required controls in
+the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
+It completes that missing-control cohort, following LF alternation, bracket
+quoting, independent anchors, limited operators, numeric-reference disabling
+and GNU-operator disabling. It does not complete GNU/POSIX conformance overall.
+Thirteen partial controls and thirteen named macro compositions still need
+qualification and implementation. First-success selection remains deferred.
+Broader locale, Unicode case-folding and mixed shortest/greedy qualification
+remain separate work.
