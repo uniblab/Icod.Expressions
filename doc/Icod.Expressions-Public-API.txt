@@ -201,6 +201,7 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionOptions :
   property bool NewLineSensitive { get; init; }
   property bool NewlineIsAlternation { get; init; }
   property bool SuppressCaptures { get; init; }
+  property bool? DotMatchesNewline { get; init; }
   property int MaximumMatchStates { get; init; }
   property int MaximumNestingDepth { get; init; }
   property static Icod.CommandFramework.RegularExpressions.RegularExpressionOptions GnuEmacsCompatibility { get; }

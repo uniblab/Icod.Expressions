@@ -10,7 +10,7 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if ((argc < 6 || argc > 12) || !setlocale(LC_ALL, "C") ||
+    if ((argc < 6 || argc > 13) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
         (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
         (argc >= 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1")) ||
@@ -18,7 +18,8 @@ int main(int argc, char **argv) {
         (argc >= 9 && strcmp(argv[8], "0") && strcmp(argv[8], "1")) ||
         (argc >= 10 && strcmp(argv[9], "0") && strcmp(argv[9], "1")) ||
         (argc >= 11 && strcmp(argv[10], "0") && strcmp(argv[10], "1")) ||
-        (argc == 12 && strcmp(argv[11], "0") && strcmp(argv[11], "1"))) {
+        (argc >= 12 && strcmp(argv[11], "0") && strcmp(argv[11], "1")) ||
+        (argc == 13 && strcmp(argv[12], "-") && strcmp(argv[12], "0") && strcmp(argv[12], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -50,9 +51,12 @@ int main(int argc, char **argv) {
     else { syntax &= ~RE_NO_BK_REFS; }
     if (argc >= 11 && atoi(argv[10])) { syntax |= RE_NO_GNU_OPS; }
     else { syntax &= ~RE_NO_GNU_OPS; }
-    int suppressed = argc == 12 && atoi(argv[11]);
+    int suppressed = argc >= 12 && atoi(argv[11]);
     if (suppressed) { syntax |= RE_NO_SUB; }
     else { syntax &= ~RE_NO_SUB; }
+    /* '-' retains the selected syntax and newline defaults. */
+    if (argc == 13 && !strcmp(argv[12], "1")) { syntax |= RE_DOT_NEWLINE; }
+    else if (argc == 13 && !strcmp(argv[12], "0")) { syntax &= ~RE_DOT_NEWLINE; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);

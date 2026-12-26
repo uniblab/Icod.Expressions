@@ -58,20 +58,24 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether literal and back-reference comparisons ignore case.</summary>
 	public bool IgnoreCase { get; init; }
 
+	/// <summary>Gets or initializes whether dot matches the configured line separator. Null preserves the syntax and line-sensitivity defaults; true includes the separator and false excludes it. NUL exclusions still apply independently.</summary>
+	public bool? DotMatchesNewline { get; init; }
+
 	/// <summary>
 	/// Gets or initializes whether the configured <see cref="LineSeparator"/> delimits logical lines for anchors, dot, and negated bracket expressions.
-	/// The selected syntax profile may impose additional dot exclusions; GNU Emacs syntax is always line-sensitive for dot.
+	/// The selected syntax profile supplies dot defaults; <see cref="DotMatchesNewline"/> can override dot without changing anchors or brackets.
 	/// </summary>
 	public bool NewLineSensitive { get; init; }
 
 	/// <summary>
-	/// Gets or initializes the Unicode scalar that separates logical lines when <see cref="NewLineSensitive"/> is enabled.
+	/// Gets or initializes the Unicode scalar used for logical line boundaries and the dot/newline policy. Defaults to LF.
 	/// </summary>
 	public Rune LineSeparator { get; init; } = new( '\n' );
 
 	/// <summary>
-	/// Gets or initializes whether the dot operator may match NUL when NUL is not the active line separator.
+	/// Gets or initializes whether the dot operator may match NUL in GNU Basic and Extended syntax.
 	/// GNU Basic and Extended syntax exclude NUL by default; byte-record consumers such as GNU Sed <c>--null-data</c> may opt in explicitly.
+	/// If NUL is the selected line separator, the dot/newline policy applies as well. Emacs retains its existing NUL behavior.
 	/// </summary>
 	public bool DotMatchesNull { get; init; }
 

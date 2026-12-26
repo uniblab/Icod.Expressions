@@ -26,8 +26,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
     "originalBlob": "3a063843e0a84ef7cc37b7a85002ebd35ae6277c",
-    "correctedBlob": "df6d68dadd1110ef47f02ac56e0db566d9c0f99a",
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md."
+    "correctedBlob": "5982fbcf5d676e541078f75ef1fefa47f7745182",
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
@@ -56,7 +56,7 @@
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
-    "correctedBlob": "c87863ae1dc666f7ffa59b1c12ce84108d3af723",
-    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
+    "correctedBlob": "7b59cd1359dc9c8e6bac8abbf1032a53b145b319",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md."
   }
 ]

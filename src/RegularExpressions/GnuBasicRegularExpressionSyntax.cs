@@ -80,15 +80,15 @@ internal sealed class DotRegexNode : RegexNode {
 		}
 		var value = context.Input[ state.Position ];
 		var lineSeparator = context.Options.LineSeparator.Value;
+		var dotMatchesNewline = context.Options.DotMatchesNewline
+			?? ( GnuRegularExpressionSyntax.Emacs != context.Options.Syntax && !context.Options.NewLineSensitive );
 		if (
 			(
 				GnuRegularExpressionSyntax.Emacs != context.Options.Syntax
 				&& !context.Options.DotMatchesNull
 				&& 0 == value.Value
 			)
-			|| ( lineSeparator == value.Value
-				&& ( GnuRegularExpressionSyntax.Emacs == context.Options.Syntax
-					|| context.Options.NewLineSensitive ) )
+			|| ( lineSeparator == value.Value && !dotMatchesNewline )
 		) {
 			yield break;
 		}
