@@ -9,12 +9,18 @@ authoritative byte input.
 
 This repository develops the GNU/POSIX regex engine extracted from
 [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-The `0.1.0-alpha.3` candidate adds strict BRE/ERE providers and the first-class
+The [v0.1.0-alpha.3 tag](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.3)
+adds strict BRE/ERE providers and the first-class
 GNU API while preserving the original extraction records and legacy defaults.
 Its [release notes](doc/ALPHA-3-RELEASE.md) describe the public scope and bounded
 qualification; the [publish sequence](doc/ALPHA-3-PUBLISH.md) requires successful
 checks at the exact merged main commit. The alpha.1 [release record](doc/ALPHA-RELEASE.md)
 and alpha.2 [notes](doc/ALPHA-2-RELEASE.md) remain historical.
+
+Since that tag, the GNU providers have corrected [backreference validation
+across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives).
+The test counts below apply to the current source tree.
+
 The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
 namespaces while extraction parity and the later compatibility bridge are
@@ -26,8 +32,8 @@ does not remove it, redirect consumers, or fix its known behavior differences.
 
 The internal PCRE engine, test suite and Unicode tools moved to
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
-The alpha.3 candidate contains the GNU/POSIX providers; PCRE is developed in
-that separate repository. The older alpha.2 package included the internal PCRE engine.
+The alpha.3 tag contains the GNU/POSIX providers. PCRE is developed in that
+separate repository. The older alpha.2 package included the internal PCRE engine.
 
 ## SYNOPSIS
 
@@ -130,7 +136,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 9,979 tests, including the original 214 focused
+Each framework must pass all 10,120 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
@@ -144,7 +150,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU pattern-newline outcomes](doc/GNU-NEWLINE-ALTERNATION.md) and 236
 [GNU bracket-quoting outcomes](doc/GNU-BRACKET-QUOTING.md), plus 216
 [GNU anchor outcomes](doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md), plus 260
-[GNU limited-operator outcomes](doc/GNU-LIMITED-OPERATORS.md), plus 260
+[GNU limited-operator outcomes](doc/GNU-LIMITED-OPERATORS.md), plus 271
 [GNU backreference-control outcomes](doc/GNU-BACKREFERENCE-CONTROL.md), plus 260
 [GNU operator-control outcomes](doc/GNU-OPERATOR-CONTROL.md), plus 262
 [GNU capture-result outcomes](doc/GNU-CAPTURE-RESULTS.md), plus 238
@@ -159,7 +165,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU alternation-bar spelling outcomes](doc/GNU-ALTERNATION-BARS.md), plus 380
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
 [GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
-[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 742
+[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 872
 [canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md), plus 443
 [malformed-pattern/diagnostic outcomes](doc/POSIX-DIAGNOSTICS.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options

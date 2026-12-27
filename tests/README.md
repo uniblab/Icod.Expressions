@@ -57,8 +57,8 @@ The [GNU anchor suite](../doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md) adds 216 outco
 including 180 classified fixtures and independent enumeration of line boundaries.
 The [GNU limited-operator suite](../doc/GNU-LIMITED-OPERATORS.md) adds 260 outcomes,
 including 216 classified success/error fixtures and independent literal searches.
-The [GNU backreference-control suite](../doc/GNU-BACKREFERENCE-CONTROL.md) adds 260 outcomes,
-including 216 classified success/error fixtures and independent searches for all nine escaped digits.
+The [GNU backreference-control suite](../doc/GNU-BACKREFERENCE-CONTROL.md) adds 271 outcomes,
+including 216 classified fixtures, alternative scope checks and independent searches for all nine escaped digits.
 The [GNU operator-control suite](../doc/GNU-OPERATOR-CONTROL.md) adds 260 outcomes,
 including 216 classified fixtures and independent searches for all ten disabled operators.
 The [GNU capture-result suite](../doc/GNU-CAPTURE-RESULTS.md) adds 262 outcomes,
@@ -114,8 +114,9 @@ The [GNU repetition-context suite](../doc/GNU-REPETITION-CONTEXTS.md) adds
 three providers and both spellings, plus independent search/language checks,
 partial overrides, syntax composition, captures, source coordinates, exact
 budgets, cancellation, concurrency and 24 fixture-validator mutations.
-The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 742
-outcomes, including 572 native fixtures across all thirteen names, exact
+The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 872
+outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
-The full suite requires 9,536 passing outcomes on every target framework.
+The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 443 outcomes.
+The full suite requires 10,120 passing outcomes on every target framework.
