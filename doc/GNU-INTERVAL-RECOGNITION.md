@@ -27,8 +27,9 @@ their normal scopes. Disabled braces do not consume repetition nesting depth.
 
 Enabled intervals keep existing bounds, diagnostics, leading-operator policy
 and repetition contexts, including Emacs permissiveness. The independent
-`AllowInvalidRepetitionOperators` and remaining interval-fallback policies are
-unchanged. Class recognition, other repetitions, LF alternation, dot/bracket
+`AllowInvalidRepetitionOperators` is unchanged. The independent
+[invalid-interval policy](GNU-INVALID-INTERVALS.md) selects malformed-field
+fallback; null preserves these existing rules. Class recognition, other repetitions, LF alternation, dot/bracket
 policies and capture suppression compose independently. Pattern text and UTF-16
 diagnostic positions are preserved.
 
@@ -53,7 +54,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, nesting limits
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent literal patterns are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The complete suite requires 6,797 passing outcomes per
+mutations are rejected. The complete suite requires 7,189 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
@@ -62,7 +63,7 @@ The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
 dot/bracket and actual suppression controls. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--intervals-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all sixteen GNU corpora, totaling 3,900 observations.
+included Gnulib build for all seventeen GNU corpora, totaling 4,236 observations.
 Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec` with revision and link-symbol checks.
 
@@ -76,12 +77,13 @@ at braces; matching, capture selection and state charging are unchanged.
 
 Qualification remains bounded ASCII C-locale evidence. Unicode coordinate
 checks are managed policy, not native locale parity. Existing differences in
-malformed-interval fallback and repetition contexts remain outside this corpus;
+malformed-interval fallback is qualified in its [own corpus](GNU-INVALID-INTERVALS.md),
+while independent repetition contexts remain outside this corpus;
 the [native anchor-mode bounds](GNU-CONTEXT-INDEPENDENT-ANCHORS.md) still apply.
 Changed native observations fail for review. This closes `RE_INTERVALS`, the
 fourth of thirteen originally partial controls in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Four partial controls and thirteen named macro compositions remain. First-success
+Three partial controls and thirteen named macro compositions remain. First-success
 selection stays deferred; broader locale, Unicode case folding, mixed
 shortest/greedy nesting and further error qualification remain separate work.
 

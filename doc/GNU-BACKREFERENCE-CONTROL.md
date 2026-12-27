@@ -69,7 +69,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty malformed-fixture checks. Independent enumeration tests each of
 the nine escaped digits over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The full
-suite requires 6,797 passing outcomes per runtime.
+suite requires 7,189 passing outcomes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
@@ -98,7 +98,7 @@ This closes the fifth of the original seven missing required controls in the
 following LF alternation, bracket quoting, context-independent anchors and
 limited operators. The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes
 a sixth, and [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the
-last of the original seven. Four partial controls and thirteen named macro compositions
+last of the original seven. Three partial controls and thirteen named macro compositions
 still require qualification and implementation. First-success selection remains
 deferred. Broader locale, Unicode case-folding and mixed shortest/greedy
 qualification remain separate work.

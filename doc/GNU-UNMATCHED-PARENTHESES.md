@@ -53,7 +53,7 @@ anchor contexts, original UTF-16/UTF-8 values and coordinates, diagnostic positi
 nesting limits, cancellation and concurrent option copies. Literal spellings are
 compared at every work budget from 1 through 64, requiring failures and successes.
 Twenty malformed-fixture mutations are rejected. The complete suite requires
-6,797 passing outcomes per runtime, with fresh isolated-feed package consumers
+7,189 passing outcomes per runtime, with fresh isolated-feed package consumers
 on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -62,7 +62,7 @@ clears or sets `RE_UNMATCHED_RIGHT_PAREN_ORD`. Earlier argument forms retain
 their meanings, including actual capture suppression. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--unmatched-parentheses-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all sixteen GNU corpora, totaling 3,900 observations.
+included Gnulib build for all seventeen GNU corpora, totaling 4,236 observations.
 Local qualification uses glibc; CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including source revision and
 link-symbol verification. Changed native observations fail for review.
@@ -79,7 +79,7 @@ prefix analysis, matching, capture selection and state charging are unchanged.
 
 This closes `RE_UNMATCHED_RIGHT_PAREN_ORD`, the ninth of thirteen originally
 partial controls in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Four partial controls and thirteen named macro compositions remain. Evidence
+Three partial controls and thirteen named macro compositions remain. Evidence
 is bounded to ASCII C-locale cases; Unicode coordinate checks are managed
 policy. Independent repetition-context/error controls, locale support, Unicode
 case folding, mixed shortest/greedy nesting and first-success selection remain

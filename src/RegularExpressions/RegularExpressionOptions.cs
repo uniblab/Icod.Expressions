@@ -64,6 +64,9 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether GNU braces in the selected syntax recognize interval repetitions. Defaults to true. Disabling intervals makes their braces ordinary literals without changing other repetition operators.</summary>
 	public bool RecognizeIntervals { get; init; } = true;
 
+	/// <summary>Gets or initializes whether malformed GNU interval fields fall back to ordinary pattern text. Null preserves the selected profile's existing fallback rules. Empty intervals, reversed bounds and oversized well-formed bounds remain errors.</summary>
+	public bool? InvalidIntervalIsOrdinary { get; init; }
+
 	/// <summary>Gets or initializes whether GNU plus and question mark use escaped rather than bare operator spelling. Null preserves the selected syntax's defaults. Limited-operator mode still disables both operators.</summary>
 	public bool? BackslashPlusQuestionMark { get; init; }
 
