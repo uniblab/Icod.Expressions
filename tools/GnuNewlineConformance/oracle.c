@@ -10,7 +10,7 @@
 
 /* Our own harness. The pinned Gnulib source remains in ephemeral build space. */
 int main(int argc, char **argv) {
-    if ((argc < 6 || argc > 22) || !setlocale(LC_ALL, "C") ||
+    if ((argc < 6 || argc > 25) || !setlocale(LC_ALL, "C") ||
         (strcmp(argv[2], "0") && strcmp(argv[2], "1")) ||
         (strcmp(argv[3], "0") && strcmp(argv[3], "1")) ||
         (argc >= 7 && strcmp(argv[6], "0") && strcmp(argv[6], "1")) ||
@@ -28,7 +28,10 @@ int main(int argc, char **argv) {
         (argc >= 19 && strcmp(argv[18], "-") && strcmp(argv[18], "0") && strcmp(argv[18], "1")) ||
         (argc >= 20 && strcmp(argv[19], "-") && strcmp(argv[19], "0") && strcmp(argv[19], "1")) ||
         (argc >= 21 && strcmp(argv[20], "-") && strcmp(argv[20], "0") && strcmp(argv[20], "1")) ||
-        (argc == 22 && strcmp(argv[21], "-") && strcmp(argv[21], "0") && strcmp(argv[21], "1"))) {
+        (argc >= 22 && strcmp(argv[21], "-") && strcmp(argv[21], "0") && strcmp(argv[21], "1")) ||
+        (argc >= 23 && strcmp(argv[22], "-") && strcmp(argv[22], "0") && strcmp(argv[22], "1")) ||
+        (argc >= 24 && strcmp(argv[23], "-") && strcmp(argv[23], "0") && strcmp(argv[23], "1")) ||
+        (argc >= 25 && strcmp(argv[24], "-") && strcmp(argv[24], "0") && strcmp(argv[24], "1"))) {
         return 2;
     }
     reg_syntax_t syntax;
@@ -82,8 +85,14 @@ int main(int argc, char **argv) {
     else if (argc >= 20 && !strcmp(argv[19], "0")) { syntax &= ~RE_NO_BK_VBAR; }
     if (argc >= 21 && !strcmp(argv[20], "1")) { syntax |= RE_UNMATCHED_RIGHT_PAREN_ORD; }
     else if (argc >= 21 && !strcmp(argv[20], "0")) { syntax &= ~RE_UNMATCHED_RIGHT_PAREN_ORD; }
-    if (argc == 22 && !strcmp(argv[21], "1")) { syntax |= RE_INVALID_INTERVAL_ORD; }
-    else if (argc == 22 && !strcmp(argv[21], "0")) { syntax &= ~RE_INVALID_INTERVAL_ORD; }
+    if (argc >= 22 && !strcmp(argv[21], "1")) { syntax |= RE_INVALID_INTERVAL_ORD; }
+    else if (argc >= 22 && !strcmp(argv[21], "0")) { syntax &= ~RE_INVALID_INTERVAL_ORD; }
+    if (argc >= 23 && !strcmp(argv[22], "1")) { syntax |= RE_CONTEXT_INDEP_OPS; }
+    else if (argc >= 23 && !strcmp(argv[22], "0")) { syntax &= ~RE_CONTEXT_INDEP_OPS; }
+    if (argc >= 24 && !strcmp(argv[23], "1")) { syntax |= RE_CONTEXT_INVALID_OPS; }
+    else if (argc >= 24 && !strcmp(argv[23], "0")) { syntax &= ~RE_CONTEXT_INVALID_OPS; }
+    if (argc >= 25 && !strcmp(argv[24], "1")) { syntax |= RE_CONTEXT_INVALID_DUP; }
+    else if (argc >= 25 && !strcmp(argv[24], "0")) { syntax &= ~RE_CONTEXT_INVALID_DUP; }
     re_set_syntax(syntax);
     struct re_pattern_buffer buffer = {0};
     const char *error = re_compile_pattern(argv[4], strlen(argv[4]), &buffer);

@@ -242,4 +242,17 @@ if ( ( await invalidIntervalsBasic.MatchAsync( invalidIntervalsInput ) ).Match?.
 	GnuExtendedRegularExpressionProvider.Default.Compile( "a{x}" ).Expression!.Match( "a{x}" ).Match?.Value != "a{x}" ) {
 	throw new InvalidOperationException( "GNU invalid-interval policy failed." );
 }
+var repetitionContextsBasic = GnuBasicRegularExpressionProvider.Default.Compile( "*a", new() { ContextIndependentOperators = true, RejectLeadingOperators = false, RejectInvalidDuplicate = false } ).Expression!;
+var repetitionContextsExtended = GnuExtendedRegularExpressionProvider.Default.Compile( "*a", new() { ContextIndependentOperators = false, RejectLeadingOperators = true, RejectInvalidDuplicate = false } );
+var repetitionContextsEmacs = GnuEmacsRegularExpressionProvider.Default.Compile( "a**", new() { RejectInvalidDuplicate = true } );
+var repetitionContextsPlus = GnuExtendedRegularExpressionProvider.Default.Compile( "a*+", new() { RejectInvalidDuplicate = true } ).Expression!;
+var repetitionContextsInput = RegularExpressionPreparedByteInput.Prepare( "*a"u8.ToArray() );
+if ( ( await repetitionContextsBasic.MatchAsync( repetitionContextsInput ) ).Match?.ByteIndex != 1 ||
+	repetitionContextsBasic.Match( "*a" ).Match?.Value != "a" || repetitionContextsExtended.IsSuccess || repetitionContextsEmacs.IsSuccess ||
+	repetitionContextsExtended.Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidRepetitionOperator ||
+	repetitionContextsEmacs.Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidRepetitionOperator ||
+	repetitionContextsPlus.Match( "aaa" ).Match?.Length != 3 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( "*a" ).Expression!.Match( "*a" ).Match?.Value != "*a" ) {
+	throw new InvalidOperationException( "GNU repetition-context policies failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

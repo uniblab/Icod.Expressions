@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 7189,
+  "minimumTests": 8794,
   "subsets": [
     {
       "name": "frozen",
@@ -673,6 +673,31 @@
         "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.ConcurrentCopiesKeepIndependentFallbackPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.StrictProvidersKeepRequiredIntervalErrors": 2,
         "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-repetition-contexts",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests",
+      "expectedTests": 1605,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.IndependentOperatorsOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.LeadingRejectionOverridesEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.InvalidDuplicatePolicyOverridesEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.ProvidersMatchTheClassifiedCorpus": 1536,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.OptionsAndPresetsKeepNullOverrides": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.NullPoliciesRetainLegacyResults": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.PartialOverridesRetainUnselectedPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.LiteralAndIgnoredSearchesAgreeWithIndependentEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.DuplicateLanguagesAgreeWithIndependentEnumeration": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.IndependentSpellingsAndDisabledOperatorsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.GroupsReferencesSuppressionAndFallbackCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.EquivalentPatternsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.SkippedTokensAndDuplicateDepthRemainBounded": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.CancellationAndDiagnosticsRetainOriginalPositions": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.ConcurrentCopiesKeepIndependentContextPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.StrictProvidersKeepTheirOwnContextRules": 2,
+        "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.CorpusRejectsMalformedEvidence": 24
       }
     }
   ]

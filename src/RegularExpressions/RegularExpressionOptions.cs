@@ -40,6 +40,15 @@ public sealed record RegularExpressionOptions {
 	/// <summary>Gets or initializes whether unescaped caret and dollar are anchors in every GNU expression context. Defaults to false.</summary>
 	public bool ContextIndependentAnchors { get; init; }
 
+	/// <summary>Gets or initializes whether otherwise-unattached GNU repetition tokens are skipped rather than treated as literals. Null preserves the selected profile policy. Rejection policies take precedence.</summary>
+	public bool? ContextIndependentOperators { get; init; }
+
+	/// <summary>Gets or initializes whether otherwise-unattached GNU repetition tokens are rejected. Null preserves the existing leading-operator policy.</summary>
+	public bool? RejectLeadingOperators { get; init; }
+
+	/// <summary>Gets or initializes whether a leading interval or a star/interval token following a repetition is rejected. Null preserves the existing duplicate-repetition policy. Plus and question-mark suffixes remain operators under an explicit policy.</summary>
+	public bool? RejectInvalidDuplicate { get; init; }
+
 	/// <summary>Gets or initializes whether GNU escapes from backslash-one through backslash-nine match literal digits instead of backreferences. Defaults to false.</summary>
 	public bool DisableBackReferences { get; init; }
 
@@ -109,6 +118,7 @@ public sealed record RegularExpressionOptions {
 	/// <summary>
 	/// Gets or initializes whether otherwise-invalid adjacent repetition operators and interval operators without a preceding expression are accepted.
 	/// GNU <c>expr</c> enables this compatibility behavior by clearing Gnulib's <c>RE_CONTEXT_INVALID_DUP</c> syntax bit.
+	/// This legacy switch bundles profile policies; the nullable repetition-context options override their respective policies.
 	/// </summary>
 	public bool AllowInvalidRepetitionOperators { get; init; }
 

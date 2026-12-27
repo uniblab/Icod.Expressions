@@ -26,6 +26,7 @@
 		<EmbeddedResource Include="Gnu/group-parentheses.jsonl" LogicalName="GnuGroupParenthesisCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/alternation-bars.jsonl" LogicalName="GnuAlternationBarCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/unmatched-parentheses.jsonl" LogicalName="GnuUnmatchedParenthesisCorpus.jsonl" />
+		<EmbeddedResource Include="Gnu/repetition-contexts.jsonl" LogicalName="GnuRepetitionContextCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/invalid-intervals.jsonl" LogicalName="GnuInvalidIntervalCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/interval-recognition.jsonl" LogicalName="GnuIntervalCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/character-class-recognition.jsonl" LogicalName="GnuCharacterClassCorpus.jsonl" />

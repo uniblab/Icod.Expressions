@@ -9,6 +9,8 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuRepetitionContextCorpus.cs" Link="GnuRepetitionContextCorpus.cs" />
+		<Content Include="../../tests/Gnu/repetition-contexts.jsonl" Link="repetition-contexts.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuInvalidIntervalCorpus.cs" Link="GnuInvalidIntervalCorpus.cs" />
 		<Content Include="../../tests/Gnu/invalid-intervals.jsonl" Link="invalid-intervals.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuUnmatchedParenthesisCorpus.cs" Link="GnuUnmatchedParenthesisCorpus.cs" />
