@@ -284,4 +284,16 @@ if ( siblingReference.IsSuccess || siblingReference.Diagnostic?.Code != RegularE
 	siblingReference.Diagnostic.PatternIndex != 5 || afterAlternation.Expression?.Match( "aa" ).Match?.Value != "aa" ) {
 	throw new InvalidOperationException( "GNU backreference scope across alternatives failed." );
 }
+var customLines = GnuRegexProfiles.PosixExtended with {
+	LineSeparator = new Rune( 0xf00ff ), NewlineAnchors = true, DotMatchesNewline = false, NegatedBracketExcludesNewline = true
+};
+var acrossBytes = canonicalProvider.Compile( "a.[^x]b", customLines ).Expression!;
+var atBoundary = canonicalProvider.Compile( "a$|^b", customLines ).Expression!;
+byte[] preserved = [(byte)'a', 0xff, 0xff, (byte)'b'];
+var encodedSeparator = RegularExpressionPreparedByteInput.Prepare( "a\U000F00FFb"u8.ToArray() );
+var falseBoundary = atBoundary.Match( preserved );
+if ( ( await acrossBytes.MatchAsync( RegularExpressionPreparedByteInput.Prepare( preserved ) ) ).Match?.ByteLength != 4 ||
+	!falseBoundary.IsSuccess || falseBoundary.IsMatch || ( await atBoundary.MatchAsync( encodedSeparator ) ).Match?.ByteIndex != 0 ) {
+	throw new InvalidOperationException( "Preserved UTF-8 bytes must remain distinct from custom line separators." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

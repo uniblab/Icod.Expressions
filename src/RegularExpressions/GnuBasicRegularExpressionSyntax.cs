@@ -24,6 +24,10 @@ internal abstract class RegexNode {
 	/// Performs the match operation.
 	/// </summary>
 	internal abstract IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state );
+
+	// A preserved byte can share its internal value with a genuine private-use separator.
+	protected static bool IsLineSeparator( RegexMatchContext context, int position ) =>
+		context.Input[ position ] == context.Options.LineSeparator && !context.Input.IsOpaque( position );
 }
 
 /// <summary>
@@ -79,7 +83,6 @@ internal sealed class DotRegexNode : RegexNode {
 			yield break;
 		}
 		var value = context.Input[ state.Position ];
-		var lineSeparator = context.Options.LineSeparator.Value;
 		var dotMatchesNewline = context.Options.DotMatchesNewline
 			?? ( GnuRegularExpressionSyntax.Emacs != context.Options.Syntax && !context.Options.NewLineSensitive );
 		if (
@@ -88,7 +91,7 @@ internal sealed class DotRegexNode : RegexNode {
 				&& !context.Options.DotMatchesNull
 				&& 0 == value.Value
 			)
-			|| ( lineSeparator == value.Value && !dotMatchesNewline )
+			|| ( !dotMatchesNewline && IsLineSeparator( context, state.Position ) )
 		) {
 			yield break;
 		}
@@ -152,10 +155,10 @@ internal sealed class AssertionRegexNode( RegexAssertionKind kind ) : RegexNode 
 		var matches = kind switch {
 			RegexAssertionKind.BeginLine => ( 0 == state.Position && !context.NotBeginningOfLine )
 				|| ( 0 < state.Position && context.Options.NewLineSensitive
-				&& context.Options.LineSeparator.Value == context.Input[ state.Position - 1 ].Value ),
+				&& IsLineSeparator( context, state.Position - 1 ) ),
 			RegexAssertionKind.EndLine => ( context.Input.Length == state.Position && !context.NotEndOfLine )
 				|| ( context.Input.Length > state.Position && context.Options.NewLineSensitive
-				&& context.Options.LineSeparator.Value == context.Input[ state.Position ].Value ),
+				&& IsLineSeparator( context, state.Position ) ),
 			RegexAssertionKind.BeginInput => 0 == state.Position,
 			RegexAssertionKind.EndInput => context.Input.Length == state.Position,
 			RegexAssertionKind.WordBoundary => previousIsWord != currentIsWord,
@@ -311,7 +314,7 @@ internal sealed class BracketRegexNode(
 		var matches = isNegated ? !any : any;
 		if ( isNegated
 			&& ( context.Options.NegatedBracketExcludesNewline ?? context.Options.NewLineSensitive )
-			&& context.Options.LineSeparator.Value == value.Value ) {
+			&& IsLineSeparator( context, state.Position ) ) {
 			matches = false;
 		}
 		if ( matches ) {

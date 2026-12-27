@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10120,
+  "minimumTests": 10129,
   "subsets": [
     {
       "name": "frozen",
@@ -276,12 +276,17 @@
     {
       "name": "input-decoding",
       "classPrefix": "Icod.Expressions.Tests.InputDecoding.InputDecodingTests",
-      "expectedTests": 68,
+      "expectedTests": 77,
       "methods": {
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.PrefixRetryAllocationsGrowWithInputLength": 30,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.RetriesPreserveEarliestLongestCapturesAndCoordinates": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.BoundaryFlagsSurviveEveryRetry": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.MalformedBytePoliciesKeepSourceValuesAndFailureOrder": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.PreservedBytesRemainMatchableWhenTheirMarkerEqualsTheSeparator": 2,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.OnlyTheEncodedSeparatorCreatesInternalLineBoundaries": 2,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InheritedLineSensitivityDistinguishesBytesFromScalars": 3,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.CapturesKeepOriginalBytesBesideAnIdenticalSeparatorScalar": 1,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.RawAndReplacementUnitsCanStillBeSeparators": 1,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.CancellationDuringRetriesDoesNotPersistBetweenCalls": 3,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.ConcurrentSearchesKeepIndependentDecodedSubjects": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InvalidStartsAndMalformedUtf16KeepTheirDiagnostics": 5,

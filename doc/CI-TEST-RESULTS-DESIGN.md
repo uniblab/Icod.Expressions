@@ -12,9 +12,10 @@ anchor outcomes from two methods, 49 provider cases from six methods,
 114 capture outcomes from ten methods, 79 shortest outcomes from ten methods,
 327 bracket/quoting outcomes from fifteen methods, 273 grammar outcomes
 from seven methods, 34 work-limit outcomes from twelve methods and 285
-execution-flag outcomes from twelve methods, plus 68 input-decoding outcomes
-from nine methods. The decoding subset includes 30 allocation-growth checks
-for strict BRE/ERE and all three GNU providers. Another 92 capture-history
+execution-flag outcomes from twelve methods, plus 77 input-decoding outcomes
+from fourteen methods. The decoding subset includes 30 allocation-growth checks
+for strict BRE/ERE and all three GNU providers, plus nine checks for custom
+separators and malformed bytes. Another 92 capture-history
 outcomes from six methods qualify allocation growth and preserve baseline
 selection and exact state budgets. The case-folding subset adds 232 outcomes
 from nine methods for paired C-locale observations, independent BRE reference

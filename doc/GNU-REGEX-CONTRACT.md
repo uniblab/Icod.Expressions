@@ -64,6 +64,9 @@ policies remain managed choices with their own qualification scope.
 Dot and negated brackets retain independent flags. `LineSeparator` defaults to
 LF; custom separators, including NUL, are managed policy beyond the native
 profile corpus. Pattern LF alternation remains a separate syntax control.
+With UTF-8 `PreserveBytes`, a [preserved malformed byte](INPUT-DECODING.md#preserved-bytes-and-line-separators)
+never creates a line boundary or triggers separator exclusion for dot or
+negated brackets. A valid encoding of the selected scalar still does.
 
 Compiled expressions retain the existing string, raw-byte, UTF-8, prepared-input
 and async surfaces. String positions use original UTF-16 indices; byte positions

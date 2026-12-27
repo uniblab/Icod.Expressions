@@ -3,6 +3,7 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Bre;
 using Icod.Expressions.Ere;
+using Icod.Expressions.Gnu;
 using Icod.Expressions.Posix;
 using Xunit;
 using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
@@ -124,6 +125,82 @@ public sealed class InputDecodingTests {
 		} );
 		Assert.Throws<DecoderFallbackException>( () => expression.Match( new byte[] { (byte)'a', 0xc3, 0xa9, 0xff }, throwing ) );
 		Assert.Throws<DecoderFallbackException>( () => RegularExpressionPreparedByteInput.Prepare( bytes, throwing ) );
+	}
+
+	private static GnuRegexOptions SeparatorOptions( Rune separator ) => GnuRegexProfiles.PosixExtended with {
+		LineSeparator = separator, NewlineAnchors = true, DotMatchesNewline = false, NegatedBracketExcludesNewline = true
+	};
+
+	[Theory]
+	[InlineData( "." )]
+	[InlineData( "[^a]" )]
+	public async Task PreservedBytesRemainMatchableWhenTheirMarkerEqualsTheSeparator( string pattern ) {
+		var preserve = new RegularExpressionInputOptions { InvalidEncodingPolicy = InvalidEncodingPolicy.PreserveBytes };
+		for ( var value = 0x80; value <= 0xff; value++ ) {
+			var separator = new Rune( 0xf0000 + value );
+			var expression = GnuRegularExpressionProvider.Default.Compile( pattern, SeparatorOptions( separator ) ).Expression!;
+			await AssertByteSurfaces( expression, [(byte)value], preserve, new(), [[0, 1]] );
+			await AssertByteSurfaces( expression, Encoding.UTF8.GetBytes( separator.ToString() ), preserve, new(), [] );
+		}
+	}
+
+	[Theory]
+	[InlineData( "^b", 5 )]
+	[InlineData( "a$", 0 )]
+	public async Task OnlyTheEncodedSeparatorCreatesInternalLineBoundaries( string pattern, int start ) {
+		var flags = new RegularExpressionByteMatchOptions { NotBeginningOfLine = true, NotEndOfLine = true };
+		for ( var value = 0x80; value <= 0xff; value++ ) {
+			var separator = new Rune( 0xf0000 + value );
+			var expression = GnuRegularExpressionProvider.Default.Compile( pattern, SeparatorOptions( separator ) ).Expression!;
+			await AssertByteSurfaces( expression, [(byte)'a', (byte)value, (byte)'b'], new(), flags, [] );
+			byte[] encoded = [(byte)'a', ..Encoding.UTF8.GetBytes( separator.ToString() ), (byte)'b'];
+			await AssertByteSurfaces( expression, encoded, new(), flags, [[start, start + 1]] );
+		}
+	}
+
+	[Theory]
+	[InlineData( "GNU Basic" )]
+	[InlineData( "GNU Extended" )]
+	[InlineData( "GNU Emacs" )]
+	public async Task InheritedLineSensitivityDistinguishesBytesFromScalars( string profile ) {
+		IRegularExpressionProvider provider = profile switch {
+			"GNU Basic" => GnuBasicRegularExpressionProvider.Default,
+			"GNU Extended" => GnuExtendedRegularExpressionProvider.Default,
+			"GNU Emacs" => GnuEmacsRegularExpressionProvider.Default,
+			_ => throw new ArgumentOutOfRangeException( nameof( profile ) )
+		};
+		var options = new RegularExpressionOptions { LineSeparator = new Rune( 0xf00ff ), NewLineSensitive = true };
+		byte[] mixed = [(byte)'a', 0xff, (byte)'b', (byte)'a', .."\U000F00FF"u8, (byte)'b'];
+		foreach ( var pattern in new[] { "a.b", "a[^x]b" } ) {
+			await AssertByteSurfaces( provider.Compile( pattern, options ).Expression!, mixed, new(), new(), [[0, 3]] );
+		}
+		await AssertByteSurfaces( provider.Compile( "a$", options ).Expression!, mixed, new(), new(), [[3, 4]] );
+		await AssertByteSurfaces( provider.Compile( "^b", options ).Expression!, mixed, new(), new(), [[8, 9]] );
+	}
+
+	[Fact]
+	public async Task CapturesKeepOriginalBytesBesideAnIdenticalSeparatorScalar() {
+		var options = SeparatorOptions( new Rune( 0xf00ff ) ) with { MaximumMatchStates = 128 };
+		var provider = GnuRegularExpressionProvider.Default;
+		var expression = provider.Compile( "a(.)$", options ).Expression!;
+		byte[] input = [(byte)'x', (byte)'a', 0xff, .."\U000F00FF"u8];
+		await AssertByteSurfaces( expression, input, new(), new() { StartByteOffset = 1 }, [[1, 3], [2, 3]] );
+		Assert.Equal( new byte[] { 0xff }, Assert.Single( expression.Match( input ).Match!.Captures ).Value.ToArray() );
+		var literal = provider.Compile( options.LineSeparator.ToString(), options ).Expression!;
+		await AssertByteSurfaces( literal, input, new(), new(), [[3, 7]] );
+		await AssertTextSurfaces( expression, "xa\U000F00FF", new(), [] );
+	}
+
+	[Fact]
+	public async Task RawAndReplacementUnitsCanStillBeSeparators() {
+		var provider = GnuRegularExpressionProvider.Default;
+		var raw = provider.Compile( "^b", SeparatorOptions( new Rune( 0xff ) ) ).Expression!;
+		var replaced = provider.Compile( "^b", SeparatorOptions( Rune.ReplacementChar ) ).Expression!;
+		byte[] bytes = [0xff, (byte)'b'];
+		await AssertByteSurfaces( raw, bytes, new() { DecodingMode = TextDecodingMode.Bytes }, new(), [[1, 2]] );
+		await AssertByteSurfaces( replaced, bytes, new() { InvalidEncodingPolicy = InvalidEncodingPolicy.Replace }, new(), [[1, 2]] );
+		await AssertByteSurfaces( raw, bytes, new(), new(), [] );
+		await AssertByteSurfaces( replaced, bytes, new(), new(), [] );
 	}
 
 	[Theory]

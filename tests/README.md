@@ -38,8 +38,8 @@ The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
 outcomes, including twelve regressions that fail against merged #426.
 The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 128-fixture boundary-flag corpus and managed operational controls.
-The [input-decoding suite](../doc/INPUT-DECODING.md) adds 68 outcomes for prefix
-retry allocation growth, source coordinates, boundary flags, malformed input,
+The [input-decoding suite](../doc/INPUT-DECODING.md) adds 77 outcomes for prefix
+retry allocation growth, source coordinates, boundary flags, custom separators, malformed input,
 cancellation, concurrency, finite budgets and byte-result ownership.
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
@@ -119,4 +119,4 @@ outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 443 outcomes.
-The full suite requires 10,120 passing outcomes on every target framework.
+The full suite requires 10,129 passing outcomes on every target framework.
