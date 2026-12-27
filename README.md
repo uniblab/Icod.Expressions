@@ -213,6 +213,12 @@ bridge backed by the local package. CI runs it on Windows, macOS, and Linux:
 ./tools/ConsumerBridgeProbe/run-cross-platform.ps1 -PackageFeed artifacts
 ```
 
+The same script checks the [migrated DiffUtils commands](doc/E03-Compatibility-Bridge.md#migrated-diffutils-package-check)
+separately. It runs 23 `diff` and 41 `sdiff` tests with their published
+Expressions dependency and again with the local package. Nine additional
+command checks exercise ignored lines and invalid backreferences through
+the candidate. These checks leave the 725 historical cases intact.
+
 That probe also packs an unpublished scratch CommandFramework bridge and
 restores a fresh client with only the bridge package reference. It verifies
 that NuGet supplies Expressions transitively and that forwarded regex and
@@ -277,8 +283,9 @@ Multi-scalar collating elements remain unsupported. The probed empty-anchor
 captures agree with the included pinned Gnulib engine. The `tac` consumer's provider/options mismatch is tracked
 separately in [Icod.CoreUtils #190](https://github.com/uniblab/Icod.CoreUtils/issues/190).
 
-Publish this package, then migrate and validate every known consumer before
-removing or replacing any CommandFramework production regex code. Consumer
+[`diff` and `sdiff`](https://github.com/uniblab/Icod.DiffUtils/pull/9)
+use the published Expressions alpha.1 package. Migrate and validate all
+remaining consumers before replacing any CommandFramework production regex code. Consumer
 migration and the later ownership change require separate reviews under the
 [compatibility bridge plan](https://github.com/uniblab/Icod.Expressions/blob/main/doc/E03-Compatibility-Bridge.md).
 No consumer should silently fall back to `System.Text.RegularExpressions` for the

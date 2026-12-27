@@ -6,7 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $feed = (Resolve-Path $PackageFeed).Path
-$package = Join-Path $feed 'Icod.Expressions.0.1.0-alpha.3.nupkg'
+$candidateVersion = '0.1.0-alpha.3'
+$package = Join-Path $feed "Icod.Expressions.$candidateVersion.nupkg"
 if (-not (Test-Path $package)) { throw "Candidate package missing: $package" }
 
 # macOS aliases /var to /private/var. Keep project restores and builds under
@@ -25,6 +26,10 @@ $escapedFeed = [System.Security.SecurityElement]::Escape($feed)
     <add key="candidate" value="$escapedFeed" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="candidate"><package pattern="Icod.Expressions" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
 </configuration>
 "@ | Set-Content -Path $config -Encoding UTF8
 
@@ -77,7 +82,84 @@ function Read-PassingTestOutcomes {
     return $outcomes
 }
 
+function Test-MigratedDiffUtils {
+    # Preserve the pre-migration checkout and its old-binary tests below.
+    $published = Join-Path $scratch 'DiffUtils.Published'
+    $candidate = Join-Path $scratch 'DiffUtils.Candidate'
+    Fetch-PinnedSource -Target $published -Url 'https://github.com/uniblab/Icod.DiffUtils.git' `
+        -Revision '6b05f6d29a6d0d635bc05bce4b6edc8f5d056e9a'
+    Invoke-Checked -Executable 'git' -Arguments @('-C', $published, 'worktree', 'add', '-q', '--detach', $candidate, 'HEAD')
+
+    $publishedConfig = Join-Path $scratch 'Published.NuGet.Config'
+    @'
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+'@ | Set-Content -Path $publishedConfig -Encoding UTF8
+
+    # Override only the version in the temporary worktree. Keep the Expressions
+    # alias and the published CommandFramework reference in both commands.
+    @"
+<Project>
+  <ItemGroup>
+    <PackageReference Update="Icod.Expressions" Version="[$candidateVersion]" />
+  </ItemGroup>
+</Project>
+"@ | Set-Content -Path (Join-Path $candidate 'Directory.Build.targets') -Encoding UTF8
+
+    $runs = @(
+        @{ Root = $published; Config = $publishedConfig; Version = '0.1.0-alpha.1' },
+        @{ Root = $candidate; Config = $config; Version = $candidateVersion }
+    )
+    $suites = @(
+        @{ Name = 'Diff'; Count = 23 },
+        @{ Name = 'SDiff'; Count = 41 }
+    )
+    $baseline = @{}
+    foreach ($run in $runs) {
+        $output = Join-Path $run.Root 'bin/Staging/net10.0'
+        $assemblies = @{
+            'Icod.Expressions.dll' = "icod.expressions/$($run.Version)"
+            'Icod.CommandFramework.dll' = 'icod.commandframework/2.1.0'
+        }
+        foreach ($suite in $suites) {
+            $name = $suite.Name
+            $tests = Join-Path $run.Root "tests/$name.Tests"
+            $project = Join-Path $tests "Icod.DiffUtils.$name.Tests.csproj"
+            $results = Join-Path $tests 'results'
+            Invoke-Checked -Executable 'dotnet' -Arguments @('restore', $project, '-m:1', '--configfile', $run.Config)
+            Invoke-Checked -Executable 'dotnet' -Arguments @('test', $project, '-c', 'Staging', '--no-restore',
+                '-m:1', '--logger', 'trx;LogFileName=consumer.trx', '--results-directory', $results)
+            $outcomes = @(Read-PassingTestOutcomes (Join-Path $results 'consumer.trx') $suite.Count)
+            if ($run.Root -eq $published) {
+                $baseline[$name] = $outcomes
+            } elseif (Compare-Object $baseline[$name] $outcomes -CaseSensitive) {
+                throw "Migrated $name test identities or results changed."
+            }
+            foreach ($file in $assemblies.Keys) {
+                $asset = Join-Path $env:NUGET_PACKAGES "$($assemblies[$file])/lib/net10.0/$file"
+                $expected = (Get-FileHash -LiteralPath $asset).Hash
+                foreach ($directory in $output, (Join-Path $tests 'bin/Staging/net10.0')) {
+                    $actual = (Get-FileHash -LiteralPath (Join-Path $directory $file)).Hash
+                    if ($actual -ne $expected) { throw "Unexpected $file in $directory" }
+                }
+            }
+        }
+    }
+    $restored = Join-Path $env:NUGET_PACKAGES "icod.expressions/$candidateVersion/icod.expressions.$candidateVersion.nupkg"
+    if ((Get-FileHash -LiteralPath $restored).Hash -ne (Get-FileHash -LiteralPath $package).Hash) {
+        throw 'DiffUtils did not restore the locally packed candidate.'
+    }
+    Write-Host "Migrated DiffUtils passed the same 23 diff and 41 sdiff tests with published alpha.1 and local $candidateVersion."
+    & (Join-Path $PSScriptRoot 'Test-DiffUtilsCommands.ps1') -OutputDirectory (Join-Path $candidate 'bin/Staging/net10.0') -Scratch $scratch
+}
+
 try {
+    Test-MigratedDiffUtils
+
     $frameworkRoot = Join-Path $scratch 'Icod.CommandFramework'
     $coreutilsRoot = Join-Path $scratch 'Icod.CoreUtils'
     Fetch-PinnedSource -Target $frameworkRoot -Url 'https://github.com/uniblab/Icod.CommandFramework.git' `
@@ -231,6 +313,11 @@ try {
     <add key="candidate" value="$escapedFeed" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="bridge"><package pattern="Icod.CommandFramework" /></packageSource>
+    <packageSource key="candidate"><package pattern="Icod.Expressions" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
 </configuration>
 "@ | Set-Content -Path $packagedClientConfig -Encoding UTF8
     $packagedClientProject = Join-Path $root 'tools/ConsumerBridgeProbe/PackagedClient/PackagedClient.csproj'
