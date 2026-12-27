@@ -44,6 +44,8 @@ The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 327 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
 The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
 fixtures, with required errors separated from undefined syntax and bound policy.
+The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 443
+outcomes over 189 cases, including 131 independently named native errors.
 The [work-limit suite](POSIX-WORK-LIMITS.md) adds 34 managed-policy outcomes
 for finite search budgets across the ordinary and prepared APIs.
 The [execution corpus](POSIX-EXECUTION.md) adds 285 outcomes over 128 native
@@ -80,6 +82,7 @@ The old 15-case glibc supplement remains an extraction record. This new
 corpus lives outside the frozen test directory. The initial providers add
 reviewed parser, diagnostic-enum and matcher corrections. The bounded
 [grammar qualification](POSIX-GRAMMAR.md) now covers intervals, references
-and contextual syntax. Mixed nesting, broader error and locale matrices
-and qualification beyond ASCII remain future work. See the
+and contextual syntax. The separate diagnostic matrix broadens malformed-pattern
+evidence without changing the engine. Further malformed combinations, mixed
+nesting, locale matrices and qualification beyond ASCII remain future work. See the
 [provider guide](POSIX-PROVIDERS.md).

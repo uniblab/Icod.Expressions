@@ -7,13 +7,14 @@ authoritative byte input.
 
 ## STATUS
 
-This repository contains the semantics-neutral extraction of the regex engine
-from [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-The published `0.1.0-alpha.2` is a **prerelease internal-engine checkpoint** retaining
-the original extraction baseline. Its [release notes](doc/ALPHA-2-RELEASE.md)
-describe the public/internal scope and alpha limitations; the
-[publish sequence](doc/ALPHA-2-PUBLISH.md) requires exact-commit qualification.
-The alpha.1 [release record](doc/ALPHA-RELEASE.md) remains historical.
+This repository develops the GNU/POSIX regex engine extracted from
+[`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
+The `0.1.0-alpha.3` candidate adds strict BRE/ERE providers and the first-class
+GNU API while preserving the original extraction records and legacy defaults.
+Its [release notes](doc/ALPHA-3-RELEASE.md) describe the public scope and bounded
+qualification; the [publish sequence](doc/ALPHA-3-PUBLISH.md) requires successful
+checks at the exact merged main commit. The alpha.1 [release record](doc/ALPHA-RELEASE.md)
+and alpha.2 [notes](doc/ALPHA-2-RELEASE.md) remain historical.
 The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
 namespaces while extraction parity and the later compatibility bridge are
@@ -25,8 +26,8 @@ does not remove it, redirect consumers, or fix its known behavior differences.
 
 The internal PCRE engine, test suite and Unicode tools moved to
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
-This source tree contains the GNU/POSIX providers. The published alpha.2
-package still contains the internal PCRE engine.
+The alpha.3 candidate contains the GNU/POSIX providers; PCRE is developed in
+that separate repository. The older alpha.2 package included the internal PCRE engine.
 
 ## SYNOPSIS
 
@@ -129,7 +130,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 9,536 tests, including the original 214 focused
+Each framework must pass all 9,979 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
@@ -159,7 +160,8 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
 [GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
 [GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 742
-[canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md). Ordinary prefix retries reuse
+[canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md), plus 443
+[malformed-pattern/diagnostic outcomes](doc/POSIX-DIAGNOSTICS.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the
 question-mark repetition modifiers and `PosixRegularExpressionOptions.Minimal`.

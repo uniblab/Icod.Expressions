@@ -3,7 +3,7 @@
 The current source exposes `PosixBreRegularExpressionProvider` in
 `Icod.Expressions.Bre` and `PosixEreRegularExpressionProvider` in
 `Icod.Expressions.Ere`. Both implement `IPosixRegularExpressionProvider` from
-`Icod.Expressions.Posix`. These additions are newer than the published alpha.2.
+`Icod.Expressions.Posix`. These providers are included in the alpha.3 candidate.
 
 ```csharp
 using Icod.Expressions.Ere;
@@ -88,9 +88,11 @@ corpus adds 135 classified fixtures and 327 outcomes, including strict
 C-locale range case closure and required diagnostics. This remains a
 bounded qualification. The [grammar corpus](POSIX-GRAMMAR.md) adds 127 fixtures
 and 273 outcomes for intervals, references, contextual syntax and classified
-errors. All pass without changing the engine. Mixed nesting, broader error
-qualification and non-C locale behavior need further work before
-a complete conformance claim. Non-ASCII matching uses the existing managed
+errors. The [diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 189 classified fixtures
+and 443 outcomes for malformed patterns, compile flags, original error positions
+and selected diagnostic precedence. Both corpora qualify the existing engine.
+Further malformed combinations, mixed nesting and non-C locale behavior need
+further work before a complete conformance claim. Non-ASCII matching uses the existing managed
 scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.
 

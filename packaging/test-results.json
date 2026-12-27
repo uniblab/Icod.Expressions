@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 9536,
+  "minimumTests": 9979,
   "subsets": [
     {
       "name": "frozen",
@@ -726,6 +726,22 @@
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.LengthBasedNativeEvidenceAllowsAsciiNul": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ManifestRejectsChangedOrMalformedEvidence": 20,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 22
+      }
+    },
+    {
+      "name": "posix-diagnostics",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests",
+      "expectedTests": 443,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.StrictProvidersMatchClassifiedDiagnosticCases": 189,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.GnuProvidersKeepRecordedDiagnosticBehavior": 189,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CompileFlagsPreserveControlledFailures": 2,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.DiagnosticOffsetsUseOriginalUtf16Coordinates": 2,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.SourceValidationPrecedesGrammarDiagnosis": 2,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.MultipleErrorsKeepDocumentedManagedPrecedence": 12,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CancellationAndFailedCompilesLeaveProvidersReusable": 2,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CoverageInventoryKeepsRequiredErrorsSeparate": 1,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 44
       }
     }
   ]

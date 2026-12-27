@@ -67,8 +67,12 @@ backreference check over all 127 binary subjects through length six, two
 boundary compile checks, two managed UTF-16 diagnostic checks and twelve
 fixture validation cases. Successful matching checks strings, prepared strings,
 raw bytes, UTF-8 and prepared bytes, including async APIs. Non-ASCII diagnostic
-tests establish managed offsets only. CI requires all 9,536 suite outcomes
+tests establish managed offsets only. CI requires all 9,979 suite outcomes
 on each runtime.
+
+The [malformed-pattern matrix](POSIX-DIAGNOSTICS.md) broadens this evidence with
+189 classified cases, named native errors, compile-flag invariance and managed
+diagnostic precedence. It retains every expectation in this earlier corpus.
 
 The original 35-source manifest, 214 frozen GNU tests, 44-case extraction
 fixture and historical API snapshot remain pinned. Current API and source

@@ -47,6 +47,7 @@
 		<EmbeddedResource Include="Conformance/posix-captures.jsonl" LogicalName="PosixCaptureCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-shortest.jsonl" LogicalName="PosixShortestCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-brackets.jsonl" LogicalName="PosixBracketCorpus.jsonl" />
+		<EmbeddedResource Include="Conformance/posix-diagnostics.jsonl" LogicalName="PosixDiagnosticCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-grammar.jsonl" LogicalName="PosixGrammarCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-execution.jsonl" LogicalName="PosixExecutionCorpus.jsonl" />
 		<EmbeddedResource Include="Conformance/posix-case-folding.jsonl" LogicalName="PosixCaseFoldingCorpus.jsonl" />

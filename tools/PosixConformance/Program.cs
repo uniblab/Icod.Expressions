@@ -77,6 +77,8 @@ foreach ( var item in grammar ) {
 Console.WriteLine( $"{grammar.Count}/{grammar.Count} glibc grammar observations verified. " +
 	$"{grammar.Count( item => item.NativeDeviation is null )} agreements, {grammar.Count( item => item.NativeDeviation is not null )} classified policy differences." );
 
+await VerifyDiagnostics( oracle );
+
 using var executionSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-execution.jsonl" ) );
 var execution = PosixExecutionCorpus.Read( executionSource );
 foreach ( var item in execution ) {
@@ -107,6 +109,25 @@ foreach ( var item in caseFolding ) {
 }
 Console.WriteLine( $"{caseFolding.Count}/{caseFolding.Count} glibc case-folding observations verified. " +
 	$"{caseFolding.Count( item => item.NativeDeviation is null )} POSIX agreements, {caseFolding.Count( item => item.NativeDeviation is not null )} recorded native differences." );
+
+static async Task VerifyDiagnostics( string oracle ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-diagnostics.jsonl" ) );
+	var corpus = PosixDiagnosticCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var output = ( await Invoke( oracle, [item.Dialect, "0", item.Pattern, item.Input, "0", "0", "--diagnostic"] ) ).Trim();
+		var failure = output.StartsWith( "compile-error:", StringComparison.Ordinal );
+		var diagnostic = failure ? output["compile-error:".Length..] : null;
+		int[][]? observed = failure ? null : output == "no-match" ? [] : output.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( !PosixBracketCorpus.SameOutcome( item.Glibc, observed ) || item.GlibcDiagnostic != diagnostic ) {
+			throw new InvalidOperationException( $"Recorded glibc diagnostic observation changed for {item.Id}. Got {output}. Review against POSIX before updating." );
+		}
+		Console.WriteLine( $"{item.Id} glibc diagnostic {diagnostic ?? "success"} verified; {item.Classification}; difference {item.NativeDeviation ?? "none"}." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} glibc diagnostic observations verified. " +
+		$"{corpus.Count( item => item.Glibc is null )} named compile errors; " +
+		$"{corpus.Count( item => item.NativeDeviation is not null )} separately classified outcome differences." );
+}
 
 static async Task VerifyShortest( string oracle ) {
 	var version = ( await Invoke( oracle, ["--version"] ) ).Trim();

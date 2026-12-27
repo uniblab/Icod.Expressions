@@ -59,7 +59,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, provider queri
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent explicit literal sets are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The full suite requires 9,536 passing outcomes per
+mutations are rejected. The full suite requires 9,979 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional

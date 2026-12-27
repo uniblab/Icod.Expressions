@@ -83,3 +83,9 @@ The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
 expectations. Non-C locale and Unicode case-folding conformance remain open.
+
+The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
+error qualification with required-invalid, undefined, unspecified and managed
+policies kept distinct. It checks original UTF-16 positions, compile flags,
+source validation and managed diagnostic precedence. Further malformed
+combinations and qualification beyond ASCII/C locale remain open.
