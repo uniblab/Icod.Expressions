@@ -1,10 +1,12 @@
 # E03 compatibility bridge and consumer migration
 
-**Status:** bounded E02 extraction parity and the three-platform 725-case
-scratch bridge gate passed; no CommandFramework production source or consumer
-dependency has changed. The alpha package can be built and used
-independently, but its copied public types still have the legacy
-`Icod.CommandFramework.RegularExpressions` and `.Text` full names.
+**Migration status.** [DiffUtils #9](https://github.com/uniblab/Icod.DiffUtils/pull/9)
+migrated `diff` and `sdiff` to the published Expressions alpha.1 package
+through an assembly alias. CommandFramework still provides its original
+implementation. The 725-case scratch bridge check preserves the earlier
+consumer binaries. The [migrated DiffUtils check](#migrated-diffutils-package-check)
+separately tests the direct dependency. ProcPs, CoreUtils, LineEditor and
+Grep still need production migration and validation.
 
 ## Boundary that needs a bridge
 
@@ -114,9 +116,43 @@ packages are unchanged.
 This validates the pinned original test corpus across three platforms. The
 tests do not exhaust every regex option or Text API caller, and the scratch
 bridge is not ready for distribution. Other standalone CoreUtils Shared Text
-API cases remain outside this 725-case gate. The direct
-`diff -I` correction remains deferred to
-[DiffUtils #8](https://github.com/uniblab/Icod.DiffUtils/issues/8).
+API cases remain outside this 725-case gate.
+
+## Migrated DiffUtils package check
+
+The cross-platform script keeps the [pre-migration checkout](https://github.com/uniblab/Icod.DiffUtils/tree/8192ec43e1f6add42bc759b225c814861e18c843)
+and its 62 tests. It also builds two clean copies of
+[the migrated commands](https://github.com/uniblab/Icod.DiffUtils/tree/6b05f6d29a6d0d635bc05bce4b6edc8f5d056e9a)
+on .NET 10. The first restores the published `Icod.Expressions` alpha.1.
+The second uses a temporary `Directory.Build.targets` to select the exact
+candidate version. Both keep the `Expressions` alias and the published
+`Icod.CommandFramework` 2.1.0 dependency.
+
+The local package can have the same version as an earlier public build.
+The PowerShell probes use NuGet source mapping to select the local package
+for candidate restores. The standalone Linux probe fills its isolated cache
+from the local feed before restoring other dependencies. Both consumer
+probes check that the restored package matches the local artifact byte for
+byte. The migrated check also compares the Expressions and CommandFramework
+DLLs in each command and test output with their package assets. Both builds
+must pass the same 23 `diff` and 41 `sdiff` tests, including the two
+assembly-origin tests.
+
+[Nine additional checks](../tools/ConsumerBridgeProbe/Test-DiffUtilsCommands.ps1)
+run the candidate commands and verify exit status, stdout and stderr.
+They cover ignored replacements and insertions, multiple patterns, case
+sensitivity and a mixed block where one changed line still matters. The
+pattern `\(DEBUG\)\|x\1` must fail with status 2 for `diff -I`, `diff -F` and
+`sdiff -I`. This exercises the [backreference correction](GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives)
+through the actual option parsers.
+
+One separate difference belongs to [DiffUtils #8](https://github.com/uniblab/Icod.DiffUtils/issues/8).
+Compare files containing `debug one` and `debug two`, each followed by LF,
+with `-i -I '^DEBUG'`. In the C locale, GNU diff and sdiff 3.10 report a
+difference (status 1). The migrated commands set `IgnoreCase` on the
+ignore pattern and return 0 with both alpha.1 and the candidate. This
+observation is recorded for consumer review and excluded from the nine
+checks. The engine continues to honor the options its caller supplies.
 
 ## Source-pinned CoreUtils `expr` command probe
 
@@ -260,12 +296,12 @@ separate, reviewed PRs.
    use isolated build outputs or explicit aliasing where duplicate public
    names make a direct reference ambiguous. Use the
    [A03 call-site matrix in PR #16](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A03-Consumer-Compatibility-Matrix.md)
-   as the source-pinned inventory. Start with string-only ProcPs and
-   DiffUtils, then CoreUtils `expr`/`nl`/`csplit`/`ptx`/`tac` and LineEditor's
+   as the source-pinned inventory. Keep the two DiffUtils checks and
+   continue with ProcPs `pgrep`, `pkill` and `pidwait`, then CoreUtils
+   `expr`/`nl`/`csplit`/`ptx`/`tac` and LineEditor's
    Sed/Ed repeated searches and replacement ownership. Migrate Grep last,
-   after its planned in-house PCRE implementation is ready to be validated
-   alongside its byte and prepared paths. This order is a validation
-   sequence, not a claim that earlier consumers are already migrated.
+   after [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre)
+   is ready to be validated alongside its byte and prepared paths.
 5. Keep application-specific search loops, empty-match progression,
    replacement, output formatting, and command diagnostics in their
    consumers. Reject any silent replacement of GNU/POSIX calls by

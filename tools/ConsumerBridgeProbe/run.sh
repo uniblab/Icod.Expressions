@@ -7,7 +7,9 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 package_feed=$(CDPATH= cd -- "$1" && pwd -P)
-test -f "$package_feed/Icod.Expressions.0.1.0-alpha.3.nupkg"
+version=0.1.0-alpha.3
+candidate="$package_feed/Icod.Expressions.$version.nupkg"
+test -f "$candidate"
 dotnet_command=${DOTNET_CMD:-dotnet}
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT HUP INT TERM
@@ -96,6 +98,13 @@ done
 # package with the same version from a developer's global NuGet cache.
 NUGET_PACKAGES="$scratch/packages"
 export NUGET_PACKAGES
+# The probe needs only Expressions. Cache the exact local package before
+# allowing the bridge to restore its other dependencies from NuGet.org.
+probe_project="$repository_root/tools/ConsumerBridgeProbe/Probe/Probe.csproj"
+"$dotnet_command" restore "$probe_project" -m:1 \
+  -p:OriginalConsumerOutput="$original_output" --source "$package_feed"
+cmp "$candidate" "$NUGET_PACKAGES/icod.expressions/$version/icod.expressions.$version.nupkg"
+
 bridge_project="$repository_root/tools/ConsumerBridgeProbe/Bridge/Bridge.csproj"
 "$dotnet_command" restore "$bridge_project" -m:1 \
   -p:CommandFrameworkRoot="$command_framework_root" \
@@ -103,10 +112,6 @@ bridge_project="$repository_root/tools/ConsumerBridgeProbe/Bridge/Bridge.csproj"
 "$dotnet_command" build "$bridge_project" -c Staging --no-restore -m:1 -v minimal \
   -p:CommandFrameworkRoot="$command_framework_root"
 
-probe_project="$repository_root/tools/ConsumerBridgeProbe/Probe/Probe.csproj"
-"$dotnet_command" restore "$probe_project" -m:1 \
-  -p:OriginalConsumerOutput="$original_output" \
-  --source "$package_feed" --source https://api.nuget.org/v3/index.json
 "$dotnet_command" build "$probe_project" -c Staging --no-restore -m:1 -v minimal \
   -p:OriginalConsumerOutput="$original_output"
 probe_output="$repository_root/tools/ConsumerBridgeProbe/Probe/bin/Staging/net10.0"

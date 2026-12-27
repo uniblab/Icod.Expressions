@@ -23,6 +23,10 @@ $escapedFeed = [System.Security.SecurityElement]::Escape($feed)
     <add key="candidate" value="$escapedFeed" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="candidate"><package pattern="Icod.Expressions" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
 </configuration>
 "@ | Set-Content -Path $config -Encoding UTF8
 
