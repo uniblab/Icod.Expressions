@@ -5,7 +5,7 @@ The strict provider exposes default-false `SuppressCaptures` for the
 omitted while whole-match data, compiled group counts and BRE references remain
 available. Internal group tracking and POSIX selection are preserved.
 
-`Icod.Expressions.Bre.PosixBreRegularExpressionProvider` implements the initial
+`Icod.Expressions.Bre.Provider` implements the strict
 C-locale syntax surface. See the [provider guide](POSIX-PROVIDERS.md) for the
 public API, rejection policies and remaining qualification. The GNU providers
 retain their separate profiles. This contract remains the standards target.

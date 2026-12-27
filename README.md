@@ -2,7 +2,7 @@
 
 ## NAME
 
-`Icod.Expressions` — managed GNU-style regular expressions for .NET strings and
+`Icod.Expressions` — managed POSIX and GNU regular expressions for .NET strings and
 authoritative byte input.
 
 ## STATUS
@@ -42,6 +42,27 @@ separate repository. The older alpha.2 package included the internal PCRE engine
 
 ## SYNOPSIS
 
+### Strict POSIX
+
+Use namespace aliases to select BRE and ERE side by side. A bare plus sign
+is literal in BRE and repeats the preceding atom in ERE.
+
+```csharp
+using Bre = Icod.Expressions.Bre;
+using Ere = Icod.Expressions.Ere;
+
+var basic = Bre.Provider.Default.Compile( "a+" );
+var extended = Ere.Provider.Default.Compile( "a+" );
+var literal = basic.Expression!.Match( "aaa+" );     // "a+" at index 2
+var repeated = extended.Expression!.Match( "aaa+" ); // "aaa" at index 0
+```
+
+The short names are available in builds after `v0.1.0-alpha.3`. The original
+`Bre.PosixBreRegularExpressionProvider` and `Ere.PosixEreRegularExpressionProvider`
+remain available. See the [strict provider guide](doc/POSIX-PROVIDERS.md).
+
+### GNU Extended
+
 ```csharp
 using Icod.CommandFramework.RegularExpressions;
 
@@ -66,12 +87,12 @@ library project or CommandFramework.
 
 ## DESCRIPTION
 
-The three providers compile GNU Basic, Extended, and Emacs-style operator
-profiles. The engine selects a leftmost-longest whole match, returns numbered
-captures, and provides controlled compile and match diagnostics. Providers
-accept an injectable character-class/collation policy; the default uses the
-current .NET culture, while `PosixCLocaleRegularExpressionCharacterClassProvider.Instance`
-selects the built-in invariant C-locale policy.
+| Provider | Grammar and options | Character policy by default |
+|---|---|---|
+| `Bre.Provider` | Strict POSIX basic with `PosixRegularExpressionOptions` | Invariant C |
+| `Ere.Provider` | Strict POSIX extended with `PosixRegularExpressionOptions`, including `Minimal` | Invariant C |
+| `Icod.Expressions.Gnu.GnuRegularExpressionProvider` | [GNU profiles](doc/GNU-REGEX-CONTRACT.md) with `GnuRegexOptions` | Invariant C |
+| `GnuBasicRegularExpressionProvider`, `GnuExtendedRegularExpressionProvider`, `GnuEmacsRegularExpressionProvider` | GNU Basic, Extended or Emacs with `RegularExpressionOptions` | Current .NET culture |
 
 Strict BRE and ERE use the [invariant C policy](doc/POSIX-CASE-FOLDING.md#supported-locale-boundary).
 They decode Unicode scalars, compare ranges in scalar order and fold only
@@ -84,6 +105,9 @@ decoded UTF-8 and returns authoritative source-byte positions. Set
 choose decoding and malformed-input behavior. Prepared byte input supports
 repeated searches without changing the source-byte coordinate contract.
 
+The GNU providers accept a character-class and collation policy. Use
+`PosixCLocaleRegularExpressionCharacterClassProvider.Instance` for the invariant
+C locale. On the three grammar-specific GNU providers,
 `RegularExpressionOptions` controls case comparison, newline sensitivity,
 line separator, NUL matching, compatibility handling of invalid repetition
 and empty ranges, and nesting/match-state limits. The compile provider

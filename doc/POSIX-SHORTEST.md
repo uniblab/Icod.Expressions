@@ -11,7 +11,7 @@ and modified repetitions longest. BRE ignores this option and retains its
 ordinary literal question mark. GNU providers keep their existing syntax.
 
 ```csharp
-var provider = Icod.Expressions.Ere.PosixEreRegularExpressionProvider.Default;
+var provider = Icod.Expressions.Ere.Provider.Default;
 var first = provider.Compile("a+?").Expression!.Match("aaa"); // length 1
 var minimal = provider.Compile("a+", new() { Minimal = true });
 var inverted = provider.Compile("a+?", new() { Minimal = true }); // length 3
