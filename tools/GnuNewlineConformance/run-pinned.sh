@@ -19,10 +19,13 @@ test "$(git -C "$checkout" rev-parse HEAD)" = "$revision"
     cd "$oracle"
     cc -std=c11 -Wall -Wextra -Werror -DHAVE_CONFIG_H -I. -Igllib \
         "$root/tools/GnuNewlineConformance/oracle.c" gllib/libgnu.a -o "$work/newline-oracle"
+    cc -std=c11 -Wall -Wextra -Werror -DHAVE_CONFIG_H -I. -Igllib \
+        "$root/tools/GnuNewlineConformance/profile-oracle.c" gllib/libgnu.a -o "$work/profile-oracle"
     symbol=$(nm gllib/regex.o | grep -E ' [TW] [^ ]*regcomp$' | head -n 1)
     test -n "$symbol"
     name=${symbol##* }
     nm "$work/newline-oracle" | grep -F " $name" | grep -Eq ' [TW] '
+    nm "$work/profile-oracle" | grep -F " $name" | grep -Eq ' [TW] '
 )
 printf 'GNU newline oracle linked to included regex at %s.\n' "$revision"
 dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" -- --oracle "$work/newline-oracle"
@@ -43,3 +46,4 @@ dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" 
 dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" --no-build -- --unmatched-parentheses-oracle "$work/newline-oracle"
 dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" --no-build -- --invalid-intervals-oracle "$work/newline-oracle"
 dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" --no-build -- --repetition-contexts-oracle "$work/newline-oracle"
+dotnet run --project tools/GnuNewlineConformance -c "${CONFIGURATION:-Staging}" --no-build -- --profiles-oracle "$work/profile-oracle"

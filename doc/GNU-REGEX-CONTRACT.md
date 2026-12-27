@@ -1,0 +1,98 @@
+# GNU regular-expression contract
+
+The first-class GNU API consists of `IGnuRegularExpressionProvider`,
+`GnuRegularExpressionProvider`, `GnuRegexOptions` and `GnuRegexProfiles` in
+`Icod.Expressions.Gnu`. It supplies reusable language configuration through
+public immutable options. The [profile inventory](GNU-PREDEFINED-PROFILES.md)
+and [syntax-bit matrix](GNU-SYNTAX-BIT-MATRIX.md) identify the exact pinned
+Gnulib definitions, evidence and bounds.
+
+```csharp
+using Icod.Expressions.Gnu;
+
+var options = GnuRegexProfiles.Grep with { IgnoreCase = true };
+var compiled = GnuRegularExpressionProvider.Default.Compile("alpha\nbeta", options);
+var result = compiled.Expression!.Match("BETA");
+```
+
+Null options and `new GnuRegexOptions()` select the pinned PosixBasic
+configuration. Every language flag has a definite boolean value; profile
+copies use `with` to select independent policies. The shared profile instances
+and their aliases are immutable. Altering a copy does not alter a canonical
+value. `GnulibRevision` identifies the revision of the canonical definitions.
+No C bitmask, mutable process-wide syntax state or native regex ABI is public.
+
+## Language and selection
+
+The options expose all 23 required semantic controls from the pinned audit.
+Operator recognition precedes context policy. Leading rejection precedes
+literal/skipped-operator selection; invalid-duplicate rejection applies to
+leading intervals and star/interval tokens after another repetition. Explicit
+malformed-interval policy, delimiter spellings, named classes, GNU operators,
+numeric references, case comparison, ranges, dot/NUL/separator behavior and
+capture-result suppression remain independently selectable.
+
+Matching chooses the earliest eligible start and longest successful whole
+span there. Equal-span GNU capture ordering remains the existing engine's
+ordering. Groups continue to participate in references and matching when
+`SuppressCaptures` is true; only returned numbered captures are omitted.
+Whole-match values and compiled capture counts remain available.
+`RE_NO_POSIX_BACKTRACKING` stays deferred and has no public option.
+
+Gnulib names such as PosixBasic and PosixExtended denote GNU configurations.
+They differ from the separately selected strict BRE/ERE contracts. For example,
+PosixBasic enables escaped plus/question-mark operators, while the strict BRE
+provider selects their literal implementation-defined meanings. PosixExtended
+accepts numeric references, which strict ERE rejects. Profiles named Grep, Awk,
+Ed or Sed do not implement complete applications. Consumers own record splitting,
+empty-match advancement, iteration, replacement and command diagnostics.
+
+## Character, input and operational policies
+
+The default provider uses invariant C-locale classification and comparison.
+Its behavior does not follow changes to current culture. A constructor accepts
+an explicit `IRegularExpressionCharacterClassProvider`; broader Unicode/culture
+policies remain managed choices with their own qualification scope.
+
+`NewlineAnchors` supplies additional boundaries at the selected separator.
+Dot and negated brackets retain independent flags. `LineSeparator` defaults to
+LF; custom separators, including NUL, are managed policy beyond the native
+profile corpus. Pattern LF alternation remains a separate syntax control.
+
+Compiled expressions retain the existing string, raw-byte, UTF-8, prepared-input
+and async surfaces. String positions use original UTF-16 indices; byte positions
+and values refer to authoritative source bytes. GNU patterns and subjects can
+contain NUL. Native profile qualification therefore uses explicit lengths rather
+than C-string termination. Invalid-input handling, ownership and boundaries
+retain the [input contract](INPUT-DECODING.md).
+
+Nesting and work limits, cancellation and controlled diagnostics retain the
+existing GNU operational contract. `MaximumMatchStates = Int32.MaxValue`
+keeps the practically unlimited path. Finite limits use the existing counters;
+input decoding/preparation is outside that matching budget. The exhaustive
+matcher does not provide general linear-time or bounded-memory guarantees.
+Async methods perform the same CPU work without thread-pool offloading.
+Concurrent searches and immutable option copies keep independent state.
+
+## Implementation and qualification boundary
+
+The new provider fully specifies the shared compiler's existing independent
+controls. Its internal basic-syntax carrier supplies no profile decisions;
+explicit flags select every spelling and context. This avoids legacy Emacs
+provider coercions when callers compose options, including dot/NUL overrides.
+The existing providers and compatibility presets retain their defaults.
+
+The addition changes no original production source blob, matcher, selector or
+frozen fixture. The 35-source preservation record still has ten reviewed
+corrections and 25 unchanged originals. The historical API, 214 frozen cases,
+44-case extraction fixture and frozen native runner stay pinned. Four added
+public types are recorded in the current API snapshot. Package-only consumers
+compile all thirteen names on .NET 8, 9 and 10.
+
+Exact macro composition and bounded ASCII C-locale language observations are
+qualified separately. Native observations are evidence for their selected cases,
+not proof of complete GNU/POSIX, locale, Unicode or consumer compatibility.
+Known engine/native differences and broader qualification limits remain in the
+existing [bracket](POSIX-BRACKETS.md), [capture](POSIX-CAPTURES.md) and
+[provider](POSIX-PROVIDERS.md) records. The next planned work is broader POSIX
+qualification, including malformed syntax, mixed repetitions and non-ASCII scope.

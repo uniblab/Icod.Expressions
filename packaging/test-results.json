@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 8794,
+  "minimumTests": 9536,
   "subsets": [
     {
       "name": "frozen",
@@ -698,6 +698,34 @@
         "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.ConcurrentCopiesKeepIndependentContextPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.StrictProvidersKeepTheirOwnContextRules": 2,
         "Icod.Expressions.Tests.Gnu.GnuRepetitionContextTests.CorpusRejectsMalformedEvidence": 24
+      }
+    },
+    {
+      "name": "gnu-canonical-profiles",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests",
+      "expectedTests": 742,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.AwkUsesItsExactGroupAndReferencePolicies": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.GrepUsesPatternLfAlternation": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.PosixExtendedUsesIndependentAnchors": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.EmacsIncludesNulAndExcludesLfFromDot": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CanonicalOptionsMatchEveryPinnedBit": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.NamedProfilesMatchTheNativeCorpus": 572,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.PublicInventoryAndDefaultsMatchThePinnedManifest": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.AliasesShareImmutableCanonicalValues": 3,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.DefaultInterfaceAndLegacyProvidersKeepDistinctContracts": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CallerOverridesStayIndependentOfProfileDefaults": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ReferencesAgreeWithIndependentBinaryEnumeration": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ComposedAlternativesAgreeWithIndependentSearch": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.SourceValuesAndOffsetsRemainAuthoritative": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.FiniteBudgetsMatchTheExistingGnuWorkContract": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ManagedSeparatorsAndInvalidEncodingPoliciesRemainExplicit": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.DiagnosticsCancellationAndNestingStayControlled": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ConcurrentProfileCopiesKeepIndependentResults": 13,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.DefaultCLocaleIsStableAndOtherCharacterPoliciesAreInjected": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.LengthBasedNativeEvidenceAllowsAsciiNul": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ManifestRejectsChangedOrMalformedEvidence": 20,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 22
       }
     }
   ]

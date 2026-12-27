@@ -60,7 +60,7 @@ concurrency, strict-provider and validator checks. Independent enumeration
 compares all 127 binary subjects through length six at every search offset,
 with both values of `RequireMatchAtStart`. Unicode cases verify UTF-16 and
 UTF-8 source coordinates and original capture values as managed policy.
-The complete suite requires 8,794 passes on each runtime.
+The complete suite requires 9,536 passes on each runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) uses the actual
 GNU `re_set_syntax`, `re_compile_pattern` and `regexec` interfaces. Local
@@ -94,8 +94,7 @@ closes a third. The [limited-operator option](GNU-LIMITED-OPERATORS.md) closes
 a fourth. The [backreference control](GNU-BACKREFERENCE-CONTROL.md) closes a fifth.
 The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth, and
 [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the last of the
-original seven missing controls. The thirteen named macro compositions
-need further work. The first-success
+original seven missing controls. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now have a first-class API and bounded native qualification. The first-success
 selection policy remains deferred. This option does not close those items.
 
 The current public API snapshot adds one property. The historical snapshot,

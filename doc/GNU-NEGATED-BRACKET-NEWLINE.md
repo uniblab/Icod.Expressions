@@ -62,7 +62,7 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 8,794 passes
+malformed-fixture mutations are rejected. The full suite requires 9,536 passes
 per runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional
@@ -71,7 +71,7 @@ set `RE_HAT_LISTS_NOT_NEWLINE`. Every earlier argument form keeps its meaning;
 dot overrides and actual capture-suppression checks remain active with the
 new argument. The [runner](../tools/GnuNewlineConformance/Program.cs) adds
 `--negated-newline-oracle`. The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh)
-uses one included Gnulib build for all eighteen GNU corpora, totaling 5,772
+uses one included Gnulib build for all nineteen GNU corpora, totaling 6,344
 observations. Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, with revision and link-symbol checks.
 
@@ -95,7 +95,7 @@ and [bracket compilation](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df
 
 This closes `RE_HAT_LISTS_NOT_NEWLINE`, the second of the thirteen originally
 partial controls in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md),
-after dot/newline matching. Thirteen named macro compositions remain. The seven originally missing required controls are
+after dot/newline matching. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all thirteen names. The seven originally missing required controls are
 available. First-success selection remains deferred. Broader locale, Unicode
 case folding, mixed shortest/greedy nesting and further error qualification
 remain separate work; this does not establish full named-profile conformance.
