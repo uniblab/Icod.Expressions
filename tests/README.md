@@ -105,4 +105,8 @@ The [GNU unmatched-parenthesis suite](../doc/GNU-UNMATCHED-PARENTHESES.md) adds
 380 outcomes, including 324 success/error fixtures, independent literal searches,
 matched group/reference scopes, syntax composition, anchor contexts, source
 coordinates, original diagnostics, nesting limits and concurrent copies.
-The full suite requires 6,797 passing outcomes on every target framework.
+The [GNU invalid-interval suite](../doc/GNU-INVALID-INTERVALS.md) adds 392
+outcomes, including 336 success/error fixtures, independent fallback searches,
+quoted numeric fields, permanent bound errors, leading/adjacent contexts,
+operator binding, source coordinates, exact budgets and concurrent copies.
+The full suite requires 7,189 passing outcomes on every target framework.

@@ -19,6 +19,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private readonly bool minimalRepetitions;
 	private readonly HashSet<int> closedCaptures = [];
 	private int index;
+	private int ordinaryIntervalOpenerIndex = -1;
 	private int captureCount;
 	private bool hasMinimalRepetitions;
 	private RegularExpressionDiagnostic? diagnostic;
@@ -119,6 +120,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private ParsedAtom ParseAtom( int nestingDepth ) {
 		var sourceIndex = index;
+		if ( index == ordinaryIntervalOpenerIndex ) {
+			ordinaryIntervalOpenerIndex = -1;
+			index += IntervalOperatorLength;
+			return new( new LiteralRegexNode( new Rune( '{' ) ), true );
+		}
 		if ( IsOpeningSubexpressionOperator( index ) ) {
 			return ParseSubexpression( nestingDepth, sourceIndex );
 		}
@@ -310,7 +316,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 				maximum = 1;
 				index += RepetitionOperatorLength;
 			} else if ( IsIntervalOperator( index ) ) {
-				if ( hasRepetition && !options.AllowInvalidRepetitionOperators ) {
+				var explicitPolicy = !strictPosix && options.InvalidIntervalIsOrdinary.HasValue;
+				if ( hasRepetition && !options.AllowInvalidRepetitionOperators
+					&& ( !explicitPolicy || GnuRegularExpressionSyntax.Basic == options.Syntax ) ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidRepetitionOperator,
 						"invalid adjacent interval operator",
@@ -318,7 +326,13 @@ internal sealed class GnuBasicRegularExpressionParser {
 					);
 					break;
 				}
-				if ( !TryParseInterval( out minimum, out maximum ) ) {
+				if ( !( explicitPolicy
+					? TryParseExplicitInterval( out minimum, out maximum )
+					: TryParseInterval( out minimum, out maximum ) ) ) {
+					break;
+				}
+				if ( explicitPolicy && hasRepetition && !options.AllowInvalidRepetitionOperators ) {
+					Fail( RegularExpressionDiagnosticCode.InvalidRepetitionOperator, "invalid adjacent interval operator", repetitionIndex );
 					break;
 				}
 			} else {
@@ -346,6 +360,65 @@ internal sealed class GnuBasicRegularExpressionParser {
 			repetitionDepth++;
 		}
 		return node;
+	}
+
+	private bool TryParseExplicitInterval( out int minimum, out int? maximum ) {
+		var sourceIndex = index;
+		var cursor = index + IntervalOperatorLength;
+		minimum = 0;
+		maximum = null;
+		var lower = ReadExplicitIntervalNumber( ref cursor, out var closing );
+		if ( lower == -2 ) { return HandleMalformedInterval( sourceIndex ); }
+		if ( lower == -1 && closing ) {
+			Fail( RegularExpressionDiagnosticCode.InvalidInterval, "invalid interval expression", sourceIndex );
+			return false;
+		}
+		minimum = lower == -1 ? 0 : lower;
+		if ( closing ) { maximum = minimum; }
+		else {
+			cursor += pattern[cursor] == '\\' ? 2 : 1;
+			var upper = ReadExplicitIntervalNumber( ref cursor, out closing );
+			if ( upper == -2 ) { return HandleMalformedInterval( sourceIndex ); }
+			if ( !closing ) {
+				Fail( RegularExpressionDiagnosticCode.InvalidInterval, "invalid interval expression", sourceIndex );
+				return false;
+			}
+			maximum = upper == -1 ? null : upper;
+		}
+		if ( minimum > MaximumInterval || maximum is int bound && ( bound > MaximumInterval || minimum > bound ) ) {
+			Fail( RegularExpressionDiagnosticCode.InvalidInterval, "invalid interval bounds", sourceIndex );
+			return false;
+		}
+		index = cursor + IntervalOperatorLength;
+		return true;
+	}
+
+	private int ReadExplicitIntervalNumber( ref int cursor, out bool closing ) {
+		var number = -1;
+		while ( cursor < pattern.Length ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			if ( IsClosingIntervalOperator( cursor ) ) { closing = true; return number; }
+			var value = pattern[cursor];
+			var length = 1;
+			var backReference = false;
+			if ( value == '\\' && cursor + 1 < pattern.Length ) {
+				value = pattern[cursor + 1];
+				length = 2;
+				backReference = value is >= '1' and <= '9' && !options.DisableBackReferences;
+			}
+			if ( value == ',' ) { closing = false; return number; }
+			cursor += length;
+			if ( number == -2 || backReference || !Char.IsAsciiDigit( value ) ) { number = -2; }
+			else { number = number == -1 ? value - '0' : Math.Min( MaximumInterval + 1, number * 10 + value - '0' ); }
+		}
+		closing = false;
+		return -2;
+	}
+
+	private bool HandleMalformedInterval( int sourceIndex ) {
+		if ( options.InvalidIntervalIsOrdinary == true ) { ordinaryIntervalOpenerIndex = sourceIndex; }
+		else { Fail( RegularExpressionDiagnosticCode.InvalidInterval, "invalid interval expression", sourceIndex ); }
+		return false;
 	}
 
 	private bool TryParseInterval( out int minimum, out int? maximum ) {
@@ -675,7 +748,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 		if ( !( BareIntervalBraces ? IsUnescapedOperator( sourceIndex, '{' ) : IsEscapedOperator( sourceIndex, '{' ) ) ) {
 			return false;
 		}
-		if ( strictPosix || GnuRegularExpressionSyntax.Extended != options.Syntax ) { return true; }
+		if ( strictPosix || options.InvalidIntervalIsOrdinary.HasValue || GnuRegularExpressionSyntax.Extended != options.Syntax ) { return true; }
 		var contentStart = sourceIndex + IntervalOperatorLength;
 		var close = pattern.IndexOf( BareIntervalBraces ? "}" : @"\}", contentStart, StringComparison.Ordinal );
 		if ( 0 > close ) {

@@ -232,4 +232,14 @@ if ( ( await unmatchedParenthesesBasic.MatchAsync( unmatchedParenthesesInput ) )
 	GnuExtendedRegularExpressionProvider.Default.Compile( ")" ).Expression!.Match( ")" ).Match?.Value != ")" ) {
 	throw new InvalidOperationException( "GNU unmatched-parenthesis policy failed." );
 }
+var invalidIntervalsBasic = GnuBasicRegularExpressionProvider.Default.Compile( @"a\{x\}", new() { InvalidIntervalIsOrdinary = true } ).Expression!;
+var invalidIntervalsExtended = GnuExtendedRegularExpressionProvider.Default.Compile( "a{x}", new() { InvalidIntervalIsOrdinary = false } );
+var invalidIntervalsInput = RegularExpressionPreparedByteInput.Prepare( "a{x}"u8.ToArray() );
+if ( ( await invalidIntervalsBasic.MatchAsync( invalidIntervalsInput ) ).Match?.ByteLength != 4 ||
+	invalidIntervalsBasic.Match( "a{x}" ).Match?.Value != "a{x}" ||
+	invalidIntervalsExtended.IsSuccess || invalidIntervalsExtended.Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidInterval ||
+	GnuBasicRegularExpressionProvider.Default.Compile( @"a\{x\}" ).IsSuccess ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( "a{x}" ).Expression!.Match( "a{x}" ).Match?.Value != "a{x}" ) {
+	throw new InvalidOperationException( "GNU invalid-interval policy failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

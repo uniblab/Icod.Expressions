@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 6797,
+  "minimumTests": 7189,
   "subsets": [
     {
       "name": "frozen",
@@ -651,6 +651,28 @@
         "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.ConcurrentCopiesKeepIndependentClosingPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.StrictProvidersKeepTheirRequiredClosingPolicies": 2,
         "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-invalid-intervals",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests",
+      "expectedTests": 392,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.ProvidersMatchTheClassifiedCorpus": 336,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.OptionsPreserveInheritedFallback": 1,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.InheritedAndDisabledIntervalPoliciesStayCompatible": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.LiteralFallbackAgreesWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.FallbackKeepsFollowingOperatorBindingAndNesting": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.GroupsReferencesAndSyntaxControlsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.NumericTokensAndPermanentBoundErrorsStayDistinct": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.EquivalentLiteralFieldsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.LeadingAndAdjacentContextsRetainTheirOwnPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.CancellationAndOriginalDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.ConcurrentCopiesKeepIndependentFallbackPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.StrictProvidersKeepRequiredIntervalErrors": 2,
+        "Icod.Expressions.Tests.Gnu.GnuInvalidIntervalTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]
