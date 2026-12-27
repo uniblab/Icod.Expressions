@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 6417,
+  "minimumTests": 6797,
   "subsets": [
     {
       "name": "frozen",
@@ -629,6 +629,28 @@
         "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.StrictProvidersKeepTheirRequiredAlternationGrammar": 2,
         "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-unmatched-parentheses",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests",
+      "expectedTests": 380,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.ProvidersMatchTheClassifiedCorpus": 324,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.OptionsPreserveProviderDefaults": 1,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.LiteralRepetitionAgreesWithIndependentSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.InactiveClosersAndBracketMembersStayLiteral": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.MatchedClosersKeepGroupsAndReferenceScopes": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.OtherSyntaxAndAnchorContextsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.EquivalentLiteralsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.RejectedTokensKeepOriginalDiagnosticsAndNoCaptureNumbers": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.OnlyMatchedGroupsChargeGroupNestingDepth": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.CancellationLeavesLiteralExpressionsReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.ConcurrentCopiesKeepIndependentClosingPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.StrictProvidersKeepTheirRequiredClosingPolicies": 2,
+        "Icod.Expressions.Tests.Gnu.GnuUnmatchedParenthesisTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]
