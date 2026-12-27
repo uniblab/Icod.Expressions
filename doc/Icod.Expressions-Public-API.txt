@@ -207,9 +207,12 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionOptions :
   property bool? BareAlternationBar { get; init; }
   property bool? BareGroupParentheses { get; init; }
   property bool? BareIntervalBraces { get; init; }
+  property bool? ContextIndependentOperators { get; init; }
   property bool? DotMatchesNewline { get; init; }
   property bool? InvalidIntervalIsOrdinary { get; init; }
   property bool? NegatedBracketExcludesNewline { get; init; }
+  property bool? RejectInvalidDuplicate { get; init; }
+  property bool? RejectLeadingOperators { get; init; }
   property bool? UnmatchedRightParenIsLiteral { get; init; }
   property int MaximumMatchStates { get; init; }
   property int MaximumNestingDepth { get; init; }

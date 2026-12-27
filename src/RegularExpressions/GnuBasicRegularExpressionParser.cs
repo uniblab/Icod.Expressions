@@ -89,15 +89,28 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private RegexNode ParseSequence( bool insideSubexpression, int nestingDepth ) {
 		var nodes = new List<RegexNode>();
 		var atBranchStart = true;
+		var afterIgnoredRepetition = false;
 		while (
 			diagnostic is null
 			&& pattern.Length > index
 			&& !IsAlternationOperator( index )
-			&& !( insideSubexpression && IsClosingSubexpressionOperator( index ) )
+			&& !( insideSubexpression && !afterIgnoredRepetition && IsClosingSubexpressionOperator( index ) )
 		) {
 			cancellationToken.ThrowIfCancellationRequested();
 			ParsedAtom atom;
-			if ( '^' == pattern[ index ] && ( atBranchStart || ContextIndependentAnchors ) ) {
+			if ( HasRepetitionContextOverrides && index != ordinaryIntervalOpenerIndex && IsRepetitionOperator( index ) ) {
+				if ( RejectLeadingOperators || IsIntervalOperator( index ) && RejectInvalidDuplicate ) {
+					Fail( RegularExpressionDiagnosticCode.InvalidRepetitionOperator, "repetition operator has no preceding expression", index );
+					break;
+				}
+				if ( ContextIndependentOperators ) {
+					SkipLeadingRepetitionOperator();
+					atBranchStart = false;
+					afterIgnoredRepetition = true;
+					continue;
+				}
+				atom = new( new LiteralRegexNode( ReadLeadingRepetitionLiteral() ), true );
+			} else if ( '^' == pattern[ index ] && ( atBranchStart || ContextIndependentAnchors ) ) {
 				index++;
 				atom = new( new AssertionRegexNode( RegexAssertionKind.BeginLine ), false );
 			} else if ( '$' == pattern[ index ] && ( ContextIndependentAnchors || IsEndAnchor( insideSubexpression ) ) ) {
@@ -110,6 +123,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				nodes.Add( ParseRepetition( atom ) );
 			}
 			atBranchStart = false;
+			afterIgnoredRepetition = false;
 		}
 		return nodes.Count switch {
 			0 => EmptyRegexNode.Instance,
@@ -151,7 +165,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				return new( EmptyRegexNode.Instance, false );
 			}
 			if ( GnuRegularExpressionSyntax.Extended == options.Syntax ) {
-				SkipLeadingExtendedRepetitionOperator();
+				SkipLeadingRepetitionOperator();
 				return new( EmptyRegexNode.Instance, false );
 			}
 			var literal = ReadLeadingRepetitionLiteral();
@@ -272,7 +286,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			int? maximum;
 			var repetitionIndex = index;
 			if ( '*' == pattern[ index ] ) {
-				if ( hasRepetition && !options.AllowInvalidRepetitionOperators ) {
+				if ( hasRepetition && ( InvalidDuplicateOverride ?? !options.AllowInvalidRepetitionOperators ) ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidRepetitionOperator,
 						"invalid adjacent repetition operator",
@@ -286,6 +300,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			} else if ( IsPlusOrQuestionOperator( index, '+' ) ) {
 				if (
 					hasRepetition
+					&& !InvalidDuplicateOverride.HasValue
 					&& GnuRegularExpressionSyntax.Extended == options.Syntax
 					&& !options.AllowInvalidRepetitionOperators
 				) {
@@ -302,6 +317,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 			} else if ( IsPlusOrQuestionOperator( index, '?' ) ) {
 				if (
 					hasRepetition
+					&& !InvalidDuplicateOverride.HasValue
 					&& GnuRegularExpressionSyntax.Extended == options.Syntax
 					&& !options.AllowInvalidRepetitionOperators
 				) {
@@ -317,8 +333,8 @@ internal sealed class GnuBasicRegularExpressionParser {
 				index += RepetitionOperatorLength;
 			} else if ( IsIntervalOperator( index ) ) {
 				var explicitPolicy = !strictPosix && options.InvalidIntervalIsOrdinary.HasValue;
-				if ( hasRepetition && !options.AllowInvalidRepetitionOperators
-					&& ( !explicitPolicy || GnuRegularExpressionSyntax.Basic == options.Syntax ) ) {
+				if ( hasRepetition && ( InvalidDuplicateOverride == true || !InvalidDuplicateOverride.HasValue
+					&& !options.AllowInvalidRepetitionOperators && ( !explicitPolicy || GnuRegularExpressionSyntax.Basic == options.Syntax ) ) ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidRepetitionOperator,
 						"invalid adjacent interval operator",
@@ -331,7 +347,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 					: TryParseInterval( out minimum, out maximum ) ) ) {
 					break;
 				}
-				if ( explicitPolicy && hasRepetition && !options.AllowInvalidRepetitionOperators ) {
+				if ( explicitPolicy && hasRepetition && !InvalidDuplicateOverride.HasValue && !options.AllowInvalidRepetitionOperators ) {
 					Fail( RegularExpressionDiagnosticCode.InvalidRepetitionOperator, "invalid adjacent interval operator", repetitionIndex );
 					break;
 				}
@@ -714,6 +730,21 @@ internal sealed class GnuBasicRegularExpressionParser {
 		? options.Syntax == GnuRegularExpressionSyntax.Extended
 		: options.ContextIndependentAnchors;
 
+	private bool HasRepetitionContextOverrides => !strictPosix &&
+		( options.ContextIndependentOperators.HasValue || options.RejectLeadingOperators.HasValue || options.RejectInvalidDuplicate.HasValue );
+
+	private bool ContextIndependentOperators => options.ContextIndependentOperators ?? ( options.Syntax == GnuRegularExpressionSyntax.Extended );
+
+	private bool RejectLeadingOperators => options.RejectLeadingOperators
+		?? ( options.Syntax == GnuRegularExpressionSyntax.Extended && !options.AllowInvalidRepetitionOperators );
+
+	private bool RejectInvalidDuplicate => options.RejectInvalidDuplicate ?? !options.AllowInvalidRepetitionOperators;
+
+	private bool? InvalidDuplicateOverride => strictPosix ? null : options.RejectInvalidDuplicate;
+
+	private bool IsRepetitionOperator( int sourceIndex ) => pattern[sourceIndex] == '*'
+		|| IsPlusOrQuestionOperator( sourceIndex, '+' ) || IsPlusOrQuestionOperator( sourceIndex, '?' ) || IsIntervalOperator( sourceIndex );
+
 	private bool LimitedOperators => !strictPosix && options.LimitedOperators;
 
 	private bool IsPosixEscape( char value ) => options.Syntax == GnuRegularExpressionSyntax.Basic
@@ -775,7 +806,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				|| IsIntervalOperator( sourceIndex )
 			: IsIntervalOperator( sourceIndex );
 
-	private void SkipLeadingExtendedRepetitionOperator() {
+	private void SkipLeadingRepetitionOperator() {
 		if ( IsPlusOrQuestionOperator( index, '+' ) || IsPlusOrQuestionOperator( index, '?' ) ) {
 			index += RepetitionOperatorLength;
 			return;

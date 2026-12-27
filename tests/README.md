@@ -109,4 +109,9 @@ The [GNU invalid-interval suite](../doc/GNU-INVALID-INTERVALS.md) adds 392
 outcomes, including 336 success/error fixtures, independent fallback searches,
 quoted numeric fields, permanent bound errors, leading/adjacent contexts,
 operator binding, source coordinates, exact budgets and concurrent copies.
-The full suite requires 7,189 passing outcomes on every target framework.
+The [GNU repetition-context suite](../doc/GNU-REPETITION-CONTEXTS.md) adds
+1,605 outcomes: 1,536 fixtures covering all eight policy combinations through
+three providers and both spellings, plus independent search/language checks,
+partial overrides, syntax composition, captures, source coordinates, exact
+budgets, cancellation, concurrency and 24 fixture-validator mutations.
+The full suite requires 8,794 passing outcomes on every target framework.

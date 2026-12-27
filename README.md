@@ -129,7 +129,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 7,189 tests, including the original 214 focused
+Each framework must pass all 8,794 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
@@ -157,7 +157,8 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU group-parenthesis spelling outcomes](doc/GNU-GROUP-PARENTHESES.md), plus 380
 [GNU alternation-bar spelling outcomes](doc/GNU-ALTERNATION-BARS.md), plus 380
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
-[GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md). Ordinary prefix retries reuse
+[GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
+[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the
 question-mark repetition modifiers and `PosixRegularExpressionOptions.Minimal`.
@@ -229,13 +230,13 @@ copy-time source, API, tests, fixtures, reference revisions, and known gaps.
 Bounded E02 parity over the final A05 corpus passed. The bounded A05 extraction
 baseline was accepted on 2026-10-23 with its classified limits; this does not
 establish strict standards conformance or an ownership change.
-The inherited providers are not separate strict POSIX BRE/ERE contracts or
-complete implementations of all Gnulib syntax bits. In particular,
-multi-scalar collating elements are unsupported; ERE middle anchors diverge
-from POSIX Issue 8 §9.4.9, and pattern-newline alternation is not a selectable
-GNU syntax control. The probed empty-anchor captures agree with the included
-pinned Gnulib engine. Those inherited outcomes are preserved during this
-mechanical move. The `tac` consumer's provider/options mismatch is tracked
+The inherited GNU defaults preserve extraction compatibility, including
+Extended middle-anchor behavior. Separately selected [strict BRE/ERE providers](doc/POSIX-PROVIDERS.md)
+implement the qualified C-locale standards contracts. Independent GNU syntax
+controls include pattern-newline alternation and the [repetition-context policies](doc/GNU-REPETITION-CONTEXTS.md).
+Canonical named Gnulib profiles still require composition and qualification.
+Multi-scalar collating elements remain unsupported. The probed empty-anchor
+captures agree with the included pinned Gnulib engine. The `tac` consumer's provider/options mismatch is tracked
 separately in [Icod.CoreUtils #190](https://github.com/uniblab/Icod.CoreUtils/issues/190).
 
 Publish this package, then migrate and validate every known consumer before
