@@ -2,10 +2,10 @@ using System.Text;
 
 using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
-using Bre = Icod.Expressions.Bre;
-using Ere = Icod.Expressions.Ere;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Posix;
+using Bre = Icod.Expressions.Bre;
+using Ere = Icod.Expressions.Ere;
 
 if ( typeof( GnuExtendedRegularExpressionProvider ).Assembly.GetName().Name != "Icod.Expressions" ) {
 	throw new InvalidOperationException( "The package consumer loaded the wrong assembly." );
@@ -102,9 +102,17 @@ if ( suppressedCaptures.CaptureCount != 1 || suppressedText?.Value != "aa" || su
 	throw new InvalidOperationException( "GNU capture-result suppression failed." );
 }
 
-var strict = Ere.Provider.Default;
+Bre.Provider bre = Bre.Provider.Default;
+Ere.Provider ere = Ere.Provider.Default;
+var brePlus = await bre.CompileAsync( "a+" );
+var erePlus = await ere.CompileAsync( "a+" );
+if ( brePlus.Expression?.Match( "aaa+" ).Match is not { Index: 2, Value: "a+" } ||
+	erePlus.Expression?.Match( "aaa+" ).Match is not { Index: 0, Value: "aaa" } ) {
+	throw new InvalidOperationException( "The strict providers must interpret bare plus according to their own grammar." );
+}
+
 foreach ( var extended in new[] { false, true } ) {
-	IPosixRegularExpressionProvider strictProvider = extended ? strict : Bre.Provider.Default;
+	IPosixRegularExpressionProvider strictProvider = extended ? ere : bre;
 	var suppressed = strictProvider.Compile( extended ? "(a|aa)(a*)" : @"\(a\)\1", new() { SuppressCaptures = true } ).Expression!;
 	var input = extended ? "aaa" : "aa";
 	var strictSuppressedText = suppressed.Match( input ).Match;
@@ -114,34 +122,34 @@ foreach ( var extended in new[] { false, true } ) {
 		throw new InvalidOperationException( "Strict POSIX capture-result suppression failed." );
 	}
 }
-if ( strict.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
-	strict.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||
-	!strict.Compile( "a$\n^b", new() { NewLineSensitive = true } ).Expression!.Match( "a\nb" ).IsMatch ) {
+if ( ere.Compile( "a^b" ).Expression!.Match( "a^b" ).IsMatch ||
+	ere.Compile( "a$b" ).Expression!.Match( "a$b" ).IsMatch ||
+	!ere.Compile( "a$\n^b", new() { NewLineSensitive = true } ).Expression!.Match( "a\nb" ).IsMatch ) {
 	throw new InvalidOperationException( "POSIX ERE anchors failed." );
 }
-if ( !Bre.Provider.Default.Compile( @"\(ab\)\1" ).Expression!.Match( "abab" ).IsMatch ||
-	strict.Compile( @"\w" ).IsSuccess ||
-	Bre.Provider.Default.Compile( @"\w" ).IsSuccess ) {
+if ( !bre.Compile( @"\(ab\)\1" ).Expression!.Match( "abab" ).IsMatch ||
+	ere.Compile( @"\w" ).IsSuccess ||
+	bre.Compile( @"\w" ).IsSuccess ) {
 	throw new InvalidOperationException( "POSIX grammar separation failed." );
 }
 
-var posixCaptures = strict.Compile( "(a|aa)(a*)" ).Expression!.Match( "aaa" ).Match!;
+var posixCaptures = ere.Compile( "(a|aa)(a*)" ).Expression!.Match( "aaa" ).Match!;
 var gnuCaptures = provider.Compile( "(a|aa)(a*)" ).Expression!.Match( "aaa" ).Match!;
 if ( posixCaptures.Captures[0].Value != "aa" || posixCaptures.Captures[1].Value != "a" ||
 	gnuCaptures.Captures[0].Value != "a" || gnuCaptures.Captures[1].Value != "aa" ) {
 	throw new InvalidOperationException( "POSIX and GNU capture selection failed." );
 }
-var repeated = strict.Compile( "((a)|b)*" ).Expression!;
+var repeated = ere.Compile( "((a)|b)*" ).Expression!;
 var repeatedBytes = RegularExpressionPreparedByteInput.Prepare( Encoding.ASCII.GetBytes( "ab" ) );
 var repeatedMatch = ( await repeated.MatchAsync( repeatedBytes ) ).Match!;
 if ( repeatedMatch.Captures[0].ByteIndex != 1 || repeatedMatch.Captures[1].Success ||
-	Bre.Provider.Default.Compile( @"\(a\(b\)*\)*\2" ).Expression!.Match( "abab" ).IsMatch ) {
+	bre.Compile( @"\(a\(b\)*\)*\2" ).Expression!.Match( "abab" ).IsMatch ) {
 	throw new InvalidOperationException( "POSIX repeated-capture scope failed." );
 }
 
-var foldedBre = Bre.Provider.Default.Compile( @"^\([ab]*\)\1$", new() { IgnoreCase = true } ).Expression!;
+var foldedBre = bre.Compile( @"^\([ab]*\)\1$", new() { IgnoreCase = true } ).Expression!;
 var foldedReference = ( await foldedBre.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "abAB"u8.ToArray() ) ) ).Match;
-var foldedCaptures = strict.Compile( "(a|aa)(a*)", new() { IgnoreCase = true } ).Expression!.Match( "aAa" ).Match;
+var foldedCaptures = ere.Compile( "(a|aa)(a*)", new() { IgnoreCase = true } ).Expression!.Match( "aAa" ).Match;
 if ( foldedReference is null || !foldedReference.Value.Span.SequenceEqual( "abAB"u8 ) ||
 	!foldedReference.Captures[0].Value.Span.SequenceEqual( "ab"u8 ) ||
 	foldedCaptures?.Captures[0].Value != "aA" || foldedCaptures.Captures[1].Value != "a" ) {
@@ -149,40 +157,40 @@ if ( foldedReference is null || !foldedReference.Value.Span.SequenceEqual( "abAB
 }
 
 var strictFold = new PosixRegularExpressionOptions { IgnoreCase = true };
-var exactReference = Bre.Provider.Default.Compile( @"^\(.*\)\1$", strictFold ).Expression!;
+var exactReference = bre.Compile( @"^\(.*\)\1$", strictFold ).Expression!;
 var originalCase = await exactReference.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "éAéa"u8.ToArray() ) );
 var differentCase = exactReference.Match( "éÉ" );
-var scalarRange = strict.Compile( "^[À-Ö]$", strictFold ).Expression!;
-var malformed = strict.Compile( "😀[a-[.ch.]]a{3,2}" );
+var scalarRange = ere.Compile( "^[À-Ö]$", strictFold ).Expression!;
+var malformed = ere.Compile( "😀[a-[.ch.]]a{3,2}" );
 if ( originalCase.Match?.ByteLength != 6 || !originalCase.Match.Captures[0].Value.Span.SequenceEqual( "éA"u8 ) ||
 	!differentCase.IsSuccess || differentCase.IsMatch || !scalarRange.Match( "É" ).IsMatch || scalarRange.Match( "é" ).IsMatch ||
 	malformed.Diagnostic?.Code != RegularExpressionDiagnosticCode.UnsupportedCollatingElement || malformed.Diagnostic.PatternIndex != 5 ) {
 	throw new InvalidOperationException( "Strict C-locale matching or diagnostic precedence failed." );
 }
-var shortest = strict.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
-var minimum = strict.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
-var inverted = strict.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
-var span = strict.Compile( "([ab]{6}|a)*?b" ).Expression!.Match( "aaaabbbb" ).Match!;
+var shortest = ere.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
+var minimum = ere.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
+var inverted = ere.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
+var span = ere.Compile( "([ab]{6}|a)*?b" ).Expression!.Match( "aaaabbbb" ).Match!;
 if ( shortest.Captures[0].Length != 1 || shortest.Captures[1].Length != 2 ||
 	minimum.Length != 1 || inverted.Length != 3 || span.Length != 5 ) {
 	throw new InvalidOperationException( "Issue 8 shortest repetition or REG_MINIMAL behavior failed." );
 }
-var innerShortest = strict.Compile( "(a{1,2}?){2,3}b" ).Expression!;
-var outerShortest = strict.Compile( "(a{1,2}?){2,3}b", new() { Minimal = true } ).Expression!;
+var innerShortest = ere.Compile( "(a{1,2}?){2,3}b" ).Expression!;
+var outerShortest = ere.Compile( "(a{1,2}?){2,3}b", new() { Minimal = true } ).Expression!;
 var split = innerShortest.Match( "aaaaab" ).Match;
 var reversedSplit = ( await outerShortest.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aaaaab"u8.ToArray() ) ) ).Match;
 if ( split?.Length != 6 || split.Captures[0].Index != 3 || split.Captures[0].Value != "aa" ||
 	reversedSplit?.ByteLength != 6 || reversedSplit.Captures[0].ByteIndex != 4 || reversedSplit.Captures[0].ByteLength != 1 ) {
 	throw new InvalidOperationException( "Mixed shortest and greedy repetitions selected the wrong final capture." );
 }
-if ( !strict.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( "_" ).IsMatch ||
-	!strict.Compile( "[Z-a]", new() { IgnoreCase = true } ).Expression!.Match( "z" ).IsMatch ||
-	!Bre.Provider.Default.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||
-	Bre.Provider.Default.Compile( @"a\+" ).Expression!.Match( "a+" ).Match!.Length != 2 ) {
+if ( !ere.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( "_" ).IsMatch ||
+	!ere.Compile( "[Z-a]", new() { IgnoreCase = true } ).Expression!.Match( "z" ).IsMatch ||
+	!bre.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||
+	bre.Compile( @"a\+" ).Expression!.Match( "a+" ).Match!.Length != 2 ) {
 	throw new InvalidOperationException( "POSIX bracket case closure or BRE literal quoting failed." );
 }
 foreach ( IPosixRegularExpressionProvider strictProvider in new IPosixRegularExpressionProvider[] {
-	Bre.Provider.Default, Ere.Provider.Default
+	bre, ere
 } ) {
 	var bounded = strictProvider.Compile( "z", new() { MaximumMatchStates = 2 } ).Expression!;
 	var anchored = strictProvider.Compile( "^a$" ).Expression!;
