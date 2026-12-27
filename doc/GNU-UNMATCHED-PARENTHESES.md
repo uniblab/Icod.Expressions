@@ -53,7 +53,7 @@ anchor contexts, original UTF-16/UTF-8 values and coordinates, diagnostic positi
 nesting limits, cancellation and concurrent option copies. Literal spellings are
 compared at every work budget from 1 through 64, requiring failures and successes.
 Twenty malformed-fixture mutations are rejected. The complete suite requires
-10,322 passing outcomes per runtime, with fresh isolated-feed package consumers
+10,373 passing outcomes per runtime, with fresh isolated-feed package consumers
 on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional

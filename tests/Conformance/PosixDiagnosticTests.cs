@@ -42,10 +42,7 @@ public sealed class PosixDiagnosticTests {
 		var provider = Provider( extended );
 		foreach ( var item in Corpus.Where( item => item.Posix is null && ( item.Dialect == "ERE" ) == extended ) ) {
 			for ( var flags = 0; flags < 16; flags++ ) {
-				var options = new PosixRegularExpressionOptions {
-					IgnoreCase = ( flags & 1 ) != 0, NewLineSensitive = ( flags & 2 ) != 0,
-					SuppressCaptures = ( flags & 4 ) != 0, Minimal = ( flags & 8 ) != 0
-				};
+				var options = Flags( flags );
 				await AssertOutcome( provider.Compile( item.Pattern, options ), item.Input, null, item.Diagnostic, item.PatternIndex );
 				await AssertOutcome( await provider.CompileAsync( item.Pattern, options ), item.Input, null, item.Diagnostic, item.PatternIndex );
 			}
@@ -104,6 +101,68 @@ public sealed class PosixDiagnosticTests {
 		await AssertOutcome( Provider( extended ).Compile( pattern ), String.Empty, null, code, index );
 		await AssertOutcome( await Provider( extended ).CompileAsync( pattern ), String.Empty, null, code, index );
 	}
+
+	[Theory]
+	[InlineData( false )]
+	[InlineData( true )]
+	public async Task FirstMalformedConstructWinsAcrossOrderedPairsAndFlags( bool extended ) {
+		var provider = Provider( extended );
+		var errors = new (string Pattern, string Code, int Index)[] {
+			("[[:nosuch:]]", "InvalidCharacterClass", 1),
+			("[[.ch.]]", "UnsupportedCollatingElement", 1),
+			("[z-a]", "InvalidRange", 0),
+			(@"\9", "InvalidBackReference", 0),
+			(extended ? "a{3,2}" : @"a\{3,2\}", "InvalidInterval", 1),
+			("ab**", "InvalidRepetitionOperator", 3),
+			(@"\q", "UnsupportedSyntax", 0)
+		};
+		foreach ( var first in errors ) {
+			foreach ( var second in errors ) {
+				if ( first == second ) { continue; }
+				foreach ( var prefix in new[] { String.Empty, "é😀", extended ? "😀(" : @"😀\(" } ) {
+					var pattern = String.Concat( prefix, first.Pattern, second.Pattern );
+					var index = prefix.Length + first.Index;
+					for ( var flags = 0; flags < 16; flags++ ) {
+						var options = Flags( flags );
+						await AssertOutcome( provider.Compile( pattern, options ), String.Empty, null, first.Code, index );
+						await AssertOutcome( await provider.CompileAsync( pattern, options ), String.Empty, null, first.Code, index );
+					}
+				}
+			}
+		}
+	}
+
+	[Theory]
+	[InlineData( false )]
+	[InlineData( true )]
+	public async Task SourceAndDepthErrorsPrecedeNestedRangeDiagnostics( bool extended ) {
+		var provider = Provider( extended );
+		var opener = extended ? "(" : @"\(";
+		var prefix = String.Concat( "😀", opener, opener );
+		foreach ( var (endpoint, code) in new[] {
+			("[:bad:]", "InvalidCharacterClass"),
+			("[.ch.]", "UnsupportedCollatingElement"),
+			("[=ch=]", "UnsupportedCollatingElement"),
+			("[:bad", "UnterminatedBracketExpression")
+		} ) {
+			var pattern = String.Concat( prefix, "[a-", endpoint );
+			var limit = new PosixRegularExpressionOptions { MaximumNestingDepth = 1 };
+			await Check( pattern, new(), code, prefix.Length + 3 );
+			await Check( pattern, limit, "NestingDepthExceeded", 2 + opener.Length );
+			await Check( String.Concat( pattern, "\0\ud800" ), limit, "UnsupportedSyntax", pattern.Length );
+			await Check( String.Concat( pattern, "\udc00\0" ), limit, "UnsupportedSyntax", pattern.Length );
+		}
+
+		async Task Check( string pattern, PosixRegularExpressionOptions options, string code, int index ) {
+			await AssertOutcome( provider.Compile( pattern, options ), String.Empty, null, code, index );
+			await AssertOutcome( await provider.CompileAsync( pattern, options ), String.Empty, null, code, index );
+		}
+	}
+
+	private static PosixRegularExpressionOptions Flags( int flags ) => new() {
+		IgnoreCase = ( flags & 1 ) != 0, NewLineSensitive = ( flags & 2 ) != 0,
+		SuppressCaptures = ( flags & 4 ) != 0, Minimal = ( flags & 8 ) != 0
+	};
 
 	[Theory]
 	[InlineData( false )]

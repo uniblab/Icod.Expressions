@@ -90,7 +90,7 @@ C-locale range case closure and required diagnostics. This remains a
 bounded qualification. The [grammar corpus](POSIX-GRAMMAR.md) adds 127 fixtures
 and 273 outcomes for intervals, references, contextual syntax and classified
 errors. The [diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 189 classified fixtures
-and 443 outcomes for malformed patterns, compile flags, original error positions
+and 447 outcomes for malformed patterns, compile flags, original error positions
 and selected diagnostic precedence. Both corpora qualify the existing engine.
 Further malformed combinations and non-C locale behavior need
 further work before a complete conformance claim. Non-ASCII matching uses the existing managed
@@ -98,9 +98,11 @@ scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.
 
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
-fixtures and 232 outcomes for literals, captures and BRE references. It checks
+fixtures and 279 outcomes for literals, captures and BRE references. It checks
 original source values and keeps five native differences separately classified.
-All pass the existing engine. Broader locale qualification remains open.
+The [supported locale boundary](POSIX-CASE-FOLDING.md#supported-locale-boundary)
+distinguishes the portable ASCII scope from raw high-byte observations
+and the managed scalar behavior beyond ASCII.
 
 ## Source and API records
 

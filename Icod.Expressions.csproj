@@ -11,7 +11,7 @@
 		<Authors>Timothy J. Bruce</Authors>
 		<Description>Managed GNU/POSIX regular-expression foundation with string and authoritative byte matching.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageTags>regex;regular-expressions;gnu;posix;bre;ere;byte-matching</PackageTags>
+		<PackageTags>bre;byte-matching;dependency-free;dependency-free-regex;dependency-free-regular-expressions;ere;gnu;gnu-regular-expressions;icod;icod.expressions;posix;posix-regular-expressions;regex;regexp;regular-expressions</PackageTags>
 		<PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryUrl>https://github.com/uniblab/Icod.Expressions</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>

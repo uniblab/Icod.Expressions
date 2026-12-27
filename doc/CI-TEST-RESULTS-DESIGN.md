@@ -18,8 +18,8 @@ from fourteen methods. The decoding subset includes 30 allocation-growth checks
 for strict BRE/ERE and all three GNU providers, plus nine checks for custom
 separators and malformed bytes. Another 92 capture-history
 outcomes from six methods qualify allocation growth and preserve baseline
-selection and exact state budgets. The case-folding subset adds 232 outcomes
-from nine methods for paired C-locale observations, independent BRE reference
+selection and exact state budgets. The case-folding subset adds 279 outcomes
+from fourteen methods for paired C-locale observations, independent BRE reference
 and alphabet checks, source values, operational controls and fixture validation.
 The GNU newline subset adds 184 outcomes from ten methods, including 144
 classified observations and six prefix regressions.

@@ -45,16 +45,18 @@ The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 327 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
 The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
 fixtures, with required errors separated from undefined syntax and bound policy.
-The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 443
+The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 447
 outcomes over 189 cases, including 131 independently named native errors.
 The [work-limit suite](POSIX-WORK-LIMITS.md) adds 34 managed-policy outcomes
 for finite search budgets across the ordinary and prepared APIs.
 The [execution corpus](POSIX-EXECUTION.md) adds 285 outcomes over 128 native
 flag fixtures for `REG_NOTBOL`, `REG_NOTEOL` and internal LF boundaries.
 
-The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 232 outcomes over 98
+The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 279 outcomes over 98
 paired fixtures for literals, positive brackets, captures and BRE references.
 Its native comparison records 93 agreements and five separate differences.
+The [locale checks](POSIX-CASE-FOLDING.md#supported-locale-boundary) also verify
+9,728 raw high-byte observations against glibc, separately from ASCII fixtures.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 

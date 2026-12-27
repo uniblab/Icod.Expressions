@@ -12,7 +12,7 @@ using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
 
 namespace Icod.Expressions.Tests.Conformance;
 
-public sealed class PosixCaseFoldingTests {
+public sealed partial class PosixCaseFoldingTests {
 	private static readonly IReadOnlyList<PosixCaseFoldingCase> Corpus = PosixCaseFoldingCorpus.Read( OpenCorpus() );
 	public static IEnumerable<object[]> CaseIds() => Corpus.Select( item => new object[] { item.Id } );
 
