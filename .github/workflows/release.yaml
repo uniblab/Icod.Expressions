@@ -15,7 +15,7 @@ permissions:
 
 env:
   CONFIGURATION: Release
-  RELEASE_VERSION: 0.1.0-alpha.2
+  RELEASE_VERSION: 0.1.0-alpha.3
 
 jobs:
   metadata:
@@ -207,4 +207,4 @@ jobs:
           sha256sum "$package" > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" "$package" SHA256SUMS.txt \
             --verify-tag --title "Icod.Expressions $PACKAGE_VERSION" \
-            --notes-file "$GITHUB_WORKSPACE/doc/ALPHA-2-RELEASE.md" --prerelease --latest=false
+            --notes-file "$GITHUB_WORKSPACE/doc/ALPHA-3-RELEASE.md" --prerelease --latest=false
