@@ -103,7 +103,7 @@ UTF-16/UTF-8 coordinates, cancellation, concurrency, 10,000 skipped tokens and
 controlled duplicate depth. Equivalent literal/ignored patterns are compared
 at every work budget from 1 through 64, requiring failures and successes.
 Twenty-four malformed-fixture mutations are rejected. The complete suite
-requires 8,794 passes per runtime, with isolated-feed package consumers on
+requires 9,536 passes per runtime, with isolated-feed package consumers on
 .NET 8, 9 and 10.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds three optional
@@ -112,7 +112,7 @@ leading rejection and invalid duplicates. Each preserves, clears or sets the
 corresponding bit; all earlier forms retain their meanings. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--repetition-contexts-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all eighteen GNU corpora, totaling 5,772 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 6,344 observations.
 Local qualification uses glibc. CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including source revision and
 link-symbol verification. Changed native observations fail for review.
@@ -126,8 +126,8 @@ exact 44-case parity and the frozen native runner stay pinned.
 This closes the final three of thirteen originally partial controls in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
 All seven originally missing required controls and all thirteen originally
-partial controls now have independent managed policies. Thirteen named macro
-compositions still need a canonical API and exact qualification. This does not
+partial controls now have independent managed policies. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply all thirteen
+names with exact composition and bounded native qualification. This does not
 establish complete profile, locale or Unicode parity. Broader error matrices,
 mixed shortest/greedy nesting and resource qualification remain separate work.
 `RE_NO_POSIX_BACKTRACKING` remains deliberately deferred.

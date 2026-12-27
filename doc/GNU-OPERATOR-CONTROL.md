@@ -70,7 +70,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty invalid fixture mutations. Independent enumeration checks each of
 the ten escaped characters over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The complete
-suite requires 8,794 passing outcomes per runtime.
+suite requires 9,536 passing outcomes per runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 GNU-operator-disable switch after its numeric-reference switch. Earlier argument
@@ -100,7 +100,6 @@ following LF alternation, bracket quoting, context-independent anchors, limited
 operators and numeric-reference disabling. The later
 [capture-result policy](GNU-CAPTURE-RESULTS.md) closes the last of the original
 seven missing controls.
-Thirteen named macro compositions still need
-qualification and implementation. First-success selection remains deferred.
+The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply all thirteen names with bounded native qualification. First-success selection remains deferred.
 Broader locale, Unicode case-folding and mixed shortest/greedy qualification
 remain separate work.

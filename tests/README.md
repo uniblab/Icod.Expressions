@@ -114,4 +114,8 @@ The [GNU repetition-context suite](../doc/GNU-REPETITION-CONTEXTS.md) adds
 three providers and both spellings, plus independent search/language checks,
 partial overrides, syntax composition, captures, source coordinates, exact
 budgets, cancellation, concurrency and 24 fixture-validator mutations.
-The full suite requires 8,794 passing outcomes on every target framework.
+The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 742
+outcomes, including 572 native fixtures across all thirteen names, exact
+composition checks, aliases, independent languages/searches, source values,
+caller overrides, operational controls and 42 malformed-evidence mutations.
+The full suite requires 9,536 passing outcomes on every target framework.

@@ -9,6 +9,9 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Compile Include="../../tests/Gnu/GnuCanonicalProfileCorpus.cs" Link="GnuCanonicalProfileCorpus.cs" />
+		<Content Include="../../tests/Gnu/canonical-profiles.json" Link="canonical-profiles.json" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="../../tests/Gnu/canonical-profile-cases.jsonl" Link="canonical-profile-cases.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuRepetitionContextCorpus.cs" Link="GnuRepetitionContextCorpus.cs" />
 		<Content Include="../../tests/Gnu/repetition-contexts.jsonl" Link="repetition-contexts.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuInvalidIntervalCorpus.cs" Link="GnuInvalidIntervalCorpus.cs" />

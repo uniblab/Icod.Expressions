@@ -4,6 +4,7 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Bre;
 using Icod.Expressions.Ere;
+using Icod.Expressions.Gnu;
 using Icod.Expressions.Posix;
 
 if ( typeof( GnuExtendedRegularExpressionProvider ).Assembly.GetName().Name != "Icod.Expressions" ) {
@@ -254,5 +255,27 @@ if ( ( await repetitionContextsBasic.MatchAsync( repetitionContextsInput ) ).Mat
 	repetitionContextsPlus.Match( "aaa" ).Match?.Length != 3 ||
 	GnuBasicRegularExpressionProvider.Default.Compile( "*a" ).Expression!.Match( "*a" ).Match?.Value != "*a" ) {
 	throw new InvalidOperationException( "GNU repetition-context policies failed." );
+}
+var canonicalProfileValues = new[] {
+	GnuRegexProfiles.Emacs, GnuRegexProfiles.Awk, GnuRegexProfiles.GnuAwk, GnuRegexProfiles.PosixAwk,
+	GnuRegexProfiles.Grep, GnuRegexProfiles.Egrep, GnuRegexProfiles.PosixEgrep, GnuRegexProfiles.Ed, GnuRegexProfiles.Sed,
+	GnuRegexProfiles.PosixBasic, GnuRegexProfiles.PosixMinimalBasic, GnuRegexProfiles.PosixExtended, GnuRegexProfiles.PosixMinimalExtended
+};
+IGnuRegularExpressionProvider canonicalProvider = GnuRegularExpressionProvider.Default;
+foreach ( var canonicalProfile in canonicalProfileValues ) {
+	if ( canonicalProvider.Compile( "a", canonicalProfile ).Expression?.Match( "a" ).Match?.Value != "a" ) {
+		throw new InvalidOperationException( "Canonical GNU profile package surface failed." );
+	}
+}
+var canonicalAwk = canonicalProvider.Compile( @"(a)\1", GnuRegexProfiles.Awk with { IgnoreCase = true } ).Expression!;
+var canonicalGrep = canonicalProvider.Compile( "x\nz", GnuRegexProfiles.Grep ).Expression!;
+var canonicalNul = canonicalProvider.Compile( ".", GnuRegexProfiles.Emacs ).Expression!;
+if ( canonicalAwk.Match( "A1" ).Match?.Captures[0].Value != "A" ||
+	( await canonicalGrep.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "z"u8.ToArray() ) ) ).Match?.ByteLength != 1 ||
+	canonicalNul.Match( new byte[] { 0 } ).Match?.ByteLength != 1 ||
+	canonicalProvider.Compile( ".", GnuRegexProfiles.Emacs with { DotMatchesNull = false } ).Expression!.Match( "\0" ).IsMatch ||
+	!ReferenceEquals( GnuRegexProfiles.PosixEgrep, GnuRegexProfiles.Egrep ) || !ReferenceEquals( GnuRegexProfiles.Ed, GnuRegexProfiles.PosixBasic ) ||
+	!ReferenceEquals( GnuRegexProfiles.Sed, GnuRegexProfiles.PosixBasic ) || GnuRegexProfiles.GnulibRevision != "fb7312fa8d3df29f0ca0678f669b9a5b88a078ec" ) {
+	throw new InvalidOperationException( "Canonical GNU profile package semantics failed." );
 }
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

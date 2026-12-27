@@ -129,7 +129,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 8,794 tests, including the original 214 focused
+Each framework must pass all 9,536 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
@@ -158,7 +158,8 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU alternation-bar spelling outcomes](doc/GNU-ALTERNATION-BARS.md), plus 380
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
 [GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
-[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md). Ordinary prefix retries reuse
+[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 742
+[canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the
 question-mark repetition modifiers and `PosixRegularExpressionOptions.Minimal`.
@@ -222,6 +223,26 @@ for the probe. CI leaves the filter unset and runs the complete suite.
 
 The bridge DLL and package exist only in disposable probe outputs; neither is shipped.
 
+## CANONICAL GNU PROFILES
+
+Use the first-class GNU API for exact pinned profile compositions and independent caller overrides:
+
+```csharp
+using Icod.Expressions.Gnu;
+
+var options = GnuRegexProfiles.Grep with { IgnoreCase = true };
+var compiled = GnuRegularExpressionProvider.Default.Compile("alpha\nbeta", options);
+var result = compiled.Expression!.Match("BETA");
+```
+
+The default character policy is the invariant C locale. Null options select
+`PosixBasic`. Gnulib profiles named PosixBasic/PosixExtended are independent
+of the strict BRE/ERE APIs. Names denote language configurations; consumers
+own record splitting, iteration, replacement and command behavior.
+See the [GNU contract](doc/GNU-REGEX-CONTRACT.md),
+[syntax-bit matrix](doc/GNU-SYNTAX-BIT-MATRIX.md) and
+[profile inventory](doc/GNU-PREDEFINED-PROFILES.md).
+
 ## COMPATIBILITY AND LIMITS
 
 The [extraction readiness record](https://github.com/uniblab/Icod.Expressions/blob/main/doc/EXTRACTION-READINESS.md) and
@@ -234,7 +255,9 @@ The inherited GNU defaults preserve extraction compatibility, including
 Extended middle-anchor behavior. Separately selected [strict BRE/ERE providers](doc/POSIX-PROVIDERS.md)
 implement the qualified C-locale standards contracts. Independent GNU syntax
 controls include pattern-newline alternation and the [repetition-context policies](doc/GNU-REPETITION-CONTEXTS.md).
-Canonical named Gnulib profiles still require composition and qualification.
+The [canonical Gnulib profiles](doc/GNU-PREDEFINED-PROFILES.md) supply all thirteen
+pinned names through the first-class `Icod.Expressions.Gnu` API, with exact
+composition checks and bounded C-locale native qualification.
 Multi-scalar collating elements remain unsupported. The probed empty-anchor
 captures agree with the included pinned Gnulib engine. The `tac` consumer's provider/options mismatch is tracked
 separately in [Icod.CoreUtils #190](https://github.com/uniblab/Icod.CoreUtils/issues/190).

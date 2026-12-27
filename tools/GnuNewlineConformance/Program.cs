@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" or "--unmatched-parentheses-oracle" or "--invalid-intervals-oracle" or "--repetition-contexts-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle, --unmatched-parentheses-oracle, --invalid-intervals-oracle or --repetition-contexts-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" or "--unmatched-parentheses-oracle" or "--invalid-intervals-oracle" or "--repetition-contexts-oracle" or "--profiles-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle, --unmatched-parentheses-oracle, --invalid-intervals-oracle or --repetition-contexts-oracle or --profiles-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
+if ( args[0] == "--profiles-oracle" ) { await VerifyCanonicalProfiles( executable ); return; }
 if ( args[0] == "--repetition-contexts-oracle" ) { await VerifyRepetitionContexts( executable ); return; }
 if ( args[0] == "--plus-question-oracle" ) {
 	await VerifyPlusQuestion( executable );
@@ -374,6 +376,36 @@ static async Task VerifyRepetitionContexts( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU repetition-context result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU repetition-context observations verified in the C locale." );
+}
+
+static async Task VerifyCanonicalProfiles( string executable ) {
+	using var definitions = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "canonical-profiles.json" ) );
+	var manifest = GnuCanonicalProfileManifest.Read( definitions );
+	var description = await Invoke( executable, ["--describe"] );
+	var observed = new Dictionary<string, ulong>( StringComparer.Ordinal );
+	foreach ( var line in description.Split( '\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries ) ) {
+		var fields = line.Split( ' ', StringSplitOptions.RemoveEmptyEntries );
+		if ( fields.Length != 2 || !UInt64.TryParse( fields[1], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var mask ) || !observed.TryAdd( fields[0], mask ) ) {
+			throw new InvalidDataException( "Malformed native GNU profile inventory." );
+		}
+	}
+	if ( observed.Count != manifest.Profiles.Length || manifest.Profiles.Any( item => !observed.TryGetValue( item.Name, out var mask ) || mask != item.NumericMask ) ) {
+		throw new InvalidOperationException( "Pinned GNU profile macro compositions changed. Review the source before changing expectations." );
+	}
+	Console.WriteLine( $"{manifest.Profiles.Length}/{manifest.Profiles.Length} pinned GNU profile compositions verified." );
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "canonical-profile-cases.jsonl" ) );
+	var corpus = GnuCanonicalProfileCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var output = await Invoke( executable, [item.Profile, item.NewlineAnchors ? "1" : "0", item.IgnoreCase ? "1" : "0", item.SuppressCaptures ? "1" : "0",
+			Convert.ToHexString( Encoding.ASCII.GetBytes( item.Pattern ) ).ToLowerInvariant(), Convert.ToHexString( Encoding.ASCII.GetBytes( item.Input ) ).ToLowerInvariant()] );
+		int[][]? spans = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( ( item.Expected is null ) != ( spans is null ) || ( item.Expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) ) {
+			throw new InvalidOperationException( $"Native GNU profile observation changed for {item.Id}: {output}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} native GNU profile result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU canonical-profile observations verified in the C locale." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {
