@@ -21,6 +21,9 @@ Since that tag, the GNU providers have corrected [backreference validation
 across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives)
 and [custom line separators with preserved UTF-8 bytes](doc/INPUT-DECODING.md#preserved-bytes-and-line-separators).
 The strict ERE suite now qualifies [mixed shortest and greedy repetitions](doc/POSIX-SHORTEST.md#mixed-repetitions).
+With `InvalidEncodingPolicy.Throw`, [UTF-8 decoding errors](doc/INPUT-DECODING.md#utf-8-exception-details)
+now expose the first malformed byte and its offset through `DecoderFallbackException.BytesUnknown`
+and `Index`.
 The test counts below apply to the current source tree.
 
 The copied public types retain their original

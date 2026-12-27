@@ -604,7 +604,9 @@ internal sealed class RegexInput {
 							"Invalid UTF-8 input at byte offset ",
 							byteIndex.ToString( CultureInfo.InvariantCulture ),
 							"."
-						)
+						),
+						[ invalidByte ],
+						byteIndex
 					);
 				default:
 					throw new InvalidOperationException( "Unknown invalid-encoding policy." );
