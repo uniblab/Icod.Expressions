@@ -17,7 +17,8 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private readonly CancellationToken cancellationToken;
 	private readonly bool strictPosix;
 	private readonly bool minimalRepetitions;
-	private readonly HashSet<int> closedCaptures = [];
+	// Only \1 through \9 are numeric references. Bit n marks a visible, closed group n.
+	private int closedCaptureMask;
 	private int index;
 	private int ordinaryIntervalOpenerIndex = -1;
 	private int captureCount;
@@ -68,6 +69,8 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private RegexNode ParseAlternation( bool insideSubexpression, int nestingDepth ) {
 		var alternatives = new List<RegexNode>();
+		var inheritedCaptures = closedCaptureMask;
+		var completedBranches = 0;
 		while ( true ) {
 			var sequence = ParseSequence( insideSubexpression, nestingDepth );
 			if ( strictPosix && sequence is EmptyRegexNode && diagnostic is null &&
@@ -78,9 +81,13 @@ internal sealed class GnuBasicRegularExpressionParser {
 			if ( diagnostic is not null || !IsAlternationOperator( index ) ) {
 				break;
 			}
+			// Each sibling inherits the same references. Group numbering continues across branches.
+			completedBranches |= closedCaptureMask;
+			closedCaptureMask = inheritedCaptures;
 			index += pattern[ index ] == '\n' ? 1 : AlternationOperatorLength;
 			cancellationToken.ThrowIfCancellationRequested();
 		}
+		closedCaptureMask |= completedBranches;
 		return 1 == alternatives.Count
 			? alternatives[ 0 ]
 			: new AlternationRegexNode( alternatives );
@@ -258,7 +265,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 				if ( ( escaped is >= '1' and <= '9' ) && ( strictPosix || !options.DisableBackReferences ) ) {
 					index += 2;
 					var referencedCapture = escaped - '0';
-					if ( !closedCaptures.Contains( referencedCapture ) ) {
+					if ( 0 == ( closedCaptureMask & ( 1 << referencedCapture ) ) ) {
 						Fail(
 							RegularExpressionDiagnosticCode.InvalidBackReference,
 							string.Concat( "invalid back-reference \\", escaped ),
@@ -682,7 +689,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 				);
 			} else {
 				index += SubexpressionOperatorLength;
-				closedCaptures.Add( captureNumber );
+				if ( captureNumber <= 9 ) {
+					closedCaptureMask |= 1 << captureNumber;
+				}
 			}
 		}
 		return new( new GroupRegexNode( captureNumber, expression ), true );

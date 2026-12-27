@@ -48,9 +48,10 @@ pinned configurations for new consumer-owned compositions.
 
 ## Managed evidence
 
-The [corpus](../tests/Gnu/canonical-profile-cases.jsonl) contains 572 ASCII
-C-locale fixtures: 44 scenarios through every name, with aliases exercised
-independently. Ninety-one rows are compile errors. It covers active/inactive
+The [corpus](../tests/Gnu/canonical-profile-cases.jsonl) contains 702 ASCII
+C-locale fixtures covering 54 scenarios per name, with aliases exercised
+independently. The 145 compile errors include invalid references across
+alternatives. The corpus covers active/inactive
 operator spellings, literal and malformed intervals, leading/adjacent contexts,
 groups/references, GNU operators, classes, bracket quoting, ranges, anchors,
 pattern LF, dot/LF/NUL and embedded NUL patterns/subjects. Runtime case comparison,
@@ -63,7 +64,12 @@ and capture counts. The corpus validates ASCII including NUL; its native
 protocol does not depend on C-string termination. Error names/positions remain
 managed contracts; native observations classify compile success or failure.
 
-The 742 new outcomes include 572 fixture results, thirteen exact option-to-bit
+Ten scenarios per name exercise [backreference scope](GNU-BACKREFERENCE-CONTROL.md)
+across ordinary, nested and LF alternatives. They include references to earlier
+groups, same-branch captures, missing groups and groups in completed alternatives.
+The same scenarios check profiles that treat bars or escaped digits literally.
+
+The 872 outcomes include 702 fixture results, thirteen exact option-to-bit
 composition checks, four targeted regressions, alias identity and copy checks,
 and operational qualification. Independent reference and alternative checks
 use all 127 binary subjects through length six and all search offsets.
@@ -72,7 +78,7 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 9,979 passing outcomes per runtime.
+requires 10,120 passing outcomes per runtime.
 
 ## Independent native qualification
 
@@ -92,7 +98,7 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 6,344 observations, plus thirteen
+checks now cover nineteen GNU corpora / 6,474 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.

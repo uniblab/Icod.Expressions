@@ -31,21 +31,36 @@ flags. GNU character classes and word/subject assertions retain their meanings.
 Strict BRE keeps its standard backreferences and strict ERE keeps rejecting
 numeric references. Their public options do not expose this GNU control.
 
+## Backreferences across alternatives
+
+Each alternative starts with the groups already closed on entry to the
+alternation. Within a branch, closing a group makes it available to later
+references in that branch. Capture numbers continue in opening order across
+all branches. The following examples use the GNU PosixExtended profile.
+
+| Pattern | Result |
+| --- | --- |
+| `(a)\|b\1` | Compilation fails with `InvalidBackReference` at UTF-16 index 5. Only the first branch defines group 1. |
+| `(a)(b\|\1)` | Both branches can use group 1. The second matches the second `a` in `aa`. |
+| `(a)\|(b)\2` | The second branch defines group 2 and matches `bb`. |
+| `((a)\|b)\2` | After the alternation, group 2 is available. The pattern matches `aa` and fails on `bb` because group 2 did not participate. |
+
+The same rule applies to an active escaped bar or pattern LF. Literal bars
+and literal newlines leave the current scope intact. Suppressing the returned
+captures preserves validation. Disabling references makes the digits literal.
+
 ## Implementation and preservation
 
-The parser gates numeric-reference recognition on the new GNU option. Disabled
-escapes use the existing repeatable literal-scalar path. Capture parsing and
-the matcher are unchanged. Ordinary and prepared prefix analyzers already stop
-at numeric escapes, retaining only a mandatory prefix, so both optimization
-paths remain conservative. A fixture exercises retries after a first prefix
-candidate fails the new literal digit.
+The parser follows [Gnulib's alternation handling](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c#L2125-L2145).
+It saves the closed groups at entry, restores them before each sibling and
+combines all branches' closed groups on exit. Only group numbers 1 through 9
+need bits in this mask. The matcher still checks actual participation.
+Disabled escapes use the existing repeatable literal-scalar path.
 
-The public API snapshot gains one property. The parser and options record
-update two existing reviewed hashes: ten reviewed source corrections and 25
-original blobs unchanged. The 35-source manifest, historical API snapshot,
-214 frozen tests, exact 44-case extraction fixture and frozen native runner
-remain pinned. Fresh package consumers exercise the option and capture output
-through string and prepared-byte public APIs.
+The correction updates the reviewed parser hash. The 35-source manifest,
+API snapshots, 214 frozen tests, exact 44-case extraction fixture and frozen
+native runner remain pinned. Fresh package consumers check rejection across
+branches and successful matching after an alternation.
 
 ## Evidence and bounds
 
@@ -62,25 +77,30 @@ Successful matches carry half-open whole/capture spans.
 Fixture IDs remain short enough to stay distinct in xUnit/TRX output; the
 existing result validator rejects duplicate displayed case identities.
 
-The 260 new outcomes include three regressions that fail before implementing
+The original 260 outcomes include three regressions that fail before implementing
 the parser gate, default/copy checks, supplementary-scalar and UTF-8 source
 coordinates, original capture values, trailing-escape/bracket diagnostics,
 cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty malformed-fixture checks. Independent enumeration tests each of
 the nine escaped digits over all 127 binary subjects through length six at
-every search offset, both with and without `RequireMatchAtStart`. The full
-suite requires 9,979 passing outcomes per runtime.
+every search offset, both with and without `RequireMatchAtStart`.
+
+Eleven further cases bring this suite to 271 outcomes. They cover inherited
+providers, custom operator spellings, nested scopes, the ninth reference,
+large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
+the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
+cases for alternative scope. The previous parser accepted 43 of these that
+pinned Gnulib rejects. The full suite requires 10,120 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
 All earlier argument forms retain their meanings. The
-[runner](../tools/GnuNewlineConformance/Program.cs) checks the new corpus through
-`--references-oracle`. The [wrapper](../tools/GnuNewlineConformance/run-pinned.sh)
-reuses the single included Gnulib build for all five GNU corpora: 144 newline,
-192 bracket, 180 anchor, 216 limited-operator and 216 backreference-control
-observations. It verifies the source revision and linked included-regex symbol,
-retaining the frozen runner unchanged. Local qualification uses glibc; CI uses
-included Gnulib at `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`.
+[runner](../tools/GnuNewlineConformance/Program.cs) checks this corpus through
+`--references-oracle` and the named profiles through `--profiles-oracle`.
+The [wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses a single
+included Gnulib build for all nineteen GNU corpora. It verifies the source
+revision `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec` and linked included-regex
+symbol.
 
 This qualifies an independent control under the documented syntax compositions.
 It does not establish full named-profile parity, broader locale/Unicode behavior

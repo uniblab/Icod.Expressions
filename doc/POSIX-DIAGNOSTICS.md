@@ -109,7 +109,7 @@ The new subset requires 443 outcomes per runtime: 378 strict/GNU fixture
 checks plus 65 flag, coordinate, source-validation, precedence, cancellation,
 coverage and reader checks. Successful fixtures exercise string, prepared
 string, raw byte, UTF-8 and prepared byte matching, including async APIs. CI
-requires the complete **9,979** suite outcomes on .NET 8, 9 and 10.
+requires the complete **10,120** suite outcomes on .NET 8, 9 and 10.
 
 Run the native comparison with `sh tools/PosixConformance/run.sh`; it includes
 the earlier corpora and capture-result checks. The original 35-source manifest,

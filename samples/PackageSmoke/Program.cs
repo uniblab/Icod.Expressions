@@ -278,4 +278,10 @@ if ( canonicalAwk.Match( "A1" ).Match?.Captures[0].Value != "A" ||
 	!ReferenceEquals( GnuRegexProfiles.Sed, GnuRegexProfiles.PosixBasic ) || GnuRegexProfiles.GnulibRevision != "fb7312fa8d3df29f0ca0678f669b9a5b88a078ec" ) {
 	throw new InvalidOperationException( "Canonical GNU profile package semantics failed." );
 }
+var siblingReference = canonicalProvider.Compile( @"(a)|b\1", GnuRegexProfiles.PosixExtended );
+var afterAlternation = await canonicalProvider.CompileAsync( @"((a)|b)\2", GnuRegexProfiles.PosixExtended );
+if ( siblingReference.IsSuccess || siblingReference.Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidBackReference ||
+	siblingReference.Diagnostic.PatternIndex != 5 || afterAlternation.Expression?.Match( "aa" ).Match?.Value != "aa" ) {
+	throw new InvalidOperationException( "GNU backreference scope across alternatives failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

@@ -69,7 +69,7 @@ public sealed class GnuCanonicalProfileTests {
 		Assert.Equal( 23, BitMappings.Length );
 		Assert.Equal( BitMappings.Select( m => m.Property ).OrderBy( n => n, StringComparer.Ordinal ),
 			typeof(GnuRegexOptions).GetProperties().Where( p => p.PropertyType == typeof(bool) && p.Name != nameof(GnuRegexOptions.NewlineAnchors) ).Select( p => p.Name ).OrderBy( n => n, StringComparer.Ordinal ) );
-		Assert.All( Corpus.GroupBy( item => item.Profile ), group => Assert.Equal( 44, group.Count() ) );
+		Assert.All( Corpus.GroupBy( item => item.Profile ), group => Assert.Equal( 54, group.Count() ) );
 	}
 
 	[Theory]

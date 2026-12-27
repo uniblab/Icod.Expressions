@@ -32,6 +32,12 @@ malformed-interval policy, delimiter spellings, named classes, GNU operators,
 numeric references, case comparison, ranges, dot/NUL/separator behavior and
 capture-result suppression remain independently selectable.
 
+When numeric references are enabled, each alternative can refer to groups
+closed before the alternation or earlier in that same branch. A reference to
+a group defined only in a sibling branch produces `InvalidBackReference` at
+the backslash. After the alternation, groups from all its branches are
+[available for reference](GNU-BACKREFERENCE-CONTROL.md) under their original numbers.
+
 Matching chooses the earliest eligible start and longest successful whole
 span there. Equal-span GNU capture ordering remains the existing engine's
 ordering. Groups continue to participate in references and matching when

@@ -130,7 +130,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 9,979 tests, including the original 214 focused
+Each framework must pass all 10,120 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
@@ -144,7 +144,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU pattern-newline outcomes](doc/GNU-NEWLINE-ALTERNATION.md) and 236
 [GNU bracket-quoting outcomes](doc/GNU-BRACKET-QUOTING.md), plus 216
 [GNU anchor outcomes](doc/GNU-CONTEXT-INDEPENDENT-ANCHORS.md), plus 260
-[GNU limited-operator outcomes](doc/GNU-LIMITED-OPERATORS.md), plus 260
+[GNU limited-operator outcomes](doc/GNU-LIMITED-OPERATORS.md), plus 271
 [GNU backreference-control outcomes](doc/GNU-BACKREFERENCE-CONTROL.md), plus 260
 [GNU operator-control outcomes](doc/GNU-OPERATOR-CONTROL.md), plus 262
 [GNU capture-result outcomes](doc/GNU-CAPTURE-RESULTS.md), plus 238
@@ -159,7 +159,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU alternation-bar spelling outcomes](doc/GNU-ALTERNATION-BARS.md), plus 380
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
 [GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
-[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 742
+[GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 872
 [canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md), plus 443
 [malformed-pattern/diagnostic outcomes](doc/POSIX-DIAGNOSTICS.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options

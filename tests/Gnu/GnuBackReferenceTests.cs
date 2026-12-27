@@ -4,6 +4,7 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Bre;
 using Icod.Expressions.Ere;
+using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
 using Xunit;
 using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
@@ -45,7 +46,84 @@ public sealed class GnuBackReferenceTests {
 		Assert.False( original.DisableBackReferences );
 	}
 
+	[Theory]
+	[InlineData( "Basic", @"😀\(a\)\|b\1", 10 )]
+	[InlineData( "Extended", @"😀(a)|b\1", 7 )]
+	[InlineData( "Emacs", @"😀\(a\)\|b\1", 10 )]
+	public async Task SiblingReferencesFailAtTheOriginalBackslash( string syntax, string pattern, int position ) {
+		var provider = Provider( syntax );
+		foreach ( var suppress in new[] { false, true } ) {
+			var options = new RegularExpressionOptions { SuppressCaptures = suppress };
+			AssertInvalidReference( provider.Compile( pattern, options ), position );
+			AssertInvalidReference( await provider.CompileAsync( pattern, options ), position );
+		}
+	}
 
+	[Theory]
+	[InlineData( true, true )]
+	[InlineData( true, false )]
+	[InlineData( false, true )]
+	[InlineData( false, false )]
+	public async Task OnlyActiveAlternationSeparatesReferenceScopes( bool bareGroups, bool bareBar ) {
+		var provider = GnuRegularExpressionProvider.Default;
+		var options = GnuRegexProfiles.PosixExtended with {
+			BareGroupParentheses = bareGroups, BareAlternationBar = bareBar
+		};
+		var group = bareGroups ? "(a)" : @"\(a\)";
+		var active = bareBar ? "|" : @"\|";
+		var literal = bareBar ? @"\|" : "|";
+		var prefix = String.Concat( group, active, "b" );
+		var invalid = String.Concat( prefix, @"\1" );
+		AssertInvalidReference( provider.Compile( invalid, options ), prefix.Length );
+		await AssertSurfaces( provider.Compile( invalid, options with { DisableBackReferences = true } ).Expression!,
+			"b1", [[0, 2], [-1, -1]] );
+		await AssertSurfaces( provider.Compile( String.Concat( group, literal, @"b\1" ), options ).Expression!,
+			"a|ba", [[0, 4], [0, 1]] );
+
+		var limited = options with { LimitedOperators = true, NewlineIsAlternation = true };
+		await AssertSurfaces( provider.Compile( invalid, limited ).Expression!, "a|ba", [[0, 4], [0, 1]] );
+		AssertInvalidReference( await provider.CompileAsync( String.Concat( group, "\nb", @"\1" ), limited ), group.Length + 2 );
+	}
+
+	[Fact]
+	public async Task CompletedAlternationExposesEveryBranchWithoutInventingParticipation() {
+		var provider = GnuExtendedRegularExpressionProvider.Default;
+		var middle = provider.Compile( @"((a)|(b)|(c))\3" ).Expression!;
+		await AssertSurfaces( middle, "bb", [[0, 2], [0, 1], [-1, -1], [0, 1], [-1, -1]] );
+		await AssertSurfaces( middle, "cc", [] );
+		var final = provider.Compile( @"((a)|(b)|(c))\4" ).Expression!;
+		await AssertSurfaces( final, "cc", [[0, 2], [0, 1], [-1, -1], [-1, -1], [0, 1]] );
+	}
+
+	[Fact]
+	public void AlternationScopesIncludeTheNinthReference() {
+		var provider = GnuExtendedRegularExpressionProvider.Default;
+		const string groups = "(a)(b)(c)(d)(e)(f)(g)(h)(i)";
+		AssertInvalidReference( provider.Compile( String.Concat( groups, @"|x\9" ) ), groups.Length + 2 );
+		var expression = provider.Compile( String.Concat( groups, @"(x|\9)" ) ).Expression!;
+		Assert.Equal( "abcdefghii", expression.Match( "abcdefghii" ).Match?.Value );
+	}
+
+	[Fact]
+	public void LaterCaptureNumbersCannotMakeAnUnavailableFirstGroupVisible() {
+		// Group 33 must not alias the still-open group 1.
+		var prefix = String.Concat( "(", String.Concat( Enumerable.Repeat( "(a)", 32 ) ) );
+		AssertInvalidReference( GnuExtendedRegularExpressionProvider.Default.Compile( String.Concat( prefix, @"\1)" ) ), prefix.Length );
+	}
+
+	[Fact]
+	public async Task StrictBreKeepsLiteralBarsAndStrictEreRejectsReferences() {
+		var literal = PosixBreRegularExpressionProvider.Default.Compile( @"\(a\)\|b\1" ).Expression!;
+		await AssertSurfaces( literal, "a|ba", [[0, 4], [0, 1]] );
+		AssertInvalidReference( PosixEreRegularExpressionProvider.Default.Compile( @"(a)\1|b" ), 3 );
+	}
+
+	private static void AssertInvalidReference( RegularExpressionCompileResult result, int position ) {
+		Assert.False( result.IsSuccess );
+		Assert.Null( result.Expression );
+		Assert.Equal( RegularExpressionDiagnosticCode.InvalidBackReference, result.Diagnostic!.Code );
+		Assert.Equal( position, result.Diagnostic.PatternIndex );
+	}
 
 	[Theory]
 	[InlineData( "Basic" )]
