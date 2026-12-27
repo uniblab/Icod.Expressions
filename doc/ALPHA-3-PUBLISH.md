@@ -24,7 +24,7 @@ it does not establish that a package has already been published.
    release job must be skipped. Each validation host builds/tests .NET 8, 9 and
    10, checks the full test-result contract and runs the exact package consumer.
 5. Record the commit and main, compatibility and manual-release run/job links.
-   Check the 10,120-outcome contract on each runtime, including 443 diagnostic
+   Check the 9,979-outcome contract on each runtime, including 443 diagnostic
    outcomes; preserved extraction/API/source checks; Linux POSIX observations;
    macOS shortest observations; and isolated-feed package results. The package
    job must verify one `Icod.Expressions.0.1.0-alpha.3.nupkg`, its nuspec/README

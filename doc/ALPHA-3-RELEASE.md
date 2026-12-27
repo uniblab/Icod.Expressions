@@ -15,9 +15,6 @@ qualification, rather than a claim of complete POSIX or GNU conformance.
   `GnuRegexProfiles`. All 13 pinned Gnulib macro names, including aliases,
   have exact compositions and bounded native qualification. Independent
   controls cover all 23 required public syntax policies.
-- Corrected [GNU backreference validation](GNU-BACKREFERENCE-CONTROL.md) in
-  both the canonical and inherited providers. A reference to a group defined
-  only in a sibling alternative now fails during compilation.
 - Corrected prefix optimization and strict parsing/matching behavior while
   retaining the legacy GNU defaults and frozen extraction checks. Ordinary
   prefix retries now reuse one decoded input; capture-history work remains
@@ -53,10 +50,10 @@ implied by this release.
 
 ## Qualification and retained limits
 
-The release candidate requires **10,120 passing outcomes per target runtime**,
+The release candidate requires **9,979 passing outcomes per target runtime**,
 including the original 214 frozen tests, 44-case extraction parity and the new
 443-outcome [diagnostic subset](POSIX-DIAGNOSTICS.md). The pinned GNU native job
-checks 19 corpora, 6,474 observations and 13 actual macro compositions. The
+checks 19 corpora, 6,344 observations and 13 actual macro compositions. The
 Linux POSIX oracle verifies separate native observations, including all 189
 diagnostic cases and 131 named errors. macOS supplies additional native Issue 8
 shortest evidence. Candidate package consumers use an isolated feed on every

@@ -9,12 +9,18 @@ authoritative byte input.
 
 This repository develops the GNU/POSIX regex engine extracted from
 [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-The `0.1.0-alpha.3` candidate adds strict BRE/ERE providers and the first-class
+The [v0.1.0-alpha.3 tag](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.3)
+adds strict BRE/ERE providers and the first-class
 GNU API while preserving the original extraction records and legacy defaults.
 Its [release notes](doc/ALPHA-3-RELEASE.md) describe the public scope and bounded
 qualification; the [publish sequence](doc/ALPHA-3-PUBLISH.md) requires successful
 checks at the exact merged main commit. The alpha.1 [release record](doc/ALPHA-RELEASE.md)
 and alpha.2 [notes](doc/ALPHA-2-RELEASE.md) remain historical.
+
+Since that tag, the GNU providers have corrected [backreference validation
+across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives).
+The test counts below apply to the current source tree.
+
 The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
 namespaces while extraction parity and the later compatibility bridge are
@@ -26,8 +32,8 @@ does not remove it, redirect consumers, or fix its known behavior differences.
 
 The internal PCRE engine, test suite and Unicode tools moved to
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
-The alpha.3 candidate contains the GNU/POSIX providers; PCRE is developed in
-that separate repository. The older alpha.2 package included the internal PCRE engine.
+The alpha.3 tag contains the GNU/POSIX providers. PCRE is developed in that
+separate repository. The older alpha.2 package included the internal PCRE engine.
 
 ## SYNOPSIS
 
