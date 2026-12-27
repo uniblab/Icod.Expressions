@@ -48,7 +48,7 @@ Their expectations use independent string comparisons and alphabet membership.
 Other cases cover UTF-16 and UTF-8 coordinates after an emoji, Turkish current
 culture, independent concurrent calls, cancellation, reuse and finite budgets.
 These Unicode-coordinate and operational cases are managed-policy checks.
-The complete suite requires 10,129 passes on each runtime.
+The complete suite requires 10,322 passes on each runtime.
 
 ## Independent native observations
 
@@ -80,6 +80,6 @@ This is bounded C-locale qualification. It adds no new conformance claims for
 negated lists, non-C locales, multi-character collation, Unicode case folding,
 normalization or full-case expansions. Existing bracket classifications remain
 in [the bracket contract](POSIX-BRACKETS.md). Broader locale qualification,
-ambiguous mixed shortest/greedy nesting, broader error matrices and GNU syntax
+broader error matrices and GNU syntax
 configuration remain development goals. Passing these fixtures does not certify
 the whole implementation against POSIX.

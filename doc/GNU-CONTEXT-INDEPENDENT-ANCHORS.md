@@ -61,7 +61,7 @@ positions, supplementary scalars and UTF-8 byte slices, cancellation, finite
 work limits, concurrent reuse and sixteen invalid fixture mutations. Independent
 enumeration checks all 127 subjects over `a` and LF through length six at every
 search offset, both with and without `RequireMatchAtStart`. The complete suite
-requires 10,129 passing outcomes on each runtime.
+requires 10,322 passing outcomes on each runtime.
 
 The existing [GNU harness](../tools/GnuNewlineConformance/oracle.c) accepts an
 additional optional anchor switch after its bracket switch. Earlier argument
@@ -94,5 +94,4 @@ following pattern LF alternation and bracket backslash quoting. The later
 [GNU operator control](GNU-OPERATOR-CONTROL.md) closes a sixth, and
 [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the last of the
 original seven. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now have exact composition and bounded native qualification. First-success
-selection remains deferred. Broader locale, Unicode case-folding and mixed
-shortest/greedy qualification remain separate work.
+selection remains deferred. Broader locale and Unicode case folding remain separate work.

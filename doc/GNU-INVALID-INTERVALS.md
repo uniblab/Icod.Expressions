@@ -76,7 +76,7 @@ all facade surfaces, groups/references and other syntax controls, quoted bounds,
 UTF-16/UTF-8 values and coordinates, cancellation and concurrent copies.
 Equivalent literal patterns are compared at every work budget from 1 through
 64, requiring failures and successes. Twenty malformed-fixture mutations
-are rejected. The complete suite requires 10,129 passing outcomes per runtime,
+are rejected. The complete suite requires 10,322 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -103,8 +103,7 @@ controls in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/bl
 The [repetition-context controls](GNU-REPETITION-CONTEXTS.md) now close the
 remaining partial-control cohort. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all thirteen names.
 Evidence is bounded to ASCII C-locale cases; Unicode coordinate checks
-are managed policy. Broader locale support, Unicode case folding, mixed
-shortest/greedy nesting and first-success selection remain separate work.
+are managed policy. Broader locale support, Unicode case folding, and first-success selection remain separate work.
 
 Primary sources: pinned [syntax definitions](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regex.h)
 and [interval parsing and numeric token handling](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c).

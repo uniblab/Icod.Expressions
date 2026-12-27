@@ -71,8 +71,10 @@ require every observed difference to remain classified.
 The new provider passes all four anchor differences and the remaining corpus,
 with additional grammar and diagnostic tests. The [capture corpus](POSIX-CAPTURES.md)
 adds 37 ERE cases for greedy subpattern priority, chronological repetition,
-empty versus absent captures and final-parent scope. Broader locale scope,
-mixed nesting and broader error qualification remain open. The
+empty versus absent captures and final-parent scope. The [mixed repetition
+suite](POSIX-SHORTEST.md#mixed-repetitions) documents nested capture selection
+and distinguishes portable expectations from managed policy. Broader locale
+scope and further error qualification remain open. The
 [grammar corpus](POSIX-GRAMMAR.md) now qualifies intervals, contextual closing
 parentheses, quoting, alternation and explicit rejection policies. A passing GNU
 characterization test remains evidence for the recorded GNU result. The POSIX column tests the new surface independently.

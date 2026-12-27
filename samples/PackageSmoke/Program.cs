@@ -156,6 +156,14 @@ if ( shortest.Captures[0].Length != 1 || shortest.Captures[1].Length != 2 ||
 	minimum.Length != 1 || inverted.Length != 3 || span.Length != 5 ) {
 	throw new InvalidOperationException( "Issue 8 shortest repetition or REG_MINIMAL behavior failed." );
 }
+var innerShortest = strict.Compile( "(a{1,2}?){2,3}b" ).Expression!;
+var outerShortest = strict.Compile( "(a{1,2}?){2,3}b", new() { Minimal = true } ).Expression!;
+var split = innerShortest.Match( "aaaaab" ).Match;
+var reversedSplit = ( await outerShortest.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aaaaab"u8.ToArray() ) ) ).Match;
+if ( split?.Length != 6 || split.Captures[0].Index != 3 || split.Captures[0].Value != "aa" ||
+	reversedSplit?.ByteLength != 6 || reversedSplit.Captures[0].ByteIndex != 4 || reversedSplit.Captures[0].ByteLength != 1 ) {
+	throw new InvalidOperationException( "Mixed shortest and greedy repetitions selected the wrong final capture." );
+}
 if ( !strict.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( "_" ).IsMatch ||
 	!strict.Compile( "[Z-a]", new() { IgnoreCase = true } ).Expression!.Match( "z" ).IsMatch ||
 	!PosixBreRegularExpressionProvider.Default.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||

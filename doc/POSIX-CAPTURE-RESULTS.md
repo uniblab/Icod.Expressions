@@ -58,8 +58,8 @@ and untouched-register checks remain required for every suppressed row.
 
 ## Managed evidence and preservation
 
-The 238 additional outcomes include all 104 paired observations, all 49
-existing POSIX capture fixtures with suppression enabled, and all 53 shortest
+The 326 additional outcomes include all 104 paired observations, all 49
+existing POSIX capture fixtures with suppression enabled, and all 141 shortest
 fixtures with their standard-required or managed-policy classification
 preserved. Every successful compilation checks original capture metadata;
 whole spans are checked across ordinary/prepared strings and raw/prepared
@@ -73,7 +73,7 @@ Finite-budget comparisons check every limit from 1 through 128, require both
 failure and success, and preserve internal selection charging. Independent
 BRE reference checks enumerate all 127 binary subjects through length six at
 every offset, with and without a required start match. The complete suite
-requires 10,129 passing outcomes per runtime.
+requires 10,322 passing outcomes per runtime.
 
 Only the strict options record and its compiler mapping change in production.
 The shared materializers already avoid public capture arrays, objects and
@@ -86,6 +86,5 @@ exact extraction parity and pinned GNU qualification are unchanged. The
 current API snapshot and fresh package consumers cover the strict option.
 
 This closes the missing strict `REG_NOSUB` result surface. Broader locale and
-multi-scalar collation, Unicode case folding, mixed shortest/greedy nesting,
-further error qualification and GNU partial controls/named compositions remain
+multi-scalar collation, Unicode case folding and further error qualification remain
 separate work. This bounded qualification does not establish full conformance.

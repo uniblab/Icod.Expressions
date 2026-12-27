@@ -62,7 +62,7 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 10,129 passes
+malformed-fixture mutations are rejected. The full suite requires 10,322 passes
 per runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional
@@ -97,5 +97,5 @@ This closes `RE_HAT_LISTS_NOT_NEWLINE`, the second of the thirteen originally
 partial controls in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md),
 after dot/newline matching. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all thirteen names. The seven originally missing required controls are
 available. First-success selection remains deferred. Broader locale, Unicode
-case folding, mixed shortest/greedy nesting and further error qualification
+case folding, and further error qualification
 remain separate work; this does not establish full named-profile conformance.

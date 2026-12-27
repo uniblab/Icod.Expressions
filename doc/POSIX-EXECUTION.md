@@ -68,7 +68,7 @@ and CI records the host version and rejects changed observations.
 The 285 managed outcomes include the 256 corpus results, four boundary
 regressions, default-value controls, GNU subject/word and custom-separator
 controls, nonzero and Unicode offsets, concurrency, cancellation, limits,
-diagnostics and malformed-fixture checks. The full suite requires 10,129 passes
+diagnostics and malformed-fixture checks. The full suite requires 10,322 passes
 on each runtime. Fresh package consumers exercise boundary suppression and
 internal-line matching with both flags enabled.
 
@@ -79,4 +79,5 @@ source blobs, including the matcher and option changes and the later
 [input-decoding correction](INPUT-DECODING.md), with 25 original blobs unchanged.
 Default-false flags preserve the frozen
 results and original public members. This bounded execution corpus does not
-settle non-C locales, general collation or mixed shortest/greedy nesting.
+settle non-C locales or general collation. The [mixed repetition checks](POSIX-SHORTEST.md#mixed-repetitions)
+also exercise line flags, start offsets and anchored searches.

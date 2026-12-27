@@ -9,7 +9,8 @@ TRX reports to a fresh directory. All three reports are required by
 subset in the same pass. Each runtime must pass all 214 frozen cases from
 120 methods, plus 32 prefix regression cases from three methods, 80 POSIX
 anchor outcomes from two methods, 49 provider cases from six methods,
-114 capture outcomes from ten methods, 79 shortest outcomes from ten methods,
+114 capture outcomes from ten methods, 168 shortest outcomes from eleven
+methods, 16 mixed repetition outcomes from four methods,
 327 bracket/quoting outcomes from fifteen methods, 273 grammar outcomes
 from seven methods, 34 work-limit outcomes from twelve methods and 285
 execution-flag outcomes from twelve methods, plus 77 input-decoding outcomes

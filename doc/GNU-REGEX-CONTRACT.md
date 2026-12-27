@@ -103,5 +103,7 @@ qualified separately. Native observations are evidence for their selected cases,
 not proof of complete GNU/POSIX, locale, Unicode or consumer compatibility.
 Known engine/native differences and broader qualification limits remain in the
 existing [bracket](POSIX-BRACKETS.md), [capture](POSIX-CAPTURES.md) and
-[provider](POSIX-PROVIDERS.md) records. The next planned work is broader POSIX
-qualification, including malformed syntax, mixed repetitions and non-ASCII scope.
+[provider](POSIX-PROVIDERS.md) records. The strict POSIX suites separately
+qualify [malformed syntax](POSIX-DIAGNOSTICS.md) and
+[mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions). Qualification
+beyond ASCII and the C locale remains open.

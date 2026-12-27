@@ -51,7 +51,7 @@ values and coordinates, leading-context diagnostics and permissive skipping,
 cancellation and concurrent option copies. Equivalent spellings are compared
 at every work budget from 1 through 64, requiring both failures and successes.
 Twenty malformed-fixture mutations are rejected. The full suite requires
-10,129 passing outcomes per runtime, with fresh package consumers on all three.
+10,322 passing outcomes per runtime, with fresh package consumers on all three.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 `-`/`0`/`1` argument after interval recognition. It preserves, clears or
@@ -80,8 +80,7 @@ in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f54
 The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all thirteen names. Evidence
 is bounded to ASCII C-locale cases; Unicode coordinate checks are managed
 policy, not native locale parity. Broader repetition-context/error differences,
-locale support, Unicode case folding, mixed shortest/greedy nesting and
-first-success selection remain separate work.
+locale support, Unicode case folding, and first-success selection remain separate work.
 
 Primary sources: pinned [syntax definitions](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regex.h)
 and [operator tokenization](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c).
