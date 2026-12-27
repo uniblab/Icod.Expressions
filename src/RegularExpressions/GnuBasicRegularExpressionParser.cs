@@ -603,7 +603,11 @@ internal sealed class GnuBasicRegularExpressionParser {
 	}
 
 	private int AlternationOperatorLength =>
-		GnuRegularExpressionSyntax.Extended == options.Syntax ? 1 : 2;
+		BareAlternationBar ? 1 : 2;
+
+	private bool BareAlternationBar => strictPosix
+		? GnuRegularExpressionSyntax.Extended == options.Syntax
+		: options.BareAlternationBar ?? ( GnuRegularExpressionSyntax.Extended == options.Syntax );
 
 	private int SubexpressionOperatorLength =>
 		BareGroupParentheses ? 1 : 2;
@@ -637,9 +641,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 
 	private bool IsAlternationOperator( int sourceIndex ) =>
 		( !strictPosix && options.NewlineIsAlternation && IsUnescapedOperator( sourceIndex, '\n' ) )
-		|| ( !LimitedOperators && ( GnuRegularExpressionSyntax.Extended == options.Syntax
+		|| ( !LimitedOperators && !( strictPosix && GnuRegularExpressionSyntax.Basic == options.Syntax )
+			&& ( BareAlternationBar
 			? IsUnescapedOperator( sourceIndex, '|' )
-			: !strictPosix && IsEscapedOperator( sourceIndex, '|' ) ) );
+			: IsEscapedOperator( sourceIndex, '|' ) ) );
 
 	private bool IsOpeningSubexpressionOperator( int sourceIndex ) =>
 		BareGroupParentheses

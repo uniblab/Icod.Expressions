@@ -53,7 +53,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, nesting limits
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent literal patterns are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The complete suite requires 6,037 passing outcomes per
+mutations are rejected. The complete suite requires 6,417 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
@@ -62,7 +62,7 @@ The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
 dot/bracket and actual suppression controls. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--intervals-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all fourteen GNU corpora, totaling 3,252 observations.
+included Gnulib build for all fifteen GNU corpora, totaling 3,576 observations.
 Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec` with revision and link-symbol checks.
 
@@ -81,7 +81,7 @@ the [native anchor-mode bounds](GNU-CONTEXT-INDEPENDENT-ANCHORS.md) still apply.
 Changed native observations fail for review. This closes `RE_INTERVALS`, the
 fourth of thirteen originally partial controls in the
 [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Six partial controls and thirteen named macro compositions remain. First-success
+Five partial controls and thirteen named macro compositions remain. First-success
 selection stays deferred; broader locale, Unicode case folding, mixed
 shortest/greedy nesting and further error qualification remain separate work.
 

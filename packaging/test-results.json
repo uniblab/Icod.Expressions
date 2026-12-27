@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 6037,
+  "minimumTests": 6417,
   "subsets": [
     {
       "name": "frozen",
@@ -607,6 +607,28 @@
         "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
         "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.StrictProvidersKeepTheirRequiredSpellings": 2,
         "Icod.Expressions.Tests.Gnu.GnuGroupParenthesisTests.CorpusRejectsMalformedEvidence": 20
+      }
+    },
+    {
+      "name": "gnu-alternation-bars",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests",
+      "expectedTests": 380,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.ExplicitPoliciesOverrideEveryProvider": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.ProvidersMatchTheClassifiedCorpus": 324,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.OptionsPreserveProviderDefaults": 1,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.AlternativesAgreeWithIndependentLiteralSearch": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.InactiveBarsRetainLiteralOperatorBinding": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.LimitedOperatorsDisableBarsWhileLfRemainsIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.GroupingReferencesAndRepetitionSpellingsCompose": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.AnchorContextsAndLfTokenLengthsRemainIndependent": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.ValuesAndCoordinatesRetainOriginalInput": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.EquivalentSpellingsKeepExactWorkBudgets": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.EmptyBranchesDoNotAddGroupNesting": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.CancellationAndOriginalDiagnosticsRemainReusable": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.ConcurrentCopiesKeepIndependentSpellingPolicies": 3,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.StrictProvidersKeepTheirRequiredAlternationGrammar": 2,
+        "Icod.Expressions.Tests.Gnu.GnuAlternationBarTests.CorpusRejectsMalformedEvidence": 20
       }
     }
   ]

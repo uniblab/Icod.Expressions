@@ -3,7 +3,7 @@ using System.Globalization;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
 if ( args[0] == "--plus-question-oracle" ) {
 	await VerifyPlusQuestion( executable );
@@ -15,6 +15,10 @@ if ( args[0] == "--interval-braces-oracle" ) {
 }
 if ( args[0] == "--group-parentheses-oracle" ) {
 	await VerifyGroupParentheses( executable );
+	return;
+}
+if ( args[0] == "--alternation-bars-oracle" ) {
+	await VerifyAlternationBars( executable );
 	return;
 }
 if ( args[0] == "--intervals-oracle" ) {
@@ -293,6 +297,23 @@ static async Task VerifyGroupParentheses( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU group-parenthesis result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU group-parenthesis observations verified in the C locale." );
+}
+
+static async Task VerifyAlternationBars( string executable ) {
+	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "alternation-bars.jsonl" ) );
+	var corpus = GnuAlternationBarCorpus.Read( source );
+	foreach ( var item in corpus ) {
+		var observed = await Invoke( executable, [item.Syntax, item.NewlineIsAlternation ? "1" : "0", "0", item.Pattern, item.Input,
+			"0", "0", item.LimitedOperators ? "1" : "0", "0", "0", "0", "-", "-", "1", "1", "-", "-", "-", item.BareAlternationBar is null ? "-" : item.BareAlternationBar.Value ? "1" : "0"] );
+		if ( observed == "compile-error" ) { throw new InvalidOperationException( $"GNU oracle rejected {item.Id}." ); }
+		int[][] spans = observed == "no-match" ? [] : observed.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) {
+			throw new InvalidOperationException( $"GNU alternation-bar result changed for {item.Id}: {observed}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{item.Id} GNU alternation-bar result verified." );
+	}
+	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU alternation-bar observations verified in the C locale." );
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {

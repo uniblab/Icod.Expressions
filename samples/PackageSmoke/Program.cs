@@ -214,4 +214,13 @@ if ( groupParenthesesBasic.CaptureCount != 1 || groupParenthesesBasic.Match( "ab
 	GnuExtendedRegularExpressionProvider.Default.Compile( @"\(ab\)" ).Expression!.CaptureCount != 0 ) {
 	throw new InvalidOperationException( "GNU group-parenthesis spelling failed." );
 }
+var alternationBarsBasic = GnuBasicRegularExpressionProvider.Default.Compile( "a|bb", new() { BareAlternationBar = true } ).Expression!;
+var alternationBarsExtended = GnuExtendedRegularExpressionProvider.Default.Compile( @"a\|bb", new() { BareAlternationBar = false } ).Expression!;
+var alternationBarsInput = RegularExpressionPreparedByteInput.Prepare( "bb"u8.ToArray() );
+if ( alternationBarsBasic.Match( "bb" ).Match?.Length != 2 ||
+	( await alternationBarsExtended.MatchAsync( alternationBarsInput ) ).Match?.ByteLength != 2 ||
+	GnuBasicRegularExpressionProvider.Default.Compile( "a|bb" ).Expression!.Match( "bb" ).IsMatch ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\|bb" ).Expression!.Match( "bb" ).IsMatch ) {
+	throw new InvalidOperationException( "GNU alternation-bar spelling failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );
