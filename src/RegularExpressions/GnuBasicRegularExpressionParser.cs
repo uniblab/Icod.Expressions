@@ -122,13 +122,17 @@ internal sealed class GnuBasicRegularExpressionParser {
 		if ( IsOpeningSubexpressionOperator( index ) ) {
 			return ParseSubexpression( nestingDepth, sourceIndex );
 		}
-		if ( GnuRegularExpressionSyntax.Extended != options.Syntax && IsClosingSubexpressionOperator( index ) ) {
-			Fail(
-				RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression,
-				"unmatched closing subexpression operator",
-				sourceIndex
-			);
-			return new( EmptyRegexNode.Instance, false );
+		if ( IsClosingSubexpressionOperator( index ) ) {
+			if ( !UnmatchedRightParenIsLiteral ) {
+				Fail(
+					RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression,
+					"unmatched closing subexpression operator",
+					sourceIndex
+				);
+				return new( EmptyRegexNode.Instance, false );
+			}
+			index += SubexpressionOperatorLength;
+			return new( new LiteralRegexNode( new Rune( ')' ) ), true );
 		}
 		var current = pattern[ index ];
 		if ( IsLeadingRepetitionOperator( index ) ) {
@@ -615,6 +619,10 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private bool BareGroupParentheses => strictPosix
 		? GnuRegularExpressionSyntax.Extended == options.Syntax
 		: options.BareGroupParentheses ?? ( GnuRegularExpressionSyntax.Extended == options.Syntax );
+
+	private bool UnmatchedRightParenIsLiteral => strictPosix
+		? GnuRegularExpressionSyntax.Extended == options.Syntax
+		: options.UnmatchedRightParenIsLiteral ?? ( GnuRegularExpressionSyntax.Extended == options.Syntax );
 
 	private int IntervalOperatorLength =>
 		BareIntervalBraces ? 1 : 2;

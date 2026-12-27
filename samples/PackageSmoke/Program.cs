@@ -223,4 +223,13 @@ if ( alternationBarsBasic.Match( "bb" ).Match?.Length != 2 ||
 	GnuExtendedRegularExpressionProvider.Default.Compile( @"a\|bb" ).Expression!.Match( "bb" ).IsMatch ) {
 	throw new InvalidOperationException( "GNU alternation-bar spelling failed." );
 }
+var unmatchedParenthesesBasic = GnuBasicRegularExpressionProvider.Default.Compile( @"\)", new() { UnmatchedRightParenIsLiteral = true } ).Expression!;
+var unmatchedParenthesesExtended = GnuExtendedRegularExpressionProvider.Default.Compile( ")", new() { UnmatchedRightParenIsLiteral = false } );
+var unmatchedParenthesesInput = RegularExpressionPreparedByteInput.Prepare( ")"u8.ToArray() );
+if ( ( await unmatchedParenthesesBasic.MatchAsync( unmatchedParenthesesInput ) ).Match?.ByteLength != 1 ||
+	unmatchedParenthesesExtended.IsSuccess || unmatchedParenthesesExtended.Diagnostic?.Code != RegularExpressionDiagnosticCode.UnmatchedClosingSubexpression ||
+	GnuBasicRegularExpressionProvider.Default.Compile( @"\)" ).IsSuccess ||
+	GnuExtendedRegularExpressionProvider.Default.Compile( ")" ).Expression!.Match( ")" ).Match?.Value != ")" ) {
+	throw new InvalidOperationException( "GNU unmatched-parenthesis policy failed." );
+}
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

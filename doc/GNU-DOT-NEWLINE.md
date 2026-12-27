@@ -56,7 +56,7 @@ separators; original UTF-16/UTF-8 values and coordinates; unchanged anchor and
 bracket boundaries; other syntax/capture controls; cancellation; concurrency;
 diagnostics; and eighteen malformed-fixture mutations. Equivalent inherited
 and explicit policies are compared at every finite work budget from 1 through
-64, requiring both failure and success. The full suite requires 6,417 passes
+64, requiring both failure and success. The full suite requires 6,797 passes
 per runtime. Fresh package consumers exercise the option on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -64,7 +64,7 @@ final `-`, `0` or `1` argument after suppression, meaning inherited, clear or
 set `RE_DOT_NEWLINE`. Older argument forms keep their meanings. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--dot-oracle`; the
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) uses one included
-Gnulib build for all fifteen GNU corpora, totaling 3,576 observations. Local
+Gnulib build for all sixteen GNU corpora, totaling 3,900 observations. Local
 qualification uses glibc. CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, with revision and link-symbol checks.
 Existing suppression checks remain active when the new argument is present.
@@ -89,7 +89,7 @@ and [dot compilation](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0
 
 This closes `RE_DOT_NEWLINE`, the first of the thirteen originally partial
 controls in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f543f40a75503af250e0eb4efbdd845e62c56/doc/Icod.Expressions-A02-GNU-Syntax-Bit-Matrix.md).
-Five partial controls and thirteen named macro compositions remain.
+Four partial controls and thirteen named macro compositions remain.
 The independent [negated-bracket newline control](GNU-NEGATED-BRACKET-NEWLINE.md)
 closes a second originally partial control. The seven originally missing required
 controls are available. First-success selection remains deferred; broader

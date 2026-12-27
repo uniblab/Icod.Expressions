@@ -101,4 +101,8 @@ The [GNU alternation-bar spelling suite](../doc/GNU-ALTERNATION-BARS.md) adds
 380 outcomes, including 324 fixtures, independent literal-branch searches,
 limited/LF precedence, independent syntax spellings, branch-anchor contexts,
 source coordinates, empty branches, exact budgets and concurrent copies.
-The full suite requires 6,417 passing outcomes on every target framework.
+The [GNU unmatched-parenthesis suite](../doc/GNU-UNMATCHED-PARENTHESES.md) adds
+380 outcomes, including 324 success/error fixtures, independent literal searches,
+matched group/reference scopes, syntax composition, anchor contexts, source
+coordinates, original diagnostics, nesting limits and concurrent copies.
+The full suite requires 6,797 passing outcomes on every target framework.
