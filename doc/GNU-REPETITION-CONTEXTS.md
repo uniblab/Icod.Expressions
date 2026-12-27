@@ -103,7 +103,7 @@ UTF-16/UTF-8 coordinates, cancellation, concurrency, 10,000 skipped tokens and
 controlled duplicate depth. Equivalent literal/ignored patterns are compared
 at every work budget from 1 through 64, requiring failures and successes.
 Twenty-four malformed-fixture mutations are rejected. The complete suite
-requires 10,322 passes per runtime, with isolated-feed package consumers on
+requires 10,373 passes per runtime, with isolated-feed package consumers on
 .NET 8, 9 and 10.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds three optional

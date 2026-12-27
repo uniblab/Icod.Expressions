@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10322,
+  "minimumTests": 10373,
   "subsets": [
     {
       "name": "frozen",
@@ -322,7 +322,7 @@
     {
       "name": "posix-case-folding",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests",
-      "expectedTests": 232,
+      "expectedTests": 279,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.StrictCaseFoldingMatchesStandardCases": 98,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.GnuCaseFoldingKeepsRecordedBehavior": 98,
@@ -332,6 +332,11 @@
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.StrictCaseFoldingIgnoresCurrentCulture": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.ConcurrentSearchesKeepIndependentCaseOptions": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CaseFoldingHonorsCancellationAndLimits": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.RawHighBytesKeepOrdinalIdentity": 4,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.ScalarMatchingExtendsOnlyAsciiCasePairs": 28,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.BreReferencesRetainExactNonAsciiScalars": 8,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CurrentCultureDoesNotExpandNamedClasses": 3,
+        "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.MultiScalarCollationReportsTheInnerOpener": 4,
         "Icod.Expressions.Tests.Conformance.PosixCaseFoldingTests.CorpusRejectsMalformedEvidence": 24
       }
     },
@@ -754,7 +759,7 @@
     {
       "name": "posix-diagnostics",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests",
-      "expectedTests": 443,
+      "expectedTests": 447,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.StrictProvidersMatchClassifiedDiagnosticCases": 189,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.GnuProvidersKeepRecordedDiagnosticBehavior": 189,
@@ -762,6 +767,8 @@
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.DiagnosticOffsetsUseOriginalUtf16Coordinates": 2,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.SourceValidationPrecedesGrammarDiagnosis": 2,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.MultipleErrorsKeepDocumentedManagedPrecedence": 12,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.FirstMalformedConstructWinsAcrossOrderedPairsAndFlags": 2,
+        "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.SourceAndDepthErrorsPrecedeNestedRangeDiagnostics": 2,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CancellationAndFailedCompilesLeaveProvidersReusable": 2,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CoverageInventoryKeepsRequiredErrorsSeparate": 1,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 44

@@ -46,9 +46,9 @@ cancellation, concurrency, finite budgets and byte-result ownership.
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
 cancellation and concurrent reuse of immutable history views.
-The [case-folding suite](../doc/POSIX-CASE-FOLDING.md) adds 232 outcomes over
-98 paired fixtures, including case-insensitive BRE references and original
-source-value assertions.
+The [case-folding suite](../doc/POSIX-CASE-FOLDING.md) adds 279 outcomes over
+98 paired fixtures and additional tests, including case-insensitive BRE
+references, original source values and the managed locale boundary.
 The separate `Gnu/` suite adds 184 outcomes for the independent
 [pattern-newline option](../doc/GNU-NEWLINE-ALTERNATION.md), including 144
 classified GNU fixtures and six prefix regressions.
@@ -120,5 +120,5 @@ The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 872
 outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
-The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 443 outcomes.
-The full suite requires 10,322 passing outcomes on every target framework.
+The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 447 outcomes.
+The full suite requires 10,373 passing outcomes on every target framework.

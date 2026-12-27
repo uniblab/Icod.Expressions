@@ -70,6 +70,10 @@ accept an injectable character-class/collation policy; the default uses the
 current .NET culture, while `PosixCLocaleRegularExpressionCharacterClassProvider.Instance`
 selects the built-in invariant C-locale policy.
 
+Strict BRE and ERE use the [invariant C policy](doc/POSIX-CASE-FOLDING.md#supported-locale-boundary).
+They decode Unicode scalars, compare ranges in scalar order and fold only
+ASCII letters. They preserve the original matched text and bytes.
+
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
 `ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
 decoded UTF-8 and returns authoritative source-byte positions. Set
@@ -138,7 +142,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,322 tests, including the original 214 focused
+Each framework must pass all 10,373 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
@@ -148,7 +152,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
 [execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77
 [input-decoding outcomes](doc/INPUT-DECODING.md), plus 92
-[capture-history outcomes](doc/CAPTURE-HISTORY.md) and 232
+[capture-history outcomes](doc/CAPTURE-HISTORY.md) and 279
 [case-folding outcomes](doc/POSIX-CASE-FOLDING.md), plus 184
 [GNU pattern-newline outcomes](doc/GNU-NEWLINE-ALTERNATION.md) and 236
 [GNU bracket-quoting outcomes](doc/GNU-BRACKET-QUOTING.md), plus 216
@@ -169,7 +173,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU unmatched-parenthesis outcomes](doc/GNU-UNMATCHED-PARENTHESES.md), plus 392
 [GNU invalid-interval outcomes](doc/GNU-INVALID-INTERVALS.md), plus 1,605
 [GNU repetition-context outcomes](doc/GNU-REPETITION-CONTEXTS.md), plus 872
-[canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md), plus 443
+[canonical GNU profile outcomes](doc/GNU-PREDEFINED-PROFILES.md), plus 447
 [malformed-pattern/diagnostic outcomes](doc/POSIX-DIAGNOSTICS.md). Ordinary prefix retries reuse
 one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the

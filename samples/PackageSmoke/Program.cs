@@ -148,6 +148,17 @@ if ( foldedReference is null || !foldedReference.Value.Span.SequenceEqual( "abAB
 	throw new InvalidOperationException( "POSIX case-insensitive references or original captures failed." );
 }
 
+var strictFold = new PosixRegularExpressionOptions { IgnoreCase = true };
+var exactReference = PosixBreRegularExpressionProvider.Default.Compile( @"^\(.*\)\1$", strictFold ).Expression!;
+var originalCase = await exactReference.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "éAéa"u8.ToArray() ) );
+var differentCase = exactReference.Match( "éÉ" );
+var scalarRange = strict.Compile( "^[À-Ö]$", strictFold ).Expression!;
+var malformed = strict.Compile( "😀[a-[.ch.]]a{3,2}" );
+if ( originalCase.Match?.ByteLength != 6 || !originalCase.Match.Captures[0].Value.Span.SequenceEqual( "éA"u8 ) ||
+	!differentCase.IsSuccess || differentCase.IsMatch || !scalarRange.Match( "É" ).IsMatch || scalarRange.Match( "é" ).IsMatch ||
+	malformed.Diagnostic?.Code != RegularExpressionDiagnosticCode.UnsupportedCollatingElement || malformed.Diagnostic.PatternIndex != 5 ) {
+	throw new InvalidOperationException( "Strict C-locale matching or diagnostic precedence failed." );
+}
 var shortest = strict.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
 var minimum = strict.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
 var inverted = strict.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;

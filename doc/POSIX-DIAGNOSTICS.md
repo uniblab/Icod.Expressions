@@ -82,6 +82,23 @@ prescribe these diagnostic choices or the managed source-validation order.
 Cancellation takes precedence over pattern analysis. Canceled and failed
 compiles leave shared providers reusable, including concurrent requests.
 
+### Competing errors
+
+The managed tests combine seven malformed fragments in all 42 ordered pairs
+of distinct fragments. These cover a bad class, an unsupported collating
+element, a reversed range, an invalid reference, reversed interval bounds,
+duplicate repetition and an unsupported escape. With valid source text the
+first fragment supplies the code and offset. Each pair runs alone, after a
+BMP and supplementary prefix, and inside an unclosed group. Running both
+dialects and all 16 flag combinations through synchronous and asynchronous
+compilation gives 8,064 checks.
+
+Another 64 checks place a malformed endpoint inside two unclosed groups.
+An invalid source unit wins before parsing. Otherwise a depth limit of one
+rejects the second group opener. When the group is allowed the malformed
+endpoint keeps its specific error and UTF-16 position. These checks record
+managed diagnostic choices separately from the native error names.
+
 ## Independent observations and enforced evidence
 
 The Linux oracle records the host glibc version and verifies all 189 native
@@ -105,11 +122,11 @@ wrong locale/encoding and unclassified differences. Forty-four evidence
 mutation tests guard these boundaries. Changes to native error names or
 outcomes fail for explicit review rather than updating expectations.
 
-The new subset requires 443 outcomes per runtime: 378 strict/GNU fixture
-checks plus 65 flag, coordinate, source-validation, precedence, cancellation,
+The subset requires 447 outcomes per runtime, comprising 378 strict/GNU fixture
+checks plus 69 flag, coordinate, source-validation, precedence, cancellation,
 coverage and reader checks. Successful fixtures exercise string, prepared
 string, raw byte, UTF-8 and prepared byte matching, including async APIs. CI
-requires the complete **10,322** suite outcomes on .NET 8, 9 and 10.
+requires the complete **10,373** suite outcomes on .NET 8, 9 and 10.
 
 Run the native comparison with `sh tools/PosixConformance/run.sh`; it includes
 the earlier corpora and capture-result checks. The original 35-source manifest,
