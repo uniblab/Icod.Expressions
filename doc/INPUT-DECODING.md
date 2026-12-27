@@ -38,6 +38,27 @@ Concurrent searches remain independent.
 - Finite `MaximumMatchStates` continues to bypass prefix acceleration. Per-search
   work accounting and resource-limit diagnostics are unchanged.
 
+## Preserved bytes and line separators
+
+With UTF-8 `PreserveBytes`, each malformed byte occupies one opaque matching
+unit. The decoder stores the byte using a private-use value and records its
+origin separately. The GNU matcher checks both when identifying a line
+separator. Only a decoded character can create an internal boundary for
+`^` or `$` or trigger separator exclusion for `.` or a negated bracket.
+
+For example, set `LineSeparator` to U+F00FF, enable newline anchors and
+exclude the separator from dot and negated brackets.
+
+| Input bytes (hex) | `a.b` and `a[^x]b` | `a$` | `^b` |
+| --- | --- | --- | --- |
+| `61 FF 62` | Match all three bytes | No match | No match |
+| `61 F3 B0 83 BF 62` | No match | Match at byte 0 | Match at byte 5 |
+
+The second row contains the actual UTF-8 encoding of U+F00FF. Its four bytes
+form one character. The first row preserves the original byte `FF`, including
+in capture values. With `Replace`, a replacement character can act as a
+U+FFFD separator. In raw byte mode, `FF` can act as a U+00FF separator.
+
 ## Allocation evidence
 
 The [recorded measurements](INPUT-DECODING-ALLOCATIONS.csv) compare merged
@@ -72,7 +93,7 @@ addresses repeated child-array copying separately.
 
 ## Regression checks and extraction
 
-The 68 outcomes in `tests/InputDecoding/InputDecodingTests.cs` include 30
+The original 68 outcomes in `tests/InputDecoding/InputDecodingTests.cs` include 30
 allocation-growth regressions across five providers, two pattern shapes and
 three input modes. All 30 fail against merged `de34d7e` and pass with this
 correction. These checks warm each path, take the minimum of three synchronous
@@ -88,8 +109,13 @@ budgets and byte-result ownership. Ordinary, async and prepared APIs are
 compared where applicable. The existing package consumer and all conformance
 corpora remain required.
 
-The full suite requires 10,120 passes on each target runtime. The public API
+Nine more outcomes bring this subset to 77. They compare all 128 possible
+standalone malformed bytes (`80` through `FF`) with the corresponding valid
+private-use characters on ordinary and prepared byte inputs, synchronously
+and asynchronously. They also cover inherited GNU options, mixed input,
+capture offsets, finite budgets, raw bytes and replacement decoding.
+
+The full suite requires 10,322 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
-fixture remain pinned. The correction ledger updates the compiled matcher
-entry and adds the prefix wrapper, giving nine reviewed correction records
-and 26 unchanged original source blobs. No public API changes are required.
+fixture remain pinned. The separator correction updates the reviewed syntax
+node hash. The decoder, prefix wrappers and prepared-input storage are unchanged.

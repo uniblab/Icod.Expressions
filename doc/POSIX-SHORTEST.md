@@ -43,23 +43,72 @@ observe cancellation. Ordinary and prepared matching share the same selector.
 The matcher remains exhaustive, with potentially exponential time and memory
 use for ambiguous expressions. Finite work limits remain the caller's control.
 
+## Mixed repetitions
+
+The [shortest corpus](../tests/Conformance/posix-shortest.jsonl) has 141
+ASCII fixtures in the C locale. Of these, 86 are `standard-required` and 55
+are `managed-policy`. The latter pin this engine's choices where overlapping
+repetitions admit competing interpretations. In these rows the `posix`
+array carries the managed expectation. Portable code should avoid depending
+on that particular partition.
+
+The 88 new rows form 44 pairs. Each pair spells out a pattern and then
+reverses every modifier with `Minimal` enabled. The pair must preserve the
+input, classification, native selection and every expected span. The
+[capture suppression suite](POSIX-CAPTURE-RESULTS.md) independently checks
+the whole match of every row with numbered results suppressed.
+
+| Mixed cases | Pairs | What they exercise |
+| --- | ---: | --- |
+| Required, checked natively | 12 | Separate runs, anchored or delimited nesting, empty captures and failed suffixes |
+| Required, managed checks | 8 | Adjacent priorities, alternatives, suffix growth and earliest starts |
+| Managed policy | 24 | Competing partitions, nullable parents, repeated alternatives, final capture scope and three levels of nesting |
+
+For example, both patterns below match all of `aaaaab`. The five characters
+before the final `b` must be split among three repetitions. Spans are
+zero-based and exclude the end position.
+
+| Pattern with default options | Widths of successive blocks | Final capture |
+| --- | --- | --- |
+| `(a{1,2}?){2,3}b` | 1, 2, 2 | `aa` at [3, 5) |
+| `(a{1,2}){2,3}?b` | 2, 2, 1 | `a` at [4, 5) |
+
+In the first row the first block can consume one character. In the second,
+the suffix fixes the parent's span and greedy child ordering breaks the tie.
+Setting `Minimal` on either pattern exchanges these results.
+
+The [mixed repetition tests](../tests/Conformance/PosixMixedRepetitionTests.cs)
+check the policy in two ways.
+
+- An independent enumeration constructs all 14 partitions of one to three
+  blocks of one or two `a` characters. It orders them by the shortest child
+  widths or shortest parent width, then checks the literal subject and
+  suffix directly. Two nesting directions, three suffixes, all 127 binary
+  subjects through length six, every offset and both start policies give
+  9,228 decisions. Each checks the whole span and final capture in ordinary
+  text and prepared bytes.
+- A separate consistency check combines ten pattern shapes, six pairs of
+  repetition forms and both nesting directions. Across the 63 binary subjects
+  through length five and every offset, 38,520 comparisons check modifier
+  reversal, finite budgets and ordinary and prepared byte searches against
+  the corresponding text result. This check detects disagreements between
+  execution paths. The fixtures and partition enumeration supply independent
+  expected results.
+
+The suite also checks line flags, cancellation, prepared input reuse,
+controlled budget exhaustion and original UTF-16 and UTF-8 capture values.
+
 ## Corpus and scope
 
-The [shortest corpus](../tests/Conformance/posix-shortest.jsonl) has 53 C-locale
-ASCII fixtures. Forty-six record required behavior. Seven mixed nesting rows
-are explicitly `managed-policy`, including overlapping repetitions. Their
-`posix` arrays describe this implementation's deterministic choice and are not
-portable conformance assertions. The Issue 8 interpretation records ambiguity
-in nested greedy and non-greedy repetition; this PR does not claim to settle it.
-
-The 79 new test outcomes include the corpus, extra duplication diagnostics,
+The 168 shortest outcomes include the corpus, pair validation, extra duplication diagnostics,
 GNU syntax controls, BRE option behavior, UTF-16 and UTF-8 coordinates, work
 limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
-The full suite requires 10,120 passing outcomes on each target framework.
+Sixteen additional outcomes cover the mixed repetition checks above.
+The full suite requires 10,322 passing outcomes on each target framework.
 
-Thirty-three fixtures are selected for independent native comparison. Both
+Fifty-seven fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`
 and flags. Older macOS interfaces need `REG_ENHANCED` to expose these forms;
 the runner records that flag and the host version. Any native discrepancy must
@@ -69,8 +118,8 @@ replacing the standard expectation. Managed-policy rows are excluded.
 Linux hosts without `REG_MINIMAL` explicitly report that the native shortest
 comparison is unavailable. They still run all managed tests, the glibc anchor
 and capture comparisons and the pinned Gnulib oracle. Windows runs the complete
-managed suite. Non-ASCII cases verify managed source coordinates only. Locale,
-collation, broader error matrices and mixed nesting need further qualification.
+managed suite. Non-ASCII cases verify managed source coordinates only. This
+bounded qualification leaves general locale and collation behavior open.
 
 ## API and extraction records
 

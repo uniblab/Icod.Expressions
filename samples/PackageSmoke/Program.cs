@@ -156,6 +156,14 @@ if ( shortest.Captures[0].Length != 1 || shortest.Captures[1].Length != 2 ||
 	minimum.Length != 1 || inverted.Length != 3 || span.Length != 5 ) {
 	throw new InvalidOperationException( "Issue 8 shortest repetition or REG_MINIMAL behavior failed." );
 }
+var innerShortest = strict.Compile( "(a{1,2}?){2,3}b" ).Expression!;
+var outerShortest = strict.Compile( "(a{1,2}?){2,3}b", new() { Minimal = true } ).Expression!;
+var split = innerShortest.Match( "aaaaab" ).Match;
+var reversedSplit = ( await outerShortest.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "aaaaab"u8.ToArray() ) ) ).Match;
+if ( split?.Length != 6 || split.Captures[0].Index != 3 || split.Captures[0].Value != "aa" ||
+	reversedSplit?.ByteLength != 6 || reversedSplit.Captures[0].ByteIndex != 4 || reversedSplit.Captures[0].ByteLength != 1 ) {
+	throw new InvalidOperationException( "Mixed shortest and greedy repetitions selected the wrong final capture." );
+}
 if ( !strict.Compile( "[A-z]", new() { IgnoreCase = true } ).Expression!.Match( "_" ).IsMatch ||
 	!strict.Compile( "[Z-a]", new() { IgnoreCase = true } ).Expression!.Match( "z" ).IsMatch ||
 	!PosixBreRegularExpressionProvider.Default.Compile( @"\]" ).Expression!.Match( "]" ).IsMatch ||
@@ -283,5 +291,17 @@ var afterAlternation = await canonicalProvider.CompileAsync( @"((a)|b)\2", GnuRe
 if ( siblingReference.IsSuccess || siblingReference.Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidBackReference ||
 	siblingReference.Diagnostic.PatternIndex != 5 || afterAlternation.Expression?.Match( "aa" ).Match?.Value != "aa" ) {
 	throw new InvalidOperationException( "GNU backreference scope across alternatives failed." );
+}
+var customLines = GnuRegexProfiles.PosixExtended with {
+	LineSeparator = new Rune( 0xf00ff ), NewlineAnchors = true, DotMatchesNewline = false, NegatedBracketExcludesNewline = true
+};
+var acrossBytes = canonicalProvider.Compile( "a.[^x]b", customLines ).Expression!;
+var atBoundary = canonicalProvider.Compile( "a$|^b", customLines ).Expression!;
+byte[] preserved = [(byte)'a', 0xff, 0xff, (byte)'b'];
+var encodedSeparator = RegularExpressionPreparedByteInput.Prepare( "a\U000F00FFb"u8.ToArray() );
+var falseBoundary = atBoundary.Match( preserved );
+if ( ( await acrossBytes.MatchAsync( RegularExpressionPreparedByteInput.Prepare( preserved ) ) ).Match?.ByteLength != 4 ||
+	!falseBoundary.IsSuccess || falseBoundary.IsMatch || ( await atBoundary.MatchAsync( encodedSeparator ) ).Match?.ByteIndex != 0 ) {
+	throw new InvalidOperationException( "Preserved UTF-8 bytes must remain distinct from custom line separators." );
 }
 Console.WriteLine( $"Icod.Expressions package smoke passed on {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}." );

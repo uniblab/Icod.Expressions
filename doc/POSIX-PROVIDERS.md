@@ -83,7 +83,8 @@ covered. Tests also cover finite work limits, empty repetitions, concurrency
 and source coordinates. Native capture observations have their own column
 because some glibc results differ from POSIX.
 
-The shortest corpus adds 53 fixtures and 79 test outcomes. The bracket/quoting
+The shortest corpus adds 141 fixtures and 168 test outcomes, with 16 further
+checks for [mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions). The bracket/quoting
 corpus adds 135 classified fixtures and 327 outcomes, including strict
 C-locale range case closure and required diagnostics. This remains a
 bounded qualification. The [grammar corpus](POSIX-GRAMMAR.md) adds 127 fixtures
@@ -91,7 +92,7 @@ and 273 outcomes for intervals, references, contextual syntax and classified
 errors. The [diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 189 classified fixtures
 and 443 outcomes for malformed patterns, compile flags, original error positions
 and selected diagnostic precedence. Both corpora qualify the existing engine.
-Further malformed combinations, mixed nesting and non-C locale behavior need
+Further malformed combinations and non-C locale behavior need
 further work before a complete conformance claim. Non-ASCII matching uses the existing managed
 scalar and byte policies and is outside the POSIX qualification. Multi-scalar
 collating elements remain unsupported.

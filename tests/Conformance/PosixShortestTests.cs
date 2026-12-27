@@ -17,6 +17,46 @@ public sealed class PosixShortestTests {
 
 	public static IEnumerable<object[]> CaseIds() => Corpus.Select( item => new object[] { item.Id } );
 
+	[Fact]
+	public void MixedPairsPreserveModifiersEvidenceAndSelection() {
+		var mixed = Corpus.Where( row => row.Id.StartsWith( "mixed-", StringComparison.Ordinal ) ).ToArray();
+		Assert.Equal( 88, mixed.Length );
+		Assert.Equal( 48, mixed.Count( row => row.Classification == "managed-policy" ) );
+		Assert.Equal( 24, mixed.Count( row => row.NativeCheck ) );
+		var pairs = mixed.GroupBy( row => row.Id[..row.Id.LastIndexOf( '-' )] ).ToArray();
+		Assert.Equal( 44, pairs.Length );
+		foreach ( var pair in pairs ) {
+			var normal = Assert.Single( pair, row => !row.Minimal );
+			var inverted = Assert.Single( pair, row => row.Minimal );
+			Assert.Equal( normal.Classification, inverted.Classification );
+			Assert.Equal( normal.NativeCheck, inverted.NativeCheck );
+			Assert.Equal( normal.Input, inverted.Input );
+			AssertSpans( normal.Posix, inverted.Posix );
+
+			// These pairs use no escapes or bracket expressions. Toggle every modifier,
+			// including the second question mark of a shortest optional repetition.
+			var expected = new StringBuilder();
+			var greedy = false;
+			var shortest = false;
+			var pattern = normal.Pattern;
+			for ( var i = 0; i < pattern.Length; i++ ) {
+				var symbol = pattern[i];
+				Assert.False( symbol is '\\' or '[' );
+				expected.Append( symbol );
+				if ( symbol is not ( '?' or '+' or '*' or '}' ) ) { continue; }
+				if ( i + 1 < pattern.Length && pattern[i + 1] == '?' ) {
+					shortest = true;
+					i++;
+				} else {
+					greedy = true;
+					expected.Append( '?' );
+				}
+			}
+			Assert.True( shortest && greedy, pair.Key );
+			Assert.Equal( expected.ToString(), inverted.Pattern );
+		}
+	}
+
 	[Theory]
 	[MemberData( nameof( CaseIds ) )]
 	public async Task ShortestFormsMatchTheClassifiedCorpus( string id ) {

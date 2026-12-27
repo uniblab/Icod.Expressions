@@ -27,7 +27,9 @@ The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked aga
 corpus supplies 98 strict and GNU outcomes, with 16 additional operational,
 bounded exhaustive and evidence-validation cases. See the
 [corpus guide](../doc/POSIX-CONFORMANCE.md) and [capture guide](../doc/POSIX-CAPTURES.md).
-The Issue 8 shortest corpus adds 53 classified fixtures and 79 test outcomes.
+The Issue 8 shortest corpus supplies 141 classified fixtures and 168 test
+outcomes. Sixteen additional mixed repetition tests check independent
+partitions, modifier reversal, execution limits and source coordinates.
 See the [shortest guide](../doc/POSIX-SHORTEST.md) for the native macOS comparison
 and mixed-nesting policy. Capture and shortest suites share assertion helpers.
 The 135-fixture [bracket and quoting corpus](../doc/POSIX-BRACKETS.md) adds 327
@@ -38,8 +40,8 @@ The [work-limit suite](../doc/POSIX-WORK-LIMITS.md) adds 34 managed-policy
 outcomes, including twelve regressions that fail against merged #426.
 The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 128-fixture boundary-flag corpus and managed operational controls.
-The [input-decoding suite](../doc/INPUT-DECODING.md) adds 68 outcomes for prefix
-retry allocation growth, source coordinates, boundary flags, malformed input,
+The [input-decoding suite](../doc/INPUT-DECODING.md) adds 77 outcomes for prefix
+retry allocation growth, source coordinates, boundary flags, custom separators, malformed input,
 cancellation, concurrency, finite budgets and byte-result ownership.
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
@@ -65,7 +67,7 @@ The [GNU capture-result suite](../doc/GNU-CAPTURE-RESULTS.md) adds 262 outcomes,
 including 216 fixtures, capture metadata, exact work budgets and allocation regressions
 for all four result paths.
 The [strict POSIX capture-result suite](../doc/POSIX-CAPTURE-RESULTS.md) adds
-238 outcomes: 104 paired fixtures, every existing capture/shortest fixture,
+326 outcomes covering 104 paired fixtures, every existing capture/shortest fixture,
 BRE reference enumeration, exact budgets, source values, boundary flags,
 cancellation, concurrency and eighteen malformed-fixture checks. Two macOS
 case-insensitive BRE reference observations retain separate native classifications.
@@ -119,4 +121,4 @@ outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 443 outcomes.
-The full suite requires 10,120 passing outcomes on every target framework.
+The full suite requires 10,322 passing outcomes on every target framework.

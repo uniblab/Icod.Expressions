@@ -103,7 +103,7 @@ UTF-16/UTF-8 coordinates, cancellation, concurrency, 10,000 skipped tokens and
 controlled duplicate depth. Equivalent literal/ignored patterns are compared
 at every work budget from 1 through 64, requiring failures and successes.
 Twenty-four malformed-fixture mutations are rejected. The complete suite
-requires 10,120 passes per runtime, with isolated-feed package consumers on
+requires 10,322 passes per runtime, with isolated-feed package consumers on
 .NET 8, 9 and 10.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds three optional
@@ -128,8 +128,8 @@ This closes the final three of thirteen originally partial controls in the
 All seven originally missing required controls and all thirteen originally
 partial controls now have independent managed policies. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply all thirteen
 names with exact composition and bounded native qualification. This does not
-establish complete profile, locale or Unicode parity. Broader error matrices,
-mixed shortest/greedy nesting and resource qualification remain separate work.
+establish complete profile, locale or Unicode parity. Broader error matrices and resource qualification
+remain separate work.
 `RE_NO_POSIX_BACKTRACKING` remains deliberately deferred.
 
 Primary sources: pinned [syntax definitions](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regex.h)

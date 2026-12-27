@@ -26,8 +26,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
     "originalBlob": "3a063843e0a84ef7cc37b7a85002ebd35ae6277c",
-    "correctedBlob": "a5a9848f68b61bde699e2e2ce60be38ad05abbc7",
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md."
+    "correctedBlob": "a7cfcfc7582648053092e0cc0f880de0c8a9b8c5",
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",

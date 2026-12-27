@@ -82,7 +82,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 10,120 passing outcomes per runtime.
+The complete suite requires 10,322 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier
@@ -117,5 +117,4 @@ of the thirteen originally partial controls.
 The [negated-bracket newline control](GNU-NEGATED-BRACKET-NEWLINE.md) closes a second.
 The [named-class recognition control](GNU-CHARACTER-CLASS-RECOGNITION.md) closes a third.
 The [interval recognition control](GNU-INTERVAL-RECOGNITION.md) closes a fourth.
-Broader locale, Unicode case-folding and mixed shortest/greedy qualification
-remain separate work.
+Broader locale and Unicode case folding remain separate work.

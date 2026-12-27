@@ -64,6 +64,9 @@ policies remain managed choices with their own qualification scope.
 Dot and negated brackets retain independent flags. `LineSeparator` defaults to
 LF; custom separators, including NUL, are managed policy beyond the native
 profile corpus. Pattern LF alternation remains a separate syntax control.
+With UTF-8 `PreserveBytes`, a [preserved malformed byte](INPUT-DECODING.md#preserved-bytes-and-line-separators)
+never creates a line boundary or triggers separator exclusion for dot or
+negated brackets. A valid encoding of the selected scalar still does.
 
 Compiled expressions retain the existing string, raw-byte, UTF-8, prepared-input
 and async surfaces. String positions use original UTF-16 indices; byte positions
@@ -100,5 +103,7 @@ qualified separately. Native observations are evidence for their selected cases,
 not proof of complete GNU/POSIX, locale, Unicode or consumer compatibility.
 Known engine/native differences and broader qualification limits remain in the
 existing [bracket](POSIX-BRACKETS.md), [capture](POSIX-CAPTURES.md) and
-[provider](POSIX-PROVIDERS.md) records. The next planned work is broader POSIX
-qualification, including malformed syntax, mixed repetitions and non-ASCII scope.
+[provider](POSIX-PROVIDERS.md) records. The strict POSIX suites separately
+qualify [malformed syntax](POSIX-DIAGNOSTICS.md) and
+[mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions). Qualification
+beyond ASCII and the C locale remains open.

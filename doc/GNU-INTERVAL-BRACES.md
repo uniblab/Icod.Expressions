@@ -66,7 +66,7 @@ syntax/capture composition, original UTF-16/UTF-8 source values and coordinates,
 leading contexts, malformed fallback, cancellation and concurrent copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring both failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 10,120 passing outcomes per runtime,
+rejected. The complete suite requires 10,322 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -95,7 +95,7 @@ in the [A02 ledger](https://github.com/uniblab/Icod.CommandFramework/blob/456f54
 The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all thirteen names. Evidence
 is bounded to ASCII C-locale cases; Unicode coordinate checks are managed
 policy. Broader repetition-context/error policies, locale support, Unicode
-case folding, mixed shortest/greedy nesting and first-success selection remain
+case folding, and first-success selection remain
 separate work.
 
 Primary sources: pinned [syntax definitions](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regex.h)

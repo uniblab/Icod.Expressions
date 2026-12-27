@@ -18,7 +18,9 @@ checks at the exact merged main commit. The alpha.1 [release record](doc/ALPHA-R
 and alpha.2 [notes](doc/ALPHA-2-RELEASE.md) remain historical.
 
 Since that tag, the GNU providers have corrected [backreference validation
-across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives).
+across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives)
+and [custom line separators with preserved UTF-8 bytes](doc/INPUT-DECODING.md#preserved-bytes-and-line-separators).
+The strict ERE suite now qualifies [mixed shortest and greedy repetitions](doc/POSIX-SHORTEST.md#mixed-repetitions).
 The test counts below apply to the current source tree.
 
 The copied public types retain their original
@@ -136,14 +138,15 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,120 tests, including the original 214 focused
+Each framework must pass all 10,322 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
-79 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md) and 327
+168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
+[mixed repetition checks](doc/POSIX-SHORTEST.md#mixed-repetitions) and 327
 [bracket/quoting outcomes](doc/POSIX-BRACKETS.md), plus 273
 [grammar outcomes](doc/POSIX-GRAMMAR.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
-[execution-flag outcomes](doc/POSIX-EXECUTION.md) and 68
+[execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77
 [input-decoding outcomes](doc/INPUT-DECODING.md), plus 92
 [capture-history outcomes](doc/CAPTURE-HISTORY.md) and 232
 [case-folding outcomes](doc/POSIX-CASE-FOLDING.md), plus 184
@@ -153,7 +156,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [GNU limited-operator outcomes](doc/GNU-LIMITED-OPERATORS.md), plus 271
 [GNU backreference-control outcomes](doc/GNU-BACKREFERENCE-CONTROL.md), plus 260
 [GNU operator-control outcomes](doc/GNU-OPERATOR-CONTROL.md), plus 262
-[GNU capture-result outcomes](doc/GNU-CAPTURE-RESULTS.md), plus 238
+[GNU capture-result outcomes](doc/GNU-CAPTURE-RESULTS.md), plus 326
 [strict POSIX capture-result outcomes](doc/POSIX-CAPTURE-RESULTS.md), plus 264
 [GNU dot/newline outcomes](doc/GNU-DOT-NEWLINE.md), plus 339
 [GNU negated-bracket newline outcomes](doc/GNU-NEGATED-BRACKET-NEWLINE.md), plus 269

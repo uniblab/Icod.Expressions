@@ -90,7 +90,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,120 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,322 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
@@ -119,5 +119,4 @@ following LF alternation, bracket quoting, context-independent anchors and
 limited operators. The [GNU operator control](GNU-OPERATOR-CONTROL.md) closes
 a sixth, and [capture-result suppression](GNU-CAPTURE-RESULTS.md) closes the
 last of the original seven. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now have exact composition and bounded native qualification. First-success selection remains
-deferred. Broader locale, Unicode case-folding and mixed shortest/greedy
-qualification remain separate work.
+deferred. Broader locale and Unicode case folding remain separate work.

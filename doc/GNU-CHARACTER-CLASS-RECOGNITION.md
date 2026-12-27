@@ -59,7 +59,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, provider queri
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent explicit literal sets are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The full suite requires 10,120 passing outcomes per
+mutations are rejected. The full suite requires 10,322 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
@@ -86,7 +86,7 @@ This is bounded ASCII C-locale qualification. Unicode source-coordinate and
 literal-member checks are managed policy, not native locale parity. The
 [native anchor-mode bounds](GNU-CONTEXT-INDEPENDENT-ANCHORS.md) still apply.
 Changed native observations fail for review. The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now have bounded native qualification; first-success selection stays deferred.
-Broader locale, Unicode case folding, mixed shortest/greedy nesting and further
+Broader locale, Unicode case folding, and further
 error qualification remain separate work.
 
 Primary sources: pinned [syntax definitions](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regex.h)

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10120,
+  "minimumTests": 10322,
   "subsets": [
     {
       "name": "frozen",
@@ -185,9 +185,10 @@
     {
       "name": "posix-shortest",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixShortestTests",
-      "expectedTests": 79,
+      "expectedTests": 168,
       "methods": {
-        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ShortestFormsMatchTheClassifiedCorpus": 53,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.MixedPairsPreserveModifiersEvidenceAndSelection": 1,
+        "Icod.Expressions.Tests.Conformance.PosixShortestTests.ShortestFormsMatchTheClassifiedCorpus": 141,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.MinimalIsIgnoredByBre": 2,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.ExtraDuplicationSymbolsAreRejected": 8,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.GnuRepetitionSyntaxRemainsSeparate": 4,
@@ -197,6 +198,17 @@
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.CancelledSearchCanReusePreparedInput": 1,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.ConcurrentMatchesKeepIndependentShortestCandidates": 1,
         "Icod.Expressions.Tests.Conformance.PosixShortestTests.CorpusRejectsInvalidEvidence": 3
+      }
+    },
+    {
+      "name": "posix-mixed-repetitions",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixMixedRepetitionTests",
+      "expectedTests": 16,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixMixedRepetitionTests.BoundedNestingAgreesWithIndependentPartitions": 6,
+        "Icod.Expressions.Tests.Conformance.PosixMixedRepetitionTests.ReversingEveryModifierPreservesSpansAtEveryOffset": 6,
+        "Icod.Expressions.Tests.Conformance.PosixMixedRepetitionTests.NestedSelectionKeepsLineFlagsLimitsAndCancellation": 2,
+        "Icod.Expressions.Tests.Conformance.PosixMixedRepetitionTests.NestedCapturesKeepSourceUnitsAndValues": 2
       }
     },
     {
@@ -276,12 +288,17 @@
     {
       "name": "input-decoding",
       "classPrefix": "Icod.Expressions.Tests.InputDecoding.InputDecodingTests",
-      "expectedTests": 68,
+      "expectedTests": 77,
       "methods": {
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.PrefixRetryAllocationsGrowWithInputLength": 30,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.RetriesPreserveEarliestLongestCapturesAndCoordinates": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.BoundaryFlagsSurviveEveryRetry": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.MalformedBytePoliciesKeepSourceValuesAndFailureOrder": 5,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.PreservedBytesRemainMatchableWhenTheirMarkerEqualsTheSeparator": 2,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.OnlyTheEncodedSeparatorCreatesInternalLineBoundaries": 2,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InheritedLineSensitivityDistinguishesBytesFromScalars": 3,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.CapturesKeepOriginalBytesBesideAnIdenticalSeparatorScalar": 1,
+        "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.RawAndReplacementUnitsCanStillBeSeparators": 1,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.CancellationDuringRetriesDoesNotPersistBetweenCalls": 3,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.ConcurrentSearchesKeepIndependentDecodedSubjects": 5,
         "Icod.Expressions.Tests.InputDecoding.InputDecodingTests.InvalidStartsAndMalformedUtf16KeepTheirDiagnostics": 5,
@@ -451,11 +468,11 @@
     {
       "name": "posix-capture-results",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests",
-      "expectedTests": 238,
+      "expectedTests": 326,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ProvidersMatchThePairedCorpus": 104,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.CaptureSelectionKeepsTheStandardWholeMatch": 49,
-        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ShortestAndMinimalKeepTheClassifiedWholeMatch": 53,
+        "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ShortestAndMinimalKeepTheClassifiedWholeMatch": 141,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.OptionsDefaultToReturnedCaptures": 1,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.ValuesAndCoordinatesRetainOriginalInput": 2,
         "Icod.Expressions.Tests.Conformance.PosixCaptureResultTests.SearchOffsetsAndBoundaryFlagsCompose": 2,

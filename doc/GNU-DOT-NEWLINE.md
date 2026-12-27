@@ -56,7 +56,7 @@ separators; original UTF-16/UTF-8 values and coordinates; unchanged anchor and
 bracket boundaries; other syntax/capture controls; cancellation; concurrency;
 diagnostics; and eighteen malformed-fixture mutations. Equivalent inherited
 and explicit policies are compared at every finite work budget from 1 through
-64, requiring both failure and success. The full suite requires 10,120 passes
+64, requiring both failure and success. The full suite requires 10,322 passes
 per runtime. Fresh package consumers exercise the option on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -93,5 +93,4 @@ The [canonical profiles](GNU-PREDEFINED-PROFILES.md) now supply and qualify all 
 The independent [negated-bracket newline control](GNU-NEGATED-BRACKET-NEWLINE.md)
 closes a second originally partial control. The seven originally missing required
 controls are available. First-success selection remains deferred; broader
-locale, Unicode case folding and mixed shortest/greedy qualification remain
-separate work. This does not establish complete named-profile conformance.
+locale and Unicode case folding remain separate work. This does not establish complete named-profile conformance.

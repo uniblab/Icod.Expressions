@@ -38,8 +38,9 @@ It verifies each provider's own result column. CI requires 80 anchor outcomes
 on each .NET runtime, plus 49 provider grammar and operational cases.
 The separate [capture corpus](POSIX-CAPTURES.md) requires another 114 outcomes,
 including GNU compatibility and managed operational tests.
-The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 79 additional
-outcomes, including the four formerly unsupported forms.
+The [shortest repetition corpus](POSIX-SHORTEST.md) supplies 168 outcomes
+and 16 additional checks cover mixed nesting. Both macOS architectures
+compare 57 selected cases with the system implementation.
 The [bracket and quoting corpus](POSIX-BRACKETS.md) adds 327 outcomes over 135
 classified fixtures. Its native comparison records 20 separate differences.
 The [grammar and error corpus](POSIX-GRAMMAR.md) adds 273 outcomes over 127
