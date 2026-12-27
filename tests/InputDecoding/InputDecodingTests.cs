@@ -120,11 +120,29 @@ public sealed class InputDecodingTests {
 		var throwing = new RegularExpressionInputOptions { InvalidEncodingPolicy = InvalidEncodingPolicy.Throw };
 		Assert.Throws<DecoderFallbackException>( () => expression.Match( bytes, throwing,
 			new() { StartByteOffset = -1 } ) );
-		await Assert.ThrowsAsync<DecoderFallbackException>( async () => {
-			_ = await expression.MatchAsync( bytes, throwing );
-		} );
-		Assert.Throws<DecoderFallbackException>( () => expression.Match( new byte[] { (byte)'a', 0xc3, 0xa9, 0xff }, throwing ) );
-		Assert.Throws<DecoderFallbackException>( () => RegularExpressionPreparedByteInput.Prepare( bytes, throwing ) );
+
+		// The slice starts with a complete match. Its final byte must still be validated.
+		byte[] source = [0x80, (byte)'a', 0xc3, 0xa9, 0xff, 0xfe];
+		await AssertInvalidByte( source.AsMemory( 1, 4 ), 3, 0xff );
+		await AssertInvalidByte( bytes, 0, 0xff );
+		// The continuation byte beyond this slice cannot complete the truncated scalar.
+		await AssertInvalidByte( source.AsMemory( 1, 2 ), 1, 0xc3 );
+		byte[] badContinuation = [0xf0, 0x9f, 0x98, 0x80, 0xe2, 0x82, (byte)'x', 0xff];
+		await AssertInvalidByte( badContinuation, 4, 0xe2 );
+
+		async Task AssertInvalidByte( ReadOnlyMemory<byte> input, int offset, byte invalidByte ) {
+			void Check( DecoderFallbackException error ) {
+				Assert.Equal( offset, error.Index );
+				Assert.Equal( new byte[] { invalidByte }, error.BytesUnknown );
+				Assert.Equal( FormattableString.Invariant( $"Invalid UTF-8 input at byte offset {offset}." ), error.Message );
+			}
+
+			Check( Assert.Throws<DecoderFallbackException>( () => expression.Match( input, throwing ) ) );
+			Check( await Assert.ThrowsAsync<DecoderFallbackException>( async () => {
+				_ = await expression.MatchAsync( input, throwing );
+			} ) );
+			Check( Assert.Throws<DecoderFallbackException>( () => RegularExpressionPreparedByteInput.Prepare( input, throwing ) ) );
+		}
 	}
 
 	private static GnuRegexOptions SeparatorOptions( Rune separator ) => GnuRegexProfiles.PosixExtended with {

@@ -20,8 +20,8 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "6e36b5d09e9bc21ecccebfb590651b3323e13c5b",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
+    "correctedBlob": "6960b073afa53b63fa5509cd007d3286b910943a",
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",

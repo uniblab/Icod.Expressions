@@ -213,7 +213,10 @@ public sealed class GnuCanonicalProfileTests {
 			AssertSpans( [[1, 2]], ByteSpans( expression.Match( bytes, decoding ) ) );
 			AssertSpans( [[1, 2]], ByteSpans( expression.Match( RegularExpressionPreparedByteInput.Prepare( bytes, decoding ) ) ) );
 		}
-		Assert.Throws<DecoderFallbackException>( () => expression.Match( bytes, new() { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8, InvalidEncodingPolicy = Icod.CommandFramework.Text.InvalidEncodingPolicy.Throw } ) );
+		var throwing = new RegularExpressionInputOptions { InvalidEncodingPolicy = Icod.CommandFramework.Text.InvalidEncodingPolicy.Throw };
+		var error = Assert.Throws<DecoderFallbackException>( () => expression.Match( bytes, throwing ) );
+		Assert.Equal( 0, error.Index );
+		Assert.Equal( new byte[] { 0xff }, error.BytesUnknown );
 	}
 
 	[Theory]

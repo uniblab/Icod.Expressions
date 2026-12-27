@@ -38,6 +38,21 @@ Concurrent searches remain independent.
 - Finite `MaximumMatchStates` continues to bypass prefix acceleration. Per-search
   work accounting and resource-limit diagnostics are unchanged.
 
+## UTF-8 exception details
+
+With `InvalidEncodingPolicy.Throw`, a malformed UTF-8 sequence raises
+`DecoderFallbackException` during `Match`, `MatchAsync` or
+`RegularExpressionPreparedByteInput.Prepare`. The exception's `Index` is the
+zero-based byte offset of the first malformed sequence within the supplied
+memory. `BytesUnknown` contains a copy of its first byte, consistent with
+the decoder's per-byte handling of malformed input.
+
+For example, if a slice contains `61 C3 A9 FF`, the initial `aé` occupies
+three bytes. The exception reports `Index` 3 and `BytesUnknown` equal to
+`[0xFF]`, even when the pattern matches the initial text. If the slice ends
+after `61 C3`, the truncated sequence instead gives index 1 and `[0xC3]`.
+Bytes outside the slice do not affect decoding or the reported offset.
+
 ## Preserved bytes and line separators
 
 With UTF-8 `PreserveBytes`, each malformed byte occupies one opaque matching
@@ -117,5 +132,7 @@ capture offsets, finite budgets, raw bytes and replacement decoding.
 
 The full suite requires 10,373 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
-fixture remain pinned. The separator correction updates the reviewed syntax
-node hash. The decoder, prefix wrappers and prepared-input storage are unchanged.
+fixture remain pinned. The existing malformed-input tests check the exception
+fields and message across five providers. The 13 canonical GNU profiles also
+check the exception fields. Prefix wrappers and prepared-input storage are
+unchanged.
