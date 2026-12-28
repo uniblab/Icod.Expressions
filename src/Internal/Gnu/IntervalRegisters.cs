@@ -9,6 +9,9 @@ internal sealed class IntervalRegisters( RegexCaptureSpan?[] reported, RegexCapt
 
 	internal RegexCaptureSpan[]? GetReferences( int group ) => references[group - 1];
 
+	internal static IntervalRegisters WithReportedCaptures( RegexMatchState result, RegexMatchState report ) =>
+		new( report.ReportedCaptures, result.IntervalRegisters?.references ?? new RegexCaptureSpan[]?[Math.Min( 9, result.Captures.Length )] );
+
 	internal static IntervalRegisters AtCycle( RegexMatchState state, int[] groups, RegexCaptureSpan[] spans ) {
 		var previous = state.IntervalRegisters;
 		var references = previous is null

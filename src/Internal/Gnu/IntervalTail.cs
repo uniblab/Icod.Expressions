@@ -3,7 +3,7 @@ using Icod.Expressions.Internal.Matching;
 namespace Icod.Expressions.Internal.Gnu;
 
 /// <summary>Replays the registers for a structural empty backreference in an unbounded interval tail.</summary>
-internal sealed class IntervalTail {
+internal sealed partial class IntervalTail {
 	private enum Operation { Atom, Choice, Open, Close, Reference }
 	private sealed class Step( Operation operation, Step? next = null, Step? alternative = null, RegexNode? atom = null ) {
 		internal readonly Operation Operation = operation;
@@ -15,11 +15,16 @@ internal sealed class IntervalTail {
 	private readonly int[] groups;
 	private readonly GroupRegexNode group;
 	private readonly Step loop;
+	private readonly Step exit = new( Operation.Reference );
+	private bool nestedLoop;
+	private bool registerIndependentAtoms = true;
+	// Only an inner loop can revisit an epsilon node while this group is open.
+	internal bool CanReplayWith( int captureNumber ) => nestedLoop && registerIndependentAtoms && Array.IndexOf( groups, captureNumber ) >= 0;
 
 	private IntervalTail( GroupRegexNode group, RegexNode body, int[] groups ) {
 		this.group = group;
 		this.groups = groups;
-		loop = new( Operation.Choice, alternative: new( Operation.Reference ) );
+		loop = new( Operation.Choice, alternative: exit );
 		loop.Next = new( Operation.Open, Build( body, new( Operation.Close, loop ) ) );
 	}
 
@@ -44,7 +49,7 @@ internal sealed class IntervalTail {
 
 	// Only unbounded loops can revisit the same choice without consuming input.
 	// Keep bounded intervals compact and delegate consuming operations to the normal matcher.
-	private static Step Build( RegexNode node, Step next ) {
+	private Step Build( RegexNode node, Step next ) {
 		switch ( node ) {
 			case SequenceRegexNode sequence:
 				for ( var i = sequence.Nodes.Count - 1; i >= 0; i-- ) { next = Build( sequence.Nodes[i], next ); }
@@ -57,15 +62,18 @@ internal sealed class IntervalTail {
 			case RepeatRegexNode { Minimum: 0, Maximum: 1 } optional:
 				return new( Operation.Choice, Build( optional.Expression, next ), next );
 			case RepeatRegexNode { Maximum: null } repeat:
+				nestedLoop = true;
+				if ( repeat.Minimum > 0 ) { registerIndependentAtoms = false; }
 				var loop = new Step( Operation.Choice, alternative: next );
 				loop.Next = Build( repeat.Expression, loop );
 				return repeat.Minimum == 0 ? loop : new( Operation.Atom, loop, atom: new RepeatRegexNode( repeat.Expression, repeat.Minimum, repeat.Minimum ) );
 			default:
+				registerIndependentAtoms &= node.IsSingleSuccessorNonCapturing;
 				return new( Operation.Atom, next, atom: node );
 		}
 	}
 
-	internal sealed class Search( IntervalTail program, BackReferenceRegexNode reference ) {
+	internal sealed partial class Search( IntervalTail program, BackReferenceRegexNode reference ) {
 		private readonly HashSet<RegexMatchState> seenEntries = new( RegexMatchStateComparer.Instance );
 		private readonly List<RegexMatchState> entries = [];
 		private readonly HashSet<int> emptyEnds = [];
@@ -163,17 +171,7 @@ internal sealed class IntervalTail {
 					if ( !arrivals.TryGetValue( key, out var states ) ) { arrivals.Add( key, states = new( RegexMatchStateComparer.Instance ) ); }
 					if ( !states.Add( state ) ) { continue; }
 				}
-				if ( step.Operation == Operation.Open ) {
-					open = state;
-				} else if ( step.Operation == Operation.Close ) {
-					if ( state.Position == open!.Position ) {
-						state = open;
-					} else {
-						var span = new RegexCaptureSpan( open.Position, state.Position );
-						foreach ( var group in program.groups ) { state = state.WithCapture( group, span ); }
-					}
-					open = null;
-				}
+				UpdateGroup( step, ref state, ref open );
 				// A revisited epsilon node finishes register reconstruction with closed
 				// registers. With the group still open, try the next saved alternative.
 				if ( Visit.Contains( visited, step ) ) {
@@ -204,6 +202,20 @@ internal sealed class IntervalTail {
 						stack.Push( new( step.Next!, state, open, visited ) );
 						break;
 				}
+			}
+		}
+
+		private void UpdateGroup( Step step, ref RegexMatchState state, ref RegexMatchState? open ) {
+			if ( step.Operation == Operation.Open ) {
+				open = state;
+			} else if ( step.Operation == Operation.Close && open is not null ) {
+				if ( state.Position == open.Position ) {
+					state = open;
+				} else {
+					var span = new RegexCaptureSpan( open.Position, state.Position );
+					foreach ( var group in program.groups ) { state = state.WithCapture( group, span ); }
+				}
+				open = null;
 			}
 		}
 

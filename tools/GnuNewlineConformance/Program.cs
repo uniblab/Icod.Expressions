@@ -431,9 +431,21 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		foreach ( var input in inputs ) { composedCount += await VerifySearchStarts( expression, input ); }
 	}
 	Console.WriteLine( $"Verified {composedCount} composed interval/backreference search and exact-start results at every offset against the native GNU PosixBasic profile." );
-	foreach ( var pattern in new[] { @"\(a*b*\)\{2,\}\1\1", @"\(a*b*\)\{2,\}\1\1$" } ) {
-		await Verify( $"{pattern} on 'bababab' (documented native capture)", "PosixBasic", pattern, "bababab", false, false, false, [[0, 7], [3, 5]] );
+	var longerControls = 0;
+	var consecutiveSearches = 0;
+	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
+		var expression = Compile( pattern );
+		var consecutive = GnuRepeatedCaptureCases.ConsecutiveRunReferences.Contains( pattern );
+		foreach ( var input in BinarySubjects( consecutive ? 9 : 7 ).Where( input => input.Length >= 6 ) ) {
+			if ( consecutive ) {
+				consecutiveSearches += await VerifySearchStarts( expression, input );
+			} else {
+				await Verify( $"{pattern} on '{input}'", "PosixBasic", pattern, input, false, false, false, ManagedSpans( expression, input ), verbose: false );
+				longerControls++;
+			}
+		}
 	}
+	Console.WriteLine( $"Verified {longerControls} longer composed controls and {consecutiveSearches} forward and exact-start searches with consecutive references against the native GNU PosixBasic profile." );
 
 	async Task<int> VerifySearchStarts( ICompiledRegularExpression expression, string input ) {
 		var output = await Invoke( executable, ["PosixBasic", "0", "0", "0", Hex( expression.Pattern ), Hex( input ), "--all-starts"] );
