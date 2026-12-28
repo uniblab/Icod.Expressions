@@ -32,6 +32,10 @@ Ubuntu 24.04 because its frozen source requires `S_TYPEISTMO`. The release
 workflow requires all seven main jobs and the three compatibility jobs to
 succeed at the release commit.
 
+All six jobs run the compact [C-locale checks](POSIX-C-LOCALE.md).
+The larger ASCII range and capture enumeration is a separate command
+for release qualification.
+
 On Windows 10 x64, install the x64 SDKs and run `build.cmd` from the
 repository root. The local Debug build tests all three frameworks and
 validates the multi-target package. See the [test result checks](CI-TEST-RESULTS-DESIGN.md)

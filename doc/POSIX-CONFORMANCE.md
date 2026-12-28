@@ -87,6 +87,7 @@ reviewed parser, diagnostic-enum and matcher corrections. The bounded
 [grammar qualification](POSIX-GRAMMAR.md) now covers intervals, references
 and contextual syntax. The separate diagnostic matrix broadens malformed-pattern
 evidence without changing the engine. The [mixed repetition cases](POSIX-SHORTEST.md#mixed-repetitions)
-distinguish portable outcomes from managed choices. Further malformed combinations,
-locale matrices and qualification beyond ASCII remain open. See the
-[provider guide](POSIX-PROVIDERS.md).
+distinguish portable outcomes from managed choices. The [generated C-locale checks](POSIX-C-LOCALE.md)
+extend grammar coverage and provide a separate release enumeration of ASCII
+sets and two-group captures. See the [provider guide](POSIX-PROVIDERS.md)
+for the boundary between C-locale and wider managed behavior.

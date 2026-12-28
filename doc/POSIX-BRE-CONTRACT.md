@@ -71,8 +71,7 @@ and work limits need separately identified managed-policy cases.
 The new provider passes the POSIX column. The [capture corpus](POSIX-CAPTURES.md)
 adds 12 BRE cases for subexpression priority, required empty repetitions,
 scoped repeated captures and backreferences. It also tests managed source
-coordinates and operational controls. Before a strict release, expand the
-broader error and locale matrices. The [grammar corpus](POSIX-GRAMMAR.md)
+coordinates and operational controls. The [grammar corpus](POSIX-GRAMMAR.md)
 qualifies intervals, literal initial stars, reference numbering and invalid
 reference errors, with undefined syntax classified separately. The bracket
 corpus now covers C-locale lists, ranges, case closure, classes and classified diagnostics.
@@ -87,5 +86,6 @@ expectations. Non-C locale and Unicode case-folding conformance remain open.
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed
 policies kept distinct. It checks original UTF-16 positions, compile flags,
-source validation and managed diagnostic precedence. Further malformed
-combinations and qualification beyond ASCII/C locale remain open.
+source validation and managed diagnostic precedence. The [C-locale checks](POSIX-C-LOCALE.md)
+exercise all nine reference digits at each closing boundary, every non-NUL
+ASCII reference pair, and the shared bracket and capture rules.

@@ -88,8 +88,9 @@ and current exact API snapshot remain required.
 This qualification covers greedy C-locale ASCII captures. Non-ASCII tests
 verify managed coordinates without asserting portable C-locale semantics.
 The [grammar corpus](POSIX-GRAMMAR.md) separately qualifies intervals and
-reference numbering. Other locales, multi-character collating elements and further
-error qualification remain open.
+reference numbering. The [C-locale enumeration](POSIX-C-LOCALE.md) independently
+checks both providers against every partition of the selected two-group cases.
+Other locales and multi-character collating elements remain outside its scope.
 The [Issue 8 shortest guide](POSIX-SHORTEST.md) describes the implemented ERE
 forms, `Minimal` option, bounded corpus and explicit managed policy for
 ambiguous nested repetitions.

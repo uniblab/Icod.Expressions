@@ -157,7 +157,15 @@ sh tools/verify-frozen-corpus.sh
 sh tools/verify-frozen-source.sh
 ```
 
-On Linux/glibc, run the additional C-locale ASCII differential:
+The [C-locale qualification](doc/POSIX-C-LOCALE.md) includes compact ASCII
+checks in CI. For the full range and capture enumeration, run the following
+command with each of `net8.0`, `net9.0` and `net10.0`.
+
+```sh
+dotnet run --project tools/PosixCLocale -c Release -f net10.0
+```
+
+On Linux/glibc, run the additional C-locale ASCII differential with
 
 ```sh
 dotnet run --project tools/PosixRegexDifferential/PosixRegexDifferential.csproj -c Staging
@@ -173,13 +181,14 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,383 tests, including the original 214 focused
+Each framework must pass all 10,419 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
 [mixed repetition checks](doc/POSIX-SHORTEST.md#mixed-repetitions) and 327
 [bracket/quoting outcomes](doc/POSIX-BRACKETS.md), plus 273
-[grammar outcomes](doc/POSIX-GRAMMAR.md) and 34
+[grammar outcomes](doc/POSIX-GRAMMAR.md), 36 generated
+[C-locale checks](doc/POSIX-C-LOCALE.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
 [execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77
 [input-decoding outcomes](doc/INPUT-DECODING.md), 10 direct [text and ASCII checks](doc/SHARED-ENGINE.md), plus 92

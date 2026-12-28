@@ -73,7 +73,7 @@ Finite-budget comparisons check every limit from 1 through 128, require both
 failure and success, and preserve internal selection charging. Independent
 BRE reference checks enumerate all 127 binary subjects through length six at
 every offset, with and without a required start match. The complete suite
-requires 10,383 passing outcomes per runtime.
+requires 10,419 passing outcomes per runtime.
 
 Only the strict options record and its compiler mapping change in production.
 The shared materializers already avoid public capture arrays, objects and
@@ -85,5 +85,5 @@ exact extraction parity and pinned GNU qualification are unchanged. The
 current API snapshot and fresh package consumers cover the strict option.
 
 This closes the missing strict `REG_NOSUB` result surface. Broader locale and
-multi-scalar collation, Unicode case folding and further error qualification remain
-separate work. This bounded qualification does not establish full conformance.
+multi-scalar collation and Unicode case folding remain separate work.
+The [C-locale checks](POSIX-C-LOCALE.md) extend grammar and error coverage.
