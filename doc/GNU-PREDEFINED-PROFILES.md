@@ -69,10 +69,11 @@ across ordinary, nested and LF alternatives. They include references to earlier
 groups, same-branch captures, missing groups and groups in completed alternatives.
 The same scenarios check profiles that treat bars or escaped digits literally.
 
-The 920 outcomes include 702 fixture results, thirteen exact option-to-bit
+The 948 outcomes include 702 fixture results, thirteen exact option-to-bit
 composition checks, four targeted regressions, alias identity and copy checks,
 and operational qualification. Forty-three [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures)
-also check managed capture suppression. Five further tests cover strict BRE,
+and 26 [unanchored search cases](GNU-BACKREFERENCE-CONTROL.md#unanchored-search-starts)
+also check managed capture suppression. Seven further tests cover strict BRE,
 multibyte coordinates, resource limits, cancellation, reuse and disabled references.
 Independent reference and alternative checks
 use all 127 binary subjects through length six and all search offsets.
@@ -81,7 +82,7 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 10,623 passing outcomes per runtime.
+requires 10,651 passing outcomes per runtime.
 
 ## Independent native qualification
 
@@ -93,10 +94,12 @@ anchors use the native `newline_anchor` field. Pattern and subject arguments
 are hex-encoded and decoded to buffers with explicit lengths.
 `re_compile_pattern`, `re_search` and `re_match` qualify embedded NUL and
 capture suppression while preserving whole spans. Register arrays and compiled
-expressions are released on completion. The runner checks each repeated-capture
-case with and without native `RE_NO_SUB`, recording 86 observations. It also
-compares 1,764 fixed- and variable-interval results directly with the managed
-PosixBasic profile, including every numbered capture.
+expressions are released on completion. The runner checks the repeated-capture
+and unanchored search fixtures with and without native `RE_NO_SUB`, recording
+138 observations. It also compares 1,764 anchored fixed- and variable-interval
+results and 8,988 variable-interval search results directly with the managed
+PosixBasic profile, including every numbered capture. Each search uses the
+entire subject with the requested start and range.
 
 Local glibc headers can retain the historical zero-bit Emacs macro; local
 qualification explicitly selects the pinned Emacs composition. Included-Gnulib
@@ -104,7 +107,7 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 8,324 observations, plus thirteen
+checks now cover nineteen GNU corpora / 17,364 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.

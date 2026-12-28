@@ -3,7 +3,7 @@ using Icod.Expressions.Internal.Matching;
 namespace Icod.Expressions.Internal.Gnu;
 
 /// <summary>Resolves backreferences to copies of a group duplicated by a GNU interval.</summary>
-internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int referencedGroups, IntervalBackReference.Selection? variable = null ) {
+internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int referencedGroups, IntervalBackReference.Selection? variable ) {
 	private readonly Dictionary<int, int> firstCloseAt = [];
 	private readonly Dictionary<RegexMatchState, int> candidateCopies = new( RegexMatchStateComparer.Instance );
 	private readonly List<RegexMatchState> candidates = [];
@@ -39,10 +39,19 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 			var first = firstCloseAt[ state.Position ];
 			if ( variable is null ) {
 				yield return candidateCopies[ state ] == first ? state : state.WithoutReferences( referencedGroups );
-			} else if ( first >= minimum && variable.CanReference( state, first ) ) {
-				foreach ( var result in variable.Reference.Match( context, state ) ) {
-					yield return result;
-				}
+				continue;
+			}
+			var candidate = state;
+			if ( first < minimum ) {
+				// Gnulib includes the successor of an empty reference in its initial DFA
+				// state. This path can settle the search start without supplying registers.
+				if ( !context.TryInitialIntervalReference( state.Position ) ) { continue; }
+				candidate = state.WithoutReferences( referencedGroups );
+			} else if ( !variable.CanReference( state, first ) ) {
+				continue;
+			}
+			foreach ( var result in variable.Reference.Match( context, candidate ) ) {
+				yield return result;
 			}
 		}
 	}

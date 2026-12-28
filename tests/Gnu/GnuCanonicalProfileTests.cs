@@ -63,6 +63,77 @@ public sealed class GnuCanonicalProfileTests {
 	public static IEnumerable<object[]> RepeatedCaptureIds() =>
 		GnuRepeatedCaptureCases.All.Select( item => new object[] { item.Id } );
 
+	public static IEnumerable<object[]> IntervalSearchIds() =>
+		GnuRepeatedCaptureCases.Searches.Select( item => new object[] { item.Id } );
+
+	[Theory]
+	[MemberData( nameof( IntervalSearchIds ) )]
+	public async Task UnanchoredIntervalSearchMatchesGnulib( string id ) {
+		var item = Assert.Single( GnuRepeatedCaptureCases.Searches, candidate => candidate.Id == id );
+		var options = Profile( item.Profile ) with { IgnoreCase = item.IgnoreCase };
+		await AssertSurfaces( Compile( item.Pattern, options ), item.Input, item.Expected, item.Start, item.AtStart );
+		await AssertSurfaces( Compile( item.Pattern, options with { SuppressCaptures = true } ), item.Input, item.Whole, item.Start, item.AtStart );
+	}
+
+	[Fact]
+	public async Task UnanchoredIntervalSearchUsesOriginalSourceOffsets() {
+		const string input = "é😀😀😀😀!";
+		var expression = Compile( @"\(😀\?\)\{2,\}\1" );
+		var preparedText = PreparedRegexInput.Prepare( input );
+		var textStart = new RegularExpressionMatchOptions { StartIndex = 1 };
+		AssertSpans( [], TextSpans( expression.Match( input ) ) );
+		AssertSpans( [], TextSpans( Prepared( expression ).MatchPrepared( preparedText, new RegularExpressionMatchOptions() ) ) );
+		foreach ( var result in new[] { await expression.MatchAsync( input, textStart ), Prepared( expression ).MatchPrepared( preparedText, textStart ) } ) {
+			AssertSpans( [[1, 9], [7, 9]], TextSpans( result ) );
+			Assert.Equal( "😀", result.Match!.Captures[0].Value );
+		}
+		Assert.Equal( RegularExpressionDiagnosticCode.InvalidStartIndex, expression.Match( input, new() { StartIndex = 2 } ).Diagnostic!.Code );
+
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var preparedBytes = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		var byteStart = new RegularExpressionByteMatchOptions { StartByteOffset = 2 };
+		AssertSpans( [], ByteSpans( expression.Match( bytes, decoding ) ) );
+		AssertSpans( [], ByteSpans( expression.Match( preparedBytes ) ) );
+		foreach ( var result in new[] { expression.Match( bytes, decoding, byteStart ), await expression.MatchAsync( preparedBytes, byteStart ) } ) {
+			AssertSpans( [[2, 18], [14, 18]], ByteSpans( result ) );
+			Assert.Equal( "😀"u8.ToArray(), result.Match!.Captures[0].Value.ToArray() );
+		}
+		Assert.Equal( RegularExpressionDiagnosticCode.InvalidStartByteOffset, expression.Match( preparedBytes, new() { StartByteOffset = 3 } ).Diagnostic!.Code );
+	}
+
+	[Fact]
+	public async Task UnanchoredIntervalSearchChargesWorkAndIsolatesAttempts() {
+		const string pattern = @"\(a\?\)\{2,\}\1";
+		const string input = "zaaaa!";
+		var exact = new RegularExpressionMatchOptions { RequireMatchAtStart = true };
+		var limitedDuringSearch = false;
+		var completed = false;
+		for ( var budget = 1; budget <= 64; budget++ ) {
+			var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = budget } );
+			var atStart = limited.Match( input, exact );
+			var search = limited.Match( input );
+			if ( search.IsSuccess ) {
+				AssertSpans( [], TextSpans( search ) );
+				completed = true;
+				break;
+			}
+			Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, search.Diagnostic!.Code );
+			limitedDuringSearch |= atStart.IsSuccess;
+		}
+		Assert.True( limitedDuringSearch );
+		Assert.True( completed );
+
+		var expression = GnuBasicRegularExpressionProvider.Default.Compile( pattern ).Expression!;
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( input, cancellationToken: cancelled.Token ) );
+		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( i => Task.Run( () => {
+			var start = i % 2;
+			AssertSpans( start == 0 ? [] : [[1, 5], [4, 5]], TextSpans( expression.Match( input, new() { StartIndex = start } ) ) );
+		} ) ) );
+	}
+
 	[Theory]
 	[MemberData( nameof( RepeatedCaptureIds ) )]
 	public async Task BackreferencesToRepeatedCapturesMatchGnulib( string id ) {

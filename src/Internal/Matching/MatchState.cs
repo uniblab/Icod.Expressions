@@ -122,6 +122,35 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 /// </summary>
 internal sealed class RegexMatchContext {
 	private long stateCount;
+	private int searchStart;
+	private bool sawInitialIntervalReference;
+	private bool checkingInitialReferences;
+
+	internal void BeginAttempt( int start ) {
+		searchStart = start;
+		sawInitialIntervalReference = false;
+	}
+
+	internal bool TryInitialIntervalReference( int position ) {
+		if ( position != searchStart ) { return false; }
+		sawInitialIntervalReference = true;
+		return checkingInitialReferences;
+	}
+
+	internal bool CanCrossInitialReference( int position, RegexCaptureSpan capture ) =>
+		checkingInitialReferences && position == searchStart && capture.Start == position && capture.End == position;
+
+	// A rejected register assignment stops later starts only if the entire
+	// expression can finish through the empty reference at this start.
+	internal bool CompletesThroughInitialReference( RegexNode expression, RegexMatchState initial ) {
+		if ( !sawInitialIntervalReference ) { return false; }
+		checkingInitialReferences = true;
+		try {
+			return expression.Match( this, initial ).Any();
+		} finally {
+			checkingInitialReferences = false;
+		}
+	}
 
 	/// <summary>
 	/// Initializes a new instance of the RegexMatchContext class.

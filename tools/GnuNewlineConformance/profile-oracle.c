@@ -2,6 +2,7 @@
 #ifdef HAVE_CONFIG_H
 # include <config.h>
 #endif
+#include <errno.h>
 #include <inttypes.h>
 #include <locale.h>
 #include <regex.h>
@@ -44,6 +45,25 @@ static char *decode(const char *hex, size_t *length) {
     return bytes;
 }
 
+static int observe(struct re_pattern_buffer *compiled, const char *input, regoff_t size,
+                   regoff_t first, regoff_t range, struct re_registers *registers) {
+    regoff_t start = re_search(compiled, input, size, first, range, registers);
+    if (start == -1) { puts("no-match"); return 0; }
+    if (start < 0) { return 3; }
+    if (!registers) {
+        regoff_t length = re_match(compiled, input, size, start, NULL);
+        if (length < 0) { return 3; }
+        printf("%jd,%jd\n", (intmax_t)start, (intmax_t)(start + length));
+    } else {
+        if (!registers->start || !registers->end || registers->num_regs <= compiled->re_nsub) { return 3; }
+        for (size_t index = 0; index <= compiled->re_nsub; index++) {
+            printf("%s%jd,%jd", index ? ";" : "", (intmax_t)registers->start[index], (intmax_t)registers->end[index]);
+        }
+        puts("");
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (!setlocale(LC_ALL, "C")) { return 2; }
     if (argc == 2 && !strcmp(argv[1], "--describe")) {
@@ -52,7 +72,8 @@ int main(int argc, char **argv) {
         }
         return 0;
     }
-    if (argc != 7) { return 2; }
+    int all_starts = argc == 8 && !strcmp(argv[7], "--all-starts");
+    if (argc != 7 && argc != 9 && !all_starts) { return 2; }
     for (int index = 2; index <= 4; index++) {
         if (strcmp(argv[index], "0") && strcmp(argv[index], "1")) { return 2; }
     }
@@ -63,6 +84,19 @@ int main(int argc, char **argv) {
     char *pattern = decode(argv[5], &pattern_length);
     char *input = decode(argv[6], &input_length);
     if (!pattern || !input) { free(pattern); free(input); return 2; }
+    regoff_t first = 0;
+    regoff_t range = (regoff_t)input_length;
+    if (argc == 9) {
+        char *end;
+        errno = 0;
+        uintmax_t offset = strtoumax(argv[7], &end, 10);
+        if (argv[7][0] < '0' || argv[7][0] > '9' || *end || errno || offset > input_length
+            || (strcmp(argv[8], "0") && strcmp(argv[8], "1"))) {
+            free(pattern); free(input); return 2;
+        }
+        first = (regoff_t)offset;
+        range = argv[8][0] == '1' ? 0 : range - first;
+    }
     reg_syntax_t syntax = profiles[selected].syntax;
     if (atoi(argv[3])) { syntax |= RE_ICASE; }
     if (atoi(argv[4])) { syntax |= RE_NO_SUB; }
@@ -75,20 +109,18 @@ int main(int argc, char **argv) {
     int suppressed = atoi(argv[4]);
     if (!!compiled.no_sub != !!suppressed) { regfree(&compiled); free(input); return 3; }
     struct re_registers registers = {0};
-    regoff_t start = re_search(&compiled, input, (regoff_t)input_length, 0, (regoff_t)input_length, suppressed ? NULL : &registers);
+    struct re_registers *output = suppressed ? NULL : &registers;
+    regoff_t size = (regoff_t)input_length;
     int result = 0;
-    if (start == -1) { puts("no-match"); }
-    else if (start < 0) { result = 3; }
-    else if (suppressed) {
-        regoff_t length = re_match(&compiled, input, (regoff_t)input_length, start, NULL);
-        if (length < 0) { result = 3; }
-        else { printf("%jd,%jd\n", (intmax_t)start, (intmax_t)(start + length)); }
-    } else if (!registers.start || !registers.end || registers.num_regs <= compiled.re_nsub) { result = 3; }
-    else {
-        for (size_t index = 0; index <= compiled.re_nsub; index++) {
-            printf("%s%jd,%jd", index ? ";" : "", (intmax_t)registers.start[index], (intmax_t)registers.end[index]);
+    if (all_starts) {
+        /* Keep the original subject for every start. A zero range tests just that position. */
+        for (size_t offset = 0; offset <= input_length && result == 0; offset++) {
+            first = (regoff_t)offset;
+            result = observe(&compiled, input, size, first, size - first, output);
+            if (result == 0) { result = observe(&compiled, input, size, first, 0, output); }
         }
-        puts("");
+    } else {
+        result = observe(&compiled, input, size, first, range, output);
     }
     free(registers.start); free(registers.end); regfree(&compiled); free(input);
     return result;
