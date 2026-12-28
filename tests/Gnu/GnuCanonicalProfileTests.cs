@@ -60,6 +60,56 @@ public sealed class GnuCanonicalProfileTests {
 		Assert.Equal( item.CaptureCount, compiled.Expression.CaptureCount ); await AssertSurfaces( compiled.Expression, item.Input, item.Expected );
 	}
 
+	public static IEnumerable<object[]> RepeatedCaptureIds() =>
+		GnuRepeatedCaptureCases.All.Select( item => new object[] { item.Id } );
+
+	[Theory]
+	[MemberData( nameof( RepeatedCaptureIds ) )]
+	public async Task BackreferencesToRepeatedCapturesMatchGnulib( string id ) {
+		var item = Assert.Single( GnuRepeatedCaptureCases.All, candidate => candidate.Id == id );
+		var options = Profile( item.Profile ) with { IgnoreCase = item.IgnoreCase };
+		await AssertSurfaces( Compile( item.Pattern, options ), item.Input, item.Expected );
+		await AssertSurfaces( Compile( item.Pattern, options with { SuppressCaptures = true } ), item.Input, item.Whole );
+	}
+
+	[Fact]
+	public async Task RequiredEmptyCaptureRetainsStrictBreSelection() {
+		const string pattern = @"\(a*\)\{2\}\1";
+		await AssertSurfaces( Icod.Expressions.Bre.Provider.Default.Compile( pattern ).Expression!, "aaa", [[0, 3], [3, 3]] );
+		await AssertSurfaces( GnuBasicRegularExpressionProvider.Default.Compile( pattern ).Expression!, "aaa", [] );
+	}
+
+	[Fact]
+	public async Task RepeatedCaptureClosesUseDecodedPositions() {
+		const string input = "ééé";
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var prepared = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		var distinct = Compile( @"^\(é\?\)\{2\}\1$" );
+		AssertSpans( [[0, 3], [1, 2]], TextSpans( distinct.Match( input ) ) );
+		AssertSpans( [[0, 6], [2, 4]], ByteSpans( distinct.Match( bytes, decoding ) ) );
+		AssertSpans( [[0, 6], [2, 4]], ByteSpans( await distinct.MatchAsync( prepared ) ) );
+		var shared = Compile( @"\(é*\)\{2\}\1" );
+		AssertSpans( [], TextSpans( shared.Match( input ) ) );
+		AssertSpans( [], ByteSpans( shared.Match( prepared ) ) );
+	}
+
+	[Fact]
+	public async Task RepeatedCaptureSearchHonorsBudgetsAndDisabledReferences() {
+		const string pattern = @"\(a*\)\{2\}\1";
+		var basic = GnuRegexProfiles.PosixBasic;
+		var limited = Compile( pattern, basic with { MaximumMatchStates = 1 } );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( "aaa" ).Diagnostic!.Code );
+		var expression = Compile( @"^\(a\?\)\{2\}\1$" );
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( "aaa", cancellationToken: cancelled.Token ) );
+		await AssertSurfaces( expression, "aaa", [[0, 3], [1, 2]] );
+		await AssertSurfaces( expression, "aa", [] );
+		await AssertSurfaces( expression, "aaa", [[0, 3], [1, 2]] );
+		await AssertSurfaces( Compile( pattern, basic with { DisableBackReferences = true } ), "aaa1", [[0, 4], [3, 3]] );
+	}
+
 	[Fact]
 	public void PublicInventoryAndDefaultsMatchThePinnedManifest() {
 		Assert.Equal( GnuCanonicalProfileManifest.Revision, GnuRegexProfiles.GnulibRevision );

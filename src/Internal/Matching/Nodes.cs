@@ -1,5 +1,6 @@
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Gnu;
 
 namespace Icod.Expressions.Internal.Matching;
 
@@ -466,7 +467,7 @@ internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		context.CancellationToken.ThrowIfCancellationRequested();
 		var capture = state.Captures[ captureNumber - 1 ];
-		if ( capture is not RegexCaptureSpan captureSpan ) {
+		if ( capture is not RegexCaptureSpan captureSpan || ( state.UnavailableReferences & ( 1 << captureNumber ) ) != 0 ) {
 			yield break;
 		}
 		var length = captureSpan.End - captureSpan.Start;
@@ -508,6 +509,10 @@ internal sealed class RepeatRegexNode : RegexNode {
 	private readonly RegexNode expression;
 	private readonly int minimum;
 	private readonly int? maximum;
+	private int referencedGnuGroups;
+
+	// The parser registers visible references before the compiled tree is published.
+	internal void TrackGnuBackReference( int captureNumber ) => referencedGnuGroups |= 1 << captureNumber;
 
 	/// <summary>
 	/// Initializes a new instance of the RepeatRegexNode class.
@@ -521,7 +526,8 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		var yielded = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups );
+		var yielded = closes is null ? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance ) : null;
 		// Parse histories distinguish candidates but must not make empty cycles distinct.
 		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.CapturesOnly ) { state };
 		var stack = new Stack<RepeatTraversalFrame>();
@@ -569,7 +575,9 @@ internal sealed class RepeatRegexNode : RegexNode {
 				if ( frame.AddedToPath ) {
 					pathStates.Remove( frame.State );
 				}
-				if ( frame.Count >= minimum && yielded.Add( frame.State ) ) {
+				if ( closes is not null ) {
+					closes.Observe( frame.State, frame.Count, context );
+				} else if ( frame.Count >= minimum && yielded!.Add( frame.State ) ) {
 					context.RegisterState();
 					yield return frame.State;
 				}
@@ -577,6 +585,11 @@ internal sealed class RepeatRegexNode : RegexNode {
 		} finally {
 			while ( 0 < stack.Count ) {
 				stack.Pop().Children?.Dispose();
+			}
+		}
+		if ( closes is not null ) {
+			foreach ( var result in closes.Results( context ) ) {
+				yield return result;
 			}
 		}
 	}

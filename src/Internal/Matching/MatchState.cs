@@ -23,10 +23,11 @@ internal sealed class RegexMatchState {
 		Captures = new RegexCaptureSpan?[ captureCount ];
 	}
 
-	private RegexMatchState( int position, RegexCaptureSpan?[] captures, Strict.CaptureTrace? trace ) {
+	private RegexMatchState( int position, RegexCaptureSpan?[] captures, Strict.CaptureTrace? trace, int unavailableReferences ) {
 		Position = position;
 		Captures = captures;
 		PosixTrace = trace;
+		UnavailableReferences = unavailableReferences;
 	}
 
 	/// <summary>
@@ -38,18 +39,20 @@ internal sealed class RegexMatchState {
 	/// Gets the captures value.
 	/// </summary>
 	internal RegexCaptureSpan?[] Captures { get; }
+	internal int UnavailableReferences { get; }
+	internal RegexMatchState WithoutReferences( int mask ) => new( Position, Captures, PosixTrace, UnavailableReferences | mask );
 	internal Strict.CaptureTrace? PosixTrace { get; }
-	internal RegexMatchState WithPosixTrace( Strict.CaptureTrace trace ) => new( Position, Captures, trace );
+	internal RegexMatchState WithPosixTrace( Strict.CaptureTrace trace ) => new( Position, Captures, trace, UnavailableReferences );
 	internal RegexMatchState ClearCaptures( int first, int count ) {
 		var captures = (RegexCaptureSpan?[])Captures.Clone();
 		Array.Clear( captures, first, count );
-		return new( Position, captures, PosixTrace );
+		return new( Position, captures, PosixTrace, UnavailableReferences );
 	}
 
 	/// <summary>
 	/// Creates a copy with position.
 	/// </summary>
-	internal RegexMatchState WithPosition( int position ) => new( position, Captures, PosixTrace );
+	internal RegexMatchState WithPosition( int position ) => new( position, Captures, PosixTrace, UnavailableReferences );
 
 	/// <summary>
 	/// Creates a copy with capture.
@@ -57,7 +60,8 @@ internal sealed class RegexMatchState {
 	internal RegexMatchState WithCapture( int captureNumber, RegexCaptureSpan capture ) {
 		var captures = (RegexCaptureSpan?[])Captures.Clone();
 		captures[ captureNumber - 1 ] = capture;
-		return new( Position, captures, PosixTrace );
+		var unavailable = captureNumber <= 9 ? UnavailableReferences & ~( 1 << captureNumber ) : UnavailableReferences;
+		return new( Position, captures, PosixTrace, unavailable );
 	}
 }
 
@@ -86,7 +90,7 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 		}
 		// POSIX paths with equal final registers can still have different earlier iterations.
 		if ( includeTrace && !ReferenceEquals( left.PosixTrace, right.PosixTrace ) ) { return false; }
-		if ( left.Position != right.Position ) {
+		if ( left.Position != right.Position || left.UnavailableReferences != right.UnavailableReferences ) {
 			return false;
 		}
 		if ( left.Captures.Length != right.Captures.Length ) {
@@ -105,6 +109,7 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 		var hash = new HashCode();
 		if ( includeTrace && value.PosixTrace is { } trace ) { hash.Add( trace ); }
 		hash.Add( value.Position );
+		hash.Add( value.UnavailableReferences );
 		foreach ( var capture in value.Captures ) {
 			hash.Add( capture );
 		}

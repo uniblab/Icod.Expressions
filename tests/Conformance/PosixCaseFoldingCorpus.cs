@@ -51,8 +51,8 @@ internal static class PosixCaseFoldingCorpus {
 				if ( spans is null || spans.Any( span => span is null ) ) { throw new InvalidDataException( $"Null spans in {item.Id}." ); }
 				PosixAnchorCorpus.ValidateSpans( spans, item.Input.Length );
 			}
-			ValidateDeviation( item, item.Gnu, item.Deviation, native: false );
-			ValidateDeviation( item, item.Glibc, item.NativeDeviation, native: true );
+			ValidateDeviation( item, item.Gnu, item.Deviation );
+			ValidateDeviation( item, item.Glibc, item.NativeDeviation );
 			cases.Add( item );
 		}
 		if ( cases.Count == 0 ) { throw new InvalidDataException( "Empty case-folding corpus." ); }
@@ -68,12 +68,12 @@ internal static class PosixCaseFoldingCorpus {
 		return cases;
 	}
 
-	private static void ValidateDeviation( PosixCaseFoldingCase item, int[][] observed, string? deviation, bool native ) {
+	private static void ValidateDeviation( PosixCaseFoldingCase item, int[][] observed, string? deviation ) {
 		var same = PosixAnchorCorpus.SameSpans( item.Posix, observed );
 		var allowed = deviation switch {
 			"subpattern-selection" => item.Dialect == "ERE" && item.IgnoreCase,
 			"repeated-capture-scope" => item.Dialect == "BRE" && item.IgnoreCase,
-			"empty-repeated-backreference" => native && item.Dialect == "BRE",
+			"empty-repeated-backreference" => item.Dialect == "BRE" && item.Pair == "bre-required-empty" && observed.Length == 0,
 			_ => false
 		};
 		if ( same ? deviation is not null : !allowed ) {

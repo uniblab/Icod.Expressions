@@ -48,7 +48,7 @@ Their expectations use independent string comparisons and alphabet membership.
 Other cases cover UTF-16 and UTF-8 coordinates after an emoji, Turkish current
 culture, independent concurrent calls, cancellation, reuse and finite budgets.
 These Unicode-coordinate and operational cases are managed-policy checks.
-The complete suite requires 10,575 passes on each runtime.
+The complete suite requires 10,603 passes on each runtime.
 
 ## Independent native observations
 
@@ -63,8 +63,9 @@ initial glibc 2.41 comparison has 93 standard agreements and five differences.
 | `repeated-capture-scope` | 1 | The native implementation retains an earlier nested BRE capture that is absent from the final parent iteration. |
 | `empty-repeated-backreference` | 2 | Native `\(a*\)\{2\}\1` reports no match on `AAA` in both modes. The required final empty repetition supplies an empty reference under the strict contract. |
 
-The GNU managed column has three recorded differences, the first two kinds
-above. Its required-empty-reference outcomes agree with the strict column.
+The GNU managed column records the same five differences from strict POSIX.
+The two required-empty-reference outcomes have also been checked against
+[pinned Gnulib](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures).
 Native observations cannot replace the manually specified standard column.
 Changed observations fail for review.
 
