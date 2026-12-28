@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10545,
+  "minimumTests": 10575,
   "subsets": [
     {
       "name": "frozen",
@@ -814,7 +814,7 @@
     {
       "name": "posix-c-utf8",
       "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests",
-      "expectedTests": 126,
+      "expectedTests": 156,
       "methods": {
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.NamedLocaleMatchesClassifiedCases": 100,
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.LocaleIsOptInForBothProviderNames": 2,
@@ -828,7 +828,10 @@
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.RangesCloseOverMembersAndRetainNewlineRules": 2,
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.InvalidPatternsKeepOriginalPositions": 7,
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.LocaleIsIndependentOfCultureAndConcurrentCallers": 2,
-        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.EreMinimalAndBreCaptureRulesAreUnchanged": 1
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.EreMinimalAndBreCaptureRulesAreUnchanged": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.NumberedCapturesKeepOriginalSpansAndValues": 26,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.BreBackreferencesCompareScalarsAndPreserveCapturedWidths": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.ErePartitionsMixedWidthSubjectsByCharacter": 2
       }
     }
   ]

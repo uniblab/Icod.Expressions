@@ -125,7 +125,8 @@ The [shared text tests](Text/DecodedInputTests.cs) add 10 grammar-independent
 checks of source boundaries, byte ownership, malformed input and ASCII rules.
 The [C-locale checks](../doc/POSIX-C-LOCALE.md) add 36 outcomes for ASCII
 membership, capture selection, references, alternatives and grammar boundaries.
-The [C.UTF-8 subset](../doc/POSIX-C-UTF8.md) adds 126 outcomes, including
-100 classified BRE/ERE observations, a check of all Unicode scalars against
-the pinned data, source offsets and independence from the caller's culture.
-The full suite requires 10,545 passing outcomes on every target framework.
+The [C.UTF-8 subset](../doc/POSIX-C-UTF8.md) has 156 outcomes. It checks the
+pinned character data for every Unicode scalar, independence from the caller's
+culture, 100 whole-match observations and 26 sets of capture results. Bounded
+BRE and ERE checks exercise backreferences and capture selection across UTF-8 widths.
+The full suite requires 10,575 passing outcomes on every target framework.

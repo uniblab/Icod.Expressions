@@ -26,6 +26,7 @@
 		<Compile Include="../../tests/Conformance/PosixExecutionCorpus.cs" Link="PosixExecutionCorpus.cs" />
 		<Content Include="../../tests/Conformance/posix-execution.jsonl" Link="posix-execution.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Conformance/PosixCUtf8Corpus.cs" Link="PosixCUtf8Corpus.cs" />
+		<Compile Include="../../tests/Conformance/PosixCUtf8CaptureCorpus.cs" Link="PosixCUtf8CaptureCorpus.cs" />
 		<Compile Include="../../tests/Conformance/PosixCaseFoldingCorpus.cs" Link="PosixCaseFoldingCorpus.cs" />
 		<Content Include="../../tests/Conformance/posix-case-folding.jsonl" Link="posix-case-folding.jsonl" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>

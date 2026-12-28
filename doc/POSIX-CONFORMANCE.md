@@ -57,8 +57,9 @@ paired fixtures for literals, positive brackets, captures and BRE references.
 Its native comparison records 93 agreements and five separate differences.
 The [locale checks](POSIX-CASE-FOLDING.md#supported-locale-boundary) also verify
 9,728 raw high-byte observations against glibc, separately from ASCII fixtures.
-The [C.UTF-8 profile](POSIX-C-UTF8.md) adds 100 native observations using
-an explicit `C.UTF-8` locale. The Linux runner needs that locale installed.
+The [C.UTF-8 profile](POSIX-C-UTF8.md) adds 100 native whole-match observations
+and [26 capture and backreference observations](POSIX-C-UTF8.md#numbered-captures-and-backreferences).
+The Linux runner needs the `C.UTF-8` locale installed.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
