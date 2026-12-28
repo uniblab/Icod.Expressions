@@ -28,7 +28,8 @@ passes all 246 cases on .NET 8, 9 and 10. The result contract verifies the
 manifest. `Icod.Expressions-Source-Corrections.json` records the original and
 corrected analyzer blob hashes with the reason for the change.
 `tools/VerifySourceManifest.ps1` pins the original manifest itself, verifies
-all 35 paths and accepts only the recorded replacement for the corrected path.
+all 35 original entries and checks every [moved or split file](SHARED-ENGINE.md)
+against its recorded hash.
 Missing corrections, unknown or duplicate paths and unrelated source drift fail.
 
 Both the shell source check and the CommandFramework comparison use this

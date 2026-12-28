@@ -5,14 +5,16 @@ $validator = Join-Path $root 'tools/VerifySourceManifest.ps1'
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('icod-source-' + [guid]::NewGuid().ToString('N'))
 $manifest = 'doc/Icod.Expressions-A05-Source-Blobs.txt'
 $corrections = 'doc/Icod.Expressions-Source-Corrections.json'
-$source = 'src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs'
-$frozen = 'src/RegularExpressions/PosixCLocaleRegularExpressionCharacterClassProvider.cs'
+$source = 'src/RegularExpressions/RegularExpressionDiagnosticCode.cs'
+$frozen = 'src/RegularExpressions/RegularExpressionCompileResult.cs'
 $checks = 0
 
 function Reset-Fixture {
-    $paths = @($manifest, $corrections, '.gitattributes') + @(
-        Get-Content (Join-Path $root $manifest) | ForEach-Object { ($_ -split ' ', 2)[1] }
-    )
+    # Copy the actual tree so an unlisted/missing split file cannot be hidden by the ledger.
+    $fixtureSource = Join-Path $temporary 'src'
+    if (Test-Path $fixtureSource) { Remove-Item $fixtureSource -Recurse -Force }
+    Copy-Item -LiteralPath (Join-Path $root 'src') -Destination $fixtureSource -Recurse
+    $paths = @($manifest, $corrections, '.gitattributes')
     foreach ($path in $paths) {
         $target = Join-Path $temporary $path
         New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null
@@ -23,7 +25,12 @@ function Write-Corrections($Entries) {
     ConvertTo-Json -InputObject @($Entries) -Depth 8 | Set-Content (Join-Path $temporary $corrections)
 }
 function Read-Correction {
-    return @(Get-Content (Join-Path $temporary $corrections) -Raw | ConvertFrom-Json -AsHashtable)[0]
+    return Get-Content (Join-Path $temporary $corrections) -Raw | ConvertFrom-Json -AsHashtable |
+        Where-Object { $_.path -ceq $source }
+}
+function Read-Split {
+    return Get-Content (Join-Path $temporary $corrections) -Raw | ConvertFrom-Json -AsHashtable |
+        Where-Object { $_.path -ceq 'src/RegularExpressions/GnuBasicCompiledRegularExpression.cs' }
 }
 function Reject([string]$Name, [scriptblock]$Mutation, [string]$Expected) {
     Reset-Fixture
@@ -101,6 +108,57 @@ try {
         Write-Corrections @($entry)
     } 'Invalid source correction record.'
     Reject 'non-object record' { Write-Corrections @('invalid') } 'Invalid source correction record.'
+    Reject 'unsafe relocation' {
+        $entry = Read-Split
+        $entry.replacements[0].path = 'src/Internal/Text/../DecodedInput.cs'
+        Write-Corrections @($entry)
+    } 'Invalid replacement for *'
+    Reject 'colliding relocation' {
+        $entry = Read-Split
+        $entry.replacements[1].path = $entry.replacements[0].path.Replace('CompiledExpression.cs', 'compiledExpression.cs')
+        Write-Corrections @($entry)
+    } 'Duplicate replacement path *'
+    Reject 'original source reused as another destination' {
+        $entry = Read-Split
+        $entry.replacements[0].path = $frozen
+        Write-Corrections @($entry)
+    } 'Invalid replacement for *'
+    Reject 'duplicate destination across different records' {
+        $entry = Read-Split
+        $other = Read-Correction
+        $other.Remove('correctedBlob')
+        $other.replacements = @($entry.replacements[0])
+        Write-Corrections @($entry, $other)
+    } 'Duplicate replacement path *'
+    Reject 'no-op at original path' {
+        $entry = Read-Split
+        $entry.replacements = @(@{path=$entry.path; blob=$entry.originalBlob})
+        Write-Corrections @($entry)
+    } 'Invalid replacement for *'
+    Reject 'no replacement' {
+        $entry = Read-Split
+        $entry.replacements = @()
+        Write-Corrections @($entry)
+    } 'Invalid replacements for *'
+    Reject 'malformed replacement blob' {
+        $entry = Read-Split
+        $entry.replacements[0].blob = 'invalid'
+        Write-Corrections @($entry)
+    } 'Invalid replacement for *'
+    Reject 'unreviewed extra property' {
+        $entry = Read-Split
+        $entry.replacements[0].extra = 'unexpected'
+        Write-Corrections @($entry)
+    } 'Invalid replacement for *'
+    Reject 'old source alongside move' {
+        Set-Content (Join-Path $temporary (Read-Split).path) '// obsolete source'
+    } 'Source drift for *old path*'
+    Reject 'edited part of a split source' {
+        Add-Content (Join-Path $temporary 'src/Internal/Text/DecodedInput.cs') '// mutation'
+    } 'Source drift for src/Internal/Text/DecodedInput.cs*'
+    Reject 'missing relocated parser' {
+        Remove-Item (Join-Path $temporary 'src/Internal/Parsing/Parser.cs')
+    } 'Source drift for src/Internal/Parsing/Parser.cs*'
     Reject 'edited corrected source' { Add-Content (Join-Path $temporary $source) '// mutation' } 'Source drift for *'
     Reject 'edited unlisted source' { Add-Content (Join-Path $temporary $frozen) '// mutation' } 'Source drift for *'
     Reject 'missing source' { Remove-Item (Join-Path $temporary $frozen) } 'Source drift for *'

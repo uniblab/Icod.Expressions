@@ -42,8 +42,7 @@ retaining only a mandatory prefix. A fixture verifies selection after a first
 prefix candidate fails the new literal character.
 
 The public API snapshot gains one property. The parser and options record
-update two existing reviewed hashes. The source ledger retains ten reviewed
-corrections and 25 unchanged original blobs. The 35-source manifest, historical
+update two existing reviewed hashes. The 35-source manifest, historical
 API, 214 frozen cases, exact 44-case extraction fixture and frozen native runner
 stay pinned. A fresh package consumer exercises the option and capture output
 through string and prepared-byte public APIs.
@@ -70,7 +69,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty invalid fixture mutations. Independent enumeration checks each of
 the ten escaped characters over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The complete
-suite requires 10,373 passing outcomes per runtime.
+suite requires 10,383 passing outcomes per runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 GNU-operator-disable switch after its numeric-reference switch. Earlier argument

@@ -106,7 +106,7 @@ limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
 Sixteen additional outcomes cover the mixed repetition checks above.
-The full suite requires 10,373 passing outcomes on each target framework.
+The full suite requires 10,383 passing outcomes on each target framework.
 
 Fifty-seven fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`
@@ -126,9 +126,8 @@ bounded qualification leaves general locale and collation behavior open.
 The shortest repetition change added the `Minimal` property. Execution-flag
 additions are documented in [POSIX-EXECUTION.md](POSIX-EXECUTION.md). The historical API
 snapshot and original 26-type preservation gate remain unchanged. The frozen
-35-source manifest, 214 GNU tests and 44-case parity fixture stay pinned. The
-current ten reviewed source corrections are recorded, leaving 25 original source
-blobs unchanged. Fresh package consumers exercise shortest spans and option
+35-source manifest, 214 GNU tests and 44-case parity fixture stay pinned.
+Fresh package consumers exercise shortest spans and option
 inversion on .NET 8, 9 and 10.
 
 The authorities are [Issue 8 XBD 9.4.6](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_04_06)

@@ -56,7 +56,7 @@ composition, original UTF-16/UTF-8 source values and coordinates, nesting limits
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent literal patterns are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The complete suite requires 10,373 passing outcomes per
+mutations are rejected. The complete suite requires 10,383 passing outcomes per
 runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
@@ -72,8 +72,7 @@ Local qualification uses glibc; CI verifies included Gnulib at
 Only the common options record and two interval-recognition checks in the
 parser change in production. The current API snapshot adds one default-true
 property; the same two source-correction entries receive reviewed hashes and
-reasons. The ledger remains ten entries with 25 original blobs unchanged.
-Historical 35-source/API records, 214 frozen tests, exact 44-case parity and
+reasons. Historical 35-source/API records, 214 frozen tests, exact 44-case parity and
 the frozen native runner stay pinned. Prefix analysis remains conservative
 at braces; matching, capture selection and state charging are unchanged.
 

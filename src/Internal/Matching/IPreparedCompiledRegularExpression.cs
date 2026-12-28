@@ -1,14 +1,17 @@
-namespace Icod.CommandFramework.RegularExpressions;
+using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Text;
+
+namespace Icod.Expressions.Internal.Matching;
 
 /// <summary>
-/// Provides the internal prepared-input matching contract used by performance-sensitive shared consumers.
+/// Searches an already decoded subject without preparing it again.
 /// </summary>
 internal interface IPreparedCompiledRegularExpression {
 	/// <summary>
 	/// Searches an already-prepared immutable string input.
 	/// </summary>
 	RegularExpressionMatchResult MatchPrepared(
-		PreparedRegexInput input,
+		PreparedInput input,
 		RegularExpressionMatchOptions? options = null,
 		CancellationToken cancellationToken = default
 	);
@@ -17,7 +20,7 @@ internal interface IPreparedCompiledRegularExpression {
 	/// Searches an already-prepared immutable authoritative-byte input.
 	/// </summary>
 	RegularExpressionByteMatchResult MatchPrepared(
-		PreparedRegexInput input,
+		PreparedInput input,
 		RegularExpressionByteMatchOptions? options = null,
 		CancellationToken cancellationToken = default
 	);

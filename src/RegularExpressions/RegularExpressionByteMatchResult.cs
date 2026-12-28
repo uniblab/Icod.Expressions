@@ -18,7 +18,7 @@ public sealed class RegularExpressionByteMatchResult {
 	/// <summary>Gets whether a match was found.</summary>
 	public bool IsMatch => Match is not null;
 
-	/// <summary>Gets the selected leftmost-longest match, or <see langword="null"/> when none was found.</summary>
+	/// <summary>Gets the match selected by the compiled expression, or <see langword="null"/> when none was found.</summary>
 	public RegularExpressionByteMatch? Match { get; }
 
 	/// <summary>Gets the deterministic match diagnostic when the search failed.</summary>

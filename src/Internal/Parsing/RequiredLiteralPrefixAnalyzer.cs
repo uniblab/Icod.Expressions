@@ -1,7 +1,7 @@
-namespace Icod.CommandFramework.RegularExpressions;
-
 using System.Buffers;
 using System.Text;
+
+namespace Icod.Expressions.Internal.Parsing;
 
 /// <summary>
 /// Derives a conservative leading literal run that every match must consume at its starting position.

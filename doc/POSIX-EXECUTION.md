@@ -68,15 +68,15 @@ and CI records the host version and rejects changed observations.
 The 285 managed outcomes include the 256 corpus results, four boundary
 regressions, default-value controls, GNU subject/word and custom-separator
 controls, nonzero and Unicode offsets, concurrency, cancellation, limits,
-diagnostics and malformed-fixture checks. The full suite requires 10,373 passes
+diagnostics and malformed-fixture checks. The full suite requires 10,383 passes
 on each runtime. Fresh package consumers exercise boundary suppression and
 internal-line matching with both flags enabled.
 
 The current API snapshot adds four properties across the two option records.
 The historical API snapshot, original 35-source manifest, 214 frozen GNU tests
-and 44-case fixture stay pinned. The correction ledger records ten reviewed
-source blobs, including the matcher and option changes and the later
-[input-decoding correction](INPUT-DECODING.md), with 25 original blobs unchanged.
+and 44-case fixture stay pinned. The
+[source ledger](Icod.Expressions-Source-Corrections.json) records the matcher,
+options and [input-decoding changes](INPUT-DECODING.md).
 Default-false flags preserve the frozen
 results and original public members. This bounded execution corpus does not
 settle non-C locales or general collation. The [mixed repetition checks](POSIX-SHORTEST.md#mixed-repetitions)

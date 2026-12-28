@@ -1,6 +1,6 @@
 namespace Icod.CommandFramework.RegularExpressions;
 
-/// <summary>Represents a leftmost-longest match over authoritative source bytes.</summary>
+/// <summary>Represents the selected match and captures in the original byte input, with source-byte offsets.</summary>
 public sealed class RegularExpressionByteMatch {
 	/// <summary>Initializes a selected byte-preserving regular-expression match.</summary>
 	/// <param name="byteIndex">The zero-based source-byte offset.</param>

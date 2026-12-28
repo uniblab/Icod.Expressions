@@ -12,15 +12,13 @@ therefore incurred quadratic decoding work and allocations.
 
 ## Implementation and contracts
 
-`GnuBasicCompiledRegularExpression` has two internal `MatchDecoded` overloads
-for string and byte searches. The public methods perform their existing
-argument checks and decoding, then use those overloads for source-boundary
-validation, matching and result construction. The prefix wrapper calls the
-same overloads with the decoded subject it already holds. It wraps the managed
-matcher that supports these internal calls and otherwise returns the supplied
-expression directly.
+The [shared matcher](SHARED-ENGINE.md) accepts a decoded subject in both
+`MatchDecoded` overloads. Ordinary searches decode once. Prepared searches
+reuse the stored units. Each overload validates its source offset before
+entering the same search loop. Prefix retries advance by decoded units.
+The matcher converts the selected span and captures to source coordinates once.
 
-The source map and input buffers belong to one synchronous search. Async calls
+For ordinary input, the source map and buffers belong to one synchronous search. Async calls
 continue to perform that same CPU-bound operation without thread-pool offloading.
 Compiled expressions keep no subject cache. Each candidate retains a fresh
 match context and the existing selection, flags and cancellation behavior.
@@ -30,7 +28,7 @@ Concurrent searches remain independent.
 - Ordinary byte results and captures retain slices of the caller's original
   memory, including when the supplied input is a slice of a larger buffer.
 - Public prepared byte input continues to own its snapshot and return copies
-  of matched values. Its search implementation is unchanged.
+  of matched values and participating captures.
 - Invalid start positions keep their diagnostics. Malformed UTF-8 is decoded
   across the full supplied input before searching, preserving the selected
   preserve, replace or throw policy and its error ordering. Malformed UTF-16
@@ -130,9 +128,9 @@ private-use characters on ordinary and prepared byte inputs, synchronously
 and asynchronously. They also cover inherited GNU options, mixed input,
 capture offsets, finite budgets, raw bytes and replacement decoding.
 
-The full suite requires 10,373 passes on each target runtime. The public API
+The full suite requires 10,383 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
 fixture remain pinned. The existing malformed-input tests check the exception
 fields and message across five providers. The 13 canonical GNU profiles also
-check the exception fields. Prefix wrappers and prepared-input storage are
-unchanged.
+check the exception fields. Another ten [direct tests](../tests/Text/DecodedInputTests.cs)
+exercise the shared text layer independently of either grammar.

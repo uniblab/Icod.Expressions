@@ -66,7 +66,7 @@ syntax/capture composition, original UTF-16/UTF-8 source values and coordinates,
 leading contexts, malformed fallback, cancellation and concurrent copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring both failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 10,373 passing outcomes per runtime,
+rejected. The complete suite requires 10,383 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -84,8 +84,7 @@ Only the common options record and shared parser change in production.
 Opening/closing token detection, bound offsets and delimiter consumption share
 the effective brace policy. The current API snapshot adds one nullable property;
 the same two reviewed source-correction entries receive hashes and reasons.
-The ledger remains ten entries with 25 original blobs unchanged. Historical
-35-source/API records, 214 frozen tests, exact 44-case parity and the frozen
+Historical 35-source/API records, 214 frozen tests, exact 44-case parity and the frozen
 native runner stay pinned. Prefix analysis already conservatively rejects
 both brace spellings, so it needs no change. Matching, capture selection and
 state charging are unchanged.

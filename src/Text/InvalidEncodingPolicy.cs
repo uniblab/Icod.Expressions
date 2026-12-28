@@ -1,10 +1,10 @@
 namespace Icod.CommandFramework.Text;
 
-/// <summary>Specifies how invalid UTF-8 input is represented by <see cref="TextUnitReader"/>.</summary>
+/// <summary>Specifies how the matcher handles malformed UTF-8.</summary>
 public enum InvalidEncodingPolicy {
-	/// <summary>Returns each invalid source byte as a distinct <see cref="TextUnitKind.InvalidByte"/> unit.</summary>
+	/// <summary>Preserves each invalid byte as an opaque unit, distinct from every valid Unicode scalar.</summary>
 	PreserveBytes,
-	/// <summary>Returns U+FFFD for each invalid source byte while retaining the replaced byte in the unit.</summary>
+	/// <summary>Returns U+FFFD for each invalid source byte while retaining the original source bytes.</summary>
 	Replace,
 	/// <summary>Throws <see cref="System.Text.DecoderFallbackException"/> at the first invalid source byte.</summary>
 	Throw

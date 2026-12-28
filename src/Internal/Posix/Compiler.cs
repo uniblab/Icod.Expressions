@@ -1,10 +1,13 @@
 using System.Buffers;
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Matching;
+using Icod.Expressions.Internal.Parsing;
+using Icod.Expressions.Posix;
 
-namespace Icod.Expressions.Posix;
+namespace Icod.Expressions.Internal.Posix;
 
-internal static class PosixRegularExpressionCompiler {
+internal static class Compiler {
 	internal static RegularExpressionCompileResult Compile(
 		string pattern, PosixRegularExpressionOptions? options, bool extended, CancellationToken cancellationToken
 	) {
@@ -29,19 +32,16 @@ internal static class PosixRegularExpressionCompiler {
 			MaximumNestingDepth = options.MaximumNestingDepth, MaximumMatchStates = options.MaximumMatchStates
 		};
 		var classes = PosixCLocaleRegularExpressionCharacterClassProvider.Instance;
-		var parsed = new GnuBasicRegularExpressionParser( pattern, effective, classes, cancellationToken,
+		var parsed = new Parser( pattern, effective, classes, cancellationToken,
 			strictPosix: true, minimalRepetitions: options.Minimal ).Parse();
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }
 		if ( parsed.CaptureCount > 0 || parsed.HasMinimalRepetitions ) {
-			expression = PosixCaptureSelection.Decorate( expression, cancellationToken );
+			expression = CaptureSelection.Decorate( expression, cancellationToken );
 		} else if ( effective.MaximumMatchStates < int.MaxValue ) {
-			expression = new PosixSearchStartRegexNode( expression );
+			expression = new SearchStartNode( expression );
 		}
-		ICompiledRegularExpression compiled = new GnuBasicCompiledRegularExpression(
+		return RegularExpressionCompileResult.Succeeded( new CompiledExpression(
 			pattern, expression, parsed.CaptureCount, effective, classes
-		);
-		compiled = LiteralPrefixCompiledRegularExpression.Create( compiled, pattern, effective, classes );
-		compiled = new PreparedCompiledRegularExpression( compiled, pattern, expression, parsed.CaptureCount, effective, classes );
-		return RegularExpressionCompileResult.Succeeded( compiled );
+		) );
 	}
 }

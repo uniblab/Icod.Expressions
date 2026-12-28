@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10373,
+  "minimumTests": 10383,
   "subsets": [
     {
       "name": "frozen",
@@ -772,6 +772,23 @@
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CancellationAndFailedCompilesLeaveProvidersReusable": 2,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CoverageInventoryKeepsRequiredErrorsSeparate": 1,
         "Icod.Expressions.Tests.Conformance.PosixDiagnosticTests.CorpusRejectsUnclassifiedOrMalformedEvidence": 44
+      }
+    },
+    {
+      "name": "decoded-input",
+      "classPrefix": "Icod.Expressions.Tests.Text.DecodedInputTests",
+      "expectedTests": 10,
+      "methods": {
+        "Icod.Expressions.Tests.Text.DecodedInputTests.EmptySourcesHaveOneBoundary": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.TextMapsSurrogatePairsAndRetainsUnpairedCodeUnits": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.Utf8MapsEveryWidthRelativeToTheSuppliedSlice": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.RawBytesAreIndependentNonOpaqueUnits": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.PreservedBytesStayDistinctFromPrivateUseScalars": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.ReplacementAdvancesOneByteAtATime": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.ThrowReportsFirstInvalidByteInSlice": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.PreparationOwnsBytesAndReusesImmutableText": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.CancellationPrecedesDecoding": 1,
+        "Icod.Expressions.Tests.Text.DecodedInputTests.AsciiPredicatesAndCaseMappingsAreBounded": 1
       }
     }
   ]

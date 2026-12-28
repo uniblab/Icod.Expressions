@@ -1,6 +1,6 @@
 namespace Icod.CommandFramework.RegularExpressions;
 
-/// <summary>Represents a reusable compiled GNU regular expression.</summary>
+/// <summary>Represents a reusable compiled POSIX or GNU regular expression.</summary>
 public interface ICompiledRegularExpression {
 	/// <summary>Gets the original regular-expression pattern.</summary>
 	string Pattern { get; }
@@ -8,7 +8,8 @@ public interface ICompiledRegularExpression {
 	/// <summary>Gets the number of numbered parenthesized subexpressions.</summary>
 	int CaptureCount { get; }
 
-	/// <summary>Searches an input string using GNU/POSIX leftmost-longest selection.</summary>
+	/// <summary>Searches a string using the compiled dialect's selection rules.</summary>
+	/// <remarks>Strict POSIX ERE supports shortest repetitions and the Minimal option. Both preserve the leftmost start.</remarks>
 	/// <param name="input">The input string.</param>
 	/// <param name="options">Optional search positioning policy.</param>
 	/// <param name="cancellationToken">A cancellation token.</param>

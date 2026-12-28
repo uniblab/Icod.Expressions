@@ -10,7 +10,7 @@ public enum RegularExpressionDiagnosticCode {
 	UnterminatedSubexpression,
 	/// <summary>A closing subexpression operator has no matching opener.</summary>
 	UnmatchedClosingSubexpression,
-	/// <summary>A repetition operator appears in a context rejected by the selected GNU syntax profile.</summary>
+	/// <summary>A repetition operator appears in a context rejected by the selected grammar.</summary>
 	InvalidRepetitionOperator,
 	/// <summary>An interval expression is malformed or outside the supported POSIX range.</summary>
 	InvalidInterval,

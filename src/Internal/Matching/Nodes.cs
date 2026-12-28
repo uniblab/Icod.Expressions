@@ -1,20 +1,7 @@
 using System.Text;
+using Icod.CommandFramework.RegularExpressions;
 
-namespace Icod.CommandFramework.RegularExpressions;
-
-/// <summary>
-/// Represents gnu basic parse result.
-/// </summary>
-/// <param name="Expression">The expression value.</param>
-/// <param name="CaptureCount">The capture count value.</param>
-/// <param name="Diagnostic">The diagnostic value.</param>
-/// <param name="HasMinimalRepetitions">Whether the syntax contains a shortest repetition.</param>
-internal sealed record GnuBasicParseResult(
-	RegexNode? Expression,
-	int CaptureCount,
-	RegularExpressionDiagnostic? Diagnostic,
-	bool HasMinimalRepetitions = false
-);
+namespace Icod.Expressions.Internal.Matching;
 
 /// <summary>
 /// Provides the regex node implementation.

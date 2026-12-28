@@ -92,8 +92,7 @@ provider coercions when callers compose options, including dot/NUL overrides.
 The existing providers and compatibility presets retain their defaults.
 
 The addition changes no original production source blob, matcher, selector or
-frozen fixture. The 35-source preservation record still has ten reviewed
-corrections and 25 unchanged originals. The historical API, 214 frozen cases,
+frozen fixture. The historical API, 214 frozen cases,
 44-case extraction fixture and frozen native runner stay pinned. Four added
 public types are recorded in the current API snapshot. Package-only consumers
 compile all thirteen names on .NET 8, 9 and 10.

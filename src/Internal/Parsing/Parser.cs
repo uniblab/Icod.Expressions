@@ -1,14 +1,17 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
+using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Matching;
+using Strict = Icod.Expressions.Internal.Posix;
 
-namespace Icod.CommandFramework.RegularExpressions;
+namespace Icod.Expressions.Internal.Parsing;
 
 /// <summary>
-/// Provides the shared GNU basic, extended, and Emacs regular-expression parser implementation.
+/// Parses strict POSIX and GNU dialects into the same executable nodes.
 /// </summary>
-internal sealed class GnuBasicRegularExpressionParser {
-	/// <summary>Gets the greatest interval bound accepted by the GNU regular-expression grammar.</summary>
+internal sealed class Parser {
+	/// <summary>Gets the greatest interval bound accepted by the supported grammars.</summary>
 	internal const int MaximumInterval = 32_767;
 
 	private readonly string pattern;
@@ -26,9 +29,9 @@ internal sealed class GnuBasicRegularExpressionParser {
 	private RegularExpressionDiagnostic? diagnostic;
 
 	/// <summary>
-	/// Initializes a new instance of the GnuBasicRegularExpressionParser class.
+	/// Initializes a new instance of the Parser class.
 	/// </summary>
-	internal GnuBasicRegularExpressionParser(
+	internal Parser(
 		string pattern,
 		RegularExpressionOptions options,
 		IRegularExpressionCharacterClassProvider characterClassProvider,
@@ -47,7 +50,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 	/// <summary>
 	/// Performs the parse operation.
 	/// </summary>
-	internal GnuBasicParseResult Parse() {
+	internal ParseResult Parse() {
 		cancellationToken.ThrowIfCancellationRequested();
 		var expression = ParseAlternation( false, 0 );
 		if ( diagnostic is null && pattern.Length != index ) {
@@ -567,7 +570,7 @@ internal sealed class GnuBasicRegularExpressionParser {
 						}
 					} else {
 						terms.Add( strictPosix
-							? new PosixBracketRangeTerm( rangeStart, rangeEnd )
+							? new Strict.BracketRangeTerm( rangeStart, rangeEnd )
 							: new BracketRangeTerm( rangeStart, rangeEnd ) );
 					}
 				} else {

@@ -132,10 +132,11 @@ and the managed scalar behavior beyond ASCII.
 ## Source and API records
 
 The original 35-source manifest and 214-case extraction corpus remain pinned.
-The source correction ledger records ten reviewed blobs, leaving 25 original
-source blobs unchanged. These cover prefix analysis, the parser, diagnostic
-enum, four matcher files, two match-option records and the GNU compile-options
-record. The independent [GNU newline option](GNU-NEWLINE-ALTERNATION.md) is
+The [shared engine](SHARED-ENGINE.md) uses a common parser, executable nodes
+and matcher. The [source ledger](Icod.Expressions-Source-Corrections.json)
+tracks the current locations and hashes of the extracted files, including
+those now split across multiple responsibilities. The independent
+[GNU newline option](GNU-NEWLINE-ALTERNATION.md) is
 outside the strict provider surface. The
 [input-decoding correction](INPUT-DECODING.md) reuses one decoded subject across
 ordinary prefix retries. POSIX parsing and

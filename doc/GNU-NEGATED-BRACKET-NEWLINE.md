@@ -62,7 +62,7 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 10,373 passes
+malformed-fixture mutations are rejected. The full suite requires 10,383 passes
 per runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional
@@ -78,8 +78,7 @@ observations. Local qualification uses glibc; CI verifies included Gnulib at
 Only the common options record and the negated-bracket separator condition
 change in production. The current API snapshot adds one nullable property;
 the same two source-correction entries receive reviewed hashes and reasons.
-The ledger remains ten entries with 25 original blobs unchanged. Historical
-35-source/API records, 214 frozen tests, 44-case parity fixture and frozen
+Historical 35-source/API records, 214 frozen tests, 44-case parity fixture and frozen
 native runner stay pinned. Parsing, prefix analysis, capture selection and
 state charging are unchanged.
 

@@ -1,6 +1,8 @@
+using Icod.Expressions.Internal.Gnu;
+
 namespace Icod.CommandFramework.RegularExpressions;
 
-/// <summary>Compiles GNU extended regular expressions with the Shared fully managed leftmost-longest engine.</summary>
+/// <summary>Compiles GNU extended regular expressions with the shared fully managed leftmost-longest engine.</summary>
 public sealed class GnuExtendedRegularExpressionProvider : IRegularExpressionProvider {
 	private readonly IRegularExpressionCharacterClassProvider characterClassProvider;
 
@@ -33,41 +35,7 @@ public sealed class GnuExtendedRegularExpressionProvider : IRegularExpressionPro
 		var effective = ( options ?? new RegularExpressionOptions() ) with {
 			Syntax = GnuRegularExpressionSyntax.Extended
 		};
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero( effective.MaximumNestingDepth );
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero( effective.MaximumMatchStates );
-		var parser = new GnuBasicRegularExpressionParser(
-			pattern,
-			effective,
-			this.characterClassProvider,
-			cancellationToken
-		);
-		var parseResult = parser.Parse();
-		var expression = parseResult.Expression;
-		if ( null == expression ) {
-			return RegularExpressionCompileResult.Failed( parseResult.Diagnostic! );
-		}
-		ICompiledRegularExpression compiled = new GnuBasicCompiledRegularExpression(
-			pattern,
-			expression,
-			parseResult.CaptureCount,
-			effective,
-			this.characterClassProvider
-		);
-		compiled = LiteralPrefixCompiledRegularExpression.Create(
-			compiled,
-			pattern,
-			effective,
-			this.characterClassProvider
-		);
-		compiled = new PreparedCompiledRegularExpression(
-			compiled,
-			pattern,
-			expression,
-			parseResult.CaptureCount,
-			effective,
-			this.characterClassProvider
-		);
-		return RegularExpressionCompileResult.Succeeded( compiled );
+		return Compiler.Compile( pattern, effective, characterClassProvider, cancellationToken );
 	}
 
 	/// <inheritdoc/>

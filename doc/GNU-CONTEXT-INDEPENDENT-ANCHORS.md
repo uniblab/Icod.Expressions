@@ -38,8 +38,7 @@ and dollar, so any extracted prefix remains mandatory. The matcher and prefix
 optimizations require no changes.
 
 The current public API snapshot adds one property. Existing parser and options
-entries in the correction ledger receive new reviewed hashes: ten reviewed
-source blobs and 25 original blobs unchanged. The historical API, 35-source
+entries in the correction ledger receive new reviewed hashes. The historical API, 35-source
 manifest, 214 frozen tests, exact 44-case extraction fixture and frozen native
 oracle script remain pinned. A fresh package consumer uses the new option
 through string and prepared-byte public APIs.
@@ -61,7 +60,7 @@ positions, supplementary scalars and UTF-8 byte slices, cancellation, finite
 work limits, concurrent reuse and sixteen invalid fixture mutations. Independent
 enumeration checks all 127 subjects over `a` and LF through length six at every
 search offset, both with and without `RequireMatchAtStart`. The complete suite
-requires 10,373 passing outcomes on each runtime.
+requires 10,383 passing outcomes on each runtime.
 
 The existing [GNU harness](../tools/GnuNewlineConformance/oracle.c) accepts an
 additional optional anchor switch after its bracket switch. Earlier argument

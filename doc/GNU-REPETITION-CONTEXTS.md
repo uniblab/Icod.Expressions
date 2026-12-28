@@ -103,7 +103,7 @@ UTF-16/UTF-8 coordinates, cancellation, concurrency, 10,000 skipped tokens and
 controlled duplicate depth. Equivalent literal/ignored patterns are compared
 at every work budget from 1 through 64, requiring failures and successes.
 Twenty-four malformed-fixture mutations are rejected. The complete suite
-requires 10,373 passes per runtime, with isolated-feed package consumers on
+requires 10,383 passes per runtime, with isolated-feed package consumers on
 .NET 8, 9 and 10.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds three optional
@@ -119,8 +119,7 @@ link-symbol verification. Changed native observations fail for review.
 
 Only the options record and shared parser change in production. The public API
 snapshot adds three nullable properties. The same two reviewed source-correction
-entries receive hashes and reasons; the ledger remains ten entries, with 25
-original blobs unchanged. Historical 35-source/API records, 214 frozen tests,
+entries receive hashes and reasons. Historical 35-source/API records, 214 frozen tests,
 exact 44-case parity and the frozen native runner stay pinned.
 
 This closes the final three of thirteen originally partial controls in the
