@@ -77,6 +77,43 @@ public sealed class GnuCanonicalProfileTests {
 		const string pattern = @"\(a*\)\{2\}\1";
 		await AssertSurfaces( Icod.Expressions.Bre.Provider.Default.Compile( pattern ).Expression!, "aaa", [[0, 3], [3, 3]] );
 		await AssertSurfaces( GnuBasicRegularExpressionProvider.Default.Compile( pattern ).Expression!, "aaa", [] );
+		const string variable = @"^\(a*b*\)\{2,\}\1$";
+		await AssertSurfaces( Icod.Expressions.Bre.Provider.Default.Compile( variable ).Expression!, "baba", [] );
+		await AssertSurfaces( GnuBasicRegularExpressionProvider.Default.Compile( variable ).Expression!, "baba", [[0, 4], [1, 3]] );
+	}
+
+	[Fact]
+	public async Task VariableIntervalsReturnOriginalUtf8AndUtf16Spans() {
+		const string input = "x😀😀😀!";
+		var expression = Compile( @"^x\(😀\?\)\{2,\}\1!$" );
+		var text = await expression.MatchAsync( input );
+		AssertSpans( [[0, 8], [5, 7]], TextSpans( text ) );
+		Assert.Equal( "😀", text.Match!.Captures[0].Value );
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var prepared = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		foreach ( var result in new[] { expression.Match( bytes, decoding ), await expression.MatchAsync( prepared ) } ) {
+			AssertSpans( [[0, 14], [9, 13]], ByteSpans( result ) );
+			Assert.Equal( "😀"u8.ToArray(), result.Match!.Captures[0].Value.ToArray() );
+		}
+	}
+
+	[Fact]
+	public async Task VariableIntervalSearchesKeepIndependentWorkAndRegisters() {
+		const string pattern = @"^\(a*b*\)\{2,\}\1$";
+		var profile = GnuRegexProfiles.PosixBasic;
+		var limited = Compile( pattern, profile with { MaximumMatchStates = 8 } );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( "baba" ).Diagnostic!.Code );
+		var expression = Compile( pattern, profile with { MaximumMatchStates = 4096, IgnoreCase = true } );
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( "baba", cancellationToken: cancelled.Token ) );
+		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( i => Task.Run( () => {
+			var input = i % 2 == 0 ? "bABa" : "aaa";
+			var result = expression.Match( input );
+			AssertSpans( i % 2 == 0 ? [[0, 4], [1, 3]] : [], TextSpans( result ) );
+			if ( result.Match is { } match ) { Assert.Equal( "AB", match.Captures[0].Value ); }
+		} ) ) );
 	}
 
 	[Fact]

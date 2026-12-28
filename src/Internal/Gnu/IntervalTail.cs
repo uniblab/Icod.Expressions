@@ -1,0 +1,198 @@
+using Icod.Expressions.Internal.Matching;
+
+namespace Icod.Expressions.Internal.Gnu;
+
+/// <summary>Replays the registers for a structural empty backreference in an unbounded interval tail.</summary>
+internal sealed class IntervalTail {
+	private enum Operation { Atom, Choice, Open, Close, Reference }
+	private sealed class Step( Operation operation, Step? next = null, Step? alternative = null, RegexNode? atom = null ) {
+		internal readonly Operation Operation = operation;
+		internal Step? Next = next;
+		internal readonly Step? Alternative = alternative;
+		internal readonly RegexNode? Atom = atom;
+	}
+
+	private readonly int[] groups;
+	private readonly GroupRegexNode group;
+	private readonly Step loop;
+
+	private IntervalTail( GroupRegexNode group, RegexNode body, int[] groups ) {
+		this.group = group;
+		this.groups = groups;
+		loop = new( Operation.Choice, alternative: new( Operation.Reference ) );
+		loop.Next = new( Operation.Open, Build( body, new( Operation.Close, loop ) ) );
+	}
+
+	internal static IntervalTail? Create( GroupRegexNode group ) {
+		var aliases = new List<int>();
+		RegexNode body = group;
+		while ( body is GroupRegexNode capture ) {
+			aliases.Add( capture.CaptureNumber );
+			body = capture.Expression;
+		}
+		return MayBeEmpty( body ) ? new( group, body, aliases.ToArray() ) : null;
+	}
+
+	private static bool MayBeEmpty( RegexNode node ) => node switch {
+		RepeatRegexNode repeat => repeat.Minimum == 0 || MayBeEmpty( repeat.Expression ),
+		SequenceRegexNode sequence => sequence.Nodes.All( MayBeEmpty ),
+		AlternationRegexNode alternatives => alternatives.Alternatives.Any( MayBeEmpty ),
+		GroupRegexNode group => MayBeEmpty( group.Expression ),
+		LiteralRegexNode or DotRegexNode or BracketRegexNode or CharacterClassRegexNode => false,
+		_ => true
+	};
+
+	// Only unbounded loops can revisit the same choice without consuming input.
+	// Keep bounded intervals compact and delegate consuming operations to the normal matcher.
+	private static Step Build( RegexNode node, Step next ) {
+		switch ( node ) {
+			case SequenceRegexNode sequence:
+				for ( var i = sequence.Nodes.Count - 1; i >= 0; i-- ) { next = Build( sequence.Nodes[i], next ); }
+				return next;
+			case AlternationRegexNode alternatives:
+				var branches = alternatives.Alternatives;
+				var choice = Build( branches[^1], next );
+				for ( var i = branches.Count - 2; i >= 0; i-- ) { choice = new( Operation.Choice, Build( branches[i], next ), choice ); }
+				return choice;
+			case RepeatRegexNode { Minimum: 0, Maximum: 1 } optional:
+				return new( Operation.Choice, Build( optional.Expression, next ), next );
+			case RepeatRegexNode { Maximum: null } repeat:
+				var loop = new Step( Operation.Choice, alternative: next );
+				loop.Next = Build( repeat.Expression, loop );
+				return repeat.Minimum == 0 ? loop : new( Operation.Atom, loop, atom: new RepeatRegexNode( repeat.Expression, repeat.Minimum, repeat.Minimum ) );
+			default:
+				return new( Operation.Atom, next, atom: node );
+		}
+	}
+
+	internal sealed class Search( IntervalTail program, BackReferenceRegexNode reference ) {
+		private readonly HashSet<RegexMatchState> seenEntries = new( RegexMatchStateComparer.Instance );
+		private readonly List<RegexMatchState> entries = [];
+		private readonly HashSet<int> emptyEnds = [];
+
+		internal void ObserveEntry( RegexMatchState state ) {
+			if ( seenEntries.Add( state ) ) { entries.Add( state ); }
+		}
+		internal void ObserveEmpty( int end ) => emptyEnds.Add( end );
+
+		internal IEnumerable<RegexMatchState> Resolve( RegexMatchContext context, Dictionary<int, int> firstCloseAt, int tailCopy ) {
+			var terminals = new Dictionary<int, HashSet<RegexMatchState>>();
+			foreach ( var end in emptyEnds ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( firstCloseAt[end] == tailCopy ) { terminals.Add( end, new( RegexMatchStateComparer.Instance ) ); }
+			}
+			if ( terminals.Count == 0 ) { yield break; }
+			var predecessors = FindPredecessors( context, terminals );
+			foreach ( var (end, states) in terminals ) {
+				// Keep just the iteration boundaries from which this empty close is reachable.
+				var viable = new HashSet<RegexMatchState>( states, RegexMatchStateComparer.Instance );
+				var pending = new Stack<RegexMatchState>( states );
+				while ( pending.TryPop( out var state ) ) {
+					context.RegisterState();
+					if ( !predecessors.TryGetValue( state, out var sources ) ) { continue; }
+					foreach ( var source in sources ) {
+						context.CancellationToken.ThrowIfCancellationRequested();
+						if ( viable.Add( source ) ) { pending.Push( source ); }
+					}
+				}
+				foreach ( var entry in entries ) {
+					context.CancellationToken.ThrowIfCancellationRequested();
+					if ( viable.Contains( entry ) && Replay( context, entry, end, viable ) is { } result ) {
+						yield return result;
+						break;
+					}
+				}
+			}
+		}
+
+		// The graph is only needed when the reusable tail supplies the first close.
+		// Build it once per search and only up to the furthest such endpoint.
+		private Dictionary<RegexMatchState, HashSet<RegexMatchState>> FindPredecessors(
+			RegexMatchContext context, Dictionary<int, HashSet<RegexMatchState>> terminals
+		) {
+			var last = terminals.Keys.Max();
+			var predecessors = new Dictionary<RegexMatchState, HashSet<RegexMatchState>>( RegexMatchStateComparer.Instance );
+			var pending = new Queue<RegexMatchState>();
+			foreach ( var entry in entries ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( entry.Position <= last ) { pending.Enqueue( entry ); }
+			}
+			var visited = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+			while ( pending.TryDequeue( out var state ) ) {
+				context.RegisterState();
+				if ( !visited.Add( state ) ) { continue; }
+				foreach ( var next in program.group.Match( context, state ) ) {
+					if ( next.Position == state.Position ) {
+						if ( terminals.TryGetValue( state.Position, out var states ) ) { states.Add( state ); }
+					} else if ( next.Position <= last ) {
+						if ( !predecessors.TryGetValue( next, out var sources ) ) {
+							predecessors.Add( next, sources = new( RegexMatchStateComparer.Instance ) );
+							pending.Enqueue( next );
+						}
+						sources.Add( state );
+					}
+				}
+			}
+			return predecessors;
+		}
+
+		private sealed record Visit( Step Step, Visit? Previous ) {
+			internal static bool Contains( Visit? visit, Step step ) {
+				for ( ; visit is not null; visit = visit.Previous ) {
+					if ( visit.Step == step ) { return true; }
+				}
+				return false;
+			}
+		}
+		private readonly record struct Path( Step Step, RegexMatchState State, RegexMatchState? Open, Visit? Visited );
+
+		private RegexMatchState? Replay( RegexMatchContext context, RegexMatchState entry, int end, HashSet<RegexMatchState> viable ) {
+			var stack = new Stack<Path>();
+			stack.Push( new( program.loop, entry, null, null ) );
+			while ( stack.TryPop( out var path ) ) {
+				context.RegisterState();
+				var (step, state, open, visited) = path;
+				if ( step.Operation == Operation.Open ) {
+					open = state;
+				} else if ( step.Operation == Operation.Close ) {
+					if ( state.Position == open!.Position ) {
+						state = open;
+					} else {
+						var span = new RegexCaptureSpan( open.Position, state.Position );
+						foreach ( var group in program.groups ) { state = state.WithCapture( group, span ); }
+					}
+					open = null;
+				}
+				// A revisited epsilon node finishes register reconstruction with closed
+				// registers. With the group still open, try the next saved alternative.
+				if ( Visit.Contains( visited, step ) ) {
+					if ( open is null && viable.Contains( state ) ) { return state.WithPosition( end ); }
+					continue;
+				}
+				visited = new( step, visited );
+				if ( step == program.loop && !viable.Contains( state ) ) { continue; }
+				switch ( step.Operation ) {
+					case Operation.Reference:
+						foreach ( var result in reference.Match( context, state ) ) {
+							if ( result.Position == end ) { return result; }
+						}
+						break;
+					case Operation.Atom:
+						var matches = new List<Path>();
+						foreach ( var result in step.Atom!.Match( context, state ) ) {
+							if ( result.Position <= end ) {
+								matches.Add( new( step.Next!, result, open, result.Position == state.Position ? visited : null ) );
+							}
+						}
+						for ( var i = matches.Count - 1; i >= 0; i-- ) { stack.Push( matches[i] ); }
+						break;
+					default:
+						if ( step.Alternative is not null ) { stack.Push( new( step.Alternative, state, open, visited ) ); }
+						stack.Push( new( step.Next!, state, open, visited ) );
+						break;
+				}
+			}
+			return null;
+		}
+	}
+}

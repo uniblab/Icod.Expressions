@@ -78,16 +78,47 @@ and [backreference search](https://github.com/coreutils/gnulib/blob/fb7312fa8d3d
 Setting native `RE_NO_SUB` changes the first example to a successful empty
 match at `[0,0)`. Managed `SuppressCaptures` hides result registers and
 preserves match selection, so it returns no match in both modes. The
-[25 regression cases](../tests/Gnu/GnuRepeatedCaptureCases.cs) record both
+[43 regression cases](../tests/Gnu/GnuRepeatedCaptureCases.cs) record both
 native modes. Run `sh tools/GnuNewlineConformance/run-pinned.sh` to verify
 them against the included Gnulib engine.
 
-Broader variable intervals still have known differences. For example,
-`^\(a\?\)\{2,\}\1$` on `aaa` matches the whole input in both engines.
-Gnulib reports group 1 at `[2,3)` and the managed engine reports `[1,2)`.
-Gnulib rejects `^\(a\|aa\)\{2,3\}\1$` on `aaaaa`, which the managed engine
-accepts. It accepts `^\(a*b*\)\{2,\}\1$` on `baba`, which the managed engine
-rejects.
+### Variable intervals followed by a reference
+
+When an interval with at least two required copies is followed immediately
+by its group's numeric reference, several copies can close at the same
+offset. The first close considered by forward matching and the last close
+retained during backward pruning must admit the same captured span. This
+explains why an extra optional copy can change which subjects match.
+
+An unbounded tail can revisit its own closing node without consuming another
+character. For an eligible empty reference, the matcher traces viable
+iterations in GNU order to recover the reported registers. An empty optional
+iteration restores the preceding capture. A zero-width cycle with a group
+still open causes the matcher to try its next alternative. See the pinned
+[capture-boundary pruning](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L2062-L2143)
+and [register reconstruction](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L1484-L1603).
+
+| GNU PosixBasic pattern | Input | Whole match | Group 1 |
+| --- | --- | --- | --- |
+| `^\(a\?\)\{2,\}\1$` | `aaa` | `[0,3)` | `[2,3)` |
+| `^\(a*b*\)\{2,\}\1$` | `baba` | `[0,4)` | `[1,3)` (`ab`) |
+
+For `^\(a\|aa\)\{2,3\}\1$`, `aaaa` gives a whole match at `[0,4)`
+with group 1 at `[2,3)`. The same pattern finds no match on `aaaaa`.
+
+The [native runner](../tools/GnuNewlineConformance/Program.cs) compares the
+whole match and every numbered capture for seven group bodies, the bounds
+`{2}`, `{3}`, `{2,3}` and `{2,}`, and all 63 strings over `a` and `b`
+through length five. All 1,764 anchored comparisons agree, including the ten
+previous differences in variable intervals. The individual fixtures also
+cover literal suffixes, direct group aliases and a second reference.
+
+Two observed boundaries fall outside that matrix. On `zaaaa!`, unanchored
+`\(a\?\)\{2,\}\1` finds `aaaa` at offset one in the managed engine.
+Pinned Gnulib with registers returns no match. With an enclosing capture,
+`^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
+engines. Native Gnulib returns raw register pairs `(0,-1)` for both groups.
+The managed capture API returns complete spans `[0,4)` and `[1,3)`.
 
 ## Implementation and preservation
 
@@ -130,7 +161,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,603 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,623 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

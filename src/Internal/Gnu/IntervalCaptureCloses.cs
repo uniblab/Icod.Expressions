@@ -2,11 +2,13 @@ using Icod.Expressions.Internal.Matching;
 
 namespace Icod.Expressions.Internal.Gnu;
 
-/// <summary>Resolves backreferences to a group duplicated by a GNU interval.</summary>
-internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int referencedGroups ) {
+/// <summary>Resolves backreferences to copies of a group duplicated by a GNU interval.</summary>
+internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int referencedGroups, IntervalBackReference.Selection? variable = null ) {
 	private readonly Dictionary<int, int> firstCloseAt = [];
 	private readonly Dictionary<RegexMatchState, int> candidateCopies = new( RegexMatchStateComparer.Instance );
 	private readonly List<RegexMatchState> candidates = [];
+
+	internal void ObserveEmptyTail( int position ) => variable?.Tail?.ObserveEmpty( position );
 
 	internal void Observe( RegexMatchState state, int count, RegexMatchContext context ) {
 		if ( count == 0 ) { return; }
@@ -16,6 +18,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 			firstCloseAt[ state.Position ] = copy;
 		}
 		if ( count < minimum ) { return; }
+		variable?.Observe( state, copy, count == minimum );
 		if ( candidateCopies.TryGetValue( state, out var previous ) ) {
 			if ( copy < previous ) { candidateCopies[ state ] = copy; }
 			return;
@@ -26,13 +29,21 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 	}
 
 	internal IEnumerable<RegexMatchState> Results( RegexMatchContext context ) {
-		// Gnulib resolves a register through the first reachable close at its end offset.
-		// Keep the span for reporting and retain traversal order for equal whole matches.
+		if ( variable?.Tail is { } tail ) {
+			foreach ( var state in tail.Resolve( context, firstCloseAt, minimum + 1 ) ) {
+				yield return state;
+			}
+		}
 		foreach ( var state in candidates ) {
 			context.CancellationToken.ThrowIfCancellationRequested();
-			yield return candidateCopies[ state ] == firstCloseAt[ state.Position ]
-				? state
-				: state.WithoutReferences( referencedGroups );
+			var first = firstCloseAt[ state.Position ];
+			if ( variable is null ) {
+				yield return candidateCopies[ state ] == first ? state : state.WithoutReferences( referencedGroups );
+			} else if ( first >= minimum && variable.CanReference( state, first ) ) {
+				foreach ( var result in variable.Reference.Match( context, state ) ) {
+					yield return result;
+				}
+			}
 		}
 	}
 }
