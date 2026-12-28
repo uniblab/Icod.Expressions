@@ -401,11 +401,11 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, item.NewlineAnchors, item.IgnoreCase, item.SuppressCaptures, item.Expected );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU canonical-profile observations verified in the C locale." );
-	foreach ( var item in GnuRepeatedCaptureCases.All.Concat( GnuRepeatedCaptureCases.Searches ) ) {
+	foreach ( var item in GnuRepeatedCaptureCases.All.Concat( GnuRepeatedCaptureCases.Searches ).Concat( GnuRepeatedCaptureCases.Composed ) ) {
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, false, item.Expected, start: item.Start, atStart: item.AtStart );
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole, start: item.Start, atStart: item.AtStart );
 	}
-	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture and {GnuRepeatedCaptureCases.Searches.Length} search cases with and without native RE_NO_SUB." );
+	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture, {GnuRepeatedCaptureCases.Searches.Length} search and {GnuRepeatedCaptureCases.Composed.Length} composed interval cases with and without native RE_NO_SUB." );
 	var inputs = BinarySubjects( 5 ).ToArray();
 	var anchoredCount = 0;
 	var searchCount = 0;
@@ -425,6 +425,15 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 	}
 	Console.WriteLine( $"Verified {anchoredCount} anchored interval/backreference whole matches and capture arrays against the native GNU PosixBasic profile." );
 	Console.WriteLine( $"Verified {searchCount} variable-interval search and exact-start results at every offset against the native GNU PosixBasic profile." );
+	var composedCount = 0;
+	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
+		var expression = Compile( pattern );
+		foreach ( var input in inputs ) { composedCount += await VerifySearchStarts( expression, input ); }
+	}
+	Console.WriteLine( $"Verified {composedCount} composed interval/backreference search and exact-start results at every offset against the native GNU PosixBasic profile." );
+	foreach ( var pattern in new[] { @"\(a*b*\)\{2,\}\1\1", @"\(a*b*\)\{2,\}\1\1$" } ) {
+		await Verify( $"{pattern} on 'bababab' (documented native capture)", "PosixBasic", pattern, "bababab", false, false, false, [[0, 7], [3, 5]] );
+	}
 
 	async Task<int> VerifySearchStarts( ICompiledRegularExpression expression, string input ) {
 		var output = await Invoke( executable, ["PosixBasic", "0", "0", "0", Hex( expression.Pattern ), Hex( input ), "--all-starts"] );

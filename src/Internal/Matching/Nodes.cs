@@ -371,8 +371,13 @@ internal sealed class SequenceRegexNode : RegexNode {
 			context.CancellationToken.ThrowIfCancellationRequested();
 			var next = new List<RegexMatchState>();
 			var seen = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
-			foreach ( var candidate in current ) {
-				foreach ( var result in node.Match( context, candidate ) ) {
+			if ( current.Count > 1 && node is IntervalBackReference interval ) {
+				AddResults( interval.Match( context, current ) );
+			} else {
+				foreach ( var candidate in current ) { AddResults( node.Match( context, candidate ) ); }
+			}
+			void AddResults( IEnumerable<RegexMatchState> results ) {
+				foreach ( var result in results ) {
 					if ( seen.Add( result ) ) {
 						next.Add( result );
 					}
@@ -449,7 +454,7 @@ internal sealed class GroupRegexNode( int captureNumber, RegexNode expression ) 
 		var start = state.Position;
 		var results = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
 		foreach ( var result in expression.Match( context, state ) ) {
-			var captured = result.WithCapture( captureNumber, new RegexCaptureSpan( start, result.Position ) );
+			var captured = result.WithCapture( captureNumber, new RegexCaptureSpan( start, result.Position ), enclosing: state.IntervalRegisters is null );
 			if ( results.Add( captured ) ) {
 				context.RegisterState();
 				yield return captured;
@@ -474,9 +479,20 @@ internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
 		if ( ( state.UnavailableReferences & ( 1 << captureNumber ) ) != 0 && !context.CanCrossInitialReference( state.Position, captureSpan ) ) {
 			yield break;
 		}
+		if ( state.IntervalRegisters?.GetReferences( captureNumber ) is { } spans ) {
+			foreach ( var span in spans ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( MatchCapture( context, state, span ) is { } match ) { yield return match; }
+			}
+		} else if ( MatchCapture( context, state, captureSpan ) is { } match ) {
+			yield return match;
+		}
+	}
+
+	private static RegexMatchState? MatchCapture( RegexMatchContext context, RegexMatchState state, RegexCaptureSpan captureSpan ) {
 		var length = captureSpan.End - captureSpan.Start;
 		if ( length > context.Input.Length - state.Position ) {
-			yield break;
+			return null;
 		}
 		for ( var offset = 0; length > offset; offset++ ) {
 			context.CancellationToken.ThrowIfCancellationRequested();
@@ -494,11 +510,11 @@ internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
 						context.Options.IgnoreCase
 					) )
 			) {
-				yield break;
+				return null;
 			}
 		}
 		context.RegisterState();
-		yield return state.WithPosition( state.Position + length );
+		return state.WithPosition( state.Position + length );
 	}
 }
 

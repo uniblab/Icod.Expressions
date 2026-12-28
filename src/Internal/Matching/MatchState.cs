@@ -1,4 +1,5 @@
 using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Gnu;
 using Icod.Expressions.Internal.Text;
 using Strict = Icod.Expressions.Internal.Posix;
 
@@ -23,10 +24,10 @@ internal sealed class RegexMatchState {
 		Captures = new RegexCaptureSpan?[ captureCount ];
 	}
 
-	private RegexMatchState( int position, RegexCaptureSpan?[] captures, Strict.CaptureTrace? trace, int unavailableReferences ) {
+	private RegexMatchState( int position, RegexCaptureSpan?[] captures, object? history, int unavailableReferences ) {
 		Position = position;
 		Captures = captures;
-		PosixTrace = trace;
+		History = history;
 		UnavailableReferences = unavailableReferences;
 	}
 
@@ -39,29 +40,35 @@ internal sealed class RegexMatchState {
 	/// Gets the captures value.
 	/// </summary>
 	internal RegexCaptureSpan?[] Captures { get; }
+	// The compiled dialect uses either POSIX capture history or GNU interval registers.
+	internal object? History { get; }
+	internal IntervalRegisters? IntervalRegisters => History as IntervalRegisters;
+	internal RegexCaptureSpan?[] ReportedCaptures => IntervalRegisters?.Reported ?? Captures;
+	internal RegexMatchState WithIntervalRegisters( IntervalRegisters registers ) => new( Position, Captures, registers, UnavailableReferences );
 	internal int UnavailableReferences { get; }
-	internal RegexMatchState WithoutReferences( int mask ) => new( Position, Captures, PosixTrace, UnavailableReferences | mask );
-	internal Strict.CaptureTrace? PosixTrace { get; }
+	internal RegexMatchState WithoutReferences( int mask ) => new( Position, Captures, History, UnavailableReferences | mask );
+	internal Strict.CaptureTrace? PosixTrace => History as Strict.CaptureTrace;
 	internal RegexMatchState WithPosixTrace( Strict.CaptureTrace trace ) => new( Position, Captures, trace, UnavailableReferences );
 	internal RegexMatchState ClearCaptures( int first, int count ) {
 		var captures = (RegexCaptureSpan?[])Captures.Clone();
 		Array.Clear( captures, first, count );
-		return new( Position, captures, PosixTrace, UnavailableReferences );
+		return new( Position, captures, History, UnavailableReferences );
 	}
 
 	/// <summary>
 	/// Creates a copy with position.
 	/// </summary>
-	internal RegexMatchState WithPosition( int position ) => new( position, Captures, PosixTrace, UnavailableReferences );
+	internal RegexMatchState WithPosition( int position ) => new( position, Captures, History, UnavailableReferences );
 
 	/// <summary>
 	/// Creates a copy with capture.
 	/// </summary>
-	internal RegexMatchState WithCapture( int captureNumber, RegexCaptureSpan capture ) {
+	internal RegexMatchState WithCapture( int captureNumber, RegexCaptureSpan capture, bool enclosing = false ) {
 		var captures = (RegexCaptureSpan?[])Captures.Clone();
 		captures[ captureNumber - 1 ] = capture;
 		var unavailable = captureNumber <= 9 ? UnavailableReferences & ~( 1 << captureNumber ) : UnavailableReferences;
-		return new( Position, captures, PosixTrace, unavailable );
+		var history = History is IntervalRegisters registers ? registers.CloseGroup( captureNumber, capture, enclosing ) : History;
+		return new( Position, captures, history, unavailable );
 	}
 }
 
@@ -89,7 +96,7 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 			return false;
 		}
 		// POSIX paths with equal final registers can still have different earlier iterations.
-		if ( includeTrace && !ReferenceEquals( left.PosixTrace, right.PosixTrace ) ) { return false; }
+		if ( left.History != right.History && ( includeTrace || left.IntervalRegisters != right.IntervalRegisters ) ) { return false; }
 		if ( left.Position != right.Position || left.UnavailableReferences != right.UnavailableReferences ) {
 			return false;
 		}
@@ -107,7 +114,7 @@ internal sealed class RegexMatchStateComparer : IEqualityComparer<RegexMatchStat
 	/// <inheritdoc/>
 	public int GetHashCode( RegexMatchState value ) {
 		var hash = new HashCode();
-		if ( includeTrace && value.PosixTrace is { } trace ) { hash.Add( trace ); }
+		if ( value.History is { } history && ( includeTrace || history is IntervalRegisters ) ) { hash.Add( history ); }
 		hash.Add( value.Position );
 		hash.Add( value.UnavailableReferences );
 		foreach ( var capture in value.Captures ) {
