@@ -1,11 +1,12 @@
 # C-locale brackets and BRE quoting
 
-The strict providers evaluate range endpoints in C-locale ordinal order, then
+In the default C locale, the strict providers evaluate range endpoints in ordinal order, then
 extend membership to ASCII case counterparts when `IgnoreCase` is enabled.
 This preserves punctuation between the uppercase and lowercase letter blocks.
 `[A-z]` continues to match `_`, and `[Z-a]` remains a valid range, including
 `_` and its letter members' counterparts. Negated lists invert the resulting
-set. The GNU providers retain their existing folded-endpoint behavior.
+set. The optional [C.UTF-8 profile](POSIX-C-UTF8.md) extends each range
+using all single-scalar case counterparts. The GNU providers retain their existing folded-endpoint behavior.
 
 | Pattern and input | Strict behavior with IgnoreCase |
 |---|---|
@@ -102,7 +103,7 @@ dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
 concurrency and fixture validation. The 39 additional outcomes check 13
 corrected classification families across both dialects and 26 malformed or
 inconsistent evidence cases. All 13 classification checks fail against the
-previous fixture metadata. The full suite requires 10,419 passing
+previous fixture metadata. The full suite requires 10,545 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
 fixes. The current API and original-member preservation gates remain required.
 

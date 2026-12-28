@@ -5,8 +5,8 @@ The strict provider exposes default-false `SuppressCaptures` for the
 omitted while whole-match data, compiled group counts and BRE references remain
 available. Internal group tracking and POSIX selection are preserved.
 
-`Icod.Expressions.Bre.Provider` implements the strict
-C-locale syntax surface. See the [provider guide](POSIX-PROVIDERS.md) for the
+`Icod.Expressions.Bre.Provider` implements the strict BRE grammar with C as
+the default and [C.UTF-8](POSIX-C-UTF8.md) as an opt-in locale. See the [provider guide](POSIX-PROVIDERS.md) for the
 public API, rejection policies and remaining qualification. The GNU providers
 retain their separate profiles. This contract remains the standards target.
 
@@ -81,7 +81,7 @@ alongside new tests.
 The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
-expectations. Non-C locale and Unicode case-folding conformance remain open.
+expectations. Language-specific collation and full Unicode case folding remain open.
 
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed

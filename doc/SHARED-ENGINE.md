@@ -2,13 +2,14 @@
 
 The public providers choose the grammar and matching rules. The implementation lives under
 `Icod.Expressions.Internal`. The library exposes the same compiled-expression
-interfaces, options, results and diagnostics as before the refactor. For example,
+interfaces, results and diagnostics as before the refactor. Strict compile
+options now also select [C or C.UTF-8](POSIX-C-UTF8.md). For example,
 strict ERE `a+?` on `aaa` selects the first `a`. The shared matcher preserves
 that shortest choice when it converts the result to UTF-16 or byte offsets.
 
 | Namespace | Responsibility |
 |---|---|
-| [Posix](../src/Internal/Posix) | Check strict pattern encoding, select BRE or ERE, and apply strict range, capture and search-start rules. |
+| [Posix](../src/Internal/Posix) | Check pattern encoding, select the strict grammar and locale, and apply range, capture and search-start rules. |
 | [Gnu](../src/Internal/Gnu) | Compile the effective options selected by GNU Basic, Extended or Emacs, including the named GNU profiles. |
 | [Parsing](../src/Internal/Parsing) | Parse the pattern once. Return executable nodes or a diagnostic. Identify a required literal prefix conservatively. |
 | [Matching](../src/Internal/Matching) | Search the nodes, enforce the work limit and convert the selected spans to public results. |

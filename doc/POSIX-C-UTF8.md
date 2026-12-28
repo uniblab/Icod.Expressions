@@ -1,0 +1,150 @@
+# Opt-in C.UTF-8 for strict BRE and ERE
+
+Use `Locale.CUtf8` when a pattern needs Unicode character classes and
+single-scalar case matching in code-point order. The default `Locale.C`
+keeps the [ASCII class and case rules](POSIX-C-LOCALE.md). Both profiles
+accept UTF-8 input. The example below uses the same input with both locales.
+
+```csharp
+using Icod.Expressions.Posix;
+using Bre = Icod.Expressions.Bre;
+using Ere = Icod.Expressions.Ere;
+
+var options = new PosixRegularExpressionOptions {
+    Locale = Locale.CUtf8,
+    IgnoreCase = true
+};
+var ascii = Ere.Provider.Default.Compile( "[[:alpha:]]+" ).Expression!;
+var wide = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
+var pair = Bre.Provider.Default.Compile( @"^\([[:alpha:]]\)\1$", options ).Expression!;
+
+var first = ascii.Match( "café"u8.ToArray() ).Match!;  // "caf", 3 bytes
+var word = wide.Match( "café"u8.ToArray() ).Match!;    // "café", 5 bytes
+var match = pair.Match( "Kk"u8.ToArray() ).Match!;     // 4 bytes, first capture 3 bytes
+```
+
+The locale is fixed at compile time. It applies to both the short and
+original [provider names](POSIX-PROVIDERS.md), including asynchronous
+compilation. Unknown enum values throw `ArgumentOutOfRangeException`.
+An expression can be shared across threads regardless of current culture.
+The GNU profiles and their character providers keep their existing rules.
+
+## What the profile means
+
+The reference is the [glibc 2.41 C.UTF-8 locale](https://sources.debian.org/src/glibc/2.41-12%2Bdeb13u4/localedata/locales/C/).
+It combines international character data with
+[code-point collation](https://sourceware.org/pipermail/glibc-cvs/2021q3/074859.html).
+The library includes a fixed snapshot of character membership and case
+relationships. No installed locale, ICU or native regex library is needed
+to use it. The snapshot is the same on every supported .NET target.
+
+| Rule | `Locale.C` | `Locale.CUtf8` |
+|---|---|---|
+| `[[:alpha:]]` | ASCII letters | Includes `é`, `中`, `𐐨` and Arabic-Indic `٣` |
+| `[[:digit:]]` and `[[:xdigit:]]` | ASCII | ASCII |
+| `[[:space:]]` | ASCII whitespace | Includes U+2003 EM SPACE, excludes U+00A0 NO-BREAK SPACE |
+| `[[:combining:]]` and `[[:combining_level3:]]` | Invalid class | Two additional classes from the locale's `LC_CTYPE` |
+| `é` with `IgnoreCase` | Matches `é` | Matches `é` and `É` |
+| `[A-Z]` with `IgnoreCase` | ASCII letters | Also includes `K`, `ſ`, `İ` and `ı` |
+| `[[=e=]]` | Accent-sensitive | Accent-sensitive |
+| `[[.ch.]]` | Unsupported | Unsupported |
+
+### Classes, case and repetition
+
+The twelve standard classes and the two additional names use exact,
+lowercase spellings. Classification follows `wctype` and `iswctype`.
+For example, a character classified as alphabetic can belong to neither
+`upper` nor `lower`. `IgnoreCase` keeps `中` out of both of these classes.
+
+[XBD 4.1](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html)
+defines case counterparts through uppercase and lowercase mappings.
+For deterministic, symmetric comparisons, the managed profile groups
+each scalar with everything reachable in either direction through the
+locale's simple `towupper` and `towlower` mappings. This transitive closure
+is an explicit library choice. For example, `Σ`, `σ` and `ς` form one group,
+and `I`, `i`, `İ` and `ı` form another. `ß` can match `ẞ` but never expands to
+`ss`. The same rule applies to prefix searches, literals, brackets, named
+classes, BRE backreferences and single-character equivalence classes.
+
+Case matching always compares the original decoded units. There is no
+normalization, grapheme segmentation or expansion into multiple characters.
+Precomposed `é` and `e` followed by U+0301 remain distinct. One dot consumes
+one scalar in valid UTF-8. Captures and repetitions use the existing
+[POSIX selection rules](POSIX-CAPTURES.md).
+
+### Brackets and collation
+
+[XBD 9.3.5 and 9.4.5](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html)
+leave range behavior outside the POSIX locale unspecified. This profile
+accepts inclusive scalar intervals and rejects reversed endpoints before
+case matching. Under `IgnoreCase` it checks every case counterpart of the
+subject against the original endpoints. For example, `[À-Ö]` matches `é`
+through `É` and still excludes `e`. Negation applies after case closure.
+`NewLineSensitive` continues to exclude LF from dot and negated lists.
+
+Each collating symbol or equivalence class names exactly one scalar.
+The sole equivalent scalar before case matching is the scalar itself.
+Multi-scalar names still report `UnsupportedCollatingElement` at the inner
+opening bracket. Language-specific sorting, contractions and accent
+insensitivity are outside this profile.
+
+### Decoding and coordinates
+
+[Decoding](INPUT-DECODING.md) happens separately from classification.
+Strings retain UTF-16 offsets. UTF-8 and raw bytes retain original byte
+offsets, including for prepared inputs. A raw byte `E9` represents U+00E9
+and therefore matches `[[:alpha:]]` under this profile. In UTF-8 mode that
+single byte is incomplete. The default preserves it as an opaque unit that
+belongs to no class. Replacement classifies U+FFFD and returns the original
+bytes. Throw mode reports the offending bytes and their source position.
+
+## Evidence and reproduction
+
+The [managed subset](../tests/Conformance/PosixCUtf8Tests.cs) contains
+126 outcomes per target. Its [50 examples](../tests/Conformance/PosixCUtf8Corpus.cs)
+run through both grammars and have independent managed and glibc columns.
+On glibc 2.41 the native runner records 72 agreements and 28 differences.
+The counts include both dialects.
+
+| Difference | Cases | Observed native result |
+|---|---:|---|
+| Case closure | 10 | Different membership for Kelvin sign, dotted I or capital sharp S |
+| Uncased letters | 4 | Both folded case classes match `中` |
+| Additional locale classes | 6 | `regcomp` returns `REG_ECTYPE` for both additional class names |
+| Non-ASCII endpoints, symbols and equivalence | 8 | `regcomp` returns `REG_ECOLLATE` for the selected multibyte examples |
+
+Run the focused tests on any supported platform. The second command also
+runs the independent native comparisons on Linux with glibc and C.UTF-8.
+
+```sh
+dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \
+  --filter FullyQualifiedName~PosixCUtf8Tests
+sh tools/PosixConformance/run.sh
+```
+
+### Reproducing the data
+
+The [generator](../tools/PosixConformance/c-utf8-data.c) uses the public
+locale functions. The checked-in [tables](../src/Internal/Posix/CUtf8Data.g.cs)
+were generated on Debian with glibc `2.41-12+deb13u6`. To compare the
+snapshot without overwriting it, run the following on a matching reference
+host from the repository root.
+
+```sh
+set -eu
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+cc -std=c11 -O2 -Wall -Wextra -Werror tools/PosixConformance/c-utf8-data.c -o "$work/generate"
+"$work/generate" > "$work/CUtf8Data.g.cs"
+cmp "$work/CUtf8Data.g.cs" src/Internal/Posix/CUtf8Data.g.cs
+"$work/generate" --reference > "$work/reference"
+sha256sum "$work/reference"
+```
+
+For every Unicode scalar in ascending order the reference stream records
+a two-byte class mask and the three-byte minimum member of its case family,
+both little-endian. The [data tests](../tests/Conformance/PosixCUtf8Tests.Data.cs)
+reconstruct that stream using the compiled implementation for all 1,112,064
+scalars and check its digest. They also verify the cycles of 1,423 pairs,
+24 triples and four groups of four. A data upgrade requires reviewing
+changes to membership, case relationships and native observations together.

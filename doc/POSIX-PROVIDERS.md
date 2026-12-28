@@ -38,9 +38,12 @@ Both use the same strict compiler and options. The GNU profiles
 
 ## Options and matching
 
-The public options are `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`, `Minimal`,
-`MaximumNestingDepth` and `MaximumMatchStates`. Classification uses the C-locale
-provider and the line separator is LF. GNU presets, syntax selection, custom
+The public options are `Locale`, `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`,
+`Minimal`, `MaximumNestingDepth` and `MaximumMatchStates`. The default is
+`Locale.C`. Pass `Locale.CUtf8` to opt in to the [C.UTF-8 tables](POSIX-C-UTF8.md)
+for classes, case and collation. The setting belongs to the compiled pattern.
+Byte decoding remains a match-time choice. The line separator is LF.
+GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
 options. Both compile methods accept cancellation. Returned expressions retain
 the common string, byte, prepared-input, async and source-coordinate APIs.
@@ -121,7 +124,9 @@ The [C-locale checks](POSIX-C-LOCALE.md) add 36 generated outcomes and a
 release runner covering all non-NUL ASCII range endpoints and 1,152 pairs of
 two-group patterns. The listed cases define the extent of this qualification.
 Non-ASCII matching uses the existing managed scalar and byte policies.
-Other locales and multi-scalar collating elements remain outside this scope.
+The separate [C.UTF-8 qualification](POSIX-C-UTF8.md) adds 126 outcomes
+and compares 100 observations with glibc. Language-specific locales and
+multi-scalar collating elements remain outside these two profiles.
 
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
 fixtures and 279 outcomes for literals, captures and BRE references. It checks
@@ -146,8 +151,8 @@ Existing GNU matching defaults are preserved.
 
 The current API snapshot records both provider names for each grammar, the
 shared interface and options, the appended
-`UnsupportedSyntax` diagnostic value, ERE `Minimal` and strict `SuppressCaptures`
-options. The execution
+`UnsupportedSyntax` diagnostic value, ERE `Minimal`, strict `SuppressCaptures`
+and the `Locale` enum and option. The execution
 extension adds four default-false properties to the two existing match-option
 records. CI compares the current snapshot exactly and requires
 every original public type declaration and member to remain

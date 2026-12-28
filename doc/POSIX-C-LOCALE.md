@@ -1,6 +1,7 @@
 # C-locale BRE and ERE qualification
 
-The strict `Bre.Provider` and `Ere.Provider` use an invariant C policy.
+The strict `Bre.Provider` and `Ere.Provider` default to invariant C.
+The [C.UTF-8 profile](POSIX-C-UTF8.md) has its own qualification.
 This qualification covers ASCII with that policy. The
 [nine fixture corpora](../tests/Conformance) retain their 1,011 classified
 rows and separate GNU and native observations. The 36 additional

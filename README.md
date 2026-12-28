@@ -98,9 +98,22 @@ its own grammar and character policy.
 | `Icod.Expressions.Gnu.GnuRegularExpressionProvider` | [GNU profiles](doc/GNU-REGEX-CONTRACT.md) with `GnuRegexOptions` | Invariant C |
 | `GnuBasicRegularExpressionProvider`, `GnuExtendedRegularExpressionProvider`, `GnuEmacsRegularExpressionProvider` | GNU Basic, Extended or Emacs with `RegularExpressionOptions` | Current .NET culture |
 
-Strict BRE and ERE use the [invariant C policy](doc/POSIX-CASE-FOLDING.md#supported-locale-boundary).
-They decode Unicode scalars, compare ranges in scalar order and fold only
-ASCII letters. They preserve the original matched text and bytes.
+Strict BRE and ERE default to [invariant C](doc/POSIX-CASE-FOLDING.md#supported-locale-boundary)
+with ASCII classes and case pairs. Select [C.UTF-8](doc/POSIX-C-UTF8.md)
+at compile time for wider character classes and single-scalar case mappings.
+Both use code-point order and preserve the original matched text and bytes.
+
+```csharp
+using Icod.Expressions.Posix;
+using Ere = Icod.Expressions.Ere;
+
+var options = new PosixRegularExpressionOptions { Locale = Locale.CUtf8 };
+var word = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
+var match = word.Match( "123café!" ).Match!;  // "café" at index 3
+```
+
+The locale option is available in builds after `v0.1.0-alpha.3`. The data
+ships in the managed assembly. There is no runtime dependency on glibc.
 
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
 `ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
@@ -181,14 +194,15 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,419 tests, including the original 214 focused
+Each framework must pass all 10,545 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
 [mixed repetition checks](doc/POSIX-SHORTEST.md#mixed-repetitions) and 327
 [bracket/quoting outcomes](doc/POSIX-BRACKETS.md), plus 273
 [grammar outcomes](doc/POSIX-GRAMMAR.md), 36 generated
-[C-locale checks](doc/POSIX-C-LOCALE.md) and 34
+[C-locale checks](doc/POSIX-C-LOCALE.md), 126
+[C.UTF-8 outcomes](doc/POSIX-C-UTF8.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
 [execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77
 [input-decoding outcomes](doc/INPUT-DECODING.md), 10 direct [text and ASCII checks](doc/SHARED-ENGINE.md), plus 92

@@ -1,7 +1,7 @@
 # C-locale case-insensitive matching
 
 The strict BRE and ERE providers qualify ASCII case-insensitive matching in
-addition to the existing bracket tests. `IgnoreCase` uses the fixed C-locale
+addition to the existing bracket tests. With `Locale.C`, `IgnoreCase` uses the fixed C-locale
 character mappings. Matching retains the original subject and captures. The
 returned values preserve letter case, with UTF-16 string indices and source-byte
 coordinates unchanged.
@@ -48,7 +48,7 @@ Their expectations use independent string comparisons and alphabet membership.
 Other cases cover UTF-16 and UTF-8 coordinates after an emoji, Turkish current
 culture, independent concurrent calls, cancellation, reuse and finite budgets.
 These Unicode-coordinate and operational cases are managed-policy checks.
-The complete suite requires 10,419 passes on each runtime.
+The complete suite requires 10,545 passes on each runtime.
 
 ## Independent native observations
 
@@ -70,7 +70,8 @@ Changed observations fail for review.
 
 ## Supported locale boundary
 
-The strict BRE and ERE providers use one invariant C policy. The portable
+The strict BRE and ERE providers default to invariant C. The separate
+[C.UTF-8 profile](POSIX-C-UTF8.md) is opt-in. In the default profile, portable
 qualification covers the documented ASCII cases in the C locale. The
 following rules describe managed behavior on the wider input domain.
 Changing the caller's current culture does not change the strict providers.
