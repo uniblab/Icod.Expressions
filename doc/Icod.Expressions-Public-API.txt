@@ -1,6 +1,6 @@
 # Icod.Expressions 0.1.0.0 compiled regex API
 # Public declared members, including compiler-generated record members; inherited framework members excluded.
-# Top-level regex types: 34
+# Top-level regex types: 35
 # Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy
 static class Icod.CommandFramework.RegularExpressions.CompiledRegularExpressionPreparedInputExtensions
   method static Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchResult Match(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? matchOptions = null, System.Threading.CancellationToken cancellationToken = default)
@@ -324,6 +324,9 @@ interface Icod.Expressions.Gnu.IGnuRegularExpressionProvider
 interface Icod.Expressions.Posix.IPosixRegularExpressionProvider
   method Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult Compile(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   method System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult> CompileAsync(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+enum Icod.Expressions.Posix.Locale : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  C = 0
+  CUtf8 = 1
 sealed class Icod.Expressions.Posix.PosixRegularExpressionOptions : System.IEquatable<Icod.Expressions.Posix.PosixRegularExpressionOptions>
   ctor()
   method Icod.Expressions.Posix.PosixRegularExpressionOptions <Clone>$()
@@ -333,6 +336,7 @@ sealed class Icod.Expressions.Posix.PosixRegularExpressionOptions : System.IEqua
   method static bool op_Equality(Icod.Expressions.Posix.PosixRegularExpressionOptions? left, Icod.Expressions.Posix.PosixRegularExpressionOptions? right)
   method static bool op_Inequality(Icod.Expressions.Posix.PosixRegularExpressionOptions? left, Icod.Expressions.Posix.PosixRegularExpressionOptions? right)
   method string ToString()
+  property Icod.Expressions.Posix.Locale Locale { get; init; }
   property bool IgnoreCase { get; init; }
   property bool Minimal { get; init; }
   property bool NewLineSensitive { get; init; }

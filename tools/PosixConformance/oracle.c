@@ -29,17 +29,26 @@ static const char *diagnostic_name(int status) {
 }
 
 int main(int argc, char **argv) {
+    const char *locale = "C";
+    if (argc > 1 && strcmp(argv[1], "--c-utf8") == 0) {
+        locale = "C.UTF-8";
+        ++argv;
+        --argc;
+    }
+    if (setlocale(LC_ALL, locale) == NULL) {
+        fprintf(stderr, "Required locale %s unavailable.\n", locale);
+        return 2;
+    }
     if (argc == 2 && strcmp(argv[1], "--version") == 0) {
-        printf("glibc %s regcomp/regexec, C locale, ASCII, byte offsets\n", gnu_get_libc_version());
+        printf("glibc %s regcomp/regexec, %s locale, byte offsets\n", gnu_get_libc_version(), locale);
         return 0;
     }
     if ((argc < 5 || argc > 8) || (strcmp(argv[1], "BRE") != 0 && strcmp(argv[1], "ERE") != 0)
         || (strcmp(argv[2], "0") != 0 && strcmp(argv[2], "1") != 0)
         || (argc >= 6 && strcmp(argv[5], "0") != 0 && strcmp(argv[5], "1") != 0)
         || (argc >= 7 && (strlen(argv[6]) != 1 || argv[6][0] < '0' || argv[6][0] > '3'))
-        || (argc == 8 && strcmp(argv[7], "--diagnostic") != 0)
-        || setlocale(LC_ALL, "C") == NULL) {
-        fprintf(stderr, "Expected dialect, newline flag, pattern and subject in the C locale.\n");
+        || (argc == 8 && strcmp(argv[7], "--diagnostic") != 0)) {
+        fprintf(stderr, "Expected dialect, newline flag, pattern and subject in the %s locale.\n", locale);
         return 2;
     }
     int flags = strcmp(argv[1], "ERE") == 0 ? REG_EXTENDED : 0;

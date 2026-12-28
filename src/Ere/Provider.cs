@@ -4,9 +4,9 @@ using Icod.Expressions.Posix;
 
 namespace Icod.Expressions.Ere;
 
-/// <summary>Compiles the POSIX ERE grammar with context-independent anchors and C-locale classification.</summary>
+/// <summary>Compiles the POSIX ERE grammar with context-independent anchors and selectable classification.</summary>
 public sealed class Provider : IPosixRegularExpressionProvider {
-	/// <summary>Gets the stateless C-locale ERE provider.</summary>
+	/// <summary>Gets the stateless ERE provider.</summary>
 	public static Provider Default { get; } = new();
 
 	/// <inheritdoc/>

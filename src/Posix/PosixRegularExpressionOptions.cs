@@ -1,8 +1,11 @@
 namespace Icod.Expressions.Posix;
 
-/// <summary>Controls compilation and matching for the C-locale POSIX providers.</summary>
+/// <summary>Controls compilation and matching for the strict POSIX providers.</summary>
 public sealed record PosixRegularExpressionOptions {
-	/// <summary>Gets whether comparisons ignore ASCII case.</summary>
+	/// <summary>Gets the locale used for classes, case and collation. Defaults to C. Byte decoding is selected separately.</summary>
+	public Locale Locale { get; init; } = Locale.C;
+
+	/// <summary>Gets whether comparisons ignore case under the selected locale.</summary>
 	public bool IgnoreCase { get; init; }
 
 	/// <summary>Gets whether LF supplies additional line boundaries and is excluded by dot and negated lists.</summary>

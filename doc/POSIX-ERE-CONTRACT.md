@@ -5,8 +5,8 @@ The strict provider exposes default-false `SuppressCaptures` for the
 omitted while whole-match data, compiled group counts and POSIX selection remain
 available, including shortest and `Minimal` repetition behavior.
 
-`Icod.Expressions.Ere.Provider` implements the strict
-C-locale syntax surface. The [provider guide](POSIX-PROVIDERS.md) describes its
+`Icod.Expressions.Ere.Provider` implements the strict ERE grammar with C as
+the default and [C.UTF-8](POSIX-C-UTF8.md) as an opt-in locale. The [provider guide](POSIX-PROVIDERS.md) describes its
 API, rejection policies and remaining qualification. The existing GNU Extended
 provider retains its behavior. This contract remains the standards target.
 
@@ -25,7 +25,7 @@ to GNU configuration and does not select this strict interface.
 | Brackets and locale | Apply the shared bracket rules, preserving C-locale ordinal range members under ASCII case closure, with explicit locale and collation scope. |
 | Invalid syntax | Distinguish required errors from undefined or unspecified constructs. Record any additional rejection policy separately. |
 
-The strict surface uses a 32,767 interval bound, fixed C-locale classification
+The strict surface uses a 32,767 interval bound, compile-time locale selection
 and the greedy capture ordering documented in [POSIX-CAPTURES.md]. Full locale
 conformance requires representable multi-character collating elements or a
 clearly scoped limitation. Issue 8 shortest quantifiers and the ERE-only
@@ -85,7 +85,7 @@ separately from the required case-counterpart behavior.
 The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
-expectations. Non-C locale and Unicode case-folding conformance remain open.
+expectations. Language-specific collation and full Unicode case folding remain open.
 
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed

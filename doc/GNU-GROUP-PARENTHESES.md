@@ -58,7 +58,7 @@ numbers, nested reference scopes, original UTF-16/UTF-8 values and coordinates,
 unmatched policies, nesting limits, cancellation and concurrent option copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 10,419 passing outcomes per runtime,
+rejected. The complete suite requires 10,545 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional

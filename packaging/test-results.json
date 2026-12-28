@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10419,
+  "minimumTests": 10545,
   "subsets": [
     {
       "name": "frozen",
@@ -809,6 +809,26 @@
         "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.IncompleteListTermsReportTheUnclosedDelimiter": 2,
         "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.BracketEdgesAndAmbiguousDelimitersKeepDistinctMeanings": 2,
         "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.RangeEndpointPoliciesApplyToBothListKinds": 2
+      }
+    },
+    {
+      "name": "posix-c-utf8",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests",
+      "expectedTests": 126,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.NamedLocaleMatchesClassifiedCases": 100,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.LocaleIsOptInForBothProviderNames": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.UnknownLocalesFailBeforeParsingAndAfterCancellation": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.CaseClosureReachesEveryMemberInBothDirections": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.CapturesKeepOriginalCoordinatesAcrossDifferentCaseWidths": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.EveryScalarMatchesThePinnedUncompressedLocale": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.CaseFamiliesAreClosedAndBounded": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.LocaleDoesNotChangeByteDecoding": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.PrefixRetriesAndPreparedInputsUseTheSelectedLocale": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.RangesCloseOverMembersAndRetainNewlineRules": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.InvalidPatternsKeepOriginalPositions": 7,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.LocaleIsIndependentOfCultureAndConcurrentCallers": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.EreMinimalAndBreCaptureRulesAreUnchanged": 1
       }
     }
   ]

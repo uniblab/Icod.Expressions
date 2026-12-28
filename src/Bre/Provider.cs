@@ -4,9 +4,9 @@ using Icod.Expressions.Posix;
 
 namespace Icod.Expressions.Bre;
 
-/// <summary>Compiles the POSIX BRE grammar with C-locale classification and explicit managed limits.</summary>
+/// <summary>Compiles the POSIX BRE grammar with selectable classification and explicit managed limits.</summary>
 public sealed class Provider : IPosixRegularExpressionProvider {
-	/// <summary>Gets the stateless C-locale BRE provider.</summary>
+	/// <summary>Gets the stateless BRE provider.</summary>
 	public static Provider Default { get; } = new();
 
 	/// <inheritdoc/>

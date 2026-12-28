@@ -51,7 +51,7 @@ values and coordinates, leading-context diagnostics and permissive skipping,
 cancellation and concurrent option copies. Equivalent spellings are compared
 at every work budget from 1 through 64, requiring both failures and successes.
 Twenty malformed-fixture mutations are rejected. The full suite requires
-10,419 passing outcomes per runtime, with fresh package consumers on all three.
+10,545 passing outcomes per runtime, with fresh package consumers on all three.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 `-`/`0`/`1` argument after interval recognition. It preserves, clears or

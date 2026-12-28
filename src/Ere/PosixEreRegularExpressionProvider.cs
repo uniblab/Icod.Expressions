@@ -5,7 +5,7 @@ namespace Icod.Expressions.Ere;
 
 /// <summary>Retains the original POSIX ERE entry point. New code can use <see cref="Provider"/>.</summary>
 public sealed class PosixEreRegularExpressionProvider : IPosixRegularExpressionProvider {
-	/// <summary>Gets the stateless C-locale ERE provider.</summary>
+	/// <summary>Gets the stateless ERE provider.</summary>
 	public static PosixEreRegularExpressionProvider Default { get; } = new();
 
 	/// <inheritdoc/>

@@ -57,6 +57,8 @@ paired fixtures for literals, positive brackets, captures and BRE references.
 Its native comparison records 93 agreements and five separate differences.
 The [locale checks](POSIX-CASE-FOLDING.md#supported-locale-boundary) also verify
 9,728 raw high-byte observations against glibc, separately from ASCII fixtures.
+The [C.UTF-8 profile](POSIX-C-UTF8.md) adds 100 native observations using
+an explicit `C.UTF-8` locale. The Linux runner needs that locale installed.
 
 On Linux/glibc, run the independent native comparison from the repository root.
 
@@ -66,7 +68,8 @@ sh tools/PosixConformance/run.sh
 
 The runner compiles a small C program against the host's real `regex_t`,
 `regmatch_t`, REG_EXTENDED and REG_NEWLINE declarations. It uses `regcomp`
-and `regexec` in the C locale, compares the anchor POSIX column and reports
+and `regexec` in C for the original corpora and in C.UTF-8 for the separate
+locale cases. It compares the anchor POSIX column and reports
 the glibc version, case identities and result count. It requires a C compiler
 and the .NET 10 SDK. Native behavior is an independent observation of this
 bounded corpus, with the host version recorded on every run. The runner does
