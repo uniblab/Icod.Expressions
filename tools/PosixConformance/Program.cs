@@ -110,6 +110,36 @@ foreach ( var item in caseFolding ) {
 Console.WriteLine( $"{caseFolding.Count}/{caseFolding.Count} glibc case-folding observations verified. " +
 	$"{caseFolding.Count( item => item.NativeDeviation is null )} POSIX agreements, {caseFolding.Count( item => item.NativeDeviation is not null )} recorded native differences." );
 
+await VerifyCUtf8( oracle );
+
+static async Task VerifyCUtf8( string oracle ) {
+	Console.WriteLine( ( await Invoke( oracle, ["--c-utf8", "--version"] ) ).Trim() );
+	var checkedCases = 0;
+	var differences = 0;
+	foreach ( var dialect in new[] { "BRE", "ERE" } ) {
+		foreach ( var item in PosixCUtf8Corpus.Cases ) {
+			var output = ( await Invoke( oracle, ["--c-utf8", dialect, "0", item.Pattern,
+				item.Input, item.IgnoreCase ? "1" : "0", "0", "--diagnostic"] ) ).Trim();
+			var expected = item.Glibc switch {
+				NativeOutcome.Match => FormattableString.Invariant( $"0,{System.Text.Encoding.UTF8.GetByteCount( item.Input )}" ),
+				NativeOutcome.NoMatch => "no-match",
+				NativeOutcome.InvalidCollation => "compile-error:REG_ECOLLATE",
+				NativeOutcome.InvalidClass => "compile-error:REG_ECTYPE",
+				_ => throw new InvalidOperationException( item.Id )
+			};
+			if ( output != expected ) {
+				throw new InvalidOperationException( $"C.UTF-8 {dialect} {item.Id} expected glibc {expected}, got {output}. Review the host version and classification." );
+			}
+			checkedCases++;
+			if ( item.Difference != LocaleDifference.None ) {
+				differences++;
+				Console.WriteLine( $"C.UTF-8 {dialect} {item.Id} verified {item.Difference}." );
+			}
+		}
+	}
+	Console.WriteLine( $"{checkedCases} C.UTF-8 native observations verified, including {differences} classified differences." );
+}
+
 static async Task VerifyDiagnostics( string oracle ) {
 	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "posix-diagnostics.jsonl" ) );
 	var corpus = PosixDiagnosticCorpus.Read( source );

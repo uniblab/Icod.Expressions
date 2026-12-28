@@ -167,6 +167,16 @@ if ( originalCase.Match?.ByteLength != 6 || !originalCase.Match.Captures[0].Valu
 	malformed.Diagnostic?.Code != RegularExpressionDiagnosticCode.UnsupportedCollatingElement || malformed.Diagnostic.PatternIndex != 5 ) {
 	throw new InvalidOperationException( "Strict C-locale matching or diagnostic precedence failed." );
 }
+var unicodeLocale = strictFold with { Locale = Locale.CUtf8 };
+var utf8Reference = bre.Compile( @"^\([[:alpha:]]\)\1$", unicodeLocale ).Expression!;
+var utf8Pair = await utf8Reference.MatchAsync( RegularExpressionPreparedByteInput.Prepare( "Kk"u8.ToArray() ) );
+var utf8Interval = await ere.CompileAsync( "^[À-Ö]$", unicodeLocale );
+if ( strictFold.Locale != Locale.C || utf8Pair.Match?.ByteLength != 4 ||
+	!utf8Pair.Match.Captures[0].Value.Span.SequenceEqual( "K"u8 ) ||
+	!utf8Interval.Expression!.Match( "é" ).IsMatch || scalarRange.Match( "é" ).IsMatch ) {
+	throw new InvalidOperationException( "The opt-in C.UTF-8 locale did not preserve case closure, source bytes or C defaults." );
+}
+
 var shortest = ere.Compile( "(a+?)(a*)" ).Expression!.Match( "aaa" ).Match!;
 var minimum = ere.Compile( "a+", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;
 var inverted = ere.Compile( "a+?", new() { Minimal = true } ).Expression!.Match( "aaa" ).Match!;

@@ -16,6 +16,11 @@ internal static class Compiler {
 		options ??= new();
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero( options.MaximumNestingDepth );
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero( options.MaximumMatchStates );
+		IRegularExpressionCharacterClassProvider classes = options.Locale switch {
+			Locale.C => PosixCLocaleRegularExpressionCharacterClassProvider.Instance,
+			Locale.CUtf8 => CUtf8CharacterClasses.Instance,
+			_ => throw new ArgumentOutOfRangeException( nameof( options.Locale ) )
+		};
 		for ( var index = 0; index < pattern.Length; ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			if ( Rune.DecodeFromUtf16( pattern.AsSpan( index ), out var scalar, out var consumed ) != OperationStatus.Done || scalar.Value == 0 ) {
@@ -31,7 +36,6 @@ internal static class Compiler {
 			SuppressCaptures = options.SuppressCaptures,
 			MaximumNestingDepth = options.MaximumNestingDepth, MaximumMatchStates = options.MaximumMatchStates
 		};
-		var classes = PosixCLocaleRegularExpressionCharacterClassProvider.Instance;
 		var parsed = new Parser( pattern, effective, classes, cancellationToken,
 			strictPosix: true, minimalRepetitions: options.Minimal ).Parse();
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }

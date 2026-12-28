@@ -5,7 +5,7 @@ namespace Icod.Expressions.Bre;
 
 /// <summary>Retains the original POSIX BRE entry point. New code can use <see cref="Provider"/>.</summary>
 public sealed class PosixBreRegularExpressionProvider : IPosixRegularExpressionProvider {
-	/// <summary>Gets the stateless C-locale BRE provider.</summary>
+	/// <summary>Gets the stateless BRE provider.</summary>
 	public static PosixBreRegularExpressionProvider Default { get; } = new();
 
 	/// <inheritdoc/>
