@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10383,
+  "minimumTests": 10419,
   "subsets": [
     {
       "name": "frozen",
@@ -789,6 +789,26 @@
         "Icod.Expressions.Tests.Text.DecodedInputTests.PreparationOwnsBytesAndReusesImmutableText": 1,
         "Icod.Expressions.Tests.Text.DecodedInputTests.CancellationPrecedesDecoding": 1,
         "Icod.Expressions.Tests.Text.DecodedInputTests.AsciiPredicatesAndCaseMappingsAreBounded": 1
+      }
+    },
+    {
+      "name": "posix-c-locale",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.PosixCLocaleTests",
+      "expectedTests": 36,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.AsciiMembershipMatchesIndependentSets": 4,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.CapturesMatchIndependentPartitions": 4,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.BreReferencesCompareEveryNonNullAsciiPair": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.EreAlternativesKeepTheirOwnAnchors": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.EveryAsciiEscapeHasAnExplicitInterpretation": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.BreReferencesRequireTheNumberedGroupToHaveClosed": 9,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.EreRepetitionsAllowExactlyOneModifier": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.BreLeadingStarsAreLiteralsAndAdjacentDuplicationsAreRejected": 1,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.IntervalFieldsDistinguishSyntaxFromTheManagedBound": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.MissingCollatingSymbolsAreInvalidInEveryListPosition": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.IncompleteListTermsReportTheUnclosedDelimiter": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.BracketEdgesAndAmbiguousDelimitersKeepDistinctMeanings": 2,
+        "Icod.Expressions.Tests.Conformance.PosixCLocaleTests.RangeEndpointPoliciesApplyToBothListKinds": 2
       }
     }
   ]
