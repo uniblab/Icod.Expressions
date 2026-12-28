@@ -12,7 +12,7 @@ internal static class GnuRepeatedCaptureCases {
 	private const string OptionalTail = @"^\(a\?\)\{2,\}\1$";
 	private const string AlternatingTail = @"^\(a\|aa\)\{2,3\}\1$";
 	private const string RunTail = @"^\(a*b*\)\{2,\}\1$";
-	private const string RunSearch = @"\(a*b*\)\{2,\}\1";
+	internal const string RunSearch = @"\(a*b*\)\{2,\}\1";
 	private const string SearchTail = @"\(a\?\)\{2,\}\1";
 	internal static readonly GnuRepeatedCaptureCase[] All = [
 		new( "repeated-empty", Twice + @"\1", "aaa", [], [[0, 0]] ),
@@ -61,6 +61,20 @@ internal static class GnuRepeatedCaptureCases {
 	];
 
 	internal static readonly GnuRepeatedCaptureCase[] Searches = [
+		new( "single-reference-later-ab", RunSearch, "babababa", [[0, 8], [3, 5]] ),
+		new( "single-reference-anchored", RunTail, "babababa", [[0, 8], [3, 5]] ),
+		new( "single-reference-shorter", RunSearch, "bababa", [[0, 6], [1, 3]] ),
+		new( "single-reference-longer", RunSearch, "bababababa", [[0, 10], [5, 7]] ),
+		new( "single-reference-at-offset", RunSearch, "xbabababa!", [[1, 9], [4, 6]], Start: 1, AtStart: true ),
+		new( "single-reference-after-prefix", "x" + RunSearch, "xbabababa", [[0, 9], [4, 6]] ),
+		new( "single-reference-before-literal", RunSearch + "z", "babababaz", [[0, 9], [3, 5]] ),
+		new( "single-reference-before-variable-suffix", RunSearch + "b*", "babaabab", [[0, 8], [1, 3]] ),
+		new( "single-reference-before-variable-suffix-and-reference", RunSearch + @"a*\1$", "bababab", [[0, 7], [1, 3]] ),
+		new( "single-reference-end-rejects", RunSearch + "$", "babababa!", [], [[9, 9]] ),
+		new( "single-reference-alias", @"\(\(a*b*\)\)\{2,\}\2", "babababa", [[0, 8], [3, 5], [3, 5]] ),
+		new( "single-reference-folded", RunSearch, "bABabAbA", [[0, 8], [3, 5]], IgnoreCase: true ),
+		new( "single-reference-reversed-atoms", @"\(b*a*\)\{2,\}\1", "abababab", [[0, 8], [3, 5]] ),
+		new( "single-reference-extended", @"(a*b*){2,}\1", "babababa", [[0, 8], [3, 5]], Profile: "PosixExtended" ),
 		new( "reject-first-start", SearchTail, "zaaaa!", [], [[0, 0]] ),
 		new( "resume-at-one", SearchTail, "zaaaa!", [[1, 5], [4, 5]], Start: 1 ),
 		new( "require-zero", SearchTail, "zaaaa!", [], [[0, 0]], AtStart: true ),
