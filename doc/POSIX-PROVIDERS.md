@@ -1,17 +1,42 @@
-# Initial POSIX providers
+# Strict POSIX providers
 
-The current source exposes `PosixBreRegularExpressionProvider` in
-`Icod.Expressions.Bre` and `PosixEreRegularExpressionProvider` in
-`Icod.Expressions.Ere`. Both implement `IPosixRegularExpressionProvider` from
-`Icod.Expressions.Posix`. These providers are included in the alpha.3 candidate.
+Select `Icod.Expressions.Bre.Provider` for basic regular expressions and
+`Icod.Expressions.Ere.Provider` for extended regular expressions. Both
+implement `IPosixRegularExpressionProvider` from `Icod.Expressions.Posix`.
+Use `Default` for a shared stateless provider or construct an instance.
+
+When using both dialects, qualify `Provider` with the namespace. Importing
+both namespaces and writing `Provider` alone is ambiguous.
 
 ```csharp
-using Icod.Expressions.Ere;
+using Icod.Expressions.Posix;
+using Bre = Icod.Expressions.Bre;
+using Ere = Icod.Expressions.Ere;
 
-var provider = PosixEreRegularExpressionProvider.Default;
-var compiled = provider.Compile("a$\n^b", new() { NewLineSensitive = true });
-var result = compiled.Expression!.Match("a\nb");
+var options = new PosixRegularExpressionOptions { IgnoreCase = true };
+var basic = Bre.Provider.Default.Compile( @"\(ab\)\1", options );
+var extended = await Ere.Provider.Default.CompileAsync( "(ab)+", options );
+var pair = basic.Expression!.Match( "abAB" );       // "abAB"
+var run = extended.Expression!.Match( "abABab" );   // "abABab"
 ```
+
+## Compatibility
+
+The short names were added after `v0.1.0-alpha.3`. The two original classes
+retain their public constructors, typed `Default` properties and both compile
+methods. They delegate to the corresponding provider below.
+
+| Original name in alpha.3 | Preferred name |
+|---|---|
+| `Icod.Expressions.Bre.PosixBreRegularExpressionProvider` | `Icod.Expressions.Bre.Provider` |
+| `Icod.Expressions.Ere.PosixEreRegularExpressionProvider` | `Icod.Expressions.Ere.Provider` |
+
+The two names for each grammar refer to distinct sealed types. Use
+`IPosixRegularExpressionProvider` for code that accepts either one.
+Both use the same strict compiler and options. The GNU profiles
+`PosixBasic` and `PosixExtended` retain their separate GNU grammar rules.
+
+## Options and matching
 
 The public options are `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`, `Minimal`,
 `MaximumNestingDepth` and `MaximumMatchStates`. Classification uses the C-locale
@@ -117,7 +142,8 @@ ordinary prefix retries. POSIX parsing and
 history ranking are opt-in.
 Existing GNU matching defaults are preserved.
 
-The full current API snapshot records the four new public types, appended
+The current API snapshot records both provider names for each grammar, the
+shared interface and options, the appended
 `UnsupportedSyntax` diagnostic value, ERE `Minimal` and strict `SuppressCaptures`
 options. The execution
 extension adds four default-false properties to the two existing match-option

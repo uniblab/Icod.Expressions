@@ -4,7 +4,7 @@
 corresponding to `REG_NOSUB` for both strict BRE and ERE. It defaults to false.
 
 ```csharp
-var expression = PosixBreRegularExpressionProvider.Default.Compile(@"\(ab\)\1", new() {
+var expression = Icod.Expressions.Bre.Provider.Default.Compile(@"\(ab\)\1", new() {
     SuppressCaptures = true
 }).Expression!;
 var result = expression.Match("zabab");

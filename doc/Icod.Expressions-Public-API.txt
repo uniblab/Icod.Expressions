@@ -1,6 +1,6 @@
 # Icod.Expressions 0.1.0.0 compiled regex API
 # Public declared members, including compiler-generated record members; inherited framework members excluded.
-# Top-level regex types: 32
+# Top-level regex types: 34
 # Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy
 static class Icod.CommandFramework.RegularExpressions.CompiledRegularExpressionPreparedInputExtensions
   method static Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchResult Match(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? matchOptions = null, System.Threading.CancellationToken cancellationToken = default)
@@ -246,11 +246,21 @@ sealed class Icod.Expressions.Bre.PosixBreRegularExpressionProvider : Icod.Expre
   method Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult Compile(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   method System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult> CompileAsync(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   property static Icod.Expressions.Bre.PosixBreRegularExpressionProvider Default { get; }
+sealed class Icod.Expressions.Bre.Provider : Icod.Expressions.Posix.IPosixRegularExpressionProvider
+  ctor()
+  method Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult Compile(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  method System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult> CompileAsync(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  property static Icod.Expressions.Bre.Provider Default { get; }
 sealed class Icod.Expressions.Ere.PosixEreRegularExpressionProvider : Icod.Expressions.Posix.IPosixRegularExpressionProvider
   ctor()
   method Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult Compile(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   method System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult> CompileAsync(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
   property static Icod.Expressions.Ere.PosixEreRegularExpressionProvider Default { get; }
+sealed class Icod.Expressions.Ere.Provider : Icod.Expressions.Posix.IPosixRegularExpressionProvider
+  ctor()
+  method Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult Compile(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  method System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionCompileResult> CompileAsync(string pattern, Icod.Expressions.Posix.PosixRegularExpressionOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  property static Icod.Expressions.Ere.Provider Default { get; }
 sealed class Icod.Expressions.Gnu.GnuRegexOptions : System.IEquatable<Icod.Expressions.Gnu.GnuRegexOptions>
   ctor()
   method Icod.Expressions.Gnu.GnuRegexOptions <Clone>$()

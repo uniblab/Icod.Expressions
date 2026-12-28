@@ -1,9 +1,9 @@
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
-using Icod.Expressions.Bre;
-using Icod.Expressions.Ere;
 using Icod.Expressions.Posix;
 using Xunit;
+using Bre = Icod.Expressions.Bre;
+using Ere = Icod.Expressions.Ere;
 
 namespace Icod.Expressions.Tests.Conformance;
 
@@ -20,15 +20,21 @@ public sealed class PosixProviderTests {
 	[InlineData( true, "(ab)+c", "ababc", 0, "ababc" )]
 	[InlineData( true, "[a$^]+", "$^a", 0, "$^a" )]
 	[InlineData( true, ")", ")", 0, ")" )]
-	public void PortableGrammarMatches( bool extended, string pattern, string input, int index, string value ) {
-		var result = Provider( extended ).Compile( pattern );
-		Assert.True( result.IsSuccess, result.Diagnostic?.Message );
-		Assert.Equal( pattern, result.Expression!.Pattern );
-		var match = result.Expression.Match( input );
-		Assert.True( match.IsSuccess );
-		Assert.True( match.IsMatch );
-		Assert.Equal( index, match.Match!.Index );
-		Assert.Equal( value, match.Match.Value );
+	public async Task PortableGrammarMatches( bool extended, string pattern, string input, int index, string value ) {
+		foreach ( var provider in new[] { Provider( extended ), CompatibilityProvider( extended ) } ) {
+			AssertMatch( provider.Compile( pattern ) );
+			AssertMatch( await provider.CompileAsync( pattern ) );
+		}
+
+		void AssertMatch( RegularExpressionCompileResult result ) {
+			Assert.True( result.IsSuccess, result.Diagnostic?.Message );
+			Assert.Equal( pattern, result.Expression!.Pattern );
+			var match = result.Expression.Match( input );
+			Assert.True( match.IsSuccess );
+			Assert.True( match.IsMatch );
+			Assert.Equal( index, match.Match!.Index );
+			Assert.Equal( value, match.Match.Value );
+		}
 	}
 
 	[Theory]
@@ -67,6 +73,7 @@ public sealed class PosixProviderTests {
 		var result = Provider( extended ).Compile( pattern );
 		Assert.False( result.IsSuccess );
 		Assert.Equal( code, result.Diagnostic!.Code );
+		Assert.Equal( result.Diagnostic, CompatibilityProvider( extended ).Compile( pattern ).Diagnostic );
 	}
 
 	[Theory]
@@ -76,7 +83,11 @@ public sealed class PosixProviderTests {
 		var provider = Provider( extended );
 		var pattern = extended ? "^[[:upper:]]+$" : @"^[[:upper:]]\{1,\}$";
 		Assert.False( provider.Compile( pattern ).Expression!.Match( "aZ" ).IsMatch );
-		Assert.True( provider.Compile( pattern, new() { IgnoreCase = true } ).Expression!.Match( "aZ" ).IsMatch );
+		var options = new PosixRegularExpressionOptions { IgnoreCase = true };
+		Assert.True( provider.Compile( pattern, options ).Expression!.Match( "aZ" ).IsMatch );
+		IPosixRegularExpressionProvider instance = extended ? new Ere.Provider() : new Bre.Provider();
+		Assert.True( ( await instance.CompileAsync( pattern, options ) ).Expression!.Match( "aZ" ).IsMatch );
+		Assert.True( ( await CompatibilityProvider( extended ).CompileAsync( pattern, options ) ).Expression!.Match( "aZ" ).IsMatch );
 		Assert.Throws<ArgumentOutOfRangeException>( () => provider.Compile( "a", new() { MaximumMatchStates = 0 } ) );
 		Assert.Throws<ArgumentOutOfRangeException>( () => provider.Compile( "a", new() { MaximumNestingDepth = 0 } ) );
 		Assert.Throws<ArgumentNullException>( () => provider.Compile( null! ) );
@@ -88,9 +99,12 @@ public sealed class PosixProviderTests {
 			limited.Expression!.Match( "aaaaaaaaaaaaaaaa" ).Diagnostic!.Code );
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
-		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => {
-			_ = await provider.CompileAsync( "a", cancellationToken: cancellation.Token );
-		} );
+		foreach ( var entry in new[] { provider, CompatibilityProvider( extended ) } ) {
+			Assert.ThrowsAny<OperationCanceledException>( () => entry.Compile( "a", cancellationToken: cancellation.Token ) );
+			await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => {
+				_ = await entry.CompileAsync( "a", cancellationToken: cancellation.Token );
+			} );
+		}
 		var expression = provider.Compile( "a" ).Expression!;
 		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => {
 			_ = await expression.MatchAsync( "a", cancellationToken: cancellation.Token );
@@ -126,7 +140,7 @@ public sealed class PosixProviderTests {
 
 	[Fact]
 	public void ContextIndependentAnchorsRetainUnicodeCoordinates() {
-		var expression = PosixEreRegularExpressionProvider.Default.Compile( "a$\n^b", new() { NewLineSensitive = true } ).Expression!;
+		var expression = Ere.Provider.Default.Compile( "a$\n^b", new() { NewLineSensitive = true } ).Expression!;
 		Assert.Equal( 2, expression.Match( "😀a\nb" ).Match!.Index );
 		var bytes = Encoding.UTF8.GetBytes( "😀a\nb" );
 		var match = expression.Match( RegularExpressionPreparedByteInput.Prepare( bytes ) );
@@ -135,5 +149,12 @@ public sealed class PosixProviderTests {
 	}
 
 	private static IPosixRegularExpressionProvider Provider( bool extended ) => extended
-		? PosixEreRegularExpressionProvider.Default : PosixBreRegularExpressionProvider.Default;
+		? Ere.Provider.Default
+		: Bre.Provider.Default
+	;
+
+	private static IPosixRegularExpressionProvider CompatibilityProvider( bool extended ) => extended
+		? Ere.PosixEreRegularExpressionProvider.Default
+		: Bre.PosixBreRegularExpressionProvider.Default
+	;
 }

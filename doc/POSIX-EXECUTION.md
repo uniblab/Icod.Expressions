@@ -20,7 +20,7 @@ do not disable internal line boundaries. Empty subjects have both outer
 boundaries, so either flag can prevent `^$` from matching the empty string.
 
 ```csharp
-var provider = Icod.Expressions.Ere.PosixEreRegularExpressionProvider.Default;
+var provider = Icod.Expressions.Ere.Provider.Default;
 var expression = provider.Compile("^a$").Expression!;
 var result = expression.Match("a", new() { NotBeginningOfLine = true });
 // Successful search with no match.

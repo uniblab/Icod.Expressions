@@ -3,7 +3,7 @@ using Icod.Expressions.Posix;
 
 namespace Icod.Expressions.Ere;
 
-/// <summary>Compiles the POSIX ERE grammar with context-independent anchors and C-locale classification.</summary>
+/// <summary>Retains the original POSIX ERE entry point. New code can use <see cref="Provider"/>.</summary>
 public sealed class PosixEreRegularExpressionProvider : IPosixRegularExpressionProvider {
 	/// <summary>Gets the stateless C-locale ERE provider.</summary>
 	public static PosixEreRegularExpressionProvider Default { get; } = new();
@@ -11,10 +11,10 @@ public sealed class PosixEreRegularExpressionProvider : IPosixRegularExpressionP
 	/// <inheritdoc/>
 	public RegularExpressionCompileResult Compile(
 		string pattern, PosixRegularExpressionOptions? options = null, CancellationToken cancellationToken = default
-	) => PosixRegularExpressionCompiler.Compile( pattern, options, true, cancellationToken );
+	) => Provider.Default.Compile( pattern, options, cancellationToken );
 
 	/// <inheritdoc/>
 	public ValueTask<RegularExpressionCompileResult> CompileAsync(
 		string pattern, PosixRegularExpressionOptions? options = null, CancellationToken cancellationToken = default
-	) => ValueTask.FromResult( Compile( pattern, options, cancellationToken ) );
+	) => Provider.Default.CompileAsync( pattern, options, cancellationToken );
 }

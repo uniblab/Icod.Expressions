@@ -5,7 +5,7 @@ The strict provider exposes default-false `SuppressCaptures` for the
 omitted while whole-match data, compiled group counts and POSIX selection remain
 available, including shortest and `Minimal` repetition behavior.
 
-`Icod.Expressions.Ere.PosixEreRegularExpressionProvider` implements the initial
+`Icod.Expressions.Ere.Provider` implements the strict
 C-locale syntax surface. The [provider guide](POSIX-PROVIDERS.md) describes its
 API, rejection policies and remaining qualification. The existing GNU Extended
 provider retains its behavior. This contract remains the standards target.
