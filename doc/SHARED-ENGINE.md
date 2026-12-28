@@ -1,8 +1,10 @@
 # Shared POSIX and GNU engine
 
-The public providers choose the grammar. The implementation lives under
+The public providers choose the grammar and matching rules. The implementation lives under
 `Icod.Expressions.Internal`. The library exposes the same compiled-expression
-interfaces, options, results and diagnostics as before the refactor.
+interfaces, options, results and diagnostics as before the refactor. For example,
+strict ERE `a+?` on `aaa` selects the first `a`. The shared matcher preserves
+that shortest choice when it converts the result to UTF-16 or byte offsets.
 
 | Namespace | Responsibility |
 |---|---|
@@ -42,7 +44,8 @@ and prepared APIs across the five grammars.
 
 The [original manifest](Icod.Expressions-A05-Source-Blobs.txt) still identifies
 all 35 extracted files. The [correction ledger](Icod.Expressions-Source-Corrections.json)
-records 21 changed entries. Fourteen original files remain byte-identical.
+records 25 changed entries, including documentation-only changes to the
+shared public types. Ten original files remain byte-identical.
 An in-place correction records a single hash. A move or split lists each
 destination and its hash, including any portion retained at the original path.
 The [verifier](../tools/VerifySourceManifest.ps1) checks 40 current files and
