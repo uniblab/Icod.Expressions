@@ -2,14 +2,24 @@
   {
     "path": "src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs",
     "originalBlob": "e517d9abb49d329c9470095d2dfbb3aabdeff762",
-    "correctedBlob": "78ae27023c8e1079bd382af0fd6bb2a305c106f4",
-    "reason": "Optional BRE repetitions and permissive ERE adjacent repetitions must preserve the earliest match. See PREFIX-OPTIMIZATION-FIX.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Parsing/RequiredLiteralPrefixAnalyzer.cs",
+        "blob": "9d133b204b5dd1ad5fb818eea935097ce5989471"
+      }
+    ],
+    "reason": "Optional BRE repetitions and permissive ERE adjacent repetitions must preserve the earliest match. See PREFIX-OPTIMIZATION-FIX.md. Move conservative prefix analysis into the shared parser namespace."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionParser.cs",
     "originalBlob": "f173cb76c75396df6f86342293ac737792918642",
-    "correctedBlob": "1faed76509c67391a6f011382700a605baa31de5",
-    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add independently selectable GNU named-character-class recognition while preserving defaults and strict POSIX classes. See GNU-CHARACTER-CLASS-RECOGNITION.md. Add independently selectable GNU interval recognition while preserving defaults, ordinary brace grammar and strict POSIX intervals. See GNU-INTERVAL-RECOGNITION.md. Add independently selectable GNU plus/question-mark spelling while preserving inherited defaults, limited-operator precedence and strict POSIX grammar. See GNU-PLUS-QUESTION-MARK.md. Add independently selectable GNU interval-brace spelling while preserving inherited defaults, interval-recognition precedence, profile fallback and strict POSIX grammar. See GNU-INTERVAL-BRACES.md. Add independently selectable GNU group-parenthesis spelling while preserving inherited defaults, capture/reference scopes, unmatched-parenthesis policies and strict POSIX grammar. See GNU-GROUP-PARENTHESES.md. Add independently selectable GNU alternation-bar spelling while preserving inherited defaults, limited/LF precedence, branch contexts and strict POSIX grammar. See GNU-ALTERNATION-BARS.md. Add independently selectable GNU unmatched-right-parenthesis handling while preserving inherited defaults, matched group boundaries, capture/reference scopes and strict POSIX grammar. See GNU-UNMATCHED-PARENTHESES.md. Add an independent nullable GNU malformed-interval policy while preserving inherited fallbacks, permanent bound errors, token rollback, repetition contexts and strict POSIX grammar. See GNU-INVALID-INTERVALS.md. Add independent nullable GNU repetition-context controls for unattached tokens, leading rejection and invalid duplicates while preserving null defaults, strict POSIX grammar, operator binding, original positions and bounded parsing. See GNU-REPETITION-CONTEXTS.md. Scope GNU numeric backreferences to the active alternative while retaining enclosing captures and opening-order numbering. See GNU-BACKREFERENCE-CONTROL.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Parsing/Parser.cs",
+        "blob": "decae7c417856d28e9a955942e89983af50d14d6"
+      }
+    ],
+    "reason": "Add opt-in POSIX grammar, shortest repetitions, ordinal bracket ranges and Issue 8 BRE literal quoting while preserving GNU behavior. See POSIX-PROVIDERS.md and POSIX-BRACKETS.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add independently selectable GNU named-character-class recognition while preserving defaults and strict POSIX classes. See GNU-CHARACTER-CLASS-RECOGNITION.md. Add independently selectable GNU interval recognition while preserving defaults, ordinary brace grammar and strict POSIX intervals. See GNU-INTERVAL-RECOGNITION.md. Add independently selectable GNU plus/question-mark spelling while preserving inherited defaults, limited-operator precedence and strict POSIX grammar. See GNU-PLUS-QUESTION-MARK.md. Add independently selectable GNU interval-brace spelling while preserving inherited defaults, interval-recognition precedence, profile fallback and strict POSIX grammar. See GNU-INTERVAL-BRACES.md. Add independently selectable GNU group-parenthesis spelling while preserving inherited defaults, capture/reference scopes, unmatched-parenthesis policies and strict POSIX grammar. See GNU-GROUP-PARENTHESES.md. Add independently selectable GNU alternation-bar spelling while preserving inherited defaults, limited/LF precedence, branch contexts and strict POSIX grammar. See GNU-ALTERNATION-BARS.md. Add independently selectable GNU unmatched-right-parenthesis handling while preserving inherited defaults, matched group boundaries, capture/reference scopes and strict POSIX grammar. See GNU-UNMATCHED-PARENTHESES.md. Add an independent nullable GNU malformed-interval policy while preserving inherited fallbacks, permanent bound errors, token rollback, repetition contexts and strict POSIX grammar. See GNU-INVALID-INTERVALS.md. Add independent nullable GNU repetition-context controls for unattached tokens, leading rejection and invalid duplicates while preserving null defaults, strict POSIX grammar, operator binding, original positions and bounded parsing. See GNU-REPETITION-CONTEXTS.md. Scope GNU numeric backreferences to the active alternative while retaining enclosing captures and opening-order numbering. See GNU-BACKREFERENCE-CONTROL.md. Share the parser across strict POSIX and GNU grammars."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionDiagnosticCode.cs",
@@ -20,20 +30,47 @@
   {
     "path": "src/RegularExpressions/GnuBasicCompiledRegularExpression.cs",
     "originalBlob": "5c1951795830e79720f73e09cabdbdb37cb27982",
-    "correctedBlob": "6960b073afa53b63fa5509cd007d3286b910943a",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Matching/CompiledExpression.cs",
+        "blob": "49765546603eb3daae877dec53cb7fefd180313e"
+      },
+      {
+        "path": "src/Internal/Matching/MatchState.cs",
+        "blob": "2d966701810340e769fb0dd55cf234c266b0ef05"
+      },
+      {
+        "path": "src/Internal/Text/DecodedInput.cs",
+        "blob": "ece81fbf27289fab559c376a4dcdcd2b5f264264"
+      }
+    ],
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
     "originalBlob": "3a063843e0a84ef7cc37b7a85002ebd35ae6277c",
-    "correctedBlob": "a7cfcfc7582648053092e0cc0f880de0c8a9b8c5",
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Parsing/ParseResult.cs",
+        "blob": "5a6330d9b6be0c6621f503e0178ef84b07c21c2d"
+      },
+      {
+        "path": "src/Internal/Matching/Nodes.cs",
+        "blob": "70d5fc92ed282cde8f5e575a73b1419be2c7e7de"
+      }
+    ],
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
     "originalBlob": "1cb059b57c5a359cf7c33dba01c13fe26e8fb211",
-    "correctedBlob": "d0cf4add00e32a1312390beed2d5874b78d121be",
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Matching/SearchResult.cs",
+        "blob": "ca24342489dfd00208359febb6c4e2b0f2d181c4"
+      }
+    ],
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Consolidate both search paths in CompiledExpression. Materialize source spans in SearchResult and copy only prepared byte values."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionMatchOptions.cs",
@@ -50,13 +87,112 @@
   {
     "path": "src/RegularExpressions/LiteralPrefixCompiledRegularExpression.cs",
     "originalBlob": "7b236cef14a6063551c05e1b65ec9ab33a2800b0",
-    "correctedBlob": "9326005c4d8edf27345aac0a078e6303e3b6b878",
-    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md."
+    "replacements": [
+      {
+        "path": "src/Internal/Matching/LiteralPrefix.cs",
+        "blob": "65bb0c6338c0a43fadcf249233f164f244849740"
+      }
+    ],
+    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Share prefix detection and candidate selection across ordinary and prepared searches."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
     "correctedBlob": "85c61fc4c0db8f579160738c45332ec4914ba41c",
     "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Add independently selectable GNU named-character-class recognition while preserving defaults and strict POSIX classes. See GNU-CHARACTER-CLASS-RECOGNITION.md. Add independently selectable GNU interval recognition while preserving defaults, ordinary brace grammar and strict POSIX intervals. See GNU-INTERVAL-RECOGNITION.md. Add independently selectable GNU plus/question-mark spelling while preserving inherited defaults, limited-operator precedence and strict POSIX grammar. See GNU-PLUS-QUESTION-MARK.md. Add independently selectable GNU interval-brace spelling while preserving inherited defaults, interval-recognition precedence, profile fallback and strict POSIX grammar. See GNU-INTERVAL-BRACES.md. Add independently selectable GNU group-parenthesis spelling while preserving inherited defaults, capture/reference scopes, unmatched-parenthesis policies and strict POSIX grammar. See GNU-GROUP-PARENTHESES.md. Add independently selectable GNU alternation-bar spelling while preserving inherited defaults, limited/LF precedence, branch contexts and strict POSIX grammar. See GNU-ALTERNATION-BARS.md. Add independently selectable GNU unmatched-right-parenthesis handling while preserving inherited defaults, matched group boundaries, capture/reference scopes and strict POSIX grammar. See GNU-UNMATCHED-PARENTHESES.md. Add an independent nullable GNU malformed-interval policy while preserving inherited fallbacks, permanent bound errors, token rollback, repetition contexts and strict POSIX grammar. See GNU-INVALID-INTERVALS.md. Add independent nullable GNU repetition-context controls for unattached tokens, leading rejection and invalid duplicates while preserving null defaults, strict POSIX grammar, operator binding, original positions and bounded parsing. See GNU-REPETITION-CONTEXTS.md."
+  },
+  {
+    "path": "src/RegularExpressions/IPreparedCompiledRegularExpression.cs",
+    "originalBlob": "465480434e4ff93d1226ad6fe484247ac465f719",
+    "replacements": [
+      {
+        "path": "src/Internal/Matching/IPreparedCompiledRegularExpression.cs",
+        "blob": "2ccfc7fa2ab5089f5bbc3b4ef63d72220e8beb45"
+      }
+    ],
+    "reason": "Keep the internal prepared-input contract with the shared matcher."
+  },
+  {
+    "path": "src/RegularExpressions/PreparedRegexInput.cs",
+    "originalBlob": "d46b0215a5ee2a0c0600f7e758885e2ef43c55ea",
+    "replacements": [
+      {
+        "path": "src/Internal/Text/PreparedInput.cs",
+        "blob": "83607c70da23f93ccb6179dc6c92cfaca68ae707"
+      }
+    ],
+    "reason": "Move prepared source ownership into the shared text namespace."
+  },
+  {
+    "path": "src/RegularExpressions/GnuBasicRegularExpressionProvider.cs",
+    "originalBlob": "3a49ee3fcb9a147bf4d5413d83ff613b7aa55b80",
+    "replacements": [
+      {
+        "path": "src/RegularExpressions/GnuBasicRegularExpressionProvider.cs",
+        "blob": "8260a1e67646a9618f9d0b39b63a587b81be77d8"
+      },
+      {
+        "path": "src/Internal/Gnu/Compiler.cs",
+        "blob": "f507e68d9ed5a86b87c5806d0b0c664b2da33ee8"
+      }
+    ],
+    "reason": "Route all three GNU dialects through one compiler after selecting their options."
+  },
+  {
+    "path": "src/RegularExpressions/GnuEmacsRegularExpressionProvider.cs",
+    "originalBlob": "e33f564fc115f0e9670d8e515dc9216f507ebc83",
+    "correctedBlob": "556c8d772f728196d826611b15e3813b3d347e16",
+    "reason": "Use the shared GNU compiler after applying Emacs defaults."
+  },
+  {
+    "path": "src/RegularExpressions/GnuExtendedRegularExpressionProvider.cs",
+    "originalBlob": "6f554ed901d4be3cdc64da4638368466d6ba3a3b",
+    "correctedBlob": "d25cb559877e0a624e51253a0f0bdc3d01301ed2",
+    "reason": "Use the shared GNU compiler after selecting extended syntax."
+  },
+  {
+    "path": "src/RegularExpressions/CompiledRegularExpressionPreparedInputExtensions.cs",
+    "originalBlob": "22d5d21b7532d600008a03a601982d8b19bf0fa2",
+    "correctedBlob": "5cbd95f18810fe3f89333ae9623ed410cfba5d88",
+    "reason": "Resolve the internal prepared matcher in its new namespace."
+  },
+  {
+    "path": "src/RegularExpressions/RegularExpressionPreparedByteInput.cs",
+    "originalBlob": "c1e4ac0fae67e64054eb24d9051374a1baa936ab",
+    "correctedBlob": "cf2a81301714b56058c10cadce4fe386e2de2270",
+    "reason": "Use the extracted prepared input for the owned byte snapshot."
+  },
+  {
+    "path": "src/RegularExpressions/PosixCLocaleRegularExpressionCharacterClassProvider.cs",
+    "originalBlob": "47b0d39b1defc9ad54c1bba98fd6a2995e2044ed",
+    "replacements": [
+      {
+        "path": "src/RegularExpressions/PosixCLocaleRegularExpressionCharacterClassProvider.cs",
+        "blob": "27a96d26ea9d7b68168876cd35afda4ac8d7032d"
+      },
+      {
+        "path": "src/Internal/Text/AsciiCharacter.cs",
+        "blob": "f8baf748ec7eba79d5736d3bb69766c138570143"
+      }
+    ],
+    "reason": "Share ASCII classification and case mapping with the strict range policy."
+  },
+  {
+    "path": "src/RegularExpressions/ICompiledRegularExpression.cs",
+    "originalBlob": "7502d09cb0220d4823a8054733a193d6e4a210c8",
+    "correctedBlob": "f0c47cdb716e4d603e8b5c29fcd14e79cab57a5d",
+    "reason": "Describe POSIX and GNU matching, including strict ERE shortest repetitions."
+  },
+  {
+    "path": "src/Text/TextDecodingMode.cs",
+    "originalBlob": "bc7c2c1c78b432552183b10836a4af4336ce9183",
+    "correctedBlob": "0e3306d2f834d0a971bb8417f218944c4cdc58d2",
+    "reason": "Document byte-valued units and malformed UTF-8 without referring to external reader types."
+  },
+  {
+    "path": "src/Text/InvalidEncodingPolicy.cs",
+    "originalBlob": "47ce0f7f1ee72346e77bdc3dd5d76b87cfd0b245",
+    "correctedBlob": "cfac918497ec26d39f9ec556371f4b402bd7d5d9",
+    "reason": "Document byte-valued units and malformed UTF-8 without referring to external reader types."
   }
 ]

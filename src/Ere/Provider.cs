@@ -1,4 +1,5 @@
 using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Posix;
 using Icod.Expressions.Posix;
 
 namespace Icod.Expressions.Ere;
@@ -11,7 +12,7 @@ public sealed class Provider : IPosixRegularExpressionProvider {
 	/// <inheritdoc/>
 	public RegularExpressionCompileResult Compile(
 		string pattern, PosixRegularExpressionOptions? options = null, CancellationToken cancellationToken = default
-	) => PosixRegularExpressionCompiler.Compile( pattern, options, extended: true, cancellationToken );
+	) => Compiler.Compile( pattern, options, extended: true, cancellationToken );
 
 	/// <inheritdoc/>
 	public ValueTask<RegularExpressionCompileResult> CompileAsync(

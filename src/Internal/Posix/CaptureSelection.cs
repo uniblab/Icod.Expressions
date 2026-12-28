@@ -1,20 +1,22 @@
-namespace Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Matching;
+
+namespace Icod.Expressions.Internal.Posix;
 
 // Parse ranks are internal and are created only for the POSIX providers.
-internal sealed class PosixCaptureTrace( PosixCaptureTrace? previous, PosixCaptureValue value ) {
-	internal PosixCaptureTrace? Previous { get; } = previous;
-	internal PosixCaptureValue Value { get; } = value;
+internal sealed class CaptureTrace( CaptureTrace? previous, CaptureValue value ) {
+	internal CaptureTrace? Previous { get; } = previous;
+	internal CaptureValue Value { get; } = value;
 	internal int Depth { get; } = ( previous?.Depth ?? 0 ) + 1;
 }
 
 // A view keeps the existing trace segment alive without copying each repetition prefix.
-internal readonly struct PosixCaptureChildren {
-	private readonly PosixCaptureTrace? end;
-	private readonly PosixCaptureTrace? start;
+internal readonly struct CaptureChildren {
+	private readonly CaptureTrace? end;
+	private readonly CaptureTrace? start;
 	private readonly int[]? alternatives;
 	internal int Count { get; }
 
-	internal PosixCaptureChildren( PosixCaptureTrace? end, PosixCaptureTrace? start, int[]? alternatives ) {
+	internal CaptureChildren( CaptureTrace? end, CaptureTrace? start, int[]? alternatives ) {
 		this.end = end;
 		this.start = start;
 		this.alternatives = alternatives;
@@ -28,13 +30,13 @@ internal readonly struct PosixCaptureChildren {
 	internal ReverseEnumerator Reverse() => new( end, start, alternatives );
 
 	internal struct ReverseEnumerator {
-		private readonly PosixCaptureTrace? start;
-		private readonly PosixCaptureValue? selected;
+		private readonly CaptureTrace? start;
+		private readonly CaptureValue? selected;
 		private readonly int[]? alternatives;
-		private PosixCaptureTrace? next;
+		private CaptureTrace? next;
 		private int index;
-		internal PosixCaptureValue? Current { get; private set; }
-		internal ReverseEnumerator( PosixCaptureTrace? end, PosixCaptureTrace? start, int[]? alternatives ) {
+		internal CaptureValue? Current { get; private set; }
+		internal ReverseEnumerator( CaptureTrace? end, CaptureTrace? start, int[]? alternatives ) {
 			this.start = start;
 			this.alternatives = alternatives;
 			selected = end?.Value;
@@ -56,19 +58,19 @@ internal readonly struct PosixCaptureChildren {
 	}
 }
 
-internal sealed class PosixCaptureValue(
-	int id, int start, int end, PosixCaptureChildren children, bool minimal, bool hasMinimal, bool hasMinimalChildren
+internal sealed class CaptureValue(
+	int id, int start, int end, CaptureChildren children, bool minimal, bool hasMinimal, bool hasMinimalChildren
 ) {
 	internal int Id { get; } = id;
 	internal int Start { get; } = start;
 	internal int Length { get; } = end - start;
-	internal PosixCaptureChildren Children { get; } = children;
+	internal CaptureChildren Children { get; } = children;
 	internal bool Minimal { get; } = minimal;
 	internal bool HasMinimal { get; } = hasMinimal;
 	internal bool HasMinimalChildren { get; } = hasMinimalChildren;
 }
 
-internal static class PosixCaptureSelection {
+internal static class CaptureSelection {
 	internal static RegexNode Decorate( RegexNode expression, CancellationToken cancellationToken ) {
 		var nextId = 0;
 		var decorated = Build( expression, ref nextId, cancellationToken );
@@ -95,7 +97,7 @@ internal static class PosixCaptureSelection {
 		// An alternative that does not use that repetition remains eligible. A streaming
 		// pairwise comparison would let an absent branch hide an earlier shorter use.
 		foreach ( var key in keys ) {
-			PosixCaptureValue? minimum = null;
+			CaptureValue? minimum = null;
 			foreach ( var candidate in shortest ) {
 				context.RegisterState();
 				if ( candidate.Rejected || !candidate.Occurrences.TryGetValue( key, out var value ) ) { continue; }
@@ -116,12 +118,12 @@ internal static class PosixCaptureSelection {
 		return best;
 	}
 
-	private static Dictionary<(int Id, int Occurrence), PosixCaptureValue> ReadMinimalOccurrences(
-		PosixCaptureValue root, RegexMatchContext context
+	private static Dictionary<(int Id, int Occurrence), CaptureValue> ReadMinimalOccurrences(
+		CaptureValue root, RegexMatchContext context
 	) {
-		var values = new Dictionary<(int Id, int Occurrence), PosixCaptureValue>();
+		var values = new Dictionary<(int Id, int Occurrence), CaptureValue>();
 		var counts = new Dictionary<int, int>();
-		var pending = new Stack<PosixCaptureValue>();
+		var pending = new Stack<CaptureValue>();
 		pending.Push( root );
 		while ( pending.TryPop( out var value ) ) {
 			context.RegisterState();
@@ -141,10 +143,10 @@ internal static class PosixCaptureSelection {
 	}
 
 	private sealed class ShortestCandidate(
-		RegexMatchState state, Dictionary<(int Id, int Occurrence), PosixCaptureValue> occurrences
+		RegexMatchState state, Dictionary<(int Id, int Occurrence), CaptureValue> occurrences
 	) {
 		internal RegexMatchState State { get; } = state;
-		internal Dictionary<(int Id, int Occurrence), PosixCaptureValue> Occurrences { get; } = occurrences;
+		internal Dictionary<(int Id, int Occurrence), CaptureValue> Occurrences { get; } = occurrences;
 		internal bool Rejected { get; set; }
 	}
 
@@ -153,7 +155,7 @@ internal static class PosixCaptureSelection {
 		if ( candidate.Position < best.Position || candidate.PosixTrace is null || best.PosixTrace is null ) { return false; }
 		// Compare parse trees, including noncapturing components and earlier iterations.
 		// Ranking only the reported final captures would misorder a*(a*) and (a|aa)*.
-		var pending = new Stack<(PosixCaptureValue? Left, PosixCaptureValue? Right)>();
+		var pending = new Stack<(CaptureValue? Left, CaptureValue? Right)>();
 		pending.Push( ( candidate.PosixTrace.Value, best.PosixTrace.Value ) );
 		while ( pending.TryPop( out var pair ) ) {
 			cancellationToken.ThrowIfCancellationRequested();
@@ -167,8 +169,8 @@ internal static class PosixCaptureSelection {
 			var leftChildren = left.Children.Reverse();
 			var rightChildren = right.Children.Reverse();
 			for ( var index = Math.Max( left.Children.Count, right.Children.Count ) - 1; index >= 0; index-- ) {
-				PosixCaptureValue? leftChild = null;
-				PosixCaptureValue? rightChild = null;
+				CaptureValue? leftChild = null;
+				CaptureValue? rightChild = null;
 				if ( index < left.Children.Count && leftChildren.MoveNext() ) { leftChild = leftChildren.Current; }
 				if ( index < right.Children.Count && rightChildren.MoveNext() ) { rightChild = rightChildren.Current; }
 				pending.Push( ( leftChild, rightChild ) );
@@ -177,10 +179,10 @@ internal static class PosixCaptureSelection {
 		return false;
 	}
 
-	private static PosixCaptureNode Build( RegexNode source, ref int nextId, CancellationToken cancellationToken ) {
+	private static CaptureNode Build( RegexNode source, ref int nextId, CancellationToken cancellationToken ) {
 		cancellationToken.ThrowIfCancellationRequested();
 		var id = nextId++;
-		var children = new List<PosixCaptureNode>();
+		var children = new List<CaptureNode>();
 		RegexNode node;
 		var capture = source is GroupRegexNode group ? group.CaptureNumber : 0;
 		switch ( source ) {
@@ -208,11 +210,11 @@ internal static class PosixCaptureSelection {
 		var minimal = source is RepeatRegexNode { Minimal: true };
 		var hasMinimalChildren = children.Any( child => child.HasMinimal );
 		var hasMinimal = minimal || hasMinimalChildren;
-		return new PosixCaptureNode( node, id, capture, lastCapture, minimal, hasMinimal, hasMinimalChildren,
+		return new CaptureNode( node, id, capture, lastCapture, minimal, hasMinimal, hasMinimalChildren,
 			source is AlternationRegexNode ? children.Select( child => child.Id ).ToArray() : null );
 	}
 
-	private sealed class PosixCaptureNode(
+	private sealed class CaptureNode(
 		RegexNode inner, int id, int capture, int lastCapture, bool minimal, bool hasMinimal, bool hasMinimalChildren, int[]? alternatives
 	) : RegexNode {
 		internal int Id => id;
@@ -227,9 +229,9 @@ internal static class PosixCaptureSelection {
 			if ( capture > 0 ) { state = state.ClearCaptures( capture - 1, lastCapture - capture + 1 ); }
 			foreach ( var result in inner.Match( context, state ) ) {
 				context.RegisterState();
-				var children = new PosixCaptureChildren( result.PosixTrace, prefix, alternatives );
-				var value = new PosixCaptureValue( id, start, result.Position, children, minimal, hasMinimal, hasMinimalChildren );
-				yield return result.WithPosixTrace( new PosixCaptureTrace( prefix, value ) );
+				var children = new CaptureChildren( result.PosixTrace, prefix, alternatives );
+				var value = new CaptureValue( id, start, result.Position, children, minimal, hasMinimal, hasMinimalChildren );
+				yield return result.WithPosixTrace( new CaptureTrace( prefix, value ) );
 			}
 		}
 	}

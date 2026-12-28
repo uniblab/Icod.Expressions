@@ -1,3 +1,5 @@
+using Icod.Expressions.Internal.Text;
+
 namespace Icod.CommandFramework.RegularExpressions;
 
 /// <summary>
@@ -9,7 +11,7 @@ public sealed class RegularExpressionPreparedByteInput {
 	private RegularExpressionPreparedByteInput(
 		byte[] source,
 		RegularExpressionInputOptions inputOptions,
-		PreparedRegexInput prepared
+		PreparedInput prepared
 	) {
 		this.source = source;
 		InputOptions = inputOptions;
@@ -52,7 +54,7 @@ public sealed class RegularExpressionPreparedByteInput {
 		return new(
 			ownedSource,
 			inputOptions,
-			PreparedRegexInput.PrepareOwned(
+			PreparedInput.PrepareOwned(
 				ownedSource,
 				inputOptions,
 				cancellationToken
@@ -62,5 +64,5 @@ public sealed class RegularExpressionPreparedByteInput {
 
 	internal ReadOnlyMemory<byte> Source => this.source;
 
-	internal PreparedRegexInput Prepared { get; }
+	internal PreparedInput Prepared { get; }
 }
