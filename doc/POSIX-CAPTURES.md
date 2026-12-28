@@ -5,6 +5,8 @@ subpattern rules. The original GNU providers retain their recorded ordering.
 The [capture corpus](../tests/Conformance/posix-captures.jsonl) contains 49
 C-locale ASCII cases, comprising 12 BRE and 37 ERE cases. Sixteen distinguish
 the strict result from the existing GNU result.
+The [C.UTF-8 capture corpus](POSIX-C-UTF8.md#numbered-captures-and-backreferences)
+checks these selection rules and BRE backreferences with multibyte source spans.
 
 ## Selection and reporting
 

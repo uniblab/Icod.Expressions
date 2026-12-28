@@ -194,14 +194,14 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,545 tests, including the original 214 focused
+Each framework must pass all 10,575 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
 [mixed repetition checks](doc/POSIX-SHORTEST.md#mixed-repetitions) and 327
 [bracket/quoting outcomes](doc/POSIX-BRACKETS.md), plus 273
 [grammar outcomes](doc/POSIX-GRAMMAR.md), 36 generated
-[C-locale checks](doc/POSIX-C-LOCALE.md), 126
+[C-locale checks](doc/POSIX-C-LOCALE.md), 156
 [C.UTF-8 outcomes](doc/POSIX-C-UTF8.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
 [execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77

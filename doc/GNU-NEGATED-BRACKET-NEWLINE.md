@@ -62,7 +62,7 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 10,545 passes
+malformed-fixture mutations are rejected. The full suite requires 10,575 passes
 per runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional

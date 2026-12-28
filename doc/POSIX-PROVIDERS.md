@@ -124,8 +124,8 @@ The [C-locale checks](POSIX-C-LOCALE.md) add 36 generated outcomes and a
 release runner covering all non-NUL ASCII range endpoints and 1,152 pairs of
 two-group patterns. The listed cases define the extent of this qualification.
 Non-ASCII matching uses the existing managed scalar and byte policies.
-The separate [C.UTF-8 qualification](POSIX-C-UTF8.md) adds 126 outcomes
-and compares 100 observations with glibc. Language-specific locales and
+The separate [C.UTF-8 qualification](POSIX-C-UTF8.md) has 156 managed outcomes
+and compares 100 whole-match and 26 numbered-capture cases with glibc. Language-specific locales and
 multi-scalar collating elements remain outside these two profiles.
 
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale

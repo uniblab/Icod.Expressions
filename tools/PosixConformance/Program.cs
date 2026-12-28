@@ -36,12 +36,8 @@ using var captureSource = File.OpenRead( Path.Combine( AppContext.BaseDirectory,
 var captures = PosixCaptureCorpus.Read( captureSource );
 foreach ( var item in captures ) {
 	var output = ( await Invoke( oracle, [item.Dialect, "0", item.Pattern, item.Input] ) ).Trim();
-	int[][] observed = output == "no-match" ? [] : output.Split( ';' )
-		.Select( span => span.Split( ',' ).Select( number => Int32.Parse( number, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
 	// Native capture selection has known deviations. Keep those observations separate from the standard.
-	if ( !PosixAnchorCorpus.SameSpans( item.Glibc, observed ) ) {
-		throw new InvalidOperationException( $"Recorded glibc capture observation changed for {item.Id}. Got {output}. Review against POSIX before updating." );
-	}
+	VerifyGlibcCaptureSpans( item.Id, item.Glibc, output );
 	Console.WriteLine( $"{item.Id} glibc observation verified. POSIX difference {( item.NativeDeviation ?? "none" )}." );
 }
 Console.WriteLine( $"{captures.Count}/{captures.Count} glibc capture observations verified. " +
@@ -111,6 +107,31 @@ Console.WriteLine( $"{caseFolding.Count}/{caseFolding.Count} glibc case-folding 
 	$"{caseFolding.Count( item => item.NativeDeviation is null )} POSIX agreements, {caseFolding.Count( item => item.NativeDeviation is not null )} recorded native differences." );
 
 await VerifyCUtf8( oracle );
+await VerifyCUtf8Captures( oracle );
+
+static void VerifyGlibcCaptureSpans( string id, int[][] spans, string output ) {
+	var expected = spans.Length == 0
+		? "no-match"
+		: String.Join( ';', spans.Select( span => FormattableString.Invariant( $"{span[0]},{span[1]}" ) ) )
+	;
+	if ( output != expected ) {
+		throw new InvalidOperationException( $"{id} expected glibc {expected}, got {output}. Review the host version and capture rules." );
+	}
+}
+
+static async Task VerifyCUtf8Captures( string oracle ) {
+	var cases = PosixCUtf8CaptureCorpus.Cases;
+	foreach ( var item in cases ) {
+		var output = ( await Invoke( oracle, ["--c-utf8", item.Dialect, "0", item.Pattern, item.Input,
+			item.IgnoreCase ? "1" : "0"] ) ).Trim();
+		VerifyGlibcCaptureSpans( item.Id, item.GlibcBytes, output );
+		if ( item.Difference != CaptureDifference.None ) {
+			Console.WriteLine( $"C.UTF-8 {item.Id} verified {item.Difference}." );
+		}
+	}
+	var differences = cases.Count( item => item.Difference != CaptureDifference.None );
+	Console.WriteLine( $"{cases.Length} C.UTF-8 native capture observations verified, {cases.Length - differences} agreements and {differences} classified differences." );
+}
 
 static async Task VerifyCUtf8( string oracle ) {
 	Console.WriteLine( ( await Invoke( oracle, ["--c-utf8", "--version"] ) ).Trim() );

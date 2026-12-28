@@ -101,7 +101,7 @@ bytes. Throw mode reports the offending bytes and their source position.
 ## Evidence and reproduction
 
 The [managed subset](../tests/Conformance/PosixCUtf8Tests.cs) contains
-126 outcomes per target. Its [50 examples](../tests/Conformance/PosixCUtf8Corpus.cs)
+156 outcomes per target. Its [50 whole-match examples](../tests/Conformance/PosixCUtf8Corpus.cs)
 run through both grammars and have independent managed and glibc columns.
 On glibc 2.41 the native runner records 72 agreements and 28 differences.
 The counts include both dialects.
@@ -121,6 +121,39 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \
   --filter FullyQualifiedName~PosixCUtf8Tests
 sh tools/PosixConformance/run.sh
 ```
+
+### Numbered captures and backreferences
+
+The [capture corpus](../tests/Conformance/PosixCUtf8CaptureCorpus.cs) records
+independent managed and glibc byte spans for 14 BRE and 12 ERE searches.
+Each result lists the whole match followed by the groups in opening-parenthesis
+order. A span includes its start and excludes its end. An empty capture has
+equal offsets, an absent group has `[-1,-1]`, and an empty list means no match.
+The [managed tests](../tests/Conformance/PosixCUtf8Tests.Captures.cs) check the
+original values and offsets in strings and ordinary and prepared UTF-8 input.
+They also check the whole match with numbered results suppressed.
+
+On glibc 2.41, 20 capture observations agree and six differ.
+
+| Difference | Cases | Example |
+|---|---:|---|
+| Case closure | 3 | The folded BRE `^\(.\)\1$` matches both `kK` and `Kk` under the managed profile. Group 1 occupies one byte and three bytes respectively. glibc finds neither match. |
+| Subpattern selection | 1 | On `éé`, the ERE `(é\|éé)(é*)` assigns both characters to group 1. glibc reports one character in each group. |
+| Repeated capture scope | 2 | On `xéaé`, the ERE `(é(a)?)+` finishes with group 2 absent. glibc reports the earlier `a`. In the corresponding BRE scope test, reusing an earlier capture changes whether the backreference can match. |
+
+The [capture rules](POSIX-CAPTURES.md) govern subpattern priority and final
+parent scope. The [profile's case closure](#classes-case-and-repetition)
+governs folded comparisons. The native runner checks every returned byte offset
+against the glibc column, including offsets of participating empty groups.
+
+Two independent enumerations run on every .NET target. The BRE check tries
+all 225 ordered pairs of 15 scalars with and without case folding. It uses
+handwritten case families to predict whether the reference matches and checks
+the width of the original capture. The ERE check partitions each of 336
+two- to four-character subjects between two groups of one or two characters.
+It derives the split from character counts under greedy and `Minimal` rules,
+then verifies the UTF-16 and UTF-8 offsets. Its alphabet contains one-, two-,
+three- and four-byte characters.
 
 ### Reproducing the data
 
