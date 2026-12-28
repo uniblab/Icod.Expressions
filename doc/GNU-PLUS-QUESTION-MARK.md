@@ -51,7 +51,7 @@ values and coordinates, leading-context diagnostics and permissive skipping,
 cancellation and concurrent option copies. Equivalent spellings are compared
 at every work budget from 1 through 64, requiring both failures and successes.
 Twenty malformed-fixture mutations are rejected. The full suite requires
-10,373 passing outcomes per runtime, with fresh package consumers on all three.
+10,383 passing outcomes per runtime, with fresh package consumers on all three.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 `-`/`0`/`1` argument after interval recognition. It preserves, clears or
@@ -68,8 +68,7 @@ Only the common options record and shared parser change in production.
 Operator detection and token consumption share the effective spelling policy;
 Extended's permissive leading-token skip consumes its complete spelling.
 The current API snapshot adds one nullable property, and the same two
-source-correction entries receive reviewed hashes and reasons. The ledger
-remains ten entries with 25 original blobs unchanged. Historical 35-source/API
+source-correction entries receive reviewed hashes and reasons. Historical 35-source/API
 records, 214 frozen tests, exact 44-case parity and the frozen native runner
 stay pinned. Prefix analysis already conservatively rejects both spellings,
 so it needs no change. Matching, capture selection and state charging remain

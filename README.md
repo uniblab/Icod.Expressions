@@ -87,6 +87,10 @@ library project or CommandFramework.
 
 ## DESCRIPTION
 
+The [shared engine](doc/SHARED-ENGINE.md) parses POSIX and GNU expressions and
+uses the same matcher for ordinary and prepared subjects. Each provider selects
+its own grammar and character policy.
+
 | Provider | Grammar and options | Character policy by default |
 |---|---|---|
 | `Bre.Provider` | Strict POSIX basic with `PosixRegularExpressionOptions` | Invariant C |
@@ -169,7 +173,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 10,373 tests, including the original 214 focused
+Each framework must pass all 10,383 tests, including the original 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional
@@ -178,7 +182,7 @@ cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 [grammar outcomes](doc/POSIX-GRAMMAR.md) and 34
 [work-limit outcomes](doc/POSIX-WORK-LIMITS.md), plus 285
 [execution-flag outcomes](doc/POSIX-EXECUTION.md) and 77
-[input-decoding outcomes](doc/INPUT-DECODING.md), plus 92
+[input-decoding outcomes](doc/INPUT-DECODING.md), 10 direct [text and ASCII checks](doc/SHARED-ENGINE.md), plus 92
 [capture-history outcomes](doc/CAPTURE-HISTORY.md) and 279
 [case-folding outcomes](doc/POSIX-CASE-FOLDING.md), plus 184
 [GNU pattern-newline outcomes](doc/GNU-NEWLINE-ALTERNATION.md) and 236

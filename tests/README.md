@@ -121,4 +121,6 @@ outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 447 outcomes.
-The full suite requires 10,373 passing outcomes on every target framework.
+The [shared text tests](Text/DecodedInputTests.cs) add 10 grammar-independent
+checks of source boundaries, byte ownership, malformed input and ASCII rules.
+The full suite requires 10,383 passing outcomes on every target framework.

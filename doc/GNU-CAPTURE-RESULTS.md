@@ -52,9 +52,8 @@ unchanged. Matching still tracks captures, including unreferenced groups, to
 preserve backreferences, ordering and exact finite-budget behavior. This is
 result-allocation suppression, not an existence-only matcher optimization.
 
-The public API snapshot gains one property. Existing options and ordinary/
-prepared materializer entries receive reviewed hashes: ten reviewed source
-corrections and 25 original blobs unchanged. The historical API, 35-source
+The public API snapshot gains one property. The source ledger tracks the options and
+[shared result conversion](SHARED-ENGINE.md). The historical API, 35-source
 manifest, 214 frozen cases, exact 44-case extraction fixture and frozen native
 runner stay pinned. Fresh package consumers verify metadata, backreferences,
 whole values and empty result captures through string and prepared-byte APIs.
@@ -82,7 +81,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 10,373 passing outcomes per runtime.
+The complete suite requires 10,383 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier

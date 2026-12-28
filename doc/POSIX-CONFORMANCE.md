@@ -86,6 +86,7 @@ corpus lives outside the frozen test directory. The initial providers add
 reviewed parser, diagnostic-enum and matcher corrections. The bounded
 [grammar qualification](POSIX-GRAMMAR.md) now covers intervals, references
 and contextual syntax. The separate diagnostic matrix broadens malformed-pattern
-evidence without changing the engine. Further malformed combinations, mixed
-nesting, locale matrices and qualification beyond ASCII remain future work. See the
+evidence without changing the engine. The [mixed repetition cases](POSIX-SHORTEST.md#mixed-repetitions)
+distinguish portable outcomes from managed choices. Further malformed combinations,
+locale matrices and qualification beyond ASCII remain open. See the
 [provider guide](POSIX-PROVIDERS.md).

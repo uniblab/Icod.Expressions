@@ -56,7 +56,7 @@ separators; original UTF-16/UTF-8 values and coordinates; unchanged anchor and
 bracket boundaries; other syntax/capture controls; cancellation; concurrency;
 diagnostics; and eighteen malformed-fixture mutations. Equivalent inherited
 and explicit policies are compared at every finite work budget from 1 through
-64, requiring both failure and success. The full suite requires 10,373 passes
+64, requiring both failure and success. The full suite requires 10,383 passes
 per runtime. Fresh package consumers exercise the option on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -71,8 +71,8 @@ Existing suppression checks remain active when the new argument is present.
 
 Only the common options record and dot node change in production. The current
 API snapshot adds one nullable property and the two existing source-correction
-entries receive reviewed hashes and reasons. The ten-entry correction ledger,
-25 unchanged original blobs, historical 35-source manifest/API snapshot,
+entries receive reviewed hashes and reasons. The source ledger,
+historical 35-source manifest/API snapshot,
 214 frozen tests, 44-case parity fixture and frozen native runner stay pinned.
 Search order, prefix analysis, capture selection and state charging are unchanged.
 

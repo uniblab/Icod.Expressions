@@ -58,7 +58,7 @@ numbers, nested reference scopes, original UTF-16/UTF-8 values and coordinates,
 unmatched policies, nesting limits, cancellation and concurrent option copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 10,373 passing outcomes per runtime,
+rejected. The complete suite requires 10,383 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -76,8 +76,8 @@ Only the common options record and shared parser change in production.
 The parser handles active unmatched closers before escaped-literal parsing,
 so the inactive spelling remains literal in every profile. The current API
 snapshot adds one nullable property; the same two reviewed source-correction
-entries receive hashes and reasons. The ledger remains ten entries with
-25 original blobs unchanged. Historical 35-source/API records, 214 frozen
+entries receive hashes and reasons.
+Historical 35-source/API records, 214 frozen
 tests, exact 44-case parity and the frozen native runner stay pinned. Existing
 prefix analysis remains conservative at both group spellings; matching,
 capture selection and state charging are unchanged.

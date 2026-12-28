@@ -76,7 +76,7 @@ all facade surfaces, groups/references and other syntax controls, quoted bounds,
 UTF-16/UTF-8 values and coordinates, cancellation and concurrent copies.
 Equivalent literal patterns are compared at every work budget from 1 through
 64, requiring failures and successes. Twenty malformed-fixture mutations
-are rejected. The complete suite requires 10,373 passing outcomes per runtime,
+are rejected. The complete suite requires 10,383 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -94,8 +94,7 @@ Only the options record and shared parser change in production. Parsing uses
 a local cursor and commits it only after a valid interval; malformed-field
 fallback records the original opening token for ordinary atom parsing. The
 API snapshot adds one nullable property. The same two reviewed source-correction
-entries receive hashes and reasons; the ledger remains ten entries, with 25
-original blobs unchanged. Historical 35-source/API records, 214 frozen tests,
+entries receive hashes and reasons. Historical 35-source/API records, 214 frozen tests,
 exact 44-case parity and the frozen native runner stay pinned.
 
 This closes `RE_INVALID_INTERVAL_ORD`, the tenth of thirteen originally partial

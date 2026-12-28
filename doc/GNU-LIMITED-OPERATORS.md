@@ -40,8 +40,7 @@ stop at these punctuation characters, so the matcher and optimizations need
 no changes.
 
 The public API snapshot gains one property. The parser and options record
-update two existing reviewed hashes. The source ledger still has ten reviewed
-corrections and 25 original blobs unchanged. The 35-source manifest, historical
+update two existing reviewed hashes. The 35-source manifest, historical
 API snapshot, 214 frozen tests, exact 44-case extraction fixture and frozen
 native oracle script stay pinned. A fresh package consumer exercises string
 and prepared-byte matching through the new public property.
@@ -65,7 +64,7 @@ coordinates, original capture values, cancellation, finite limits, concurrent
 reuse, strict-provider controls and twenty invalid fixture mutations. Independent
 enumeration checks all 127 binary subjects through length six for each of plus,
 question mark and bar at every search offset, both with and without
-`RequireMatchAtStart`. The full suite requires 10,373 passes per target runtime.
+`RequireMatchAtStart`. The full suite requires 10,383 passes per target runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 limited-operator switch after its bracket and anchor switches. All previous

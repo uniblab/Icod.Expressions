@@ -34,15 +34,15 @@ exact named Gnulib profile or a strict POSIX provider.
 
 The parser recognizes LF at the alternation boundary before parsing the next
 sequence. Quoted characters and brackets are consumed within their own parser
-paths. Both ordinary and prepared wrappers conservatively bypass their plain
-literal and required-prefix optimizations when the option is enabled and the
-pattern contains LF. An LF-separated branch can bypass the entire prefix of
-the first branch. Quoted and bracket LF may also take this general path.
+paths. The shared matcher bypasses its plain literal and required-prefix
+optimizations when the option is enabled and the pattern contains LF.
+An LF-separated branch can bypass the entire prefix of the first branch.
+Quoted and bracket LF may also take this general path.
 Patterns without LF retain their existing acceleration.
 
-Six prefix regressions fail when only parsing is enabled, before correcting
-the two wrappers. They cover all three providers with both plain literals and
-a first branch containing dot followed by a separately anchored alternative.
+Six prefix regressions check that the matcher applies this rule.
+They cover all three providers with both plain literals and a first branch
+containing dot followed by a separately anchored alternative.
 A pattern such as `zz\nb` must match the first character of `bzz`.
 
 ## Evidence
@@ -60,7 +60,7 @@ concurrency, strict-provider and validator checks. Independent enumeration
 compares all 127 binary subjects through length six at every search offset,
 with both values of `RequireMatchAtStart`. Unicode cases verify UTF-16 and
 UTF-8 source coordinates and original capture values as managed policy.
-The complete suite requires 10,373 passes on each runtime.
+The complete suite requires 10,383 passes on each runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) uses the actual
 GNU `re_set_syntax`, `re_compile_pattern` and `regexec` interfaces. Local
@@ -99,7 +99,6 @@ selection policy remains deferred. This option does not close those items.
 
 The current public API snapshot adds one property. The historical snapshot,
 35-source manifest, 214 frozen cases and 44-case parity fixture stay pinned.
-The correction ledger updates the parser and both wrappers and adds the
-options record, giving ten reviewed source blobs and 25 original blobs
-unchanged. The package consumer exercises the new option through the public
+The [shared engine](SHARED-ENGINE.md) applies the same prefix rule to ordinary
+and prepared searches. The package consumer exercises the new option through the public
 API. Existing defaults and compatibility presets retain their prior results.

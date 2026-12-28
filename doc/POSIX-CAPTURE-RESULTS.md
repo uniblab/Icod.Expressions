@@ -73,15 +73,14 @@ Finite-budget comparisons check every limit from 1 through 128, require both
 failure and success, and preserve internal selection charging. Independent
 BRE reference checks enumerate all 127 binary subjects through length six at
 every offset, with and without a required start match. The complete suite
-requires 10,373 passing outcomes per runtime.
+requires 10,383 passing outcomes per runtime.
 
 Only the strict options record and its compiler mapping change in production.
 The shared materializers already avoid public capture arrays, objects and
 value materialization under suppression, as covered by the
 [GNU allocation regressions](GNU-CAPTURE-RESULTS.md). Internal captures remain
 allocated and tracked. Both changed files are outside the original 35-source
-extraction manifest: the correction ledger remains ten reviewed entries and
-25 unchanged original blobs. Historical source/API records, 214 frozen tests,
+extraction manifest. Historical source/API records, 214 frozen tests,
 exact extraction parity and pinned GNU qualification are unchanged. The
 current API snapshot and fresh package consumers cover the strict option.
 

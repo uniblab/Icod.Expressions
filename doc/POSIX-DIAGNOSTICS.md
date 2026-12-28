@@ -126,12 +126,12 @@ The subset requires 447 outcomes per runtime, comprising 378 strict/GNU fixture
 checks plus 69 flag, coordinate, source-validation, precedence, cancellation,
 coverage and reader checks. Successful fixtures exercise string, prepared
 string, raw byte, UTF-8 and prepared byte matching, including async APIs. CI
-requires the complete **10,373** suite outcomes on .NET 8, 9 and 10.
+requires the complete **10,383** suite outcomes on .NET 8, 9 and 10.
 
 Run the native comparison with `sh tools/PosixConformance/run.sh`; it includes
 the earlier corpora and capture-result checks. The original 35-source manifest,
-214 frozen tests, 44 extraction cases, historical/current API snapshots and ten
-reviewed source corrections remain unchanged.
+214 frozen tests, 44 extraction cases, historical/current API snapshots and
+reviewed source checks remain in place.
 
 This is bounded C-locale ASCII qualification. Further malformed combinations
 and qualification beyond ASCII/C locale remain

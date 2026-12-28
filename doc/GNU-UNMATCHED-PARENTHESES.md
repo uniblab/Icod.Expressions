@@ -53,7 +53,7 @@ anchor contexts, original UTF-16/UTF-8 values and coordinates, diagnostic positi
 nesting limits, cancellation and concurrent option copies. Literal spellings are
 compared at every work budget from 1 through 64, requiring failures and successes.
 Twenty malformed-fixture mutations are rejected. The complete suite requires
-10,373 passing outcomes per runtime, with fresh isolated-feed package consumers
+10,383 passing outcomes per runtime, with fresh isolated-feed package consumers
 on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -72,8 +72,7 @@ Matched delimiters are consumed by group parsing; only an otherwise-unmatched
 active closer reaches the policy check. Literal acceptance consumes the full
 selected token and creates the ordinary literal node. The current API snapshot
 adds one nullable property; the same two reviewed source-correction entries
-receive hashes and reasons. The ledger remains ten entries with 25 original
-blobs unchanged. Historical 35-source/API records, 214 frozen tests, exact
+receive hashes and reasons. Historical 35-source/API records, 214 frozen tests, exact
 44-case parity and the frozen native runner stay pinned. Existing conservative
 prefix analysis, matching, capture selection and state charging are unchanged.
 

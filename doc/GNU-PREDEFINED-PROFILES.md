@@ -78,7 +78,7 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 10,373 passing outcomes per runtime.
+requires 10,383 passing outcomes per runtime.
 
 ## Independent native qualification
 
