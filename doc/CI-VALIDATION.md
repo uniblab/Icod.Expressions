@@ -33,8 +33,9 @@ workflow requires all seven main jobs and the three compatibility jobs to
 succeed at the release commit.
 
 All six jobs run the compact [C-locale checks](POSIX-C-LOCALE.md).
-The larger ASCII range and capture enumeration is a separate command
-for release qualification.
+On manual release validation and reviewed tags, the Linux package job also
+runs the full ASCII range and capture enumeration on .NET 8, 9 and 10
+before packing the artifact.
 
 On Windows 10 x64, install the x64 SDKs and run `build.cmd` from the
 repository root. The local Debug build tests all three frameworks and

@@ -6,7 +6,7 @@ $temporary = Join-Path ([IO.Path]::GetTempPath()) ('icod-release-metadata-' + [g
 $origin = Join-Path $temporary 'origin.git'
 $checkout = Join-Path $temporary 'checkout'
 $output = Join-Path $temporary 'output.txt'
-$project = '<Project><PropertyGroup><Version>0.1.0-alpha.3</Version></PropertyGroup></Project>'
+$project = '<Project><PropertyGroup><Version>0.1.0-alpha.4</Version></PropertyGroup></Project>'
 $script:checks = 0
 
 function Invoke-Git([string[]]$Arguments) {
@@ -51,24 +51,24 @@ try {
     Invoke-Git @('commit', '--quiet', '-m', 'Unmerged candidate')
     $topicCommit = (& git rev-parse HEAD).Trim()
     $baseArguments = @{
-        EventName = 'push'; GitRef = 'refs/tags/v0.1.0-alpha.3'; RefName = 'v0.1.0-alpha.3'
-        Commit = $mainCommit; ExpectedVersion = '0.1.0-alpha.3'; OutputPath = $output
+        EventName = 'push'; GitRef = 'refs/tags/v0.1.0-alpha.4'; RefName = 'v0.1.0-alpha.4'
+        Commit = $mainCommit; ExpectedVersion = '0.1.0-alpha.4'; OutputPath = $output
     }
     Reset-Fixture
     & $validator @baseArguments
-    if ((Get-Content -LiteralPath $output -Raw).Trim() -cne 'version=0.1.0-alpha.3') { throw 'Missing validated tag version.' }
+    if ((Get-Content -LiteralPath $output -Raw).Trim() -cne 'version=0.1.0-alpha.4') { throw 'Missing validated tag version.' }
     $script:checks++
     Reset-Fixture
     $dispatch = @{} + $baseArguments
     $dispatch.EventName = 'workflow_dispatch'; $dispatch.GitRef = 'refs/heads/main'; $dispatch.RefName = 'main'
     & $validator @dispatch
-    if ((Get-Content -LiteralPath $output -Raw).Trim() -cne 'version=0.1.0-alpha.3') { throw 'Missing validated dry-run version.' }
+    if ((Get-Content -LiteralPath $output -Raw).Trim() -cne 'version=0.1.0-alpha.4') { throw 'Missing validated dry-run version.' }
     $script:checks++
 
-    Assert-Rejected 'old alpha tag' { param($a) $a.GitRef='refs/tags/v0.1.0-alpha.2'; $a.RefName='v0.1.0-alpha.2' } 'Only the reviewed'
+    Assert-Rejected 'old alpha tag' { param($a) $a.GitRef='refs/tags/v0.1.0-alpha.3'; $a.RefName='v0.1.0-alpha.3' } 'Only the reviewed'
     Assert-Rejected 'stable tag' { param($a) $a.GitRef='refs/tags/v0.1.0'; $a.RefName='v0.1.0' } 'Only the reviewed'
     Assert-Rejected 'branch push' { param($a) $a.GitRef='refs/heads/main'; $a.RefName='main' } 'Only the reviewed'
-    Assert-Rejected 'tag/ref-name mismatch' { param($a) $a.RefName='v0.1.0-alpha.4' } 'Only the reviewed'
+    Assert-Rejected 'tag/ref-name mismatch' { param($a) $a.RefName='v0.1.0-alpha.5' } 'Only the reviewed'
     Assert-Rejected 'untrusted event' { param($a) $a.EventName='pull_request' } 'tag push or main validation'
     Assert-Rejected 'event casing' { param($a) $a.EventName='Push' } 'tag push or main validation'
     Assert-Rejected 'feature dispatch' { param($a) $a.EventName='workflow_dispatch'; $a.GitRef='refs/heads/topic'; $a.RefName='topic' } 'dispatched on main'
@@ -81,9 +81,9 @@ try {
     Assert-Rejected 'missing expected version' { param($a) $a.ExpectedVersion='' } 'reviewed alpha version'
     Assert-Rejected 'non-alpha expectation' { param($a) $a.ExpectedVersion='0.1.0' } 'reviewed alpha version'
     Assert-Rejected 'missing output path' { param($a) $a.OutputPath='' } 'output path'
-    Assert-Rejected 'old project version' { Set-Content Icod.Expressions.csproj ($project.Replace('alpha.3','alpha.2')) } 'project must select'
+    Assert-Rejected 'old project version' { Set-Content Icod.Expressions.csproj ($project.Replace('alpha.4','alpha.3')) } 'project must select'
     Assert-Rejected 'missing project version' { Set-Content Icod.Expressions.csproj '<Project />' } 'project must select'
-    Assert-Rejected 'duplicate project version' { Set-Content Icod.Expressions.csproj '<Project><PropertyGroup><Version>0.1.0-alpha.3</Version><Version>0.1.0-alpha.3</Version></PropertyGroup></Project>' } 'project must select'
+    Assert-Rejected 'duplicate project version' { Set-Content Icod.Expressions.csproj '<Project><PropertyGroup><Version>0.1.0-alpha.4</Version><Version>0.1.0-alpha.4</Version></PropertyGroup></Project>' } 'project must select'
     Assert-Rejected 'malformed project' { Set-Content Icod.Expressions.csproj '<Project>' } 'project XML'
 } finally {
     Pop-Location

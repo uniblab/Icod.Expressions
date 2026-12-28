@@ -15,7 +15,7 @@ permissions:
 
 env:
   CONFIGURATION: Release
-  RELEASE_VERSION: 0.1.0-alpha.3
+  RELEASE_VERSION: 0.1.0-alpha.4
 
 jobs:
   metadata:
@@ -104,6 +104,15 @@ jobs:
           set -e
           sh tools/verify-a05-candidate.sh
           dotnet run --project tools/RegularExpressionParityBaseline/RegularExpressionParityBaseline.csproj -c ${{ env.CONFIGURATION }} -f net10.0 -- --verify doc/Icod.Expressions-A04-Parity-Baseline.jsonl
+      - name: Run full C-locale qualification on each target
+        shell: bash
+        run: |
+          set -euo pipefail
+          project=tools/PosixCLocale/PosixCLocale.csproj
+          dotnet build "$project" -c "$CONFIGURATION" -p:ContinuousIntegrationBuild=true
+          for framework in net8.0 net9.0 net10.0; do
+            dotnet run --project "$project" -c "$CONFIGURATION" -f "$framework" --no-build --no-restore
+          done
       - name: Pack the single library project
         run: dotnet pack Icod.Expressions.csproj -c ${{ env.CONFIGURATION }} --no-build --no-restore -o artifacts
       - name: Verify exact single package and nuspec version
@@ -207,4 +216,4 @@ jobs:
           sha256sum "$package" > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" "$package" SHA256SUMS.txt \
             --verify-tag --title "Icod.Expressions $PACKAGE_VERSION" \
-            --notes-file "$GITHUB_WORKSPACE/doc/ALPHA-3-RELEASE.md" --prerelease --latest=false
+            --notes-file "$GITHUB_WORKSPACE/doc/ALPHA-4-RELEASE.md" --prerelease --latest=false

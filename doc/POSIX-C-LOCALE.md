@@ -19,9 +19,10 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \
   --filter FullyQualifiedName~PosixCLocaleTests
 ```
 
-For release qualification, run the larger enumeration on each target from
-the repository root. This standalone command needs only the .NET toolchain.
-It exits unsuccessfully on any mismatch or unexpected case count.
+The release workflow's package job runs the larger enumeration on each target
+before packing. To reproduce it locally, run the following from the repository
+root. It requires the .NET toolchain and exits unsuccessfully on any mismatch
+or unexpected case count.
 
 ```sh
 for framework in net8.0 net9.0 net10.0; do
