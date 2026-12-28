@@ -7,10 +7,11 @@
 		<Configurations>Debug;Staging;Release</Configurations>
 		<AssemblyName>Icod.Expressions</AssemblyName>
 		<RootNamespace>Icod.Expressions</RootNamespace>
-		<Version>0.1.0-alpha.3</Version>
+		<Version>0.1.0-alpha.4</Version>
 		<Authors>Timothy J. Bruce</Authors>
 		<Description>Managed GNU/POSIX regular-expression foundation with string and authoritative byte matching.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageReleaseNotes>Adds Bre.Provider and Ere.Provider with opt-in C.UTF-8 matching. Corrects GNU backreference scope across alternatives and malformed UTF-8 byte diagnostics. https://github.com/uniblab/Icod.Expressions/blob/v$(Version)/doc/ALPHA-4-RELEASE.md</PackageReleaseNotes>
 		<PackageTags>bre;byte-matching;dependency-free;dependency-free-regex;dependency-free-regular-expressions;ere;gnu;gnu-regular-expressions;icod;icod.expressions;posix;posix-regular-expressions;regex;regexp;regular-expressions</PackageTags>
 		<PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryUrl>https://github.com/uniblab/Icod.Expressions</RepositoryUrl>

@@ -9,24 +9,17 @@ authoritative byte input.
 
 This repository develops the GNU/POSIX regex engine extracted from
 [`Icod.CommandFramework`](https://github.com/uniblab/Icod.CommandFramework).
-The [v0.1.0-alpha.3 tag](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.3)
-adds strict BRE/ERE providers and the first-class
-GNU API while preserving the original extraction records and legacy defaults.
-Its [release notes](doc/ALPHA-3-RELEASE.md) describe the public scope and bounded
-qualification; the [publish sequence](doc/ALPHA-3-PUBLISH.md) requires successful
-checks at the exact merged main commit. The alpha.1 [release record](doc/ALPHA-RELEASE.md)
-and alpha.2 [notes](doc/ALPHA-2-RELEASE.md) remain historical.
+Version `0.1.0-alpha.4` adds `Bre.Provider` and `Ere.Provider` and an opt-in
+`Locale.CUtf8` for strict POSIX matching. Invariant C remains the default.
+This version also corrects GNU backreference validation across alternatives
+and reports the first malformed UTF-8 byte and its source offset when decoding
+throws. See the [alpha.4 release notes](https://github.com/uniblab/Icod.Expressions/blob/main/doc/ALPHA-4-RELEASE.md)
+and [publication procedure](doc/ALPHA-4-PUBLISH.md).
 
-Since that tag, the GNU providers have corrected [backreference validation
-across alternatives](doc/GNU-BACKREFERENCE-CONTROL.md#backreferences-across-alternatives)
-and [custom line separators with preserved UTF-8 bytes](doc/INPUT-DECODING.md#preserved-bytes-and-line-separators).
-The strict ERE suite now qualifies [mixed shortest and greedy repetitions](doc/POSIX-SHORTEST.md#mixed-repetitions).
-The [nested repetition benchmark](doc/POSIX-REPETITION-COSTS.md) measures elapsed time,
-sampled peak live managed memory and cancellation latency on .NET 8, 9 and 10.
-With `InvalidEncodingPolicy.Throw`, [UTF-8 decoding errors](doc/INPUT-DECODING.md#utf-8-exception-details)
-now expose the first malformed byte and its offset through `DecoderFallbackException.BytesUnknown`
-and `Index`.
-The test counts below apply to the current source tree.
+Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
+backreferences, and mixed shortest and greedy ERE repetitions. The recorded
+repetition measurements include elapsed time, sampled peak live managed memory
+and cancellation latency on .NET 8, 9 and 10. See the [benchmark results](doc/POSIX-REPETITION-COSTS.md).
 
 The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
@@ -39,8 +32,7 @@ does not remove it, redirect consumers, or fix its known behavior differences.
 
 The internal PCRE engine, test suite and Unicode tools moved to
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
-The alpha.3 tag contains the GNU/POSIX providers. PCRE is developed in that
-separate repository. The older alpha.2 package included the internal PCRE engine.
+The older alpha.2 package included the internal PCRE engine.
 
 ## SYNOPSIS
 
@@ -59,7 +51,7 @@ var literal = basic.Expression!.Match( "aaa+" );     // "a+" at index 2
 var repeated = extended.Expression!.Match( "aaa+" ); // "aaa" at index 0
 ```
 
-The short names are available in builds after `v0.1.0-alpha.3`. The original
+The short names are available from `0.1.0-alpha.4`. The original
 `Bre.PosixBreRegularExpressionProvider` and `Ere.PosixEreRegularExpressionProvider`
 remain available. See the [strict provider guide](doc/POSIX-PROVIDERS.md).
 
@@ -114,8 +106,8 @@ var word = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
 var match = word.Match( "123café!" ).Match!;  // "café" at index 3
 ```
 
-The locale option is available in builds after `v0.1.0-alpha.3`. The data
-ships in the managed assembly. There is no runtime dependency on glibc.
+The locale option is available from `0.1.0-alpha.4`. The character tables
+ship in the managed assembly and work across all three target runtimes.
 
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
 `ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
@@ -173,8 +165,9 @@ sh tools/verify-frozen-source.sh
 ```
 
 The [C-locale qualification](doc/POSIX-C-LOCALE.md) includes compact ASCII
-checks in CI. For the full range and capture enumeration, run the following
-command with each of `net8.0`, `net9.0` and `net10.0`.
+checks in CI. The release workflow runs the full range and capture enumeration
+before packaging. To repeat it locally, run the following command with each
+of `net8.0`, `net9.0` and `net10.0`.
 
 ```sh
 dotnet run --project tools/PosixCLocale -c Release -f net10.0

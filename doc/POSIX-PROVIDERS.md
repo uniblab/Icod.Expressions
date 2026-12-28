@@ -22,7 +22,7 @@ var run = extended.Expression!.Match( "abABab" );   // "abABab"
 
 ## Compatibility
 
-The short names were added after `v0.1.0-alpha.3`. The two original classes
+Version `0.1.0-alpha.4` introduces the short names. The two original classes
 retain their public constructors, typed `Default` properties and both compile
 methods. They delegate to the corresponding provider below.
 
