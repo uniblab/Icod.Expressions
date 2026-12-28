@@ -131,7 +131,12 @@ internal sealed class Parser {
 				atom = ParseAtom( nestingDepth );
 			}
 			if ( diagnostic is null ) {
-				nodes.Add( ParseRepetition( atom ) );
+				var node = ParseRepetition( atom );
+				if ( node is BackReferenceRegexNode reference && nodes.LastOrDefault() is RepeatRegexNode interval && interval.HasVariableGnuReference( reference.CaptureNumber ) ) {
+					nodes[^1] = new Gnu.IntervalBackReference( interval, reference );
+				} else {
+					nodes.Add( node );
+				}
 			}
 			atBranchStart = false;
 			afterIgnoredRepetition = false;

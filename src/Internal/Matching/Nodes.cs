@@ -463,6 +463,7 @@ internal sealed class GroupRegexNode( int captureNumber, RegexNode expression ) 
 /// </summary>
 /// <param name="captureNumber">The capture number value.</param>
 internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
+	internal int CaptureNumber => captureNumber;
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		context.CancellationToken.ThrowIfCancellationRequested();
@@ -513,6 +514,8 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 	// The parser registers visible references before the compiled tree is published.
 	internal void TrackGnuBackReference( int captureNumber ) => referencedGnuGroups |= 1 << captureNumber;
+	internal bool HasVariableGnuReference( int captureNumber ) =>
+		maximum != minimum && ( referencedGnuGroups & ( 1 << captureNumber ) ) != 0;
 
 	/// <summary>
 	/// Initializes a new instance of the RepeatRegexNode class.
@@ -527,6 +530,10 @@ internal sealed class RepeatRegexNode : RegexNode {
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups );
+		return Traverse( context, state, closes );
+	}
+
+	internal IEnumerable<RegexMatchState> Traverse( RegexMatchContext context, RegexMatchState state, IntervalCaptureCloses? closes ) {
 		var yielded = closes is null ? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance ) : null;
 		// Parse histories distinguish candidates but must not make empty cycles distinct.
 		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.CapturesOnly ) { state };
@@ -555,6 +562,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 							&& frame.Count >= minimum
 							&& 0 != frame.Count
 						) {
+							closes?.ObserveEmptyTail( child.Position );
 							continue;
 						}
 						var addedToPath = pathStates.Add( child );

@@ -9,6 +9,9 @@ internal sealed record GnuRepeatedCaptureCase(
 
 internal static class GnuRepeatedCaptureCases {
 	private const string Twice = @"\(a*\)\{2\}";
+	private const string OptionalTail = @"^\(a\?\)\{2,\}\1$";
+	private const string AlternatingTail = @"^\(a\|aa\)\{2,3\}\1$";
+	private const string RunTail = @"^\(a*b*\)\{2,\}\1$";
 	internal static readonly GnuRepeatedCaptureCase[] All = [
 		new( "repeated-empty", Twice + @"\1", "aaa", [], [[0, 0]] ),
 		new( "empty-subject", Twice + @"\1", "", [], [[0, 0]] ),
@@ -34,6 +37,24 @@ internal static class GnuRepeatedCaptureCases {
 		new( "other-register", Twice + @"b\(a\)\2", "aaabaa", [[0, 6], [3, 3], [4, 5]] ),
 		new( "extended-spelling", @"(a*){2}\1", "aaa", [], [[0, 0]], Profile: "PosixExtended" ),
 		new( "sed-alias", Twice + @"\1", "aaa", [], [[0, 0]], Profile: "Sed" ),
-		new( "ed-alias", Twice + @"\1", "aaa", [], [[0, 0]], Profile: "Ed" )
+		new( "ed-alias", Twice + @"\1", "aaa", [], [[0, 0]], Profile: "Ed" ),
+		new( "optional-tail-three", OptionalTail, "aaa", [[0, 3], [2, 3]] ),
+		new( "optional-tail-four", OptionalTail, "aaaa", [[0, 4], [3, 4]] ),
+		new( "optional-tail-five", OptionalTail, "aaaaa", [[0, 5], [4, 5]] ),
+		new( "bounded-alternatives-five", AlternatingTail, "aaaaa", [] ),
+		new( "open-alternatives-five", @"^\(a\|aa\)\{2,\}\1$", "aaaaa", [] ),
+		new( "runs-baba", RunTail, "baba", [[0, 4], [1, 3]] ),
+		new( "runs-baaba", RunTail, "baaba", [[0, 5], [1, 4]] ),
+		new( "runs-ababa", RunTail, "ababa", [[0, 5], [2, 4]] ),
+		new( "runs-bbaba", RunTail, "bbaba", [[0, 5], [2, 4]] ),
+		new( "runs-babba", RunTail, "babba", [[0, 5], [1, 4]] ),
+		new( "bounded-alternatives-four", AlternatingTail, "aaaa", [[0, 4], [2, 3]] ),
+		new( "bounded-runs", @"^\(a*b*\)\{2,3\}\1$", "baba", [] ),
+		new( "three-required-runs", @"^\(a*b*\)\{3,\}\1$", "bababa", [[0, 6], [3, 5]] ),
+		new( "second-register-tail", @"^\(x\)\(a*b*\)\{2,\}\2$", "xbaba", [[0, 5], [0, 1], [2, 4]] ),
+		new( "aliased-tail", @"^\(\(a*b*\)\)\{2,\}\2$", "baba", [[0, 4], [1, 3], [1, 3]] ),
+		new( "tail-with-suffix", @"^x\(a*b*\)\{2,\}\1z$", "xbabaz", [[0, 6], [2, 4]] ),
+		new( "tail-then-second-reference", @"^\(a*b*\)\{2,\}\1\1$", "babaab", [[0, 6], [1, 3]] ),
+		new( "extended-optional-tail", @"^(a?){2,}\1$", "aaaa", [[0, 4], [3, 4]], Profile: "PosixExtended" )
 	];
 }

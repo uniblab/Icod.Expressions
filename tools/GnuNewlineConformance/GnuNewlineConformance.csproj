@@ -9,6 +9,7 @@
 		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 	<ItemGroup>
+		<ProjectReference Include="../../Icod.Expressions.csproj" />
 		<Compile Include="../../tests/Gnu/GnuCanonicalProfileCorpus.cs" Link="GnuCanonicalProfileCorpus.cs" />
 		<Compile Include="../../tests/Gnu/GnuRepeatedCaptureCases.cs" Link="GnuRepeatedCaptureCases.cs" />
 		<Content Include="../../tests/Gnu/canonical-profiles.json" Link="canonical-profiles.json" CopyToOutputDirectory="PreserveNewest" />

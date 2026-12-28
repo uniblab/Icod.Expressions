@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Icod.Expressions.Conformance;
+using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
 
 if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" or "--unmatched-parentheses-oracle" or "--invalid-intervals-oracle" or "--repetition-contexts-oracle" or "--profiles-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle, --unmatched-parentheses-oracle, --invalid-intervals-oracle or --repetition-contexts-oracle or --profiles-oracle followed by the GNU oracle executable." ); }
@@ -404,16 +405,48 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole );
 	}
 	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture cases with and without native RE_NO_SUB." );
+	var inputs = BinarySubjects( 5 ).ToArray();
+	var count = 0;
+	foreach ( var body in new[] { "a*", "[ab]*", @"a\?", @"a\|aa", "a*b*", @"\(ab\)*", "a" } ) {
+		foreach ( var bounds in new[] { "2", "3", "2,3", "2," } ) {
+			var pattern = String.Concat( @"^\(", body, @"\)\{", bounds, @"\}\1$" );
+			var compiled = GnuRegularExpressionProvider.Default.Compile( pattern, GnuRegexProfiles.PosixBasic );
+			if ( !compiled.IsSuccess ) { throw new InvalidOperationException( $"Failed to compile {pattern}: {compiled.Diagnostic}." ); }
+			foreach ( var input in inputs ) {
+				var result = compiled.Expression!.Match( input );
+				if ( !result.IsSuccess ) { throw new InvalidOperationException( $"Managed match failed for {pattern} on '{input}': {result.Diagnostic}." ); }
+				int[][] spans = result.Match is not { } match ? [] : [
+					[match.Index, match.Index + match.Length],
+					..match.Captures.Select( c => c.Success ? new[] { c.Index, c.Index + c.Length } : [-1, -1] )
+				];
+				await Verify( $"{pattern} on '{input}'", "PosixBasic", pattern, input, false, false, false, spans, verbose: false );
+				count++;
+			}
+		}
+	}
+	Console.WriteLine( $"Verified {count} interval/backreference whole matches and capture arrays against the native GNU PosixBasic profile." );
 
-	async Task Verify( string id, string profile, string pattern, string input, bool newline, bool ignoreCase, bool suppress, int[][]? expected ) {
+	async Task Verify( string id, string profile, string pattern, string input, bool newline, bool ignoreCase, bool suppress, int[][]? expected, bool verbose = true ) {
 		var output = await Invoke( executable, [profile, newline ? "1" : "0", ignoreCase ? "1" : "0", suppress ? "1" : "0",
 			Convert.ToHexString( Encoding.ASCII.GetBytes( pattern ) ).ToLowerInvariant(), Convert.ToHexString( Encoding.ASCII.GetBytes( input ) ).ToLowerInvariant()] );
 		int[][]? spans = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
 			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
 		if ( ( expected is null ) != ( spans is null ) || ( expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( expected, spans ) ) ) {
-			throw new InvalidOperationException( $"Native GNU profile observation changed for {id} (RE_NO_SUB={suppress}): {output}. Review before changing expectations." );
+			throw new InvalidOperationException( $"GNU profile disagreement for {id} (RE_NO_SUB={suppress}). Expected {System.Text.Json.JsonSerializer.Serialize( expected )}, native returned {output}." );
 		}
-		Console.WriteLine( $"{id} native GNU profile result verified." );
+		if ( verbose ) { Console.WriteLine( $"{id} native GNU profile result verified." ); }
+	}
+}
+
+static IEnumerable<string> BinarySubjects( int maximumLength ) {
+	for ( var length = 0; length <= maximumLength; length++ ) {
+		for ( var bits = 0; bits < 1 << length; bits++ ) {
+			var subject = new char[length];
+			for ( var index = 0; index < length; index++ ) {
+				subject[index] = ( bits & ( 1 << index ) ) == 0 ? 'a' : 'b';
+			}
+			yield return new string( subject );
+		}
 	}
 }
 
