@@ -7,9 +7,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 	private readonly IntervalTail? tail = interval.Maximum is null ? IntervalTail.Create( (GroupRegexNode)interval.Expression ) : null;
 
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		var selection = new Selection( reference, tail );
-		var closes = new IntervalCaptureCloses( interval.Minimum, interval.Maximum, 0, selection );
-		return interval.Traverse( context, state, closes );
+		return interval.MatchInterval( context, state, new Selection( reference, tail ) );
 	}
 
 	internal sealed class Selection( BackReferenceRegexNode reference, IntervalTail? tail ) {

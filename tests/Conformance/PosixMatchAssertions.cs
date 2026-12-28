@@ -7,19 +7,21 @@ using Xunit;
 namespace Icod.Expressions.Tests.Conformance;
 
 internal static class PosixMatchAssertions {
-	internal static async Task AssertSurfaces( ICompiledRegularExpression expression, string input, int[][] expected ) {
-		AssertSpans( expected, TextSpans( expression.Match( input ) ) );
-		AssertSpans( expected, TextSpans( await expression.MatchAsync( input ) ) );
+	internal static async Task AssertSurfaces( ICompiledRegularExpression expression, string input, int[][] expected, int start = 0, bool atStart = false ) {
+		var textSearch = start == 0 && !atStart ? null : new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = atStart };
+		var byteSearch = start == 0 && !atStart ? null : new RegularExpressionByteMatchOptions { StartByteOffset = start, RequireMatchAtStart = atStart };
+		AssertSpans( expected, TextSpans( expression.Match( input, textSearch ) ) );
+		AssertSpans( expected, TextSpans( await expression.MatchAsync( input, textSearch ) ) );
 		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		AssertSpans( expected, TextSpans( prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), new RegularExpressionMatchOptions() ) ) );
+		AssertSpans( expected, TextSpans( prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), textSearch ?? new() ) ) );
 		var bytes = Encoding.ASCII.GetBytes( input );
 		foreach ( var mode in new[] { TextDecodingMode.Bytes, TextDecodingMode.Utf8 } ) {
 			var options = new RegularExpressionInputOptions { DecodingMode = mode };
-			AssertSpans( expected, ByteSpans( expression.Match( bytes, options ) ) );
-			AssertSpans( expected, ByteSpans( await expression.MatchAsync( bytes, options ) ) );
+			AssertSpans( expected, ByteSpans( expression.Match( bytes, options, byteSearch ) ) );
+			AssertSpans( expected, ByteSpans( await expression.MatchAsync( bytes, options, byteSearch ) ) );
 			var owned = RegularExpressionPreparedByteInput.Prepare( bytes, options );
-			AssertSpans( expected, ByteSpans( expression.Match( owned ) ) );
-			AssertSpans( expected, ByteSpans( await expression.MatchAsync( owned ) ) );
+			AssertSpans( expected, ByteSpans( expression.Match( owned, byteSearch ) ) );
+			AssertSpans( expected, ByteSpans( await expression.MatchAsync( owned, byteSearch ) ) );
 		}
 	}
 

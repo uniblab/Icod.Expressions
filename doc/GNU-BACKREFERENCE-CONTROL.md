@@ -113,9 +113,47 @@ through length five. All 1,764 anchored comparisons agree, including the ten
 previous differences in variable intervals. The individual fixtures also
 cover literal suffixes, direct group aliases and a second reference.
 
-Two observed boundaries fall outside that matrix. On `zaaaa!`, unanchored
-`\(a\?\)\{2,\}\1` finds `aaaa` at offset one in the managed engine.
-Pinned Gnulib with registers returns no match. With an enclosing capture,
+### Unanchored search starts
+
+On `zaaaa!`, pinned Gnulib returns no match from offset zero for
+`\(a\?\)\{2,\}\1`. Starting at offset one on the same input matches
+`aaaa` at `[1,5)` with group 1 at `[4,5)`. The GNU providers now return
+both results. `SuppressCaptures` preserves these whole-match decisions.
+Raw native `RE_NO_SUB` can return an empty whole match at offset zero.
+
+Gnulib allows an empty transition across a backreference when both the
+reference and its group's closing node are reachable before consuming input.
+If the entire expression can finish through that transition, Gnulib commits to
+that start. It can still return a shorter match with valid registers there.
+When every candidate length fails register reconstruction, the search ends.
+See the pinned [initial state construction](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c#L975-L1014)
+and [search and register selection](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L783-L908).
+
+The suffix determines whether the empty transition can complete the pattern.
+For `\(a\?\)\{2,\}\1b` the following searches all start at zero.
+
+| Input | Result with registers | Reason |
+| --- | --- | --- |
+| `bzaaaab` | No match | The first `b` completes the expression at start zero. Group 1 cannot supply the required reference there. |
+| `zbzaaaab` | No match | The first viable start is one. The search stops there. |
+| `zaaaab` | Whole `[1,6)`, group 1 `[4,5)` | The suffix fails at zero. The search advances and finds a match with valid registers. |
+
+The native runner checks both exact-start and forward searches on the original
+buffer at every offset. The seven group bodies, two variable bounds and 63
+subjects above produce 8,988 comparisons of whole matches and capture spans.
+The 26 named cases also cover required prefixes, suffixes, alternatives, group
+aliases, multiple references and capture suppression.
+
+### Remaining capture differences
+
+A separate comparison of 14 composed patterns on the same 63 subjects found
+22 differences in register selection at a candidate start. For example,
+`\(a\?\)\{2,\}\1\1` on `aaa` gives native whole `[0,3)` and group 1
+`[2,3)`. The managed engine returns no match. For `a*\(a\?\)\{2,\}\1`
+on the same subject, pinned Gnulib returns no match and the managed engine
+returns `[0,3)` with group 1 at `[2,3)`.
+
+With an enclosing capture,
 `^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
 engines. Native Gnulib returns raw register pairs `(0,-1)` for both groups.
 The managed capture API returns complete spans `[0,4)` and `[1,3)`.
@@ -161,7 +199,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,623 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,651 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

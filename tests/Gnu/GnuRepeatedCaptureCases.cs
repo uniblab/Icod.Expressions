@@ -2,7 +2,7 @@ namespace Icod.Expressions.Gnu.Conformance;
 
 internal sealed record GnuRepeatedCaptureCase(
 	string Id, string Pattern, string Input, int[][] Expected, int[][]? NativeSuppressed = null,
-	bool IgnoreCase = false, string Profile = "PosixBasic"
+	bool IgnoreCase = false, string Profile = "PosixBasic", int Start = 0, bool AtStart = false
 ) {
 	internal int[][] Whole => Expected.Length == 0 ? [] : [Expected[0]];
 }
@@ -12,6 +12,7 @@ internal static class GnuRepeatedCaptureCases {
 	private const string OptionalTail = @"^\(a\?\)\{2,\}\1$";
 	private const string AlternatingTail = @"^\(a\|aa\)\{2,3\}\1$";
 	private const string RunTail = @"^\(a*b*\)\{2,\}\1$";
+	private const string SearchTail = @"\(a\?\)\{2,\}\1";
 	internal static readonly GnuRepeatedCaptureCase[] All = [
 		new( "repeated-empty", Twice + @"\1", "aaa", [], [[0, 0]] ),
 		new( "empty-subject", Twice + @"\1", "", [], [[0, 0]] ),
@@ -56,5 +57,34 @@ internal static class GnuRepeatedCaptureCases {
 		new( "tail-with-suffix", @"^x\(a*b*\)\{2,\}\1z$", "xbabaz", [[0, 6], [2, 4]] ),
 		new( "tail-then-second-reference", @"^\(a*b*\)\{2,\}\1\1$", "babaab", [[0, 6], [1, 3]] ),
 		new( "extended-optional-tail", @"^(a?){2,}\1$", "aaaa", [[0, 4], [3, 4]], Profile: "PosixExtended" )
+	];
+
+	internal static readonly GnuRepeatedCaptureCase[] Searches = [
+		new( "reject-first-start", SearchTail, "zaaaa!", [], [[0, 0]] ),
+		new( "resume-at-one", SearchTail, "zaaaa!", [[1, 5], [4, 5]], Start: 1 ),
+		new( "require-zero", SearchTail, "zaaaa!", [], [[0, 0]], AtStart: true ),
+		new( "require-one", SearchTail, "zaaaa!", [[1, 5], [4, 5]], Start: 1, AtStart: true ),
+		new( "start-at-end", SearchTail, "zaaaa!", [], [[6, 6]], Start: 6 ),
+		new( "bounded-interval", @"\(a\?\)\{2,3\}\1", "zaaaa!", [], [[0, 0]] ),
+		new( "partial-run", SearchTail, "aazaaaa!", [], [[0, 0]] ),
+		new( "suffix-allows-retry", SearchTail + "b", "zaaaab", [[1, 6], [4, 5]] ),
+		new( "suffix-at-first-start", SearchTail + "b", "bzaaaab", [], [[0, 1]] ),
+		new( "suffix-at-intermediate-start", SearchTail + "b", "zbzaaaab", [], [[1, 2]] ),
+		new( "end-anchor-allows-retry", SearchTail + "$", "zaaaa", [[1, 5], [4, 5]] ),
+		new( "consumed-prefix-allows-retry", "x" + SearchTail, "xzaaxaaaa!", [[4, 9], [8, 9]] ),
+		new( "same-start-shorter-alternative", SearchTail + @"xyz\|x", "xyzaaaa", [[0, 1], [-1, -1]], [[0, 3]] ),
+		new( "later-alternative", SearchTail + @"\|b", "zbaaaa!", [], [[0, 0]] ),
+		new( "same-start-empty-alternative", SearchTail + @"\|", "zaaa!", [[0, 0], [-1, -1]] ),
+		new( "nonempty-group-allows-retry", @"\(a\|aa\)\{2,3\}\1b", "aaaaabaaaab", [[1, 6], [3, 4]] ),
+		new( "reference-after-literal", SearchTail + @"x\1", "xzaaaaxaaaa", [[2, 8], [5, 6]] ),
+		new( "references-at-same-position", SearchTail + @"\1", "zaaaa!", [], [[0, 0]] ),
+		new( "earlier-register", @"\(\)\1\(a\?\)\{2,\}\2", "zaaaa!", [], [[0, 0]] ),
+		new( "aliased-register-after-literal", @"\(\(a\?\)\)\{2,\}\2x\1", "xzaaaaxaaaa", [[2, 8], [5, 6], [5, 6]] ),
+		new( "nullable-prefix", "x*" + SearchTail, "zzaaaa!", [], [[0, 0]] ),
+		new( "word-boundary-allows-retry", @"\b" + SearchTail, "!aaa", [[1, 4], [3, 4]] ),
+		new( "case-folded-search", SearchTail, "zAAAA!", [], [[0, 0]], IgnoreCase: true ),
+		new( "case-folded-offset", SearchTail, "zAAAA!", [[1, 5], [4, 5]], IgnoreCase: true, Start: 1 ),
+		new( "extended-profile", @"(a?){2,}\1", "zaaaa!", [], [[0, 0]], Profile: "PosixExtended" ),
+		new( "sed-profile", SearchTail, "zaaaa!", [], [[0, 0]], Profile: "Sed" )
 	];
 }

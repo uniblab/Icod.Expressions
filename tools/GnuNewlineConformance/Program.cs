@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Icod.CommandFramework.RegularExpressions;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
@@ -400,41 +401,74 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, item.NewlineAnchors, item.IgnoreCase, item.SuppressCaptures, item.Expected );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU canonical-profile observations verified in the C locale." );
-	foreach ( var item in GnuRepeatedCaptureCases.All ) {
-		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, false, item.Expected );
-		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole );
+	foreach ( var item in GnuRepeatedCaptureCases.All.Concat( GnuRepeatedCaptureCases.Searches ) ) {
+		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, false, item.Expected, start: item.Start, atStart: item.AtStart );
+		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole, start: item.Start, atStart: item.AtStart );
 	}
-	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture cases with and without native RE_NO_SUB." );
+	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture and {GnuRepeatedCaptureCases.Searches.Length} search cases with and without native RE_NO_SUB." );
 	var inputs = BinarySubjects( 5 ).ToArray();
-	var count = 0;
+	var anchoredCount = 0;
+	var searchCount = 0;
 	foreach ( var body in new[] { "a*", "[ab]*", @"a\?", @"a\|aa", "a*b*", @"\(ab\)*", "a" } ) {
 		foreach ( var bounds in new[] { "2", "3", "2,3", "2," } ) {
-			var pattern = String.Concat( @"^\(", body, @"\)\{", bounds, @"\}\1$" );
-			var compiled = GnuRegularExpressionProvider.Default.Compile( pattern, GnuRegexProfiles.PosixBasic );
-			if ( !compiled.IsSuccess ) { throw new InvalidOperationException( $"Failed to compile {pattern}: {compiled.Diagnostic}." ); }
+			var pair = String.Concat( @"\(", body, @"\)\{", bounds, @"\}\1" );
+			var anchored = Compile( String.Concat( "^", pair, "$" ) );
 			foreach ( var input in inputs ) {
-				var result = compiled.Expression!.Match( input );
-				if ( !result.IsSuccess ) { throw new InvalidOperationException( $"Managed match failed for {pattern} on '{input}': {result.Diagnostic}." ); }
-				int[][] spans = result.Match is not { } match ? [] : [
-					[match.Index, match.Index + match.Length],
-					..match.Captures.Select( c => c.Success ? new[] { c.Index, c.Index + c.Length } : [-1, -1] )
-				];
-				await Verify( $"{pattern} on '{input}'", "PosixBasic", pattern, input, false, false, false, spans, verbose: false );
-				count++;
+				await Verify( $"{anchored.Pattern} on '{input}'", "PosixBasic", anchored.Pattern, input, false, false, false, ManagedSpans( anchored, input ), verbose: false );
+				anchoredCount++;
+			}
+			if ( bounds.Contains( ',' ) ) {
+				var expression = Compile( pair );
+				foreach ( var input in inputs ) { searchCount += await VerifySearchStarts( expression, input ); }
 			}
 		}
 	}
-	Console.WriteLine( $"Verified {count} interval/backreference whole matches and capture arrays against the native GNU PosixBasic profile." );
+	Console.WriteLine( $"Verified {anchoredCount} anchored interval/backreference whole matches and capture arrays against the native GNU PosixBasic profile." );
+	Console.WriteLine( $"Verified {searchCount} variable-interval search and exact-start results at every offset against the native GNU PosixBasic profile." );
 
-	async Task Verify( string id, string profile, string pattern, string input, bool newline, bool ignoreCase, bool suppress, int[][]? expected, bool verbose = true ) {
-		var output = await Invoke( executable, [profile, newline ? "1" : "0", ignoreCase ? "1" : "0", suppress ? "1" : "0",
-			Convert.ToHexString( Encoding.ASCII.GetBytes( pattern ) ).ToLowerInvariant(), Convert.ToHexString( Encoding.ASCII.GetBytes( input ) ).ToLowerInvariant()] );
+	async Task<int> VerifySearchStarts( ICompiledRegularExpression expression, string input ) {
+		var output = await Invoke( executable, ["PosixBasic", "0", "0", "0", Hex( expression.Pattern ), Hex( input ), "--all-starts"] );
+		var lines = output.Split( '\n', StringSplitOptions.TrimEntries );
+		if ( lines.Length != 2 * ( input.Length + 1 ) ) { throw new InvalidDataException( $"Missing GNU search results for {expression.Pattern} on '{input}'." ); }
+		var index = 0;
+		for ( var start = 0; start <= input.Length; start++ ) {
+			foreach ( var atStart in new[] { false, true } ) {
+				var options = new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = atStart };
+				Compare( $"{expression.Pattern} on '{input}' at {start} (exact={atStart})", lines[index++], ManagedSpans( expression, input, options ) );
+			}
+		}
+		return index;
+	}
+
+	async Task Verify( string id, string profile, string pattern, string input, bool newline, bool ignoreCase, bool suppress, int[][]? expected, bool verbose = true, int start = 0, bool atStart = false ) {
+		string[] arguments = [profile, newline ? "1" : "0", ignoreCase ? "1" : "0", suppress ? "1" : "0", Hex( pattern ), Hex( input )];
+		if ( start != 0 || atStart ) { arguments = [..arguments, start.ToString( CultureInfo.InvariantCulture ), atStart ? "1" : "0"]; }
+		Compare( $"{id} (RE_NO_SUB={suppress})", await Invoke( executable, arguments ), expected );
+		if ( verbose ) { Console.WriteLine( $"{id} native GNU profile result verified." ); }
+	}
+
+	static string Hex( string value ) => Convert.ToHexStringLower( Encoding.ASCII.GetBytes( value ) );
+
+	static ICompiledRegularExpression Compile( string pattern ) {
+		var result = GnuRegularExpressionProvider.Default.Compile( pattern, GnuRegexProfiles.PosixBasic );
+		return result.Expression ?? throw new InvalidOperationException( $"Failed to compile {pattern}: {result.Diagnostic}." );
+	}
+
+	static int[][] ManagedSpans( ICompiledRegularExpression expression, string input, RegularExpressionMatchOptions? options = null ) {
+		var result = expression.Match( input, options );
+		if ( !result.IsSuccess ) { throw new InvalidOperationException( $"Managed match failed for {expression.Pattern} on '{input}': {result.Diagnostic}." ); }
+		return result.Match is not { } match ? [] : [
+			[match.Index, match.Index + match.Length],
+			..match.Captures.Select( c => c.Success ? new[] { c.Index, c.Index + c.Length } : [-1, -1] )
+		];
+	}
+
+	static void Compare( string id, string output, int[][]? expected ) {
 		int[][]? spans = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
 			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
 		if ( ( expected is null ) != ( spans is null ) || ( expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( expected, spans ) ) ) {
-			throw new InvalidOperationException( $"GNU profile disagreement for {id} (RE_NO_SUB={suppress}). Expected {System.Text.Json.JsonSerializer.Serialize( expected )}, native returned {output}." );
+			throw new InvalidOperationException( $"GNU profile disagreement for {id}. Expected {System.Text.Json.JsonSerializer.Serialize( expected )}, native returned {output}." );
 		}
-		if ( verbose ) { Console.WriteLine( $"{id} native GNU profile result verified." ); }
 	}
 }
 

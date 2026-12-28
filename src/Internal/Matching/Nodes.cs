@@ -468,7 +468,10 @@ internal sealed class BackReferenceRegexNode( int captureNumber ) : RegexNode {
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		context.CancellationToken.ThrowIfCancellationRequested();
 		var capture = state.Captures[ captureNumber - 1 ];
-		if ( capture is not RegexCaptureSpan captureSpan || ( state.UnavailableReferences & ( 1 << captureNumber ) ) != 0 ) {
+		if ( capture is not RegexCaptureSpan captureSpan ) {
+			yield break;
+		}
+		if ( ( state.UnavailableReferences & ( 1 << captureNumber ) ) != 0 && !context.CanCrossInitialReference( state.Position, captureSpan ) ) {
 			yield break;
 		}
 		var length = captureSpan.End - captureSpan.Start;
@@ -528,12 +531,11 @@ internal sealed class RepeatRegexNode : RegexNode {
 	}
 
 	/// <inheritdoc/>
-	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups );
-		return Traverse( context, state, closes );
-	}
+	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) =>
+		MatchInterval( context, state, null );
 
-	internal IEnumerable<RegexMatchState> Traverse( RegexMatchContext context, RegexMatchState state, IntervalCaptureCloses? closes ) {
+	internal IEnumerable<RegexMatchState> MatchInterval( RegexMatchContext context, RegexMatchState state, IntervalBackReference.Selection? variable ) {
+		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups, variable );
 		var yielded = closes is null ? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance ) : null;
 		// Parse histories distinguish candidates but must not make empty cycles distinct.
 		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.CapturesOnly ) { state };

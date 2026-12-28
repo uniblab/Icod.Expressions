@@ -33,18 +33,18 @@
     "replacements": [
       {
         "path": "src/Internal/Matching/CompiledExpression.cs",
-        "blob": "49765546603eb3daae877dec53cb7fefd180313e"
+        "blob": "3ba23d27326428ac575fc2107aae0ef8d02aa25a"
       },
       {
         "path": "src/Internal/Matching/MatchState.cs",
-        "blob": "3ad496f1e7dde73ee9be86945fc75e6b3e83def0"
+        "blob": "c51974e2ab9b29ab816332ec7c18945eaca6d2fa"
       },
       {
         "path": "src/Internal/Text/DecodedInput.cs",
         "blob": "ece81fbf27289fab559c376a4dcdcd2b5f264264"
       }
     ],
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans."
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans. End a GNU search at the first complete variable-interval match whose registers cannot be reconstructed. Charge the same work budget when checking that start."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
@@ -56,22 +56,22 @@
       },
       {
         "path": "src/Internal/Matching/Nodes.cs",
-        "blob": "0950f74fa317a724e6ad737eb7e88626fb778859"
+        "blob": "3e4b8fe00af906126d76266131f91b2119c4d897"
       },
       {
         "path": "src/Internal/Gnu/IntervalCaptureCloses.cs",
-        "blob": "da13f58cda2b2e59cd1400dfd7c9dd43dbab806c"
+        "blob": "0f736bbb8f40027ce0a5d25a1cf29fe777adcb0c"
       },
       {
         "path": "src/Internal/Gnu/IntervalBackReference.cs",
-        "blob": "f0c1739f2d079b5812e1e2ba3e120122a4715755"
+        "blob": "7774f7a25c5c6507e235b86434bcb9a74c3dbbf0"
       },
       {
         "path": "src/Internal/Gnu/IntervalTail.cs",
         "blob": "81a7c1b168b4f41e796c21185356cd75c4ecbe32"
       }
     ],
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md."
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md. Allow a rejected empty interval reference to advance at the initial position when testing whether a GNU search can retry. Preserve the availability of each referenced group for subsequent backreferences."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
