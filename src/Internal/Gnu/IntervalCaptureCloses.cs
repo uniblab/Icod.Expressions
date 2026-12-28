@@ -1,0 +1,38 @@
+using Icod.Expressions.Internal.Matching;
+
+namespace Icod.Expressions.Internal.Gnu;
+
+/// <summary>Resolves backreferences to a group duplicated by a GNU interval.</summary>
+internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int referencedGroups ) {
+	private readonly Dictionary<int, int> firstCloseAt = [];
+	private readonly Dictionary<RegexMatchState, int> candidateCopies = new( RegexMatchStateComparer.Instance );
+	private readonly List<RegexMatchState> candidates = [];
+
+	internal void Observe( RegexMatchState state, int count, RegexMatchContext context ) {
+		if ( count == 0 ) { return; }
+		// Each required copy has its own close node. An unbounded tail reuses one node.
+		var copy = maximum.HasValue ? count : Math.Min( count, minimum + 1 );
+		if ( !firstCloseAt.TryGetValue( state.Position, out var first ) || copy < first ) {
+			firstCloseAt[ state.Position ] = copy;
+		}
+		if ( count < minimum ) { return; }
+		if ( candidateCopies.TryGetValue( state, out var previous ) ) {
+			if ( copy < previous ) { candidateCopies[ state ] = copy; }
+			return;
+		}
+		context.RegisterState();
+		candidates.Add( state );
+		candidateCopies.Add( state, copy );
+	}
+
+	internal IEnumerable<RegexMatchState> Results( RegexMatchContext context ) {
+		// Gnulib resolves a register through the first reachable close at its end offset.
+		// Keep the span for reporting and retain traversal order for equal whole matches.
+		foreach ( var state in candidates ) {
+			context.CancellationToken.ThrowIfCancellationRequested();
+			yield return candidateCopies[ state ] == firstCloseAt[ state.Position ]
+				? state
+				: state.WithoutReferences( referencedGroups );
+		}
+	}
+}

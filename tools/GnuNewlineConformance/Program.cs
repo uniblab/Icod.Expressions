@@ -396,16 +396,25 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 	using var source = File.OpenRead( Path.Combine( AppContext.BaseDirectory, "canonical-profile-cases.jsonl" ) );
 	var corpus = GnuCanonicalProfileCorpus.Read( source );
 	foreach ( var item in corpus ) {
-		var output = await Invoke( executable, [item.Profile, item.NewlineAnchors ? "1" : "0", item.IgnoreCase ? "1" : "0", item.SuppressCaptures ? "1" : "0",
-			Convert.ToHexString( Encoding.ASCII.GetBytes( item.Pattern ) ).ToLowerInvariant(), Convert.ToHexString( Encoding.ASCII.GetBytes( item.Input ) ).ToLowerInvariant()] );
-		int[][]? spans = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
-			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
-		if ( ( item.Expected is null ) != ( spans is null ) || ( item.Expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( item.Expected, spans ) ) ) {
-			throw new InvalidOperationException( $"Native GNU profile observation changed for {item.Id}: {output}. Review before changing expectations." );
-		}
-		Console.WriteLine( $"{item.Id} native GNU profile result verified." );
+		await Verify( item.Id, item.Profile, item.Pattern, item.Input, item.NewlineAnchors, item.IgnoreCase, item.SuppressCaptures, item.Expected );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU canonical-profile observations verified in the C locale." );
+	foreach ( var item in GnuRepeatedCaptureCases.All ) {
+		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, false, item.Expected );
+		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole );
+	}
+	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture cases with and without native RE_NO_SUB." );
+
+	async Task Verify( string id, string profile, string pattern, string input, bool newline, bool ignoreCase, bool suppress, int[][]? expected ) {
+		var output = await Invoke( executable, [profile, newline ? "1" : "0", ignoreCase ? "1" : "0", suppress ? "1" : "0",
+			Convert.ToHexString( Encoding.ASCII.GetBytes( pattern ) ).ToLowerInvariant(), Convert.ToHexString( Encoding.ASCII.GetBytes( input ) ).ToLowerInvariant()] );
+		int[][]? spans = output == "compile-error" ? null : output == "no-match" ? [] : output.Split( ';' )
+			.Select( span => span.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+		if ( ( expected is null ) != ( spans is null ) || ( expected is not null && spans is not null && !PosixAnchorCorpus.SameSpans( expected, spans ) ) ) {
+			throw new InvalidOperationException( $"Native GNU profile observation changed for {id} (RE_NO_SUB={suppress}): {output}. Review before changing expectations." );
+		}
+		Console.WriteLine( $"{id} native GNU profile result verified." );
+	}
 }
 
 static async Task<string> Invoke( string executable, string[] arguments ) {

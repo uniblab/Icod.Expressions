@@ -22,6 +22,7 @@ internal sealed class Parser {
 	private readonly bool minimalRepetitions;
 	// Only \1 through \9 are numeric references. Bit n marks a visible, closed group n.
 	private int closedCaptureMask;
+	private RepeatRegexNode?[]? duplicatedGnuGroups;
 	private int index;
 	private int ordinaryIntervalOpenerIndex = -1;
 	private int captureCount;
@@ -275,6 +276,7 @@ internal sealed class Parser {
 							sourceIndex
 						);
 					}
+					duplicatedGnuGroups?[ referencedCapture ]?.TrackGnuBackReference( referencedCapture );
 					return new( new BackReferenceRegexNode( referencedCapture ), true );
 				}
 				index++;
@@ -380,7 +382,14 @@ internal sealed class Parser {
 				minimal = !minimal;
 				index++;
 			}
-			node = new RepeatRegexNode( node, minimum, maximum, minimal );
+			var repeat = new RepeatRegexNode( node, minimum, maximum, minimal );
+			if ( !strictPosix && !options.DisableBackReferences && minimum >= 2 ) {
+				// Directly nested groups share their opening and closing positions.
+				for ( var group = node as GroupRegexNode; group is not null && group.CaptureNumber <= 9; group = group.Expression as GroupRegexNode ) {
+					( duplicatedGnuGroups ??= new RepeatRegexNode?[ 10 ] )[ group.CaptureNumber ] = repeat;
+				}
+			}
+			node = repeat;
 			hasMinimalRepetitions |= minimal;
 			hasRepetition = true;
 			repetitionDepth++;

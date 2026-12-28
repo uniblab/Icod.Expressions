@@ -43,6 +43,9 @@ span there. Equal-span GNU capture ordering remains the existing engine's
 ordering. Groups continue to participate in references and matching when
 `SuppressCaptures` is true; only returned numbered captures are omitted.
 Whole-match values and compiled capture counts remain available.
+The [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures)
+show how GNU resolves a reference after a required interval, including the
+`RE_NO_SUB` difference for `\(a*\)\{2\}\1`.
 `RE_NO_POSIX_BACKTRACKING` stays deferred and has no public option.
 
 Gnulib names such as PosixBasic and PosixExtended denote GNU configurations.

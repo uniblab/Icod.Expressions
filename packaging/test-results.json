@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10575,
+  "minimumTests": 10603,
   "subsets": [
     {
       "name": "frozen",
@@ -731,7 +731,7 @@
     {
       "name": "gnu-canonical-profiles",
       "classPrefix": "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests",
-      "expectedTests": 872,
+      "expectedTests": 900,
       "methods": {
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.AwkUsesItsExactGroupAndReferencePolicies": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.GrepUsesPatternLfAlternation": 1,
@@ -739,6 +739,10 @@
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.EmacsIncludesNulAndExcludesLfFromDot": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CanonicalOptionsMatchEveryPinnedBit": 13,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.NamedProfilesMatchTheNativeCorpus": 702,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.BackreferencesToRepeatedCapturesMatchGnulib": 25,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RequiredEmptyCaptureRetainsStrictBreSelection": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RepeatedCaptureClosesUseDecodedPositions": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RepeatedCaptureSearchHonorsBudgetsAndDisabledReferences": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.PublicInventoryAndDefaultsMatchThePinnedManifest": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.AliasesShareImmutableCanonicalValues": 3,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.DefaultInterfaceAndLegacyProvidersKeepDistinctContracts": 1,

@@ -34,6 +34,11 @@ are different result interfaces. GNU `re_search` and `re_match` can still
 return start and length with `no_sub` set, while withholding capture registers.
 The native qualification uses those entry points without clearing the flag.
 
+For `\(a*\)\{2\}\1` on `aaa`, pinned Gnulib finds no match with registers
+and an empty match at offset zero with `RE_NO_SUB`. Managed suppression
+returns no match in both modes. The native runner records both observations
+in the [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures).
+
 The [oracle](../tools/GnuNewlineConformance/oracle.c) compiles with `RE_NO_SUB`,
 asserts the resulting `no_sub` field, fills every register with sentinels,
 and verifies that `regexec` leaves all registers untouched on both success
@@ -81,7 +86,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 10,575 passing outcomes per runtime.
+The complete suite requires 10,603 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier
@@ -89,7 +94,7 @@ argument forms retain their meanings. The [wrapper](../tools/GnuNewlineConforman
 reuses one included Gnulib build for all nineteen GNU corpora: 144 newline,
 192 bracket, 180 anchor, 216 limited-operator, 216 backreference-control,
 216 GNU-operator, 216 capture-result, 216 dot/newline and 288 negated-bracket
-newline, 216 named-class recognition and 216 interval recognition and 288 plus/question-mark spelling and 324 interval-brace spelling and 324 group-parenthesis spelling and 324 alternation-bar spelling and 324 unmatched-parenthesis and 336 invalid-interval and 1,536 repetition-context and 702 canonical-profile observations.
+newline, 216 named-class recognition and 216 interval recognition and 288 plus/question-mark spelling and 324 interval-brace spelling and 324 group-parenthesis spelling and 324 alternation-bar spelling and 324 unmatched-parenthesis and 336 invalid-interval and 1,536 repetition-context and 702 canonical-profile observations, plus 50 native repeated-capture observations.
 It checks source revision
 and the linked included-regex symbol and retains the frozen runner unchanged.
 Local qualification uses glibc; CI uses included Gnulib at

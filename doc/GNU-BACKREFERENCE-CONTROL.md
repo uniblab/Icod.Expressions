@@ -49,6 +49,46 @@ The same rule applies to an active escaped bar or pattern LF. Literal bars
 and literal newlines leave the current scope intact. Suppressing the returned
 captures preserves validation. Disabling references makes the digits literal.
 
+## Backreferences to repeated captures
+
+In the C locale, pinned Gnulib returns no match for the PosixBasic pattern
+`\(a*\)\{2\}\1` on `aaa` when capture registers are requested. Alpha.4 matched
+all three characters with group 1 at `[3,3)`. The GNU providers now return
+no match. Strict BRE continues to return the whole match and that empty capture.
+
+Gnulib expands an interval into separate copies of the group. When several
+copies can close the same register at the same input offset, its backreference
+search checks the first such closing node. In this pattern the first copy can
+close wherever the second can. That first close cannot reach the reference
+without passing through another copy of the group. The managed matcher tracks
+these competing closes for a referenced group with two or more required copies.
+A path can still report the capture or take a branch that skips the reference.
+See the pinned [interval compiler](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c#L2566-L2598)
+and [backreference search](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L2800-L2887).
+
+| GNU PosixBasic pattern | Input | Whole match | Group 1 |
+| --- | --- | --- | --- |
+| `\(a*\)\{2\}\1` | `aaa` | No match | — |
+| `\(a*\)\{2\}` | `aaa` | `[0,3)` | `[3,3)` |
+| `\(a*\)\1` | `z` | `[0,0)` | `[0,0)` |
+| `\(a\)\{2\}\1` | `aaa` | `[0,3)` | `[1,2)` |
+| `^\(a\?\)\{2\}\1$` | `aa` | No match | — |
+| `^\(a\?\)\{2\}\1$` | `aaa` | `[0,3)` | `[1,2)` |
+
+Setting native `RE_NO_SUB` changes the first example to a successful empty
+match at `[0,0)`. Managed `SuppressCaptures` hides result registers and
+preserves match selection, so it returns no match in both modes. The
+[25 regression cases](../tests/Gnu/GnuRepeatedCaptureCases.cs) record both
+native modes. Run `sh tools/GnuNewlineConformance/run-pinned.sh` to verify
+them against the included Gnulib engine.
+
+Broader variable intervals still have known differences. For example,
+`^\(a\?\)\{2,\}\1$` on `aaa` matches the whole input in both engines.
+Gnulib reports group 1 at `[2,3)` and the managed engine reports `[1,2)`.
+Gnulib rejects `^\(a\|aa\)\{2,3\}\1$` on `aaaaa`, which the managed engine
+accepts. It accepts `^\(a*b*\)\{2,\}\1$` on `baba`, which the managed engine
+rejects.
+
 ## Implementation and preservation
 
 The parser follows [Gnulib's alternation handling](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c#L2125-L2145).
@@ -90,7 +130,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,575 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,603 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

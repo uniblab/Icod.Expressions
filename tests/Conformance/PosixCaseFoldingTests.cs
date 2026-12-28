@@ -149,7 +149,7 @@ public sealed partial class PosixCaseFoldingTests {
 	[InlineData( "pair-flags" )]
 	[InlineData( "unclassified" )]
 	[InlineData( "spurious-deviation" )]
-	[InlineData( "native-only" )]
+	[InlineData( "wrong-empty-reference" )]
 	public void CorpusRejectsMalformedEvidence( string mutation ) {
 		using var source = OpenCorpus();
 		using var reader = new StreamReader( source );
@@ -174,7 +174,7 @@ public sealed partial class PosixCaseFoldingTests {
 			case "pair-flags": partner["notEndOfLine"] = true; break;
 			case "unclassified": row["gnu"] = JsonNode.Parse( "[[0,1]]" ); break;
 			case "spurious-deviation": row["deviation"] = "repeated-capture-scope"; break;
-			case "native-only": row["gnu"] = JsonNode.Parse( "[[0,1]]" ); row["deviation"] = "empty-repeated-backreference"; break;
+			case "wrong-empty-reference": partner["gnu"] = JsonNode.Parse( "[]" ); partner["deviation"] = "empty-repeated-backreference"; break;
 		}
 		var first = row.ToJsonString();
 		var text = mutation switch {
