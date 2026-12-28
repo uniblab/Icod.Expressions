@@ -73,8 +73,7 @@ with additional grammar and diagnostic tests. The [capture corpus](POSIX-CAPTURE
 adds 37 ERE cases for greedy subpattern priority, chronological repetition,
 empty versus absent captures and final-parent scope. The [mixed repetition
 suite](POSIX-SHORTEST.md#mixed-repetitions) documents nested capture selection
-and distinguishes portable expectations from managed policy. Broader locale
-scope and further error qualification remain open. The
+and distinguishes portable expectations from managed policy. The
 [grammar corpus](POSIX-GRAMMAR.md) now qualifies intervals, contextual closing
 parentheses, quoting, alternation and explicit rejection policies. A passing GNU
 characterization test remains evidence for the recorded GNU result. The POSIX column tests the new surface independently.
@@ -91,5 +90,6 @@ expectations. Non-C locale and Unicode case-folding conformance remain open.
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed
 policies kept distinct. It checks original UTF-16 positions, compile flags,
-source validation and managed diagnostic precedence. Further malformed
-combinations and qualification beyond ASCII/C locale remain open.
+source validation and managed diagnostic precedence. The [C-locale checks](POSIX-C-LOCALE.md)
+exercise branch-local anchors, all six duplication forms with both `Minimal`
+settings, and the shared bracket and capture rules.

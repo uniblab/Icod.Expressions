@@ -123,4 +123,6 @@ caller overrides, operational controls and 42 malformed-evidence mutations.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 447 outcomes.
 The [shared text tests](Text/DecodedInputTests.cs) add 10 grammar-independent
 checks of source boundaries, byte ownership, malformed input and ASCII rules.
-The full suite requires 10,383 passing outcomes on every target framework.
+The [C-locale checks](../doc/POSIX-C-LOCALE.md) add 36 outcomes for ASCII
+membership, capture selection, references, alternatives and grammar boundaries.
+The full suite requires 10,419 passing outcomes on every target framework.

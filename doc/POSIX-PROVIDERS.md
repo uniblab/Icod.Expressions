@@ -117,10 +117,11 @@ and 273 outcomes for intervals, references, contextual syntax and classified
 errors. The [diagnostic matrix](POSIX-DIAGNOSTICS.md) adds 189 classified fixtures
 and 447 outcomes for malformed patterns, compile flags, original error positions
 and selected diagnostic precedence. Both corpora qualify the existing engine.
-Further malformed combinations and non-C locale behavior need
-further work before a complete conformance claim. Non-ASCII matching uses the existing managed
-scalar and byte policies and is outside the POSIX qualification. Multi-scalar
-collating elements remain unsupported.
+The [C-locale checks](POSIX-C-LOCALE.md) add 36 generated outcomes and a
+release runner covering all non-NUL ASCII range endpoints and 1,152 pairs of
+two-group patterns. The listed cases define the extent of this qualification.
+Non-ASCII matching uses the existing managed scalar and byte policies.
+Other locales and multi-scalar collating elements remain outside this scope.
 
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
 fixtures and 279 outcomes for literals, captures and BRE references. It checks
