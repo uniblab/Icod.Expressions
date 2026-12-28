@@ -12,6 +12,7 @@ internal static class GnuRepeatedCaptureCases {
 	private const string OptionalTail = @"^\(a\?\)\{2,\}\1$";
 	private const string AlternatingTail = @"^\(a\|aa\)\{2,3\}\1$";
 	private const string RunTail = @"^\(a*b*\)\{2,\}\1$";
+	private const string RunSearch = @"\(a*b*\)\{2,\}\1";
 	private const string SearchTail = @"\(a\?\)\{2,\}\1";
 	internal static readonly GnuRepeatedCaptureCase[] All = [
 		new( "repeated-empty", Twice + @"\1", "aaa", [], [[0, 0]] ),
@@ -86,5 +87,65 @@ internal static class GnuRepeatedCaptureCases {
 		new( "case-folded-offset", SearchTail, "zAAAA!", [[1, 5], [4, 5]], IgnoreCase: true, Start: 1 ),
 		new( "extended-profile", @"(a?){2,}\1", "zaaaa!", [], [[0, 0]], Profile: "PosixExtended" ),
 		new( "sed-profile", SearchTail, "zaaaa!", [], [[0, 0]], Profile: "Sed" )
+	];
+
+	internal static readonly GnuRepeatedCaptureCase[] Composed = [
+		new( "separated-aaab", SearchTail + @"b\1", "aaab", [[0, 4], [2, 3]] ),
+		new( "separated-aaaab", SearchTail + @"b\1", "aaaab", [[0, 5], [3, 4]] ),
+		new( "separated-baaab", SearchTail + @"b\1", "baaab", [[1, 5], [3, 4]] ),
+		new( "separated-aaabb", SearchTail + @"b\1", "aaabb", [[0, 4], [2, 3]] ),
+		new( "adjacent-aaa", SearchTail + @"\1", "aaa", [[0, 3], [2, 3]] ),
+		new( "adjacent-aaaa", SearchTail + @"\1", "aaaa", [[0, 4], [3, 4]] ),
+		new( "adjacent-aaab", SearchTail + @"\1", "aaab", [[0, 3], [2, 3]] ),
+		new( "adjacent-aaaaa", SearchTail + @"\1", "aaaaa", [[0, 5], [4, 5]] ),
+		new( "adjacent-aaaba", SearchTail + @"\1", "aaaba", [[0, 3], [2, 3]] ),
+		new( "adjacent-aaaab", SearchTail + @"\1", "aaaab", [[0, 4], [3, 4]] ),
+		new( "adjacent-aaabb", SearchTail + @"\1", "aaabb", [[0, 3], [2, 3]] ),
+		new( "overlap-aaa", "a*" + SearchTail, "aaa", [], [[0, 0]] ),
+		new( "overlap-aaaa", "a*" + SearchTail, "aaaa", [], [[0, 0]] ),
+		new( "overlap-aaab", "a*" + SearchTail, "aaab", [], [[0, 0]] ),
+		new( "overlap-aaaaa", "a*" + SearchTail, "aaaaa", [], [[0, 0]] ),
+		new( "overlap-aaaba", "a*" + SearchTail, "aaaba", [], [[0, 0]] ),
+		new( "overlap-aaaab", "a*" + SearchTail, "aaaab", [], [[0, 0]] ),
+		new( "overlap-aaabb", "a*" + SearchTail, "aaabb", [], [[0, 0]] ),
+		new( "overlap-suffix-aaab", "a*" + SearchTail + "b", "aaab", [], [[3, 4]] ),
+		new( "overlap-suffix-aaaba", "a*" + SearchTail + "b", "aaaba", [], [[3, 4]] ),
+		new( "overlap-suffix-aaaab", "a*" + SearchTail + "b", "aaaab", [], [[4, 5]] ),
+		new( "overlap-suffix-aaabb", "a*" + SearchTail + "b", "aaabb", [], [[3, 4]] ),
+		new( "consuming-second", SearchTail + @"b\1", "aaaba", [[0, 5], [2, 3]] ),
+		new( "multiple-after-separator", SearchTail + @"b\1\1$", "aaaba", [[0, 5], [2, 3]] ),
+		new( "later-group-required", SearchTail + @"\(b\)\2\1", "aaabba", [[0, 6], [2, 3], [-1, -1]] ),
+		new( "different-structural-span", RunSearch + @"c\1$", "babaca", [[0, 6], [1, 3]] ),
+		new( "reported-span-cannot-satisfy", RunSearch + @"c\1$", "babacab", [] ),
+		new( "structural-empty-with-runs", RunSearch + @"c\1$", "babac", [[0, 5], [1, 3]] ),
+		new( "consuming-path-before-cycle", RunSearch + @"\1$", "babaaa", [[0, 6], [3, 4]] ),
+		new( "cycle-after-suffix-failure", RunSearch + @"b\1$", "babaab", [[0, 6], [1, 3]] ),
+		new( "two-interval-registers", SearchTail + @"x\(b\?\)\{2,\}\2z\1\2$", "aaaxbbbzab", [[0, 10], [2, 3], [-1, -1]] ),
+		new( "frozen-later-group", SearchTail + @"\(b\)\1", "aaab", [[0, 4], [2, 3], [-1, -1]] ),
+		new( "earlier-group-preserved", @"\(x\)\(a\?\)\{2,\}\2b\1\2", "xaaabx", [[0, 6], [0, 1], [3, 4]] ),
+		new( "direct-alias", @"\(\(a\?\)\)\{2,\}\2b\1", "aaab", [[0, 4], [2, 3], [2, 3]] ),
+		new( "disjoint-prefix", "b*" + SearchTail, "baaaa", [[0, 5], [4, 5]] ),
+		new( "limited-overlap", @"a\?\(a\?\)\{2,\}\1", "aaaa", [[0, 4], [3, 4]] ),
+		new( "bounded-overlap", @"a*\(a\?\)\{2,3\}\1", "aaaaa", [], [[0, 0]] ),
+		new( "bounded-second", @"\(a\?\)\{2,3\}\1\1", "aaaaa", [[0, 5], [2, 3]] ),
+		new( "nonnullable-prefix-control", @"a*\(b\)\{2,\}\1", "aaabbb", [[0, 6], [4, 5]] ),
+		new( "three-required", @"\(a\?\)\{3,\}\1\1", "aaaa", [[0, 4], [3, 4]] ),
+		new( "overlap-beyond-start", "a*" + SearchTail, "zzaaaa", [], [[2, 2]], Start: 2, AtStart: true ),
+		new( "restart-with-second", SearchTail + @"\1", "zaaaa!", [[1, 5], [4, 5]], Start: 1, AtStart: true ),
+		new( "folded-interval", SearchTail + @"b\1", "aAAbA", [[0, 5], [2, 3]], IgnoreCase: true ),
+		new( "extended-spelling", @"(a?){2,}\1\1", "aaa", [[0, 3], [2, 3]], Profile: "PosixExtended" ),
+		new( "sed-alias", "a*" + SearchTail, "aaaa", [], [[0, 0]], Profile: "Sed" )
+	];
+
+	// Exercise the original fourteen compositions and their prefix, suffix and alias controls.
+	internal static readonly string[] ComposedPatterns = [
+		SearchTail + "b", SearchTail + @"b\1", SearchTail + @"\1", SearchTail + "$",
+		SearchTail + "a*", SearchTail + "b*", SearchTail + @"b\|a", SearchTail + @"b\|ba", SearchTail + @"\|b",
+		"a" + SearchTail, "a" + SearchTail + "b", "a*" + SearchTail, "a*" + SearchTail + "b", @"\(\)\1\(a\?\)\{2,\}\2",
+		SearchTail + @"b\1\1$", SearchTail + @"\(b\)\1", SearchTail + @"\(b\)\2\1", SearchTail + @"b\1$",
+		RunSearch + @"\1$", RunSearch + @"b\1$", RunSearch + @"b\1", RunSearch + @"\1",
+		@"\(\(a\?\)\)\{2,\}\1b\2", @"a\?" + SearchTail, "b*" + SearchTail, @"\(a*\)\(a\?\)\{2,\}\2",
+		@"a*\(a\?\)\{2,3\}\1", @"a*\(a\|aa\)\{2,3\}\1", @"a*\(b\)\{2,\}\1",
+		@"\(a\|b\|\)\{2,\}\1b\1$", @"\(a\?\)\{3,\}\1b\1$", @"\(a\?\)\{2,3\}\1b\1$"
 	];
 }

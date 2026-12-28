@@ -14,8 +14,9 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 		if ( count == 0 ) { return; }
 		// Each required copy has its own close node. An unbounded tail reuses one node.
 		var copy = maximum.HasValue ? count : Math.Min( count, minimum + 1 );
-		if ( !firstCloseAt.TryGetValue( state.Position, out var first ) || copy < first ) {
-			firstCloseAt[ state.Position ] = copy;
+		var first = variable?.FirstClose( state.Position, copy ) ?? copy;
+		if ( !firstCloseAt.TryGetValue( state.Position, out var previousClose ) || first < previousClose ) {
+			firstCloseAt[ state.Position ] = first;
 		}
 		if ( count < minimum ) { return; }
 		variable?.Observe( state, copy, count == minimum );

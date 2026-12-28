@@ -83,26 +83,21 @@ internal sealed class IntervalTail {
 			}
 			if ( terminals.Count == 0 ) { yield break; }
 			var predecessors = FindPredecessors( context, terminals );
+			var reachable = new Dictionary<RegexMatchState, HashSet<int>>( RegexMatchStateComparer.Instance );
 			foreach ( var (end, states) in terminals ) {
-				// Keep just the iteration boundaries from which this empty close is reachable.
-				var viable = new HashSet<RegexMatchState>( states, RegexMatchStateComparer.Instance );
 				var pending = new Stack<RegexMatchState>( states );
 				while ( pending.TryPop( out var state ) ) {
 					context.RegisterState();
-					if ( !predecessors.TryGetValue( state, out var sources ) ) { continue; }
-					foreach ( var source in sources ) {
-						context.CancellationToken.ThrowIfCancellationRequested();
-						if ( viable.Add( source ) ) { pending.Push( source ); }
-					}
-				}
-				foreach ( var entry in entries ) {
-					context.CancellationToken.ThrowIfCancellationRequested();
-					if ( viable.Contains( entry ) && Replay( context, entry, end, viable ) is { } result ) {
-						yield return result;
-						break;
+					if ( !reachable.TryGetValue( state, out var ends ) ) { reachable.Add( state, ends = [] ); }
+					if ( ends.Add( end ) && predecessors.TryGetValue( state, out var sources ) ) {
+						foreach ( var source in sources ) {
+							context.CancellationToken.ThrowIfCancellationRequested();
+							pending.Push( source );
+						}
 					}
 				}
 			}
+			foreach ( var result in Replay( context, reachable, terminals ) ) { yield return result; }
 		}
 
 		// The graph is only needed when the reusable tail supplies the first close.
@@ -146,12 +141,28 @@ internal sealed class IntervalTail {
 		}
 		private readonly record struct Path( Step Step, RegexMatchState State, RegexMatchState? Open, Visit? Visited );
 
-		private RegexMatchState? Replay( RegexMatchContext context, RegexMatchState entry, int end, HashSet<RegexMatchState> viable ) {
+		// Walk the viable endpoints together. A consuming reference can precede an
+		// empty cycle in GNU path order, and its suffix can still force backtracking.
+		private IEnumerable<RegexMatchState> Replay( RegexMatchContext context, Dictionary<RegexMatchState, HashSet<int>> reachable,
+			Dictionary<int, HashSet<RegexMatchState>> terminals ) {
+			var last = terminals.Keys.Max();
+			var cycles = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+			var arrivals = new Dictionary<(Step, int), HashSet<RegexMatchState>>();
 			var stack = new Stack<Path>();
-			stack.Push( new( program.loop, entry, null, null ) );
+			for ( var index = entries.Count - 1; index >= 0; index-- ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( reachable.ContainsKey( entries[index] ) ) { stack.Push( new( program.loop, entries[index], null, null ) ); }
+			}
 			while ( stack.TryPop( out var path ) ) {
 				context.RegisterState();
 				var (step, state, open, visited) = path;
+				if ( visited is null ) {
+					// Consuming input resets the epsilon history. An open group can
+					// then close only as a nonempty span with this starting position.
+					var key = (step, open?.Position ?? -1);
+					if ( !arrivals.TryGetValue( key, out var states ) ) { arrivals.Add( key, states = new( RegexMatchStateComparer.Instance ) ); }
+					if ( !states.Add( state ) ) { continue; }
+				}
 				if ( step.Operation == Operation.Open ) {
 					open = state;
 				} else if ( step.Operation == Operation.Close ) {
@@ -166,21 +177,23 @@ internal sealed class IntervalTail {
 				// A revisited epsilon node finishes register reconstruction with closed
 				// registers. With the group still open, try the next saved alternative.
 				if ( Visit.Contains( visited, step ) ) {
-					if ( open is null && viable.Contains( state ) ) { return state.WithPosition( end ); }
+					if ( open is null && reachable.TryGetValue( state, out var ends ) ) {
+						foreach ( var result in FinishCycle( context, state, ends, terminals, cycles ) ) { yield return result; }
+					}
 					continue;
 				}
 				visited = new( step, visited );
-				if ( step == program.loop && !viable.Contains( state ) ) { continue; }
+				if ( step == program.loop && !reachable.ContainsKey( state ) ) { continue; }
 				switch ( step.Operation ) {
 					case Operation.Reference:
 						foreach ( var result in reference.Match( context, state ) ) {
-							if ( result.Position == end ) { return result; }
+							if ( reachable.TryGetValue( state, out var ends ) && ends.Contains( result.Position ) ) { yield return result; }
 						}
 						break;
 					case Operation.Atom:
 						var matches = new List<Path>();
 						foreach ( var result in step.Atom!.Match( context, state ) ) {
-							if ( result.Position <= end ) {
+							if ( result.Position <= last ) {
 								matches.Add( new( step.Next!, result, open, result.Position == state.Position ? visited : null ) );
 							}
 						}
@@ -192,7 +205,23 @@ internal sealed class IntervalTail {
 						break;
 				}
 			}
-			return null;
+		}
+
+		private IEnumerable<RegexMatchState> FinishCycle( RegexMatchContext context, RegexMatchState state, HashSet<int> ends,
+			Dictionary<int, HashSet<RegexMatchState>> terminals, HashSet<RegexMatchState> cycles ) {
+			foreach ( var end in ends ) {
+				context.RegisterState();
+				var next = state.WithPosition( end );
+				// At a given exit the suffix sees the same structural spans for these
+				// direct aliases. The first register path determines what is reported.
+				if ( !cycles.Add( next.ClearCaptures( program.groups[0] - 1, program.groups.Length ) ) ) { continue; }
+				var spans = new HashSet<RegexCaptureSpan> { new( end, end ) };
+				foreach ( var exit in terminals[end] ) {
+					context.RegisterState();
+					spans.Add( exit.Captures[reference.CaptureNumber - 1]!.Value );
+				}
+				yield return next.WithIntervalRegisters( IntervalRegisters.AtCycle( state, program.groups, [..spans] ) );
+			}
 		}
 	}
 }

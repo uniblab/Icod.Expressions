@@ -10,11 +10,42 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 		return interval.MatchInterval( context, state, new Selection( reference, tail ) );
 	}
 
-	internal sealed class Selection( BackReferenceRegexNode reference, IntervalTail? tail ) {
+	internal IEnumerable<RegexMatchState> Match( RegexMatchContext context, IReadOnlyList<RegexMatchState> starts ) {
+		// Forward discovery sees all prefix exits at once. The lowest numbered close
+		// at each input position wins, even when a different prefix led to that copy.
+		var firstCloses = new Dictionary<int, int>();
+		var visited = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+		var frontier = starts;
+		var lastDistinctCopy = interval.Maximum ?? interval.Minimum + 1;
+		for ( var copy = 1; copy < lastDistinctCopy && frontier.Count != 0; copy++ ) {
+			var next = new List<RegexMatchState>();
+			foreach ( var state in frontier ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				foreach ( var result in interval.Expression.Match( context, state ) ) {
+					firstCloses.TryAdd( result.Position, copy );
+					if ( copy + 1 < lastDistinctCopy && visited.Add( result ) ) {
+						context.RegisterState();
+						next.Add( result );
+					}
+				}
+			}
+			frontier = next;
+		}
+		foreach ( var start in starts ) {
+			foreach ( var result in interval.MatchInterval( context, start, new Selection( reference, tail, firstCloses ) ) ) {
+				yield return result;
+			}
+		}
+	}
+
+	internal sealed class Selection( BackReferenceRegexNode reference, IntervalTail? tail, Dictionary<int, int>? prefixCloses = null ) {
 		private readonly Dictionary<int, int> lastCloseAt = [];
 		private readonly Dictionary<RegexCaptureSpan, (int First, int Last)> copies = [];
 		internal BackReferenceRegexNode Reference => reference;
 		internal IntervalTail.Search? Tail { get; } = tail is null ? null : new( tail, reference );
+
+		internal int FirstClose( int position, int copy ) =>
+			prefixCloses is not null && prefixCloses.TryGetValue( position, out var first ) ? Math.Min( copy, first ) : copy;
 
 		internal void Observe( RegexMatchState state, int copy, bool requiredExit ) {
 			var span = state.Captures[ reference.CaptureNumber - 1 ]!.Value;

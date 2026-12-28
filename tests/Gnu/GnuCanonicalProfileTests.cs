@@ -66,13 +66,60 @@ public sealed class GnuCanonicalProfileTests {
 	public static IEnumerable<object[]> IntervalSearchIds() =>
 		GnuRepeatedCaptureCases.Searches.Select( item => new object[] { item.Id } );
 
+	public static IEnumerable<object[]> ComposedIntervalIds() =>
+		GnuRepeatedCaptureCases.Composed.Select( item => new object[] { item.Id } );
+
 	[Theory]
 	[MemberData( nameof( IntervalSearchIds ) )]
-	public async Task UnanchoredIntervalSearchMatchesGnulib( string id ) {
-		var item = Assert.Single( GnuRepeatedCaptureCases.Searches, candidate => candidate.Id == id );
+	public Task UnanchoredIntervalSearchMatchesGnulib( string id ) =>
+		AssertIntervalCase( Assert.Single( GnuRepeatedCaptureCases.Searches, candidate => candidate.Id == id ) );
+
+	[Theory]
+	[MemberData( nameof( ComposedIntervalIds ) )]
+	public Task ComposedIntervalCapturesMatchGnulib( string id ) =>
+		AssertIntervalCase( Assert.Single( GnuRepeatedCaptureCases.Composed, candidate => candidate.Id == id ) );
+
+	private static async Task AssertIntervalCase( GnuRepeatedCaptureCase item ) {
 		var options = Profile( item.Profile ) with { IgnoreCase = item.IgnoreCase };
 		await AssertSurfaces( Compile( item.Pattern, options ), item.Input, item.Expected, item.Start, item.AtStart );
 		await AssertSurfaces( Compile( item.Pattern, options with { SuppressCaptures = true } ), item.Input, item.Whole, item.Start, item.AtStart );
+	}
+
+	[Fact]
+	public async Task ComposedIntervalCapturesRetainSourceValues() {
+		var expression = Compile( @"\(😀\?\)\{2,\}\1\(x\)\1" );
+		foreach ( var input in new[] { "é😀😀😀x", "é😀😀😀x😀" } ) {
+			var textStart = new RegularExpressionMatchOptions { StartIndex = 1, RequireMatchAtStart = true };
+			var preparedText = PreparedRegexInput.Prepare( input );
+			foreach ( var result in new[] { await expression.MatchAsync( input, textStart ), Prepared( expression ).MatchPrepared( preparedText, textStart ) } ) {
+				AssertSpans( [[1, input.Length], [5, 7], [-1, -1]], TextSpans( result ) );
+				Assert.Equal( "😀", result.Match!.Captures[0].Value );
+			}
+			var bytes = Encoding.UTF8.GetBytes( input );
+			var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+			var byteStart = new RegularExpressionByteMatchOptions { StartByteOffset = 2, RequireMatchAtStart = true };
+			var preparedBytes = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+			foreach ( var result in new[] { expression.Match( bytes, decoding, byteStart ), await expression.MatchAsync( preparedBytes, byteStart ) } ) {
+				AssertSpans( [[2, bytes.Length], [10, 14], [-1, -1]], ByteSpans( result ) );
+				Assert.Equal( "😀"u8.ToArray(), result.Match!.Captures[0].Value.ToArray() );
+			}
+		}
+	}
+
+	[Fact]
+	public async Task ComposedIntervalWorkIsBoundedAndSearchLocal() {
+		const string pattern = @"b*\(a\?\)\{2,\}\1x\1";
+		var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 8 } );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( "bbaaax" ).Diagnostic!.Code );
+		var expression = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 4096 } );
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( "bbaaax", cancellationToken: cancelled.Token ) );
+		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( i => Task.Run( () => {
+			var input = i % 2 == 0 ? "bbaaax" : "baaaxa";
+			AssertSpans( i % 2 == 0 ? [[0, 6], [4, 5]] : [[0, 6], [3, 4]], TextSpans( expression.Match( input ) ) );
+		} ) ) );
+		await AssertSurfaces( Icod.Expressions.Bre.Provider.Default.Compile( @"^a*\(a\)\{2,\}\1$" ).Expression!, "aaaa", [[0, 4], [2, 3]] );
 	}
 
 	[Fact]

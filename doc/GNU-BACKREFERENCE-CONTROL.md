@@ -144,14 +144,53 @@ subjects above produce 8,988 comparisons of whole matches and capture spans.
 The 26 named cases also cover required prefixes, suffixes, alternatives, group
 aliases, multiple references and capture suppression.
 
+### A second reference or an overlapping prefix
+
+The GNU providers agree with pinned Gnulib on all 882 observations in the
+original comparison of 14 patterns and 63 subjects. Eleven corrected results
+involve a second reference. Eleven involve an overlapping `a*` prefix.
+
+| GNU PosixBasic pattern | Subject | Whole match | Group 1 |
+| --- | --- | --- | --- |
+| `\(a\?\)\{2,\}\1\1` | `aaa` | `[0,3)` | `[2,3)` |
+| `\(a\?\)\{2,\}\1b\1` | `aaab` | `[0,4)` | `[2,3)` |
+| `\(a\?\)\{2,\}\1b\1` | `aaaba` | `[0,5)` | `[2,3)` |
+| `a*\(a\?\)\{2,\}\1` | `aaa` | No match | — |
+| `b*\(a\?\)\{2,\}\1` | `baaaa` | `[0,5)` | `[4,5)` |
+
+At a given search start, a prefix can leave the repeated group several input
+offsets to start from. Gnulib checks the first numbered copy that can close at
+each offset across those possibilities. In the `a*` example, the prefix lets
+the first copy close everywhere a later copy could supply the reference.
+The managed matcher shares those first closes across prefix exits at that
+start. See Gnulib's [close-node lookup](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L2798-L2887).
+
+For `aaab`, the final empty iteration supplies a zero-length reference
+after `b`. Register reconstruction reports the preceding `a`. On `aaaba`
+the second reference can also consume the last `a`. A suffix group can even
+supply a reference after Gnulib has finished reconstructing the public
+registers. For `\(a\?\)\{2,\}\1\(b\)\2\1` on `aaabba` the whole match
+is `[0,6)`, group 1 is `[2,3)` and group 2 is reported as nonparticipating.
+The managed matcher tracks the spans available to subsequent references
+separately from the reported captures. See the pinned [forward search](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L2677-L2856)
+and [register reconstruction](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L1484-L1603).
+
+The runner compares 32 compositions at every offset of the 63 subjects in
+both forward and exact-start modes, for 20,544 whole-match and capture
+comparisons. It also checks 45 named fixtures with and without native
+`RE_NO_SUB`. The cases include bounded intervals, direct group aliases,
+independent groups, case folding and explicit starts.
+
 ### Remaining capture differences
 
-A separate comparison of 14 composed patterns on the same 63 subjects found
-22 differences in register selection at a candidate start. For example,
-`\(a\?\)\{2,\}\1\1` on `aaa` gives native whole `[0,3)` and group 1
-`[2,3)`. The managed engine returns no match. For `a*\(a\?\)\{2,\}\1`
-on the same subject, pinned Gnulib returns no match and the managed engine
-returns `[0,3)` with group 1 at `[2,3)`.
+Extending those 32 patterns to all 192 binary subjects of length six and
+seven at offset zero gives 6,142 agreements in 6,144 comparisons. Both
+differences involve `\(a*b*\)\{2,\}\1\1` on `bababab`, with or without a
+final `$`. Both engines match `[0,7)` and report the text `ab` for group 1.
+Pinned Gnulib reports `[3,5)` and the managed engine reports `[1,3)`.
+The native runner records both native capture arrays separately. In this
+case the register walk resumes a saved alternative after revisiting a
+zero-width node with a group still open.
 
 With an enclosing capture,
 `^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
@@ -199,7 +238,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,651 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,698 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

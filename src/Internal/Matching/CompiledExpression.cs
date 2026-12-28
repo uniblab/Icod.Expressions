@@ -161,7 +161,7 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 					var initial = new RegexMatchState( start, CaptureCount );
 					var best = Strict.CaptureSelection.Select( expression.Match( context, initial ), context );
 					if ( best is not null ) {
-						return new( new RegexCaptureSpan( start, best.Position ), options.SuppressCaptures ? null : best.Captures );
+						return new( new RegexCaptureSpan( start, best.Position ), options.SuppressCaptures ? null : best.ReportedCaptures );
 					}
 					// Exact-start and mandatory-prefix attempts never need this retry decision.
 					if ( start < last && context.CompletesThroughInitialReference( expression, initial ) ) { break; }
