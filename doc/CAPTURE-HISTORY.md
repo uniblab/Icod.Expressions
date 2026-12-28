@@ -36,7 +36,9 @@ with this optimization on Linux x64, Debian 13, Release and C# 13, using
 before the counter delta around a synchronous search. Each pattern and input
 mode first searches 32 characters to warm the path. The subjects consist only
 of ASCII `a` characters. The CSV records cumulative managed allocations at
-1,024 and 2,048 characters. Peak live memory and elapsed time were not measured.
+1,024 and 2,048 characters. The [nested repetition benchmark](POSIX-REPETITION-COSTS.md)
+measures elapsed time, sampled peak live managed memory and in-flight cancellation on
+ambiguous ERE searches.
 
 Representative .NET 10 ordinary string results for 2,048 characters follow.
 
