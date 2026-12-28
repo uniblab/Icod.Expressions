@@ -42,6 +42,8 @@ History traversal and qualification count against `MaximumMatchStates` and
 observe cancellation. Ordinary and prepared matching share the same selector.
 The matcher remains exhaustive, with potentially exponential time and memory
 use for ambiguous expressions. Finite work limits remain the caller's control.
+The [nested repetition measurements](POSIX-REPETITION-COSTS.md) compare an inner
+shortest repetition, an outer shortest repetition and an all-greedy control.
 
 ## Mixed repetitions
 
