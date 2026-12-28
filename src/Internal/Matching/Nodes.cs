@@ -13,6 +13,9 @@ internal abstract class RegexNode {
 	/// </summary>
 	internal abstract IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state );
 
+	internal bool IsSingleSuccessorNonCapturing => this is EmptyRegexNode or LiteralRegexNode or DotRegexNode
+		or AssertionRegexNode or CharacterClassRegexNode or BracketRegexNode;
+
 	// A preserved byte can share its internal value with a genuine private-use separator.
 	protected static bool IsLineSeparator( RegexMatchContext context, int position ) =>
 		context.Input[ position ] == context.Options.LineSeparator && !context.Input.IsOpaque( position );
@@ -326,7 +329,7 @@ internal sealed class SequenceRegexNode : RegexNode {
 	internal SequenceRegexNode( IReadOnlyList<RegexNode> nodes ) {
 		ArgumentNullException.ThrowIfNull( nodes );
 		this.nodes = nodes;
-		this.isSingleSuccessorNonCapturing = IsSingleSuccessorNonCapturing( nodes );
+		this.isSingleSuccessorNonCapturing = nodes.All( node => node.IsSingleSuccessorNonCapturing );
 	}
 
 	/// <inheritdoc/>
@@ -394,23 +397,6 @@ internal sealed class SequenceRegexNode : RegexNode {
 		}
 	}
 
-	private static bool IsSingleSuccessorNonCapturing(
-		IReadOnlyList<RegexNode> candidateNodes
-	) {
-		foreach ( var node in candidateNodes ) {
-			if (
-				node is not EmptyRegexNode
-				and not LiteralRegexNode
-				and not DotRegexNode
-				and not AssertionRegexNode
-				and not CharacterClassRegexNode
-				and not BracketRegexNode
-			) {
-				return false;
-			}
-		}
-		return true;
-	}
 }
 
 /// <summary>

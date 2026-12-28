@@ -60,7 +60,7 @@ concurrency, strict-provider and validator checks. Independent enumeration
 compares all 127 binary subjects through length six at every search offset,
 with both values of `RequireMatchAtStart`. Unicode cases verify UTF-16 and
 UTF-8 source coordinates and original capture values as managed policy.
-The complete suite requires 10,698 passes on each runtime.
+The complete suite requires 10,712 passes on each runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) uses the actual
 GNU `re_set_syntax`, `re_compile_pattern` and `regexec` interfaces. Local

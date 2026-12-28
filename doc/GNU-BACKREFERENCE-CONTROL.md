@@ -177,20 +177,41 @@ and [register reconstruction](https://github.com/coreutils/gnulib/blob/fb7312fa8
 
 The runner compares 32 compositions at every offset of the 63 subjects in
 both forward and exact-start modes, for 20,544 whole-match and capture
-comparisons. It also checks 45 named fixtures with and without native
+comparisons. It also checks 57 named fixtures with and without native
 `RE_NO_SUB`. The cases include bounded intervals, direct group aliases,
 independent groups, case folding and explicit starts.
 
+### Group offsets after consecutive references
+
+For `\(a*b*\)\{2,\}\1\1` on `bababab`, both pinned Gnulib and the managed
+matcher select `[0,7)` for the whole match and `[3,5)` for group 1. A final
+`$` gives the same result. Removing the last `b` moves group 1 to `[1,3)`.
+Both captures contain `ab`, so the regression checks the source offsets as well
+as the value.
+
+Gnulib restricts its register walk to transitions that can reach the selected
+match end. If a zero-width loop revisits a node with a group still open,
+the walk restores a saved alternative and advances it before updating registers
+again. The managed matcher records the viable starts of both references for
+each end, then applies that ordering when an inner loop can revisit an open
+group. Later references keep the capture spans available on their own path.
+See [transition selection](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L1280-L1398)
+and the [register walk](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L1488-L1534).
+
+All 6,144 comparisons of the 32 compositions on binary inputs of length six
+and seven now agree at offset zero. For the two spellings above, the pinned
+runner also checks every search offset in both forward and exact-start modes
+on all 960 binary subjects of lengths six through nine. These 35,584 comparisons
+include the 384 offset-zero results for those two patterns through length seven.
+The other 30 compositions contribute 5,760 longer offset-zero comparisons.
+
 ### Remaining capture differences
 
-Extending those 32 patterns to all 192 binary subjects of length six and
-seven at offset zero gives 6,142 agreements in 6,144 comparisons. Both
-differences involve `\(a*b*\)\{2,\}\1\1` on `bababab`, with or without a
-final `$`. Both engines match `[0,7)` and report the text `ab` for group 1.
-Pinned Gnulib reports `[3,5)` and the managed engine reports `[1,3)`.
-The native runner records both native capture arrays separately. In this
-case the register walk resumes a saved alternative after revisiting a
-zero-width node with a group still open.
+Additional probes found these existing differences in related patterns.
+
+- With a single reference, `\(a*b*\)\{2,\}\1` matches all of `babababa`. Group 1 is `[3,5)` in Gnulib and `[1,3)` in the managed result.
+- With an alternative inside the group, `\(a*\|b*\)\{2,\}\1\1` matches `[0,4)` on `baaaa`. Gnulib reports `[0,0)` for group 1 and the managed result is `[1,2)`.
+- With a further captured group, `\(a*b*\)\{2,\}\1\1\(b\)\2$` matches all of `baaabb`. Both engines report group 1 at `[1,2)`. Gnulib reports group 2 as nonparticipating and the managed result is `[4,5)`.
 
 With an enclosing capture,
 `^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
@@ -238,7 +259,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,698 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,712 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

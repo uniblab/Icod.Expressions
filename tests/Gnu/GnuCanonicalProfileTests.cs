@@ -107,6 +107,41 @@ public sealed class GnuCanonicalProfileTests {
 	}
 
 	[Fact]
+	public async Task RetriedIntervalCaptureUsesOriginalSourceOffsets() {
+		const string input = "é😀a😀a😀a😀";
+		var expression = Compile( @"\(a*😀*\)\{2,\}\1\1$" );
+		var textStart = new RegularExpressionMatchOptions { StartIndex = 1, RequireMatchAtStart = true };
+		var prepared = PreparedRegexInput.Prepare( input );
+		foreach ( var match in new[] { await expression.MatchAsync( input, textStart ), Prepared( expression ).MatchPrepared( prepared, textStart ) } ) {
+			AssertSpans( [[1, 12], [6, 9]], TextSpans( match ) );
+			Assert.Equal( "a😀", match.Match!.Captures[0].Value );
+		}
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var byteStart = new RegularExpressionByteMatchOptions { StartByteOffset = 2, RequireMatchAtStart = true };
+		var preparedBytes = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		foreach ( var match in new[] { expression.Match( bytes, decoding, byteStart ), await expression.MatchAsync( preparedBytes, byteStart ) } ) {
+			AssertSpans( [[2, 21], [11, 16]], ByteSpans( match ) );
+			Assert.Equal( "a😀"u8.ToArray(), match.Match!.Captures[0].Value.ToArray() );
+		}
+	}
+
+	[Fact]
+	public async Task RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse() {
+		const string pattern = @"\(a*b*\)\{2,\}\1\1$";
+		var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 1024 } );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( "bababab" ).Diagnostic!.Code );
+		var expression = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 4096 } );
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( "bababab", cancellationToken: cancelled.Token ) );
+		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( index => Task.Run( () => {
+			var later = index % 2 == 0;
+			AssertSpans( later ? [[0, 7], [3, 5]] : [[0, 6], [1, 3]], TextSpans( expression.Match( later ? "bababab" : "bababa" ) ) );
+		} ) ) );
+	}
+
+	[Fact]
 	public async Task ComposedIntervalWorkIsBoundedAndSearchLocal() {
 		const string pattern = @"b*\(a\?\)\{2,\}\1x\1";
 		var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 8 } );

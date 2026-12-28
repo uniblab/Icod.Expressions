@@ -2,12 +2,21 @@ using Icod.Expressions.Internal.Matching;
 
 namespace Icod.Expressions.Internal.Gnu;
 
-/// <summary>Resolves a GNU variable interval and the immediately following reference to its group.</summary>
-internal sealed class IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference ) : RegexNode {
-	private readonly IntervalTail? tail = interval.Maximum is null ? IntervalTail.Create( (GroupRegexNode)interval.Expression ) : null;
+/// <summary>Resolves a GNU variable interval and consecutive references to its group.</summary>
+internal sealed class IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference, IntervalTail? tail, BackReferenceRegexNode? following ) : RegexNode {
+	internal IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference )
+		: this( interval, reference, interval.Maximum is null ? IntervalTail.Create( (GroupRegexNode)interval.Expression ) : null, null ) { }
+
+	internal IntervalBackReference? WithFollowing( BackReferenceRegexNode next ) =>
+		following is null && tail?.CanReplayWith( next.CaptureNumber ) == true ? new( interval, reference, tail, next ) : null;
 
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		return interval.MatchInterval( context, state, new Selection( reference, tail ) );
+		return MatchFrom( context, state, new Selection( reference, tail ) );
+	}
+
+	private IEnumerable<RegexMatchState> MatchFrom( RegexMatchContext context, RegexMatchState state, Selection selection ) {
+		var first = interval.MatchInterval( context, state, selection );
+		return following is null ? first : selection.Tail!.MatchFollowing( context, first, following );
 	}
 
 	internal IEnumerable<RegexMatchState> Match( RegexMatchContext context, IReadOnlyList<RegexMatchState> starts ) {
@@ -32,7 +41,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			frontier = next;
 		}
 		foreach ( var start in starts ) {
-			foreach ( var result in interval.MatchInterval( context, start, new Selection( reference, tail, firstCloses ) ) ) {
+			foreach ( var result in MatchFrom( context, start, new Selection( reference, tail, firstCloses ) ) ) {
 				yield return result;
 			}
 		}

@@ -118,6 +118,18 @@ internal static class GnuRepeatedCaptureCases {
 		new( "different-structural-span", RunSearch + @"c\1$", "babaca", [[0, 6], [1, 3]] ),
 		new( "reported-span-cannot-satisfy", RunSearch + @"c\1$", "babacab", [] ),
 		new( "structural-empty-with-runs", RunSearch + @"c\1$", "babac", [[0, 5], [1, 3]] ),
+		new( "later-ab-in-register", RunSearch + @"\1", "bababab", [[0, 7], [3, 5]] ),
+		new( "later-ab-at-end", RunSearch + @"\1$", "bababab", [[0, 7], [3, 5]] ),
+		new( "references-share-capture", RunSearch + @"\1$", "bababaaaa", [[0, 9], [3, 5]] ),
+		new( "earlier-ab-at-end", RunSearch + @"\1$", "bababa", [[0, 6], [1, 3]] ),
+		new( "different-final-iteration", RunSearch + @"\1$", "babaaba", [[0, 7], [1, 3]] ),
+		new( "repeated-later-ab", RunSearch + @"\1", "babababab", [[0, 9], [5, 7]] ),
+		new( "later-ba-in-register", @"\(b*a*\)\{2,\}\1\1", "abababa", [[0, 7], [3, 5]] ),
+		new( "later-ab-after-start", RunSearch + @"\1$", "zbababab", [[1, 8], [4, 6]], Start: 1, AtStart: true ),
+		new( "two-alias-registers", @"\(\(a*b*\)\)\{2,\}\1\2$", "bababab", [[0, 7], [3, 5], [3, 5]] ),
+		new( "unanchored-before-trailer", RunSearch + @"\1", "babababx", [[0, 7], [3, 5]] ),
+		new( "end-anchor-after-trailer", RunSearch + @"\1$", "babababx", [], [[8, 8]] ),
+		new( "group-after-register-retry", RunSearch + @"\1\(x\)", "babababx", [[0, 8], [3, 5], [-1, -1]] ),
 		new( "consuming-path-before-cycle", RunSearch + @"\1$", "babaaa", [[0, 6], [3, 4]] ),
 		new( "cycle-after-suffix-failure", RunSearch + @"b\1$", "babaab", [[0, 6], [1, 3]] ),
 		new( "two-interval-registers", SearchTail + @"x\(b\?\)\{2,\}\2z\1\2$", "aaaxbbbzab", [[0, 10], [2, 3], [-1, -1]] ),
@@ -137,13 +149,15 @@ internal static class GnuRepeatedCaptureCases {
 		new( "sed-alias", "a*" + SearchTail, "aaaa", [], [[0, 0]], Profile: "Sed" )
 	];
 
+	internal static readonly string[] ConsecutiveRunReferences = [RunSearch + @"\1", RunSearch + @"\1$"];
+
 	// Exercise the original fourteen compositions and their prefix, suffix and alias controls.
 	internal static readonly string[] ComposedPatterns = [
 		SearchTail + "b", SearchTail + @"b\1", SearchTail + @"\1", SearchTail + "$",
 		SearchTail + "a*", SearchTail + "b*", SearchTail + @"b\|a", SearchTail + @"b\|ba", SearchTail + @"\|b",
 		"a" + SearchTail, "a" + SearchTail + "b", "a*" + SearchTail, "a*" + SearchTail + "b", @"\(\)\1\(a\?\)\{2,\}\2",
 		SearchTail + @"b\1\1$", SearchTail + @"\(b\)\1", SearchTail + @"\(b\)\2\1", SearchTail + @"b\1$",
-		RunSearch + @"\1$", RunSearch + @"b\1$", RunSearch + @"b\1", RunSearch + @"\1",
+		..ConsecutiveRunReferences, RunSearch + @"b\1$", RunSearch + @"b\1",
 		@"\(\(a\?\)\)\{2,\}\1b\2", @"a\?" + SearchTail, "b*" + SearchTail, @"\(a*\)\(a\?\)\{2,\}\2",
 		@"a*\(a\?\)\{2,3\}\1", @"a*\(a\|aa\)\{2,3\}\1", @"a*\(b\)\{2,\}\1",
 		@"\(a\|b\|\)\{2,\}\1b\1$", @"\(a\?\)\{3,\}\1b\1$", @"\(a\?\)\{2,3\}\1b\1$"
