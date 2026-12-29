@@ -74,7 +74,10 @@ not a regeneration of the existing
 Record Unicode and collation-data versions separately from the glibc version;
 for example, this revision's
 [shared character source](https://github.com/bminor/glibc/blob/74f59e9271cbb4071671e5a474e7d4f1622b186f/localedata/locales/i18n_ctype)
-identifies Unicode 14.0.0. Do not substitute the current .NET Unicode tables,
+has stale Unicode 14.0.0 identification fields, while its actual character
+data and generator inputs identify Unicode 16.0.0. The
+[pinned inventory](LOCALE-DATA-INVENTORY.md#source-and-version-inventory)
+records the discrepancy and the independent collation provenance. Do not substitute the current .NET Unicode tables,
 CLDR/ICU data or a newer distribution's locale archive under the same ID.
 
 Each generated profile needs a checked-in provenance manifest: source commit,
@@ -243,7 +246,7 @@ agreement alone is insufficient.
 
 | Step | Deliverable and exit condition |
 | --- | --- |
-| 1. Reference inventory and provenance | Build the four pinned UTF-8 locales, identify native capabilities and accepted names, enumerate data/diagnostic differences, record licenses and profile identities, and design fixture classifications. No public locale-support claim. |
+| 1. Reference inventory and provenance | [Recorded inventory](LOCALE-DATA-INVENTORY.md): four pinned-source UTF-8 locales, exact inputs/notices, scalar snapshots, declared/accepted element names and separate native capability observations. Strict/native classification rules remain independent. No public locale-support claim. |
 | 2. Profile selection and scalar data | Add the immutable descriptor/catalog and compatibility rules; generate class/simple-case tables and verify Turkish families, GNU comparison needs, inputs and concurrency. Any partial access is explicitly experimental and cannot imply complete locale collation. |
 | 3. Collation representation and parsing | Generate order/equivalence/element data; add validated named and sequence endpoints with original-coordinate diagnostics; qualify the independent element inventory. |
 | 4. Matching and selection | Implement variable-width bracket paths, case/equivalence membership, backreferences, optimizations and selectors with resource accounting; qualify contractions and ambiguous repetition/capture combinations. |

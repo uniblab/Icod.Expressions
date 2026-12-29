@@ -8,6 +8,8 @@ their separate evidence scopes.
 The [locale-support plan](../doc/LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
 defines future data, strict-policy and native GNU gates beyond C/C.UTF-8.
 It adds no test outcomes or supported locale to this inventory.
+The separate [locale data/capability inventory](../doc/LOCALE-DATA-INVENTORY.md)
+records reference-only observations and their own reproduction procedure.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical

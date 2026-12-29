@@ -98,6 +98,10 @@ native result equals a managed result.
 
 ## Unsupported and deferred features
 
+The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native
+capabilities for the planned language profiles. It adds no supported target
+or outcomes to this milestone's inventory below.
+
 | Area | Status | Boundary and follow-up |
 | --- | --- | --- |
 | Built-in language-specific locales beyond C/C.UTF-8 | Unsupported; planned | The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines an explicit versioned UTF-8 catalog, data authority and release gates. No new locale is shipped. A custom GNU character provider remains a managed composition, not automatic native locale parity. |
