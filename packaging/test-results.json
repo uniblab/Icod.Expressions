@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10712,
+  "minimumTests": 10728,
   "subsets": [
     {
       "name": "frozen",
@@ -731,7 +731,7 @@
     {
       "name": "gnu-canonical-profiles",
       "classPrefix": "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests",
-      "expectedTests": 1009,
+      "expectedTests": 1025,
       "methods": {
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.AwkUsesItsExactGroupAndReferencePolicies": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.GrepUsesPatternLfAlternation": 1,
@@ -739,11 +739,11 @@
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.EmacsIncludesNulAndExcludesLfFromDot": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.CanonicalOptionsMatchEveryPinnedBit": 13,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.NamedProfilesMatchTheNativeCorpus": 702,
-        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.UnanchoredIntervalSearchMatchesGnulib": 26,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.UnanchoredIntervalSearchMatchesGnulib": 40,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ComposedIntervalCapturesMatchGnulib": 57,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ComposedIntervalCapturesRetainSourceValues": 1,
-        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RetriedIntervalCaptureUsesOriginalSourceOffsets": 1,
-        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse": 1,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RetriedIntervalCaptureUsesOriginalSourceOffsets": 2,
+        "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse": 2,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.ComposedIntervalWorkIsBoundedAndSearchLocal": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.UnanchoredIntervalSearchUsesOriginalSourceOffsets": 1,
         "Icod.Expressions.Tests.Gnu.GnuCanonicalProfileTests.UnanchoredIntervalSearchChargesWorkAndIsolatesAttempts": 1,

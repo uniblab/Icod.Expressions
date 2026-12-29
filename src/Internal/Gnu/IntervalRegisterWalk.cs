@@ -6,18 +6,18 @@ internal sealed partial class IntervalTail {
 	internal sealed partial class Search {
 		private readonly record struct Cursor( Step Step, int Position );
 		private readonly record struct Report( RegexMatchState State, bool AtCycle );
-		private sealed class ReferenceEnd {
+		private sealed class ReferenceEnd( bool hasFollowing ) {
 			internal readonly HashSet<int> FirstStarts = [];
-			internal readonly HashSet<int> SecondStarts = [];
+			internal readonly HashSet<int>? SecondStarts = hasFollowing ? [] : null;
 			internal bool HasCycle;
 			internal bool Replayed;
 			internal Report? Report;
 			internal RegexMatchState? Preferred;
 		}
 
-		// A first reference can be empty or consuming. Collect both reference locations
-		// that survive for each endpoint before choosing the reported registers.
-		internal IEnumerable<RegexMatchState> MatchFollowing( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, BackReferenceRegexNode following ) {
+		// A reference can be empty or consuming. Collect its viable starts for each
+		// endpoint, including the starts of a second reference when present.
+		internal IEnumerable<RegexMatchState> SelectReferenceResults( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, BackReferenceRegexNode? following ) {
 			var ends = new Dictionary<int, ReferenceEnd>();
 			var results = new List<RegexMatchState>();
 			var recognized = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
@@ -28,10 +28,15 @@ internal sealed partial class IntervalTail {
 				var cycle = first.IntervalRegisters?.GetReferences( group ) is not null;
 				var capture = first.Captures[group - 1]!.Value;
 				var start = cycle ? first.Position : first.Position - ( capture.End - capture.Start );
-				foreach ( var result in following.Match( context, first ) ) {
-					if ( !ends.TryGetValue( result.Position, out var end ) ) { ends.Add( result.Position, end = new() ); }
+				if ( following is null ) {
+					Collect( first );
+				} else {
+					foreach ( var result in following.Match( context, first ) ) { Collect( result ); }
+				}
+				void Collect( RegexMatchState result ) {
+					if ( !ends.TryGetValue( result.Position, out var end ) ) { ends.Add( result.Position, end = new( following is not null ) ); }
 					end.FirstStarts.Add( start );
-					end.SecondStarts.Add( first.Position );
+					end.SecondStarts?.Add( first.Position );
 					end.HasCycle |= cycle;
 					if ( recognized.Add( result ) ) { results.Add( result ); }
 					last = Math.Max( last, result.Position );
@@ -142,7 +147,7 @@ internal sealed partial class IntervalTail {
 			}
 		}
 
-		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int> seconds, int end, BackReferenceRegexNode following ) {
+		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, BackReferenceRegexNode? following ) {
 			foreach ( var entry in entries ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				if ( !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }
@@ -161,9 +166,12 @@ internal sealed partial class IntervalTail {
 					}
 					if ( step.Operation == Operation.Reference ) {
 						foreach ( var first in reference.Match( context, state ) ) {
-							if ( !seconds.Contains( first.Position ) ) { continue; }
-							foreach ( var second in following.Match( context, first ) ) {
-								if ( second.Position == end ) { return new( second, false ); }
+							if ( following is null ) {
+								if ( first.Position == end ) { return new( first, false ); }
+							} else if ( seconds!.Contains( first.Position ) ) {
+								foreach ( var second in following.Match( context, first ) ) {
+									if ( second.Position == end ) { return new( second, false ); }
+								}
 							}
 						}
 					} else if ( graph.Advance( new( step, state, open, visited ), viable, saved, out path ) ) {

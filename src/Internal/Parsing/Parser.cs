@@ -143,6 +143,12 @@ internal sealed class Parser {
 			atBranchStart = false;
 			afterIgnoredRepetition = false;
 		}
+		// At the outer branch, trailing fixed-width atoms give each match end a
+		// unique reference end. A variable suffix can admit several reference ends.
+		if ( !insideSubexpression && duplicatedGnuGroups is not null &&
+			nodes.LastOrDefault( node => !node.IsSingleSuccessorNonCapturing ) is Gnu.IntervalBackReference terminal ) {
+			terminal.UseBranchEnd();
+		}
 		return nodes.Count switch {
 			0 => EmptyRegexNode.Instance,
 			1 => nodes[ 0 ],

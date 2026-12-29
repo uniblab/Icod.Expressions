@@ -425,6 +425,12 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 	}
 	Console.WriteLine( $"Verified {anchoredCount} anchored interval/backreference whole matches and capture arrays against the native GNU PosixBasic profile." );
 	Console.WriteLine( $"Verified {searchCount} variable-interval search and exact-start results at every offset against the native GNU PosixBasic profile." );
+	var singleReference = Compile( GnuRepeatedCaptureCases.RunSearch );
+	var singleSearches = 0;
+	foreach ( var input in BinarySubjects( 10 ).Where( input => input.Length >= 6 ) ) {
+		singleSearches += await VerifySearchStarts( singleReference, input );
+	}
+	Console.WriteLine( $"Verified {singleSearches} longer forward and exact-start searches with one interval backreference against the native GNU PosixBasic profile." );
 	var composedCount = 0;
 	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
 		var expression = Compile( pattern );
