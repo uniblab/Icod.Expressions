@@ -17,6 +17,7 @@ internal sealed partial class IntervalTail {
 	private readonly Step loop;
 	private readonly Step exit = new( Operation.Reference );
 	private bool nestedLoop;
+	private bool hasAlternation;
 	private bool registerIndependentAtoms = true;
 	// Only an inner loop can revisit an epsilon node while this group is open.
 	internal bool CanReplayWith( int captureNumber ) => nestedLoop && registerIndependentAtoms && Array.IndexOf( groups, captureNumber ) >= 0;
@@ -55,6 +56,7 @@ internal sealed partial class IntervalTail {
 				for ( var i = sequence.Nodes.Count - 1; i >= 0; i-- ) { next = Build( sequence.Nodes[i], next ); }
 				return next;
 			case AlternationRegexNode alternatives:
+				hasAlternation = true;
 				var branches = alternatives.Alternatives;
 				var choice = Build( branches[^1], next );
 				for ( var i = branches.Count - 2; i >= 0; i-- ) { choice = new( Operation.Choice, Build( branches[i], next ), choice ); }
@@ -77,9 +79,21 @@ internal sealed partial class IntervalTail {
 		private readonly HashSet<RegexMatchState> seenEntries = new( RegexMatchStateComparer.Instance );
 		private readonly List<RegexMatchState> entries = [];
 		private readonly HashSet<int> emptyEnds = [];
+		private Dictionary<RegexMatchState, RegexMatchState>? entryRegisters;
 
-		internal void ObserveEntry( RegexMatchState state ) {
-			if ( seenEntries.Add( state ) ) { entries.Add( state ); }
+		internal RegexMatchState? RequiredRegisters( RegexMatchState state, RegexMatchState? previous ) {
+			if ( !program.hasAlternation ) { return null; }
+			// Empty optional copies retain the last nonempty register image.
+			return previous is not null && state.Position == previous.Position ? previous : state;
+		}
+
+		internal void ObserveEntry( RegexMatchState state, RegexMatchState? registers ) {
+			if ( !seenEntries.Add( state ) ) { return; }
+			entries.Add( state );
+			if ( registers is not null ) {
+				entryRegisters ??= new( RegexMatchStateComparer.Instance );
+				entryRegisters.Add( state, registers );
+			}
 		}
 		internal void ObserveEmpty( int end ) => emptyEnds.Add( end );
 

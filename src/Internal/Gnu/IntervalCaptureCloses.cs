@@ -10,7 +10,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 
 	internal void ObserveEmptyTail( int position ) => variable?.Tail?.ObserveEmpty( position );
 
-	internal void Observe( RegexMatchState state, int count, RegexMatchContext context ) {
+	internal void Observe( RegexMatchState state, int count, RegexMatchContext context, RegexMatchState? registers ) {
 		if ( count == 0 ) { return; }
 		// Each required copy has its own close node. An unbounded tail reuses one node.
 		var copy = maximum.HasValue ? count : Math.Min( count, minimum + 1 );
@@ -19,7 +19,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 			firstCloseAt[ state.Position ] = first;
 		}
 		if ( count < minimum ) { return; }
-		variable?.Observe( state, copy, count == minimum );
+		variable?.Observe( state, copy, count == minimum, registers );
 		if ( candidateCopies.TryGetValue( state, out var previous ) ) {
 			if ( copy < previous ) { candidateCopies[ state ] = copy; }
 			return;

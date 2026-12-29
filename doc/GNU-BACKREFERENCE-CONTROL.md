@@ -141,7 +141,7 @@ For `\(a\?\)\{2,\}\1b` the following searches all start at zero.
 The native runner checks both exact-start and forward searches on the original
 buffer at every offset. The seven group bodies, two variable bounds and 63
 subjects above produce 8,988 comparisons of whole matches and capture spans.
-The 88 named cases also cover required prefixes, suffixes, alternatives, group
+The 110 named cases also cover required prefixes, suffixes, alternatives, group
 aliases, multiple references and capture suppression.
 
 ### A second reference or an overlapping prefix
@@ -318,11 +318,38 @@ comparisons at every offset on every binary subject of lengths six through ten.
 Together with the existing comparisons through length five, the two patterns
 have 81,924 native whole-match and numbered-capture observations.
 
+### Alternation inside repeated groups
+
+For `\(a*\|b*\)\{2,\}\1\1` on `baaaa`, group 1 now reports
+the participating empty capture `[0,0)`, matching pinned Gnulib. The whole
+match is `[0,4)`.
+
+| Subject | Whole match | Group 1 |
+| --- | --- | --- |
+| `baaa` | `[0,4)` | `[0,0)` |
+| `baaaa` | `[0,4)` | `[0,0)` |
+| `baaaaaa` | `[0,7)` | `[0,0)` |
+| `aba` | `[0,3)` | `[0,1)` |
+
+Gnulib can finish reconstructing registers at a closed empty cycle before
+consuming the `b`, even when forward discovery consumes both references.
+The managed matcher now walks those alternation paths. It also retains the
+preceding register image when a later required copy is empty. For example,
+`\(a*\|b*\)\{2,\}\1` on `abb` reports the first `a` at `[0,1)`.
+
+The native runner compares seven branch shapes with one and two references
+at every offset on every binary subject through length five, for 8,988
+observations. The `a*\|b*` body adds 80,640 comparisons at lengths six
+through ten, giving 81,924 observations for its two reference counts.
+Named cases cover whole-match rejection, native capture suppression, direct
+aliases, earlier groups, source offsets, case folding, optional branches and
+GNU ERE spelling. Managed tests verify empty and nonempty captures across
+UTF-16 and UTF-8 widths, work limits, cancellation and concurrent reuse.
+
 ### Remaining capture differences
 
 Additional probes found these existing differences in related patterns.
 
-- With an alternative inside the group, `\(a*\|b*\)\{2,\}\1\1` matches `[0,4)` on `baaaa`. Gnulib reports `[0,0)` for group 1 and the managed result is `[1,2)`.
 - With a further captured group, `\(a*b*\)\{2,\}\1\1\(b\)\2$` matches all of `baaabb`. Both engines report group 1 at `[1,2)`. Gnulib reports group 2 as nonparticipating and the managed result is `[4,5)`.
 
 With an enclosing capture,
@@ -371,7 +398,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,782 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,807 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

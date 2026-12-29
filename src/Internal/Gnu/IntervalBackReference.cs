@@ -69,7 +69,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 		internal int FirstClose( int position, int copy ) =>
 			prefixCloses is not null && prefixCloses.TryGetValue( position, out var first ) ? Math.Min( copy, first ) : copy;
 
-		internal void Observe( RegexMatchState state, int copy, bool requiredExit ) {
+		internal void Observe( RegexMatchState state, int copy, bool requiredExit, RegexMatchState? registers ) {
 			var span = state.Captures[ reference.CaptureNumber - 1 ]!.Value;
 			if ( !lastCloseAt.TryGetValue( span.End, out var last ) || last < copy ) {
 				lastCloseAt[ span.End ] = copy;
@@ -77,7 +77,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			copies[ span ] = copies.TryGetValue( span, out var range )
 				? (Math.Min( range.First, copy ), Math.Max( range.Last, copy ))
 				: (copy, copy);
-			if ( requiredExit ) { Tail?.ObserveEntry( state ); }
+			if ( requiredExit ) { Tail?.ObserveEntry( state, registers ); }
 		}
 
 		internal bool CanReference( RegexMatchState state, int first ) {
