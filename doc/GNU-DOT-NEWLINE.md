@@ -56,7 +56,7 @@ separators; original UTF-16/UTF-8 values and coordinates; unchanged anchor and
 bracket boundaries; other syntax/capture controls; cancellation; concurrency;
 diagnostics; and eighteen malformed-fixture mutations. Equivalent inherited
 and explicit policies are compared at every finite work budget from 1 through
-64, requiring both failure and success. The full suite requires 10,862 passes
+64, requiring both failure and success. The full suite requires 11,134 passes
 per runtime. Fresh package consumers exercise the option on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -64,7 +64,7 @@ final `-`, `0` or `1` argument after suppression, meaning inherited, clear or
 set `RE_DOT_NEWLINE`. Older argument forms keep their meanings. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--dot-oracle`; the
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) uses one included
-Gnulib build for all nineteen GNU corpora, totaling 466,880 observations. Local
+Gnulib build for all nineteen GNU corpora, totaling 495,626 observations. Local
 qualification uses glibc. CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, with revision and link-symbol checks.
 Existing suppression checks remain active when the new argument is present.

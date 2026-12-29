@@ -115,6 +115,11 @@ whole values and empty result captures through string and prepared-byte APIs.
 
 ## Evidence and bounds
 
+The [cross-profile capture suite](GNU-PROFILE-CAPTURES.md) extends the repeated
+capture and complete-span cases to GNU ERE and every applicable canonical
+profile, with independent native registers and managed captures. It also
+qualifies the literal syntax of configurations that disable these features.
+
 The [corpus](../tests/Gnu/capture-results.jsonl) contains 216 manually specified
 ASCII C-locale observations: thirty-six scenarios through all three providers
 with suppression off and on. It covers no-group patterns, adjacent/nested/
@@ -136,7 +141,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 10,862 passing outcomes per runtime.
+The complete suite requires 11,134 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier

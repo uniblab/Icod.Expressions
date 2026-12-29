@@ -47,7 +47,7 @@ public sealed class CompleteSpanCaptureTests {
 			gnu ? [[2, 12], [2, 12], [3, 8]] : [] );
 	}
 
-	private static async Task AssertResults( ICompiledRegularExpression expression, string input, int[][] expected, int textStart, int byteStart, bool atStart, int[][]? byteExpected = null ) {
+	internal static async Task AssertResults( ICompiledRegularExpression expression, string input, int[][] expected, int textStart, int byteStart, bool atStart, int[][]? byteExpected = null ) {
 		var textOptions = new RegularExpressionMatchOptions { StartIndex = textStart, RequireMatchAtStart = atStart };
 		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
 		foreach ( var result in new[] { expression.Match( input, textOptions ), await expression.MatchAsync( input, textOptions ), prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), textOptions ) } ) {

@@ -83,9 +83,15 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 10,862 passing outcomes per runtime.
+requires 11,134 passing outcomes per runtime.
 
 ## Independent native qualification
+
+The [cross-profile capture qualification](GNU-PROFILE-CAPTURES.md) extends
+repeated intervals and backreferences to all eleven profiles that enable them.
+It adds 272 managed outcomes, 498 raw native observations and 28,248 searches,
+with separate complete-span and native-suppression expectations. The other
+two profiles have explicit literal-syntax controls.
 
 The [profile oracle](../tools/GnuNewlineConformance/profile-oracle.c) selects
 actual named macros without clearing constituent bits. `--describe` reports
@@ -125,7 +131,7 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 466,880 observations, plus thirteen
+checks now cover nineteen GNU corpora / 495,626 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.
