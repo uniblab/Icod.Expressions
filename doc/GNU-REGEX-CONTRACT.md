@@ -1,5 +1,9 @@
 # GNU regular-expression contract
 
+The [conformance matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) consolidates current
+implementation status, accepted deviations, unsupported/deferred features and
+qualification boundaries across the strict and GNU provider families.
+
 The first-class GNU API consists of `IGnuRegularExpressionProvider`,
 `GnuRegularExpressionProvider`, `GnuRegexOptions` and `GnuRegexProfiles` in
 `Icod.Expressions.Gnu`. It supplies reusable language configuration through
@@ -123,4 +127,6 @@ existing [bracket](POSIX-BRACKETS.md), [capture](POSIX-CAPTURES.md) and
 [provider](POSIX-PROVIDERS.md) records. The strict POSIX suites separately
 qualify [malformed syntax](POSIX-DIAGNOSTICS.md) and
 [mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions). Qualification
-beyond ASCII and the C locale remains open.
+of raw bytes and managed UTF-8/scalar behavior has its own generated evidence
+in the [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md). General native
+GNU Unicode-locale and language-specific collation parity remain unqualified.

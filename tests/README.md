@@ -1,5 +1,10 @@
 # Frozen extraction tests
 
+The [consolidated conformance matrix](../doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
+summarizes the current language targets, accepted deviations and qualification
+inventory. The original extraction record and the additive suites below keep
+their separate evidence scopes.
+
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical
 README is copied unchanged as provenance. The original namespace and using

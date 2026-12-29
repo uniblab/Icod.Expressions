@@ -16,6 +16,12 @@ and reports the first malformed UTF-8 byte and its source offset when decoding
 throws. See the [alpha.4 release notes](https://github.com/uniblab/Icod.Expressions/blob/main/doc/ALPHA-4-RELEASE.md)
 and [publication procedure](doc/ALPHA-4-PUBLISH.md).
 
+The [POSIX/GNU conformance matrix](doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
+records the completed implementation milestone for the declared C/C.UTF-8
+strict-provider and canonical GNU C-locale scope. It consolidates implemented
+features, accepted deviations, unsupported/deferred features and the bounds
+of the qualification. Release validation remains a separate gate.
+
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
 repetition measurements include elapsed time, sampled peak live managed memory
@@ -235,8 +241,9 @@ one decoded subject per search. String and byte match options
 expose `NotBeginningOfLine` and `NotEndOfLine`. Strict ERE supports the
 question-mark repetition modifiers and `PosixRegularExpressionOptions.Minimal`.
 The [BRE](doc/POSIX-BRE-CONTRACT.md) and
-[ERE](doc/POSIX-ERE-CONTRACT.md) providers implement the initial strict syntax
-surfaces with [documented qualification limits](doc/POSIX-PROVIDERS.md). The original source manifest, tests and
+[ERE](doc/POSIX-ERE-CONTRACT.md) providers implement the declared strict syntax
+surfaces. The [consolidated matrix](doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
+records their current status and qualification limits. The original source manifest, tests and
 44-case fixture remain pinned. Reviewed prefix, parser, diagnostic-enum, matcher
 and match-option changes are recorded separately in the source correction ledger. Run `sh tools/verify-a05-candidate.sh` to check
 the consolidated source, corpus, and oracle-tool identities.
@@ -321,6 +328,10 @@ See the [GNU contract](doc/GNU-REGEX-CONTRACT.md),
 [profile inventory](doc/GNU-PREDEFINED-PROFILES.md).
 
 ## COMPATIBILITY AND LIMITS
+
+The [conformance matrix](doc/POSIX-GNU-CONFORMANCE-MATRIX.md) is the current
+summary of supported targets, accepted compatibility boundaries and future
+scope. The extraction records below retain their historical acceptance bounds.
 
 The [extraction readiness record](https://github.com/uniblab/Icod.Expressions/blob/main/doc/EXTRACTION-READINESS.md) and
 [accepted A05 baseline](https://github.com/uniblab/Icod.Expressions/blob/main/doc/Icod.Expressions-A05-Final-Candidate.md) link the

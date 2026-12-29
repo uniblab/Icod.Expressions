@@ -1,5 +1,9 @@
 # Strict POSIX providers
 
+The [conformance matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) consolidates the
+implemented milestone, accepted policies, unsupported/deferred features and
+qualification boundaries for these providers and the separate GNU targets.
+
 Select `Icod.Expressions.Bre.Provider` for basic regular expressions and
 `Icod.Expressions.Ere.Provider` for extended regular expressions. Both
 implement `IPosixRegularExpressionProvider` from `Icod.Expressions.Posix`.
@@ -81,7 +85,7 @@ literal closing bracket. For Issue 8's implementation-defined BRE `\+`, `\?`
 and `\|`, the strict provider chooses literal meanings. The GNU provider
 retains its operator profile. See [brackets and quoting](POSIX-BRACKETS.md).
 
-The initial strict rejection policy also diagnoses empty expressions and
+The strict rejection policy also diagnoses empty expressions and
 alternatives, unsupported ordinary-character
 escapes, missing interval lower bounds and malformed interval text. Some of
 these cases are undefined or unspecified by POSIX. Their rejection is a library
