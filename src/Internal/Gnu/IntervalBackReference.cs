@@ -16,7 +16,8 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 	internal void UseBranchEnd() => replayRegisters |= tail?.CanReplayWith( reference.CaptureNumber ) == true;
 
 	internal bool UseBranchSuffix( IReadOnlyList<RegexNode> nodes ) {
-		if ( following is not null || tail?.CanReplayWith( reference.CaptureNumber ) != true ) { return false; }
+		if ( following is not null || tail?.CanReplayWith( reference.CaptureNumber ) != true ||
+			nodes.Any( node => node is BackReferenceRegexNode next && tail?.CanReplayWith( next.CaptureNumber ) != true ) ) { return false; }
 		branchSuffix = nodes.Count == 1 ? nodes[0] : new SequenceRegexNode( nodes );
 		replayRegisters = true;
 		return true;
