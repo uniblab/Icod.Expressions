@@ -141,7 +141,7 @@ For `\(a\?\)\{2,\}\1b` the following searches all start at zero.
 The native runner checks both exact-start and forward searches on the original
 buffer at every offset. The seven group bodies, two variable bounds and 63
 subjects above produce 8,988 comparisons of whole matches and capture spans.
-The 110 named cases also cover required prefixes, suffixes, alternatives, group
+The 129 named cases also cover required prefixes, suffixes, alternatives, group
 aliases, multiple references and capture suppression.
 
 ### A second reference or an overlapping prefix
@@ -346,11 +346,35 @@ aliases, earlier groups, source offsets, case folding, optional branches and
 GNU ERE spelling. Managed tests verify empty and nonempty captures across
 UTF-16 and UTF-8 widths, work limits, cancellation and concurrent reuse.
 
+### Later capture participation
+
+For `\(a*b*\)\{2,\}\1\1\(b\)\2$`, the public captures agree
+with pinned Gnulib in these comparisons.
+
+| Subject | Whole match | Group 1 | Group 2 |
+| --- | --- | --- | --- |
+| `baaabb` | `[0,6)` | `[1,2)` | Nonparticipating |
+| `babababbb` | `[0,9)` | `[3,5)` | Nonparticipating |
+
+Gnulib finishes register reconstruction at an empty cycle before group 2.
+Forward matching uses the structurally available `b` capture to satisfy
+`\2`. The parser now includes a following single-atom capture and its
+references in the interval's branch suffix, and the matcher selects reported
+captures against the complete match end.
+
+A nonnullable repeated group exercises ordinary participation.
+`\(a\)\{2,\}\1\1\(b\)\2$` on `aaaabb` reports group 2 at `[4,5)`
+in both engines. Managed tests check the referenced capture across UTF-16 and
+UTF-8 source widths, resource limits, cancellation and concurrent reuse.
+
+Six suffix forms add 3,852 forward and exact-start comparisons at every
+offset of every binary subject through length five. The target with and
+without the final `$` adds 80,640 comparisons at lengths six through ten,
+giving 81,924 comparisons for those two spellings.
+
 ### Remaining capture differences
 
-Additional probes found these existing differences in related patterns.
-
-- With a further captured group, `\(a*b*\)\{2,\}\1\1\(b\)\2$` matches all of `baaabb`. Both engines report group 1 at `[1,2)`. Gnulib reports group 2 as nonparticipating and the managed result is `[4,5)`.
+The remaining recorded comparison concerns an enclosing capture.
 
 With an enclosing capture,
 `^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
@@ -398,7 +422,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,807 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,828 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

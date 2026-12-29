@@ -69,12 +69,12 @@ across ordinary, nested and LF alternatives. They include references to earlier
 groups, same-branch captures, missing groups and groups in completed alternatives.
 The same scenarios check profiles that treat bars or escaped digits literally.
 
-The 1,104 outcomes include 702 fixture results, thirteen exact option-to-bit
+The 1,125 outcomes include 702 fixture results, thirteen exact option-to-bit
 composition checks, four targeted regressions, alias identity and copy checks,
 and operational qualification. Forty-three [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures)
-and 110 [unanchored search cases](GNU-BACKREFERENCE-CONTROL.md#unanchored-search-starts)
+and 129 [unanchored search cases](GNU-BACKREFERENCE-CONTROL.md#unanchored-search-starts)
 also check managed capture suppression, as do 57 [composed interval cases](GNU-BACKREFERENCE-CONTROL.md#a-second-reference-or-an-overlapping-prefix).
-Twenty-two further tests cover strict BRE,
+Twenty-four further tests cover strict BRE,
 multibyte coordinates, resource limits, cancellation, reuse and disabled references.
 Independent reference and alternative checks
 use all 127 binary subjects through length six and all search offsets.
@@ -83,7 +83,7 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 10,807 passing outcomes per runtime.
+requires 10,828 passing outcomes per runtime.
 
 ## Independent native qualification
 
@@ -96,7 +96,7 @@ are hex-encoded and decoded to buffers with explicit lengths.
 `re_compile_pattern`, `re_search` and `re_match` qualify embedded NUL and
 capture suppression while preserving whole spans. Register arrays and compiled
 expressions are released on completion. The repeated-capture, unanchored search
-and composed interval fixtures record 420 observations with and without native
+and composed interval fixtures record 458 observations with and without native
 `RE_NO_SUB`. The runner compares 1,764 anchored interval results, 8,988
 variable-interval searches and 20,544 searches with composed patterns directly
 with the managed PosixBasic profile, including every numbered capture. Longer
@@ -109,6 +109,9 @@ five. The `a*\1` and `a*\1$` suffixes add 80,640 comparisons at lengths
 six through ten.
 Seven alternating-group bodies add 8,988 comparisons through length five.
 The `a*\|b*` body adds 80,640 comparisons at lengths six through ten.
+Six suffixes with a later captured group add 3,852 comparisons through length
+five. The target with and without a final `$` adds 80,640 at lengths six
+through ten.
 Each search uses the entire subject with the requested start and range.
 
 Local glibc headers can retain the historical zero-bit Emacs macro; local
@@ -117,7 +120,7 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 382,318 observations, plus thirteen
+checks now cover nineteen GNU corpora / 466,848 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.

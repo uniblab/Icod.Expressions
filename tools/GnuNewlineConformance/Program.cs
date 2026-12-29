@@ -473,6 +473,19 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		}
 	}
 	Console.WriteLine( $"Verified {alternatingSearches} alternating-group searches through length five and {longerAlternatingSearches} longer forward and exact-start searches against the native GNU PosixBasic profile." );
+	var laterGroupSearches = 0;
+	foreach ( var suffix in new[] { @"\1\(b\)\2", @"\1\(b\)\2$", @"\1\(b\)$", @"\(b\)\2", @"\(b\)\2$", @"\1\(b\)\2\1$" } ) {
+		var expression = Compile( GnuRepeatedCaptureCases.RunSearch + suffix );
+		foreach ( var input in inputs ) { laterGroupSearches += await VerifySearchStarts( expression, input ); }
+	}
+	var longerLaterGroupSearches = 0;
+	foreach ( var suffix in new[] { @"\1\(b\)\2", @"\1\(b\)\2$" } ) {
+		var expression = Compile( GnuRepeatedCaptureCases.RunSearch + suffix );
+		foreach ( var input in BinarySubjects( 10 ).Where( input => input.Length >= 6 ) ) {
+			longerLaterGroupSearches += await VerifySearchStarts( expression, input );
+		}
+	}
+	Console.WriteLine( $"Verified {laterGroupSearches} later-group searches through length five and {longerLaterGroupSearches} longer forward and exact-start searches against the native GNU PosixBasic profile." );
 	var composedCount = 0;
 	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
 		var expression = Compile( pattern );
