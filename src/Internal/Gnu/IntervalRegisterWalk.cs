@@ -16,11 +16,13 @@ internal sealed partial class IntervalTail {
 		}
 
 		// A reference can be empty or consuming. Collect its viable starts for each
-		// endpoint, including any following reference or independent branch suffix.
+		// endpoint, including following references and the branch suffix.
 		internal IEnumerable<RegexMatchState> SelectReferenceResults( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, RegexNode? following ) {
 			var ends = new Dictionary<int, ReferenceEnd>();
 			var results = new List<RegexMatchState>();
 			var recognized = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+			var suffix = following is SequenceRegexNode sequence && sequence.Nodes.Any( node => node is BackReferenceRegexNode ) ? sequence : null;
+			var starts = suffix is null ? null : new List<(RegexMatchState State, int Start)>();
 			var group = reference.CaptureNumber;
 			var last = 0;
 			foreach ( var first in firstMatches ) {
@@ -28,6 +30,7 @@ internal sealed partial class IntervalTail {
 				var cycle = first.IntervalRegisters?.GetReferences( group ) is not null;
 				var capture = first.Captures[group - 1]!.Value;
 				var start = cycle ? first.Position : first.Position - ( capture.End - capture.Start );
+				starts?.Add( (first, start) );
 				if ( following is null ) {
 					Collect( first );
 				} else {
@@ -40,6 +43,19 @@ internal sealed partial class IntervalTail {
 					end.HasCycle |= cycle;
 					if ( recognized.Add( result ) ) { results.Add( result ); }
 					last = Math.Max( last, result.Position );
+				}
+			}
+			if ( suffix is not null && ends.Count != 0 ) {
+				var continuation = new SuffixGraph( context, suffix.Nodes, starts!.Select( item => item.State ) );
+				foreach ( var (position, end) in ends ) {
+					var viable = continuation.FindStarts( context, position );
+					foreach ( var (state, start) in starts! ) {
+						context.CancellationToken.ThrowIfCancellationRequested();
+						if ( !viable.Contains( state.Position ) ) { continue; }
+						end.FirstStarts.Add( start );
+						end.SecondStarts!.Add( state.Position );
+						end.HasCycle |= state.IntervalRegisters?.GetReferences( group ) is not null;
+					}
 				}
 			}
 			RegisterGraph? graph = null;
@@ -64,6 +80,48 @@ internal sealed partial class IntervalTail {
 					}
 				}
 				if ( !ReferenceEquals( result, end.Preferred ) ) { yield return result; }
+			}
+		}
+
+		// Native pruning combines transitions at each node/position before the
+		// register walk checks the captures of one path. Keep those transitions
+		// across all entries to a suffix containing later backreferences.
+		private sealed class SuffixGraph {
+			private readonly List<Dictionary<int, HashSet<int>>> previous = [];
+
+			internal SuffixGraph( RegexMatchContext context, IReadOnlyList<RegexNode> nodes, IEnumerable<RegexMatchState> starts ) {
+				var current = starts.Distinct( RegexMatchStateComparer.Instance ).ToList();
+				foreach ( var node in nodes ) {
+					context.CancellationToken.ThrowIfCancellationRequested();
+					var edges = new Dictionary<int, HashSet<int>>();
+					previous.Add( edges );
+					var next = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+					foreach ( var state in current ) {
+						context.CancellationToken.ThrowIfCancellationRequested();
+						foreach ( var result in node.Match( context, state ) ) {
+							if ( !edges.TryGetValue( result.Position, out var sources ) ) { edges.Add( result.Position, sources = [] ); }
+							if ( sources.Add( state.Position ) ) { context.RegisterState(); }
+							next.Add( result );
+						}
+					}
+					current = next.ToList();
+				}
+			}
+
+			internal HashSet<int> FindStarts( RegexMatchContext context, int end ) {
+				var positions = new HashSet<int> { end };
+				for ( var i = previous.Count - 1; i >= 0; i-- ) {
+					var starts = new HashSet<int>();
+					foreach ( var position in positions ) {
+						context.CancellationToken.ThrowIfCancellationRequested();
+						if ( !previous[i].TryGetValue( position, out var sources ) ) { continue; }
+						foreach ( var source in sources ) {
+							if ( starts.Add( source ) ) { context.RegisterState(); }
+						}
+					}
+					positions = starts;
+				}
+				return positions;
 			}
 		}
 

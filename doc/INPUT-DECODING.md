@@ -128,7 +128,7 @@ private-use characters on ordinary and prepared byte inputs, synchronously
 and asynchronously. They also cover inherited GNU options, mixed input,
 capture offsets, finite budgets, raw bytes and replacement decoding.
 
-The full suite requires 10,744 passes on each target runtime. The public API
+The full suite requires 10,765 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
 fixture remain pinned. The existing malformed-input tests check the exception
 fields and message across five providers. The 13 canonical GNU profiles also

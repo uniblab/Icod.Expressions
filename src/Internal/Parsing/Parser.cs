@@ -144,7 +144,7 @@ internal sealed class Parser {
 			afterIgnoredRepetition = false;
 		}
 		if ( !insideSubexpression && duplicatedGnuGroups is not null ) {
-			var last = nodes.FindLastIndex( node => !node.IsSingleSuccessorNonCapturing &&
+			var last = nodes.FindLastIndex( node => !node.IsSingleSuccessorNonCapturing && node is not BackReferenceRegexNode &&
 				node is not RepeatRegexNode { Expression.IsSingleSuccessorNonCapturing: true } );
 			if ( last >= 0 && nodes[last] is Gnu.IntervalBackReference terminal ) {
 				var suffix = nodes.GetRange( last + 1, nodes.Count - last - 1 );
