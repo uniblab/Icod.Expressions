@@ -11,6 +11,12 @@ It adds no test outcomes or supported locale to this inventory.
 The separate [locale data/capability inventory](../doc/LOCALE-DATA-INVENTORY.md)
 records reference-only observations and their own reproduction procedure.
 
+The [immutable profile subset](../doc/LOCALE-PROFILES.md) adds 44 outcomes for
+pinned scalar data, case closure, manifest/identity binding, provider selection
+and fail-closed capability boundaries. The current required total is 16,013
+outcomes per runtime across 46 subsets. Earlier counts below retain their
+qualification-era scope.
+
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical
 README is copied unchanged as provenance. The original namespace and using

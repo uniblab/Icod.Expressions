@@ -77,8 +77,13 @@ Its behavior does not follow changes to current culture. A constructor accepts
 an explicit `IRegularExpressionCharacterClassProvider`; broader Unicode/culture
 policies remain managed choices with their own qualification scope.
 
-The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines a future, distinct
-catalog-profile path and independent native GNU locale qualification. It
+The distinct [locale factory](LOCALE-PROFILES.md#provider-selection-and-compatibility)
+`ForLocale(Profiles.C)` preserves the C contract. It rejects current strict-only
+and data-only profiles rather than selecting a native or scalar-order fallback.
+
+The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines future language-profile
+matching and independent native GNU locale qualification. The C-only factory
+above provides the initial catalog-selection path. The plan
 preserves syntax compositions and existing custom-provider behavior. The plan
 distinguishes glibc collation from the included-Gnulib build; no language
 locale or broader native parity is added by that design record.

@@ -29,6 +29,11 @@ These are planned profiles; the shipped strict API still offers C and C.UTF-8.
 Their [pinned data and native capability inventory](doc/LOCALE-DATA-INVENTORY.md)
 records the next phase's reference inputs and implementation boundaries.
 
+Current development adds [immutable locale profiles](doc/LOCALE-PROFILES.md)
+with pinned character-class/simple-case data and explicit capabilities. The
+four language profiles support scalar queries; regex compilation still
+requires C or C.UTF-8. They do not yet enable language-specific collation.
+
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
 repetition measurements include elapsed time, sampled peak live managed memory

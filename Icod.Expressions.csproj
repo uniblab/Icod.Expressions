@@ -24,6 +24,9 @@
 	<ItemGroup>
 		<Compile Include="src/**/*.cs" />
 		<None Include="README.md" Pack="true" PackagePath="/" />
+		<None Include="licenses/Unicode-3.0.txt" Pack="true" PackagePath="licenses/" />
+		<None Include="src/Internal/Locales/character-data.json" Pack="true" PackagePath="locale-data/character-data.json" />
+		<None Include="tools/LocaleInventory/reference/source-inventory.json" Pack="true" PackagePath="locale-data/source-inventory.json" />
 	</ItemGroup>
 
 	<PropertyGroup Condition=" '$(PlatformTarget)' == '' ">

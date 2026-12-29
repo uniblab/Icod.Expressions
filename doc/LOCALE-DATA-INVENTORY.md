@@ -6,6 +6,10 @@ and native observations for the four planned UTF-8 profiles. It does not add
 a selectable locale, runtime table or managed conformance claim. The shipped
 [C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) retains its scope and counts.
 
+The subsequent [immutable profile foundation](LOCALE-PROFILES.md) packages
+pinned scalar data and its Unicode notice. This reference inventory remains
+unchanged evidence for that work; it does not qualify language-profile matching.
+
 ## Reference identities
 
 | Component | Recorded reference |

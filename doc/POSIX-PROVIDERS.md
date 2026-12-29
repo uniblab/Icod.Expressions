@@ -42,11 +42,14 @@ Both use the same strict compiler and options. The GNU profiles
 
 ## Options and matching
 
-The public options are `Locale`, `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`,
+The public options are `Locale`, `LocaleProfile`, `IgnoreCase`, `NewLineSensitive`, `SuppressCaptures`,
 `Minimal`, `MaximumNestingDepth` and `MaximumMatchStates`. The default is
 `Locale.C`. Pass `Locale.CUtf8` to opt in to the [C.UTF-8 tables](POSIX-C-UTF8.md)
 for classes, case and collation. The setting belongs to the compiled pattern.
 Byte decoding remains a match-time choice. The line separator is LF.
+An explicit [immutable profile](LOCALE-PROFILES.md#provider-selection-and-compatibility)
+overrides the validated enum fallback. C/C.UTF-8 retain their existing rules;
+data-only language profiles throw `NotSupportedException` before parsing.
 GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
 options. Both compile methods accept cancellation. Returned expressions retain
