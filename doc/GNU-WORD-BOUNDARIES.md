@@ -90,7 +90,7 @@ does not add GNU operators to the strict grammars.
 The suite adds 1,453 managed outcomes: 1,300 byte/profile/folding cases,
 thirteen scalar cases, 78 search cases, 48 strict grammar cases, thirteen
 resource/cancellation/concurrent-reuse cases and one inventory check. The
-required suite total is 13,935 outcomes per runtime.
+required suite total is 15,812 outcomes per runtime.
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
@@ -102,7 +102,7 @@ dotnet run --project tools/GnuNewlineConformance -c Staging -- \
 The full `--profiles-oracle` path includes this extension. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) runs it against
 included Gnulib at `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`. The nineteen
-GNU corpora and supplemental matrices now total 2,204,170 native observations
+GNU corpora and supplemental matrices now total 2,980,554 native observations
 plus thirteen macro checks. Native comparison is bounded to the C-locale raw
 byte matrix; the managed UTF-8 tests make no claim of general native locale,
 collation or Unicode word-class parity.

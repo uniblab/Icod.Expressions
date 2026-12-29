@@ -88,7 +88,7 @@ The extension adds 469 managed outcomes: one inventory check, 338 canonical
 profile/pattern/line-mode cases, 104 strict dialect/locale/pattern/line-mode
 cases and 26 profile/custom-separator cases. Folding, suppression, flags,
 subjects, starts and API routes are verified inside these outcomes.
-The required suite total is **13,935 outcomes per runtime**.
+The required suite total is **15,812 outcomes per runtime**.
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
@@ -100,7 +100,7 @@ dotnet run --project tools/GnuNewlineConformance -c Staging -- \
 The complete `--profiles-oracle` path and the
 [pinned runner](../tools/GnuNewlineConformance/run-pinned.sh) include this
 extension. The nineteen GNU corpora and supplemental matrices now total
-2,204,170 native observations, plus thirteen macro-composition checks.
+2,980,554 native observations, plus thirteen macro-composition checks.
 The existing [quoted-lowercase case-folding differences](GNU-WORD-BOUNDARIES.md)
 remain separately classified. This bounded matrix does not settle general
 locale/collation or all ambiguous capture/repetition combinations.

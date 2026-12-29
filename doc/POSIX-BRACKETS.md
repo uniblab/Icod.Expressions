@@ -28,6 +28,9 @@ is retained, including the range in `[\-a]` and the two-character pattern
 formed by `[\]]`. Literal leading closing brackets and edge hyphens, all 12
 standard character classes, one-character collating symbols and equivalence
 classes remain covered. GNU word/space escapes remain outside the strict API.
+The [bracket-domain extension](BRACKET-DOMAIN-QUALIFICATION.md) adds every raw
+byte and selected Unicode case families, with independent strict and GNU
+profile expectations for quoting and range construction.
 
 ## Evidence
 
@@ -103,7 +106,7 @@ dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
 concurrency and fixture validation. The 39 additional outcomes check 13
 corrected classification families across both dialects and 26 malformed or
 inconsistent evidence cases. All 13 classification checks fail against the
-previous fixture metadata. The full suite requires 13,935 passing
+previous fixture metadata. The full suite requires 15,812 passing
 outcomes on each runtime. Package-only consumers exercise the range and quoting
 fixes. The current API and original-member preservation gates remain required.
 
