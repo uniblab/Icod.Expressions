@@ -185,6 +185,43 @@ public sealed class GnuCanonicalProfileTests {
 		} ) ) );
 	}
 
+	[Fact]
+	public async Task LaterGroupReferencesRetainStructuralUtf8Captures() {
+		const string input = "é😀aaa😀😀";
+		var expression = Compile( @"\(a*😀*\)\{2,\}\1\1\(😀\)\2$" );
+		var textStart = new RegularExpressionMatchOptions { StartIndex = 1, RequireMatchAtStart = true };
+		var prepared = PreparedRegexInput.Prepare( input );
+		foreach ( var match in new[] { await expression.MatchAsync( input, textStart ), Prepared( expression ).MatchPrepared( prepared, textStart ) } ) {
+			AssertSpans( [[1, 10], [3, 4], [-1, -1]], TextSpans( match ) );
+			Assert.Equal( "a", match.Match!.Captures[0].Value );
+			Assert.Null( match.Match.Captures[1].Value );
+		}
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var byteStart = new RegularExpressionByteMatchOptions { StartByteOffset = 2, RequireMatchAtStart = true };
+		var preparedBytes = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		foreach ( var match in new[] { expression.Match( bytes, decoding, byteStart ), await expression.MatchAsync( preparedBytes, byteStart ) } ) {
+			AssertSpans( [[2, 17], [6, 7], [-1, -1]], ByteSpans( match ) );
+			Assert.Equal( "a"u8.ToArray(), match.Match!.Captures[0].Value.ToArray() );
+			Assert.True( match.Match.Captures[1].Value.IsEmpty );
+		}
+	}
+
+	[Fact]
+	public async Task LaterGroupRegistersRespectWorkLimitsAndReuse() {
+		const string pattern = GnuRepeatedCaptureCases.RunSearch + @"\1\(b\)\2$";
+		var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 1024 } );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( "baaabb" ).Diagnostic!.Code );
+		var expression = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 8192 } );
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( "baaabb", cancellationToken: cancelled.Token ) );
+		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( index => Task.Run( () => {
+			var later = index % 2 == 0;
+			AssertSpans( later ? [[0, 9], [3, 5], [-1, -1]] : [[0, 6], [1, 2], [-1, -1]], TextSpans( expression.Match( later ? "babababbb" : "baaabb" ) ) );
+		} ) ) );
+	}
+
 	[Theory]
 	[InlineData( GnuRepeatedCaptureCases.RunSearch + @"a*\1$", "baaaaa", 2, 3 )]
 	[InlineData( GnuRepeatedCaptureCases.RunSearch + @"a*\1$", "babababa", 3, 5 )]
