@@ -158,4 +158,8 @@ The [cross-profile capture suite](../doc/GNU-PROFILE-CAPTURES.md) adds 272
 outcomes across all thirteen named GNU profiles, including source values,
 suppression, literal-syntax controls and operational checks. Its native runner
 adds 498 explicit observations and 28,248 searches across eleven profiles.
-The full suite requires 11,134 passing outcomes on every target framework.
+The [byte-domain suite](../doc/BYTE-DOMAIN-QUALIFICATION.md) adds 879 outcomes
+for all 256 raw bytes across GNU profiles and strict BRE/ERE source-coordinate,
+reference and malformed UTF-8 policy checks. Its pinned native extension adds
+437,248 C-locale observations.
+The full suite requires 12,013 passing outcomes on every target framework.

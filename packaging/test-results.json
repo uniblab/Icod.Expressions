@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 11134,
+  "minimumTests": 12013,
   "subsets": [
     {
       "name": "frozen",
@@ -874,6 +874,19 @@
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.DisabledSyntaxKeepsItsLiteralMeaning": 9,
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.NormalizedCapturesRetainUtf16AndUtf8SourceValues": 11,
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.ProfileRegistersRespectLimitsCancellationAndConcurrentReuse": 11
+      }
+    },
+    {
+      "name": "byte-domain",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.ByteDomainTests",
+      "expectedTests": 879,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.BytePoliciesAccountForEveryCanonicalProfile": 1,
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.GnuProfilesQualifyEveryByteWithIndependentCExpectations": 854,
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.StrictCapturesKeepOriginalByteAndScalarCoordinates": 8,
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.BreReferencesCompareDecodedUnitsAndRetainCapturedWidths": 4,
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.MalformedByteCapturesKeepPreserveAndReplacementContracts": 8,
+        "Icod.Expressions.Tests.Conformance.ByteDomainTests.EveryMalformedFirstByteReportsItsOwnSliceOffset": 4
       }
     }
   ]

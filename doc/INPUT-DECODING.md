@@ -12,6 +12,11 @@ therefore incurred quadratic decoding work and allocations.
 
 ## Implementation and contracts
 
+The [byte-domain qualification](BYTE-DOMAIN-QUALIFICATION.md) adds strict
+BRE/ERE checks of all byte-sized scalar values in C and C.UTF-8, including
+capture widths, decoded-unit references and all malformed leading bytes under
+preserve, replace and throw policies.
+
 The [shared matcher](SHARED-ENGINE.md) accepts a decoded subject in both
 `MatchDecoded` overloads. Ordinary searches decode once. Prepared searches
 reuse the stored units. Each overload validates its source offset before
@@ -128,7 +133,7 @@ private-use characters on ordinary and prepared byte inputs, synchronously
 and asynchronously. They also cover inherited GNU options, mixed input,
 capture offsets, finite budgets, raw bytes and replacement decoding.
 
-The full suite requires 11,134 passes on each target runtime. The public API
+The full suite requires 12,013 passes on each target runtime. The public API
 snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
 fixture remain pinned. The existing malformed-input tests check the exception
 fields and message across five providers. The 13 canonical GNU profiles also

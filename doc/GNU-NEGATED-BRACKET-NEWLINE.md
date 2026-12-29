@@ -62,7 +62,7 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 11,134 passes
+malformed-fixture mutations are rejected. The full suite requires 12,013 passes
 per runtime, with fresh package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional
@@ -71,7 +71,7 @@ set `RE_HAT_LISTS_NOT_NEWLINE`. Every earlier argument form keeps its meaning;
 dot overrides and actual capture-suppression checks remain active with the
 new argument. The [runner](../tools/GnuNewlineConformance/Program.cs) adds
 `--negated-newline-oracle`. The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh)
-uses one included Gnulib build for all nineteen GNU corpora, totaling 495,626
+uses one included Gnulib build for all nineteen GNU corpora, totaling 932,874
 observations. Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, with revision and link-symbol checks.
 
