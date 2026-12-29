@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10828,
+  "minimumTests": 10862,
   "subsets": [
     {
       "name": "frozen",
@@ -851,6 +851,16 @@
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.NumberedCapturesKeepOriginalSpansAndValues": 26,
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.BreBackreferencesCompareScalarsAndPreserveCapturedWidths": 2,
         "Icod.Expressions.Tests.Conformance.PosixCUtf8Tests.ErePartitionsMixedWidthSubjectsByCharacter": 2
+      }
+    },
+    {
+      "name": "complete-span-captures",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests",
+      "expectedTests": 34,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.StrictBreUsesItsIndependentCaptureSelection": 16,
+        "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.GnuReturnsCompleteSpansWithIndependentParticipation": 16,
+        "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.EnclosingSpansUseOriginalUtf16AndUtf8Coordinates": 2
       }
     }
   ]

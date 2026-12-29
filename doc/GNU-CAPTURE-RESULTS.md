@@ -27,6 +27,56 @@ captures by default.
 
 ## Managed and native contracts
 
+### Complete-span normalization
+
+Engine-produced GNU captures use complete half-open source spans. A successful
+capture has nonnegative bounds, a length within the selected whole match and
+a value equal to that exact source slice. String coordinates are UTF-16 code
+units. Byte coordinates and values refer to the original input bytes. A
+participating empty capture uses `[p,p)` with `Success == true`. A
+nonparticipating capture uses index `-1`, length zero and `Success == false`,
+with a null string value or empty byte memory.
+
+An enclosing group that is already open when an interval register cycle is
+selected closes with its complete source span. Inner participating groups use
+the selected managed register path's complete spans. This is the intended GNU
+managed result policy. It does not infer a span by clamping or filling missing
+native endpoints. Later groups retain their independently selected reported
+participation, even when structural captures remain available to a backreference.
+
+For `^\(\(a*b*\)\{2,\}\2\)$` on `baba`, the independently recorded results are
+
+| Interface | Whole match | Group 1 | Group 2 |
+| --- | --- | --- | --- |
+| Strict managed BRE | No match | — | — |
+| Managed GNU PosixBasic | `[0,4)` | `[0,4)` (`baba`) | `[1,3)` (`ab`) |
+| Pinned Gnulib raw registers | `[0,4)` | `(0,-1)` | `(0,-1)` |
+
+Strict BRE requires the last repeated group's empty capture for this attempted
+whole span. Its empty backreference cannot consume the remaining input before
+`$`. GNU interval/backreference selection accepts the whole match. Gnulib's
+incomplete register pairs describe its raw interface and cannot serve as valid
+managed captures. At a nonzero search start the pinned raw pairs can also be
+reversed, such as `(1,0)`. These observations are intentional compatibility
+boundaries, separate from differences in whole-match acceptance or later-group
+participation.
+
+The [complete-span fixtures](../tests/Gnu/GnuCompleteSpanCases.cs) contain sixteen
+manually specified rows with separate strict POSIX, managed GNU, raw Gnulib and
+native-suppression expectations. The [managed qualification](../tests/Conformance/CompleteSpanCaptureTests.cs)
+checks each provider against its own expectations through ordinary/prepared,
+synchronous/asynchronous, string/raw-byte/UTF-8 paths, with capture suppression
+off and on. Nested enclosing groups, subsequent references, later groups,
+empty and absent captures, case folding, nonzero starts and no-match controls
+keep their own expected outcomes. Two further tests check supplementary-scalar
+UTF-16/UTF-8 coordinates and exact source values for each provider.
+
+The profile runner verifies all 32 raw native observations without repairing
+their bounds and separately checks the two managed contracts. These rows are
+kept outside the native-equals-managed parity corpora. Qualification is bounded
+to the listed cases and pinned revision, rather than a claim of exhaustive
+capture equivalence.
+
 The managed API returns match objects, so it preserves whole-match data and
 suppresses only numbered submatch results. Native POSIX `regexec` with no-sub
 set ignores its entire match-register array, including register zero. These
@@ -86,7 +136,7 @@ reuse, strict-provider controls and twenty-two malformed-fixture checks.
 Finite-budget tests compare suppression off/on at every limit from 1 through
 64 and require both failing and successful limits. Four-path allocation
 regressions require at least 3 KiB saved per 128-capture match after warmup.
-The complete suite requires 10,828 passing outcomes per runtime.
+The complete suite requires 10,862 passing outcomes per runtime.
 
 The [runner](../tools/GnuNewlineConformance/Program.cs) uses `--captures-oracle`.
 The optional suppression argument follows the GNU-operator switch; all earlier
@@ -95,6 +145,7 @@ reuses one included Gnulib build for all nineteen GNU corpora: 144 newline,
 192 bracket, 180 anchor, 216 limited-operator, 216 backreference-control,
 216 GNU-operator, 216 capture-result, 216 dot/newline and 288 negated-bracket
 newline, 216 named-class recognition and 216 interval recognition and 288 plus/question-mark spelling and 324 interval-brace spelling and 324 group-parenthesis spelling and 324 alternation-bar spelling and 324 unmatched-parenthesis and 336 invalid-interval and 1,536 repetition-context and 702 canonical-profile observations. Repeated capture cases add 458 observations across both capture modes. The runner also checks 1,764 anchored interval/backreference comparisons, 8,988 variable-interval searches, 20,544 composed searches, 5,760 longer offset-zero controls, 35,584 searches for consecutive references and 40,320 for a single reference. Variable suffixes add 6,420 searches through length five and 80,640 at lengths six through ten. Suffixes with later backreferences add 5,136 searches through length five and 80,640 at lengths six through ten. Alternating-group bodies add 8,988 searches through length five and 80,640 at lengths six through ten. Later captured groups add 3,852 searches through length five and 80,640 at lengths six through ten.
+Complete-span fixtures add 32 raw observations with independent POSIX and managed GNU expectations.
 It checks source revision
 and the linked included-regex symbol and retains the frozen runner unchanged.
 Local qualification uses glibc; CI uses included Gnulib at

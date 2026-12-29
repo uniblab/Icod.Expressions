@@ -30,7 +30,10 @@ internal sealed class IntervalRegisters( RegexCaptureSpan?[] reported, RegexCapt
 			next[group - 1] = null;
 		}
 		if ( !enclosing ) { return next == references ? this : new( Reported, next ); }
-		// The managed API represents an enclosing group by its complete source span.
+		// Groups already open at the interval cycle close with complete source spans.
+		// Raw Gnulib registers can have incomplete or reversed bounds here. They are
+		// not valid managed captures. Later groups retain their reported participation.
+		// See GNU-CAPTURE-RESULTS.md and GnuCompleteSpanCases for the separate contracts.
 		var reported = (RegexCaptureSpan?[])Reported.Clone();
 		reported[group - 1] = span;
 		return new( reported, next );

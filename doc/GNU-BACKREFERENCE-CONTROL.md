@@ -374,12 +374,15 @@ giving 81,924 comparisons for those two spellings.
 
 ### Remaining capture differences
 
-The remaining recorded comparison concerns an enclosing capture.
-
-With an enclosing capture,
-`^\(\(a*b*\)\{2,\}\2\)$` on `baba` matches all four characters in both
-engines. Native Gnulib returns raw register pairs `(0,-1)` for both groups.
-The managed capture API returns complete spans `[0,4)` and `[1,3)`.
+Enclosing captures follow the intentional
+[complete-span normalization policy](GNU-CAPTURE-RESULTS.md#complete-span-normalization).
+For `^\(\(a*b*\)\{2,\}\2\)$` on `baba`, managed GNU matches the whole subject
+and returns group spans `[0,4)` and `[1,3)`. Pinned Gnulib matches the whole
+subject with incomplete raw register pairs `(0,-1)` for both groups. Strict
+managed BRE independently requires no match. Sixteen fixtures preserve
+separate expected results for each contract, including later-group
+participation and nonzero offsets. This closes the enclosing-register policy
+question with a documented managed compatibility boundary.
 
 ## Implementation and preservation
 
@@ -422,7 +425,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,828 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,862 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
