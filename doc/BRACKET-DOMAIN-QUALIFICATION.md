@@ -92,7 +92,7 @@ successful captures. Ordinary/prepared and sync/async routes are checked.
 The extension adds 1,877 managed outcomes: one inventory check, 1,612 GNU
 profile/language/folding cases, 248 strict dialect/locale/language cases,
 eight exhaustive strict raw-byte cases and eight malformed-input cases.
-The required suite total is **15,812 outcomes per runtime**.
+The required suite total is **15,969 outcomes per runtime**.
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \
@@ -103,7 +103,7 @@ dotnet run --project tools/GnuNewlineConformance -c Release -- \
 
 The complete `--profiles-oracle` path and
 [pinned runner](../tools/GnuNewlineConformance/run-pinned.sh) include the extension.
-The nineteen GNU corpora and supplemental matrices now total 2,980,554 native
+The nineteen GNU corpora and supplemental matrices now total 9,743,050 native
 observations, plus thirteen macro checks. Existing classified differences in
 other corpora remain separate. This bounded matrix does not establish arbitrary
 bracket grammars, language-specific collation, multi-scalar elements or general

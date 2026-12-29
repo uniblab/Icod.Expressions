@@ -18,6 +18,7 @@
 		<Compile Include="../../tests/Conformance/WordDomainCases.cs" Link="WordDomainCases.cs" />
 		<Compile Include="../../tests/Conformance/AnchorSearchCases.cs" Link="AnchorSearchCases.cs" />
 		<Compile Include="../../tests/Conformance/BracketDomainCases.cs" Link="BracketDomainCases.cs" />
+		<Compile Include="../../tests/Conformance/CollatingNameCases.cs" Link="CollatingNameCases.cs" />
 		<Content Include="../../tests/Gnu/canonical-profiles.json" Link="canonical-profiles.json" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="../../tests/Gnu/canonical-profile-cases.jsonl" Link="canonical-profile-cases.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuRepetitionContextCorpus.cs" Link="GnuRepetitionContextCorpus.cs" />

@@ -54,7 +54,7 @@ for complete bounds, exact original source values and distinct empty/absent
 participation. Eleven further tests check supplementary-scalar UTF-16 and
 UTF-8 offsets. Eleven check work limits, cancellation and concurrent reuse.
 An inventory test accounts for all thirteen named profiles and their feature
-boundaries. The required suite total is 15,812 outcomes per runtime.
+boundaries. The required suite total is 15,969 outcomes per runtime.
 
 The [native runner](../tools/GnuNewlineConformance/Program.cs) verifies 498 raw
 observations against the literal fixtures and their independent managed
@@ -70,7 +70,7 @@ cases use the separate literal fixtures instead of this parity matrix.
 includes it after the existing canonical-profile qualification, so the
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) executes it in CI
 against included Gnulib at `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`.
-The nineteen GNU corpora and their supplemental comparisons now total 2,980,554
+The nineteen GNU corpora and their supplemental comparisons now total 9,743,050
 native observations, plus thirteen macro-composition checks.
 
 ## Bounds

@@ -172,4 +172,7 @@ BRE/ERE and source encodings. Its pinned native matrix adds 605,696 observations
 The [bracket-domain suite](../doc/BRACKET-DOMAIN-QUALIFICATION.md) adds 1,877
 outcomes for profile quoting, ranges, strict case closure and captured source
 values. Its pinned matrix adds 776,192 byte observations and 192 compile errors.
-The full suite requires 15,812 passing outcomes on every target framework.
+The [collating-name suite](../doc/COLLATING-NAME-QUALIFICATION.md) adds 157
+outcomes for named bracket terms, source widths, delimiters and malformed bytes.
+Its native extension checks all 127 non-NUL ASCII names in 6,762,496 observations.
+The full suite requires 15,969 passing outcomes on every target framework.
