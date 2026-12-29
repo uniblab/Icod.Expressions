@@ -162,4 +162,8 @@ The [byte-domain suite](../doc/BYTE-DOMAIN-QUALIFICATION.md) adds 879 outcomes
 for all 256 raw bytes across GNU profiles and strict BRE/ERE source-coordinate,
 reference and malformed UTF-8 policy checks. Its pinned native extension adds
 437,248 C-locale observations.
-The full suite requires 12,013 passing outcomes on every target framework.
+The [word-domain suite](../doc/GNU-WORD-BOUNDARIES.md) adds 1,453 outcomes
+for byte/UTF-8 word classes, boundary offsets, strict grammar separation and
+operational behavior. Its native matrix checks 665,600 observations, including
+2,108 separately classified quoted-lowercase case-folding results.
+The full suite requires 13,466 passing outcomes on every target framework.

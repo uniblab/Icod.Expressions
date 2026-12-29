@@ -55,7 +55,7 @@ references, branch-anchor contexts, original UTF-16/UTF-8 values and coordinates
 empty branches, group nesting limits, cancellation and concurrent option copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring both failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 12,013 passing outcomes per runtime,
+rejected. The complete suite requires 13,466 passing outcomes per runtime,
 with fresh isolated-feed package consumers on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
@@ -64,7 +64,7 @@ clears or sets `RE_NO_BK_VBAR`. Earlier argument forms retain their meanings,
 including actual capture suppression. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--alternation-bars-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all nineteen GNU corpora, totaling 932,874 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 1,598,474 observations.
 Local qualification uses glibc; CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including source revision and
 link-symbol verification. Changed native observations fail for review.

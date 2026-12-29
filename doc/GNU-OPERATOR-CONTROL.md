@@ -49,6 +49,11 @@ through string and prepared-byte public APIs.
 
 ## Evidence and bounds
 
+The [full word/boundary matrix](GNU-WORD-BOUNDARIES.md) checks all 256 raw
+bytes across every canonical profile, then separately checks UTF-8 source
+coordinates and search boundaries. It records the pinned quoted-lowercase
+`RE_ICASE` behavior independently of the established managed literal policy.
+
 The [corpus](../tests/Gnu/gnu-operator-control.jsonl) contains 216 manually
 specified ASCII C-locale observations: thirty-six scenarios through all three
 GNU providers with the option off and on. It covers all ten escapes, literal
@@ -69,7 +74,7 @@ cancellation, finite work limits, concurrent reuse, strict-provider controls
 and twenty invalid fixture mutations. Independent enumeration checks each of
 the ten escaped characters over all 127 binary subjects through length six at
 every search offset, both with and without `RequireMatchAtStart`. The complete
-suite requires 12,013 passing outcomes per runtime.
+suite requires 13,466 passing outcomes per runtime.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 GNU-operator-disable switch after its numeric-reference switch. Earlier argument
