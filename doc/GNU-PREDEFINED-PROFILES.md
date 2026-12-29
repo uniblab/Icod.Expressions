@@ -83,9 +83,13 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 12,013 passing outcomes per runtime.
+requires 13,466 passing outcomes per runtime.
 
 ## Independent native qualification
+
+The [word-domain matrix](GNU-WORD-BOUNDARIES.md) adds 665,600 native
+observations and 1,453 managed outcomes across all profiles, including a
+separate classification for 2,108 quoted-lowercase case-folding observations.
 
 The [C-locale byte matrix](BYTE-DOMAIN-QUALIFICATION.md) adds 437,248 native
 observations across all thirteen profiles, covering dot, every standard class,
@@ -135,7 +139,7 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 932,874 observations, plus thirteen
+checks now cover nineteen GNU corpora / 1,598,474 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.

@@ -103,7 +103,7 @@ UTF-16/UTF-8 coordinates, cancellation, concurrency, 10,000 skipped tokens and
 controlled duplicate depth. Equivalent literal/ignored patterns are compared
 at every work budget from 1 through 64, requiring failures and successes.
 Twenty-four malformed-fixture mutations are rejected. The complete suite
-requires 12,013 passes per runtime, with isolated-feed package consumers on
+requires 13,466 passes per runtime, with isolated-feed package consumers on
 .NET 8, 9 and 10.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds three optional
@@ -112,7 +112,7 @@ leading rejection and invalid duplicates. Each preserves, clears or sets the
 corresponding bit; all earlier forms retain their meanings. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--repetition-contexts-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all nineteen GNU corpora, totaling 932,874 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 1,598,474 observations.
 Local qualification uses glibc. CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including source revision and
 link-symbol verification. Changed native observations fail for review.

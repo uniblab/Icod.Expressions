@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 12013,
+  "minimumTests": 13466,
   "subsets": [
     {
       "name": "frozen",
@@ -887,6 +887,19 @@
         "Icod.Expressions.Tests.Conformance.ByteDomainTests.BreReferencesCompareDecodedUnitsAndRetainCapturedWidths": 4,
         "Icod.Expressions.Tests.Conformance.ByteDomainTests.MalformedByteCapturesKeepPreserveAndReplacementContracts": 8,
         "Icod.Expressions.Tests.Conformance.ByteDomainTests.EveryMalformedFirstByteReportsItsOwnSliceOffset": 4
+      }
+    },
+    {
+      "name": "word-domain",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.WordDomainTests",
+      "expectedTests": 1453,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.InventorySeparatesEnabledOperatorsFromLiteralProfiles": 1,
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.OperatorsMatchIndependentTruthTablesForEveryByte": 1300,
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.Utf8ScalarsRetainAsciiWordPolicyAndOriginalCaptures": 13,
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.BoundarySearchesKeepFullSubjectContextAndDecodedOffsets": 78,
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.StrictGrammarsKeepGnuEscapesOutsideTheirLanguage": 48,
+        "Icod.Expressions.Tests.Conformance.WordDomainTests.BoundaryCapturesRespectWorkLimitsCancellationAndReuse": 13
       }
     }
   ]

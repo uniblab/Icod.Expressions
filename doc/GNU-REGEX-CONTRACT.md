@@ -58,6 +58,11 @@ empty-match advancement, iteration, replacement and command diagnostics.
 
 ## Character, input and operational policies
 
+The [word and boundary qualification](GNU-WORD-BOUNDARIES.md) covers GNU
+classes/assertions, disabled literal spellings and UTF-8 search coordinates.
+Pinned quoted-lowercase case-folding observations have their own expectations;
+managed literals retain the documented case-comparison policy.
+
 The [full byte-domain qualification](BYTE-DOMAIN-QUALIFICATION.md) checks all
 256 raw byte values across every canonical profile, including NUL, high bytes,
 captures and numeric references. Native C-locale byte observations remain
