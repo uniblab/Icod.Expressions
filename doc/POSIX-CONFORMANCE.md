@@ -1,5 +1,9 @@
 # POSIX anchor corpus
 
+This guide describes the original anchor corpus and its subsequent checks.
+The [POSIX/GNU conformance matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) is the
+current overall feature, deviation and qualification status record.
+
 The [BRE](POSIX-BRE-CONTRACT.md) and [ERE](POSIX-ERE-CONTRACT.md) contracts
 start with 40 anchor cases in
 `tests/Conformance/posix-anchors.jsonl`. There are 14 BRE and 26 ERE cases,
@@ -25,8 +29,9 @@ not be assigned a single portable answer because one native library returns it.
 The four differences are the ERE middle caret and dollar, caret before an
 alternative, and anchors inside a sequence containing LF. Dollar immediately
 before an alternative already anchors in the current GNU provider.
-They share `ere-context-independent-anchors` as the recorded implementation
-gap. BRE middle anchors, escaped ERE anchors and literal bracket members
+They share `ere-context-independent-anchors` as the recorded legacy-provider
+difference. Canonical GNU profiles select their own explicit anchor policy.
+BRE middle anchors, escaped ERE anchors and literal bracket members
 provide controls.
 
 ## Executable checks

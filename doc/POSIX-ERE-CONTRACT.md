@@ -7,8 +7,10 @@ available, including shortest and `Minimal` repetition behavior.
 
 `Icod.Expressions.Ere.Provider` implements the strict ERE grammar with C as
 the default and [C.UTF-8](POSIX-C-UTF8.md) as an opt-in locale. The [provider guide](POSIX-PROVIDERS.md) describes its
-API, rejection policies and remaining qualification. The existing GNU Extended
+API, rejection policies and qualification boundaries. The existing GNU Extended
 provider retains its behavior. This contract remains the standards target.
+The [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) records current
+implementation status, accepted deviations and unsupported/deferred scope.
 
 The language authority is [POSIX.1-2024 Issue 8, XBD chapter 9](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html),
 especially sections 9.1, 9.2 and 9.4. The [BRE contract](POSIX-BRE-CONTRACT.md)
@@ -85,7 +87,8 @@ separately from the required case-counterpart behavior.
 The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
-expectations. Language-specific collation and full Unicode case folding remain open.
+expectations. Language-specific collation, normalization and multi-character
+case expansions are outside the two supported locale contracts.
 
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed
