@@ -16,6 +16,7 @@
 		<Compile Include="../../tests/Gnu/GnuProfileCaptureCases.cs" Link="GnuProfileCaptureCases.cs" />
 		<Compile Include="../../tests/Conformance/CByteDomainCases.cs" Link="CByteDomainCases.cs" />
 		<Compile Include="../../tests/Conformance/WordDomainCases.cs" Link="WordDomainCases.cs" />
+		<Compile Include="../../tests/Conformance/AnchorSearchCases.cs" Link="AnchorSearchCases.cs" />
 		<Content Include="../../tests/Gnu/canonical-profiles.json" Link="canonical-profiles.json" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="../../tests/Gnu/canonical-profile-cases.jsonl" Link="canonical-profile-cases.jsonl" CopyToOutputDirectory="PreserveNewest" />
 		<Compile Include="../../tests/Gnu/GnuRepetitionContextCorpus.cs" Link="GnuRepetitionContextCorpus.cs" />

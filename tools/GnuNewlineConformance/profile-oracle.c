@@ -30,8 +30,7 @@ static int nibble(char c) {
     if (c >= 'a' && c <= 'f') { return c - 'a' + 10; }
     return -1;
 }
-static char *decode(const char *hex, size_t *length) {
-    size_t count = strlen(hex);
+static char *decode_n(const char *hex, size_t count, size_t *length) {
     if (count % 2) { return NULL; }
     char *bytes = malloc(count / 2 + 1);
     if (!bytes) { return NULL; }
@@ -43,6 +42,9 @@ static char *decode(const char *hex, size_t *length) {
     *length = count / 2;
     bytes[*length] = 0;
     return bytes;
+}
+static char *decode(const char *hex, size_t *length) {
+    return decode_n(hex, strlen(hex), length);
 }
 
 static int observe(struct re_pattern_buffer *compiled, const char *input, regoff_t size,
@@ -73,8 +75,9 @@ int main(int argc, char **argv) {
         return 0;
     }
     int all_starts = argc == 8 && !strcmp(argv[7], "--all-starts");
+    int execution_matrix = argc == 8 && !strcmp(argv[7], "--execution-matrix");
     int byte_domain = argc == 9 && !strcmp(argv[8], "--byte-domain");
-    if (argc != 7 && argc != 9 && !all_starts) { return 2; }
+    if (argc != 7 && argc != 9 && !all_starts && !execution_matrix) { return 2; }
     for (int index = 2; index <= 4; index++) {
         if (strcmp(argv[index], "0") && strcmp(argv[index], "1")) { return 2; }
     }
@@ -83,7 +86,7 @@ int main(int argc, char **argv) {
     if (selected == sizeof(profiles) / sizeof(profiles[0])) { return 2; }
     size_t pattern_length, input_length;
     char *pattern = decode(argv[5], &pattern_length);
-    char *input = decode(argv[6], &input_length);
+    char *input = decode(execution_matrix ? "" : argv[6], &input_length);
     if (!pattern || !input) { free(pattern); free(input); return 2; }
     /* One fixed-length template, observed for every byte value. Selector zero
        retains a literal, one inserts the value, and two inserts value XOR 0x20. */
@@ -124,7 +127,27 @@ int main(int argc, char **argv) {
     struct re_registers *output = suppressed ? NULL : &registers;
     regoff_t size = (regoff_t)input_length;
     int result = 0;
-    if (byte_domain) {
+    if (execution_matrix) {
+        /* Comma-separated hex subjects, including empty ones. Each search keeps
+           the complete subject. Flags, start and exact/forward order are fixed. */
+        const char *cursor = argv[6];
+        do {
+            const char *end = strchr(cursor, ',');
+            size_t length;
+            char *subject = decode_n(cursor, end ? (size_t)(end - cursor) : strlen(cursor), &length);
+            if (!subject) { result = 2; break; }
+            for (int flags = 0; flags < 4 && result == 0; flags++) {
+                compiled.not_bol = !!(flags & 1);
+                compiled.not_eol = !!(flags & 2);
+                for (size_t offset = 0; offset <= length && result == 0; offset++) {
+                    result = observe(&compiled, subject, (regoff_t)length, (regoff_t)offset, (regoff_t)(length - offset), output);
+                    if (result == 0) { result = observe(&compiled, subject, (regoff_t)length, (regoff_t)offset, 0, output); }
+                }
+            }
+            free(subject);
+            cursor = end ? end + 1 : NULL;
+        } while (cursor && result == 0);
+    } else if (byte_domain) {
         for (int value = 0; value < 256 && result == 0; value++) {
             for (size_t index = 0; index < input_length; index++) {
                 if (selectors[index] == 1) { input[index] = (char)value; }

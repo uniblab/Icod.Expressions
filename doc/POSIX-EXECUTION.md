@@ -68,7 +68,7 @@ and CI records the host version and rejects changed observations.
 The 285 managed outcomes include the 256 corpus results, four boundary
 regressions, default-value controls, GNU subject/word and custom-separator
 controls, nonzero and Unicode offsets, concurrency, cancellation, limits,
-diagnostics and malformed-fixture checks. The full suite requires 13,466 passes
+diagnostics and malformed-fixture checks. The full suite requires 13,935 passes
 on each runtime. Fresh package consumers exercise boundary suppression and
 internal-line matching with both flags enabled.
 
@@ -81,3 +81,8 @@ Default-false flags preserve the frozen
 results and original public members. This bounded execution corpus does not
 settle non-C locales or general collation. The [mixed repetition checks](POSIX-SHORTEST.md#mixed-repetitions)
 also exercise line flags, start offsets and anchored searches.
+
+The [generated anchor-search matrix](ANCHOR-SEARCH-QUALIFICATION.md) extends
+these checks to every start under every flag pair, all thirteen canonical
+GNU profiles, strict C/C.UTF-8 source coordinates and managed custom separators.
+It adds 469 managed outcomes and 605,696 pinned GNU observations.
