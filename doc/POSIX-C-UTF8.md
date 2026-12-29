@@ -108,6 +108,8 @@ source spans and do not infer POSIX requirements from malformed native input.
 The [bracket-domain suite](BRACKET-DOMAIN-QUALIFICATION.md) independently checks
 original ranges, literal backslashes, case families outside Latin-1 and the
 source widths of captured bracket matches through both grammars.
+The [collating-name checks](COLLATING-NAME-QUALIFICATION.md) also exercise names
+for the case families, supplementary bounds and replacement/private-use scalars.
 
 The [managed subset](../tests/Conformance/PosixCUtf8Tests.cs) contains
 156 outcomes per target. Its [50 whole-match examples](../tests/Conformance/PosixCUtf8Corpus.cs)

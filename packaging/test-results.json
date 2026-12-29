@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 15812,
+  "minimumTests": 15969,
   "subsets": [
     {
       "name": "frozen",
@@ -923,6 +923,19 @@
         "Icod.Expressions.Tests.Conformance.BracketDomainTests.StrictBracketsKeepTheirLocaleAndSourceValueContracts": 248,
         "Icod.Expressions.Tests.Conformance.BracketDomainTests.StrictRawByteBracketsFollowOriginalRangeAndCaseRules": 8,
         "Icod.Expressions.Tests.Conformance.BracketDomainTests.MalformedUtf8BracketsRetainDecodedMembershipAndOriginalBytes": 8
+      }
+    },
+    {
+      "name": "collating-names",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.CollatingNameTests",
+      "expectedTests": 157,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.InventoryKeepsAsciiNamesAndUnicodePoliciesSeparate": 1,
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.CanonicalNamesCompareOriginalBytesAcrossProfiles": 104,
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.StrictNamesPreserveLocaleAndOriginalSourceWidths": 32,
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.InnerDelimiterFailuresRetainTheirOwnUtf16Offsets": 8,
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.CollatingRangeEndpointsUseOriginalScalarOrder": 4,
+        "Icod.Expressions.Tests.Conformance.CollatingNameTests.NamedScalarsKeepOpaqueBytesAndReplacementUnitsDistinct": 8
       }
     }
   ]
