@@ -100,6 +100,12 @@ bytes. Throw mode reports the offending bytes and their source position.
 
 ## Evidence and reproduction
 
+The [byte-domain suite](BYTE-DOMAIN-QUALIFICATION.md) separately qualifies raw
+bytes versus valid UTF-8 scalar widths, BRE references across the Latin-1
+domain and capture/exception behavior for every malformed first byte under
+both named locales. These input-policy checks retain independent expected
+source spans and do not infer POSIX requirements from malformed native input.
+
 The [managed subset](../tests/Conformance/PosixCUtf8Tests.cs) contains
 156 outcomes per target. Its [50 whole-match examples](../tests/Conformance/PosixCUtf8Corpus.cs)
 run through both grammars and have independent managed and glibc columns.

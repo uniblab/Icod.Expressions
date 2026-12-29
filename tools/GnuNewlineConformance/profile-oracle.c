@@ -73,6 +73,7 @@ int main(int argc, char **argv) {
         return 0;
     }
     int all_starts = argc == 8 && !strcmp(argv[7], "--all-starts");
+    int byte_domain = argc == 9 && !strcmp(argv[8], "--byte-domain");
     if (argc != 7 && argc != 9 && !all_starts) { return 2; }
     for (int index = 2; index <= 4; index++) {
         if (strcmp(argv[index], "0") && strcmp(argv[index], "1")) { return 2; }
@@ -84,9 +85,20 @@ int main(int argc, char **argv) {
     char *pattern = decode(argv[5], &pattern_length);
     char *input = decode(argv[6], &input_length);
     if (!pattern || !input) { free(pattern); free(input); return 2; }
+    /* One fixed-length template, observed for every byte value. Selector zero
+       retains a literal, one inserts the value, and two inserts value XOR 0x20. */
+    size_t selectors_length = 0;
+    char *selectors = byte_domain ? decode(argv[7], &selectors_length) : NULL;
+    if (byte_domain) {
+        int valid = selectors && selectors_length == input_length && input_length > 0;
+        for (size_t index = 0; valid && index < selectors_length; index++) {
+            valid = (unsigned char)selectors[index] <= 2;
+        }
+        if (!valid) { free(selectors); free(pattern); free(input); return 2; }
+    }
     regoff_t first = 0;
     regoff_t range = (regoff_t)input_length;
-    if (argc == 9) {
+    if (argc == 9 && !byte_domain) {
         char *end;
         errno = 0;
         uintmax_t offset = strtoumax(argv[7], &end, 10);
@@ -104,15 +116,23 @@ int main(int argc, char **argv) {
     struct re_pattern_buffer compiled = {0};
     const char *error = re_compile_pattern(pattern, pattern_length, &compiled);
     free(pattern);
-    if (error) { puts("compile-error"); regfree(&compiled); free(input); return 0; }
+    if (error) { puts("compile-error"); regfree(&compiled); free(selectors); free(input); return 0; }
     compiled.newline_anchor = atoi(argv[2]);
     int suppressed = atoi(argv[4]);
-    if (!!compiled.no_sub != !!suppressed) { regfree(&compiled); free(input); return 3; }
+    if (!!compiled.no_sub != !!suppressed) { regfree(&compiled); free(selectors); free(input); return 3; }
     struct re_registers registers = {0};
     struct re_registers *output = suppressed ? NULL : &registers;
     regoff_t size = (regoff_t)input_length;
     int result = 0;
-    if (all_starts) {
+    if (byte_domain) {
+        for (int value = 0; value < 256 && result == 0; value++) {
+            for (size_t index = 0; index < input_length; index++) {
+                if (selectors[index] == 1) { input[index] = (char)value; }
+                if (selectors[index] == 2) { input[index] = (char)(value ^ 0x20); }
+            }
+            result = observe(&compiled, input, size, 0, 0, output);
+        }
+    } else if (all_starts) {
         /* Keep the original subject for every start. A zero range tests just that position. */
         for (size_t offset = 0; offset <= input_length && result == 0; offset++) {
             first = (regoff_t)offset;
@@ -122,6 +142,6 @@ int main(int argc, char **argv) {
     } else {
         result = observe(&compiled, input, size, first, range, output);
     }
-    free(registers.start); free(registers.end); regfree(&compiled); free(input);
+    free(registers.start); free(registers.end); regfree(&compiled); free(selectors); free(input);
     return result;
 }

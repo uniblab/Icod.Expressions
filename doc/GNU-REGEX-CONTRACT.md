@@ -58,6 +58,11 @@ empty-match advancement, iteration, replacement and command diagnostics.
 
 ## Character, input and operational policies
 
+The [full byte-domain qualification](BYTE-DOMAIN-QUALIFICATION.md) checks all
+256 raw byte values across every canonical profile, including NUL, high bytes,
+captures and numeric references. Native C-locale byte observations remain
+separate from UTF-8 decoding and managed scalar behavior.
+
 The default provider uses invariant C-locale classification and comparison.
 Its behavior does not follow changes to current culture. A constructor accepts
 an explicit `IRegularExpressionCharacterClassProvider`; broader Unicode/culture
