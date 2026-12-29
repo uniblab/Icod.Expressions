@@ -141,7 +141,7 @@ For `\(a\?\)\{2,\}\1b` the following searches all start at zero.
 The native runner checks both exact-start and forward searches on the original
 buffer at every offset. The seven group bodies, two variable bounds and 63
 subjects above produce 8,988 comparisons of whole matches and capture spans.
-The 73 named cases also cover required prefixes, suffixes, alternatives, group
+The 88 named cases also cover required prefixes, suffixes, alternatives, group
 aliases, multiple references and capture suppression.
 
 ### A second reference or an overlapping prefix
@@ -285,11 +285,43 @@ group, another register, multiple later references, case folding and GNU ERE
 spelling. Managed tests check original UTF-16 and UTF-8 source coordinates,
 resource limits, cancellation and concurrent reuse.
 
+### Consuming register paths
+
+For `\(a*b*\)\{2,\}\1a*\1$`, consuming register reconstruction agrees
+with pinned Gnulib in the following comparisons.
+
+| Subject | Whole match | Group 1 |
+| --- | --- | --- |
+| `baaaaa` | `[0,6)` | `[2,3)` |
+| `baaaaaa` | `[0,7)` | `[1,3)` |
+| `baaaaaaa` | `[0,8)` | `[3,4)` |
+| `baaaaaaaa` | `[0,9)` | `[3,4)` |
+| `baaaaaaaaa` | `[0,10)` | `[4,5)` |
+
+The matcher reconstructs these registers even when every accepted first
+backreference consumes input. Before walking the tail, it removes required
+prefix entries whose captures cannot reach an accepted close. A leading
+unbounded suffix loop reuses its entry node after each iteration. The matcher
+retains those entry positions when pruning the subsequent reference. A finite
+suffix has distinct entries for its copies and keeps its own ordering.
+For example, replacing `a*` with `a\{0,3\}` on `baaaaa` reports group 1
+at `[1,2)` in both engines.
+
+Register reconstruction can choose a capture that differs from the spans
+used during forward discovery. The managed matcher reports that reconstructed
+capture while retaining the structural spans for matching. The source-coordinate
+test includes a supplementary scalar with different UTF-16 and UTF-8 widths.
+Work-limit, cancellation and concurrent-reuse tests cover the consuming path.
+
+The `a*\1` and `a*\1$` suffixes add 80,640 forward and exact-start
+comparisons at every offset on every binary subject of lengths six through ten.
+Together with the existing comparisons through length five, the two patterns
+have 81,924 native whole-match and numbered-capture observations.
+
 ### Remaining capture differences
 
 Additional probes found these existing differences in related patterns.
 
-- On a consuming register path, `\(a*b*\)\{2,\}\1a*\1$` on `baaaaa` matches `[0,6)` in both engines. Gnulib reports group 1 at `[2,3)` and the managed matcher selects `[1,2)`. On `baaaaaaa`, the whole match is `[0,8)`. Gnulib reports `[3,4)` and the managed matcher selects `[1,3)`.
 - With an alternative inside the group, `\(a*\|b*\)\{2,\}\1\1` matches `[0,4)` on `baaaa`. Gnulib reports `[0,0)` for group 1 and the managed result is `[1,2)`.
 - With a further captured group, `\(a*b*\)\{2,\}\1\1\(b\)\2$` matches all of `baaabb`. Both engines report group 1 at `[1,2)`. Gnulib reports group 2 as nonparticipating and the managed result is `[4,5)`.
 
@@ -339,7 +371,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,765 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,782 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

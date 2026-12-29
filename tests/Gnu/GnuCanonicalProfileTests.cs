@@ -129,12 +129,33 @@ public sealed class GnuCanonicalProfileTests {
 		}
 	}
 
+	[Fact]
+	public async Task ConsumingIntervalRegistersUseOriginalSourceCoordinates() {
+		const string input = "éb😀😀😀😀😀";
+		var expression = Compile( @"\(😀*b*\)\{2,\}\1😀*\1$" );
+		var textStart = new RegularExpressionMatchOptions { StartIndex = 1, RequireMatchAtStart = true };
+		var prepared = PreparedRegexInput.Prepare( input );
+		foreach ( var match in new[] { await expression.MatchAsync( input, textStart ), Prepared( expression ).MatchPrepared( prepared, textStart ) } ) {
+			AssertSpans( [[1, 12], [4, 6]], TextSpans( match ) );
+			Assert.Equal( "😀", match.Match!.Captures[0].Value );
+		}
+		var bytes = Encoding.UTF8.GetBytes( input );
+		var decoding = new RegularExpressionInputOptions { DecodingMode = Icod.CommandFramework.Text.TextDecodingMode.Utf8 };
+		var byteStart = new RegularExpressionByteMatchOptions { StartByteOffset = 2, RequireMatchAtStart = true };
+		var preparedBytes = RegularExpressionPreparedByteInput.Prepare( bytes, decoding );
+		foreach ( var match in new[] { expression.Match( bytes, decoding, byteStart ), await expression.MatchAsync( preparedBytes, byteStart ) } ) {
+			AssertSpans( [[2, 23], [7, 11]], ByteSpans( match ) );
+			Assert.Equal( "😀"u8.ToArray(), match.Match!.Captures[0].Value.ToArray() );
+		}
+	}
+
 	[Theory]
-	[InlineData( GnuRepeatedCaptureCases.RunSearch + @"a*\1$", "babababa" )]
-	[InlineData( GnuRepeatedCaptureCases.RunSearch + "b*", "babababa" )]
-	[InlineData( GnuRepeatedCaptureCases.RunSearch, "babababa" )]
-	[InlineData( @"\(a*b*\)\{2,\}\1\1$", "bababab" )]
-	public async Task RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse( string pattern, string input ) {
+	[InlineData( GnuRepeatedCaptureCases.RunSearch + @"a*\1$", "baaaaa", 2, 3 )]
+	[InlineData( GnuRepeatedCaptureCases.RunSearch + @"a*\1$", "babababa", 3, 5 )]
+	[InlineData( GnuRepeatedCaptureCases.RunSearch + "b*", "babababa", 3, 5 )]
+	[InlineData( GnuRepeatedCaptureCases.RunSearch, "babababa", 3, 5 )]
+	[InlineData( @"\(a*b*\)\{2,\}\1\1$", "bababab", 3, 5 )]
+	public async Task RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse( string pattern, string input, int captureStart, int captureEnd ) {
 		var limited = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 1024 } );
 		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, limited.Match( input ).Diagnostic!.Code );
 		var expression = Compile( pattern, GnuRegexProfiles.PosixBasic with { MaximumMatchStates = 4096 } );
@@ -143,7 +164,7 @@ public sealed class GnuCanonicalProfileTests {
 		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () => await expression.MatchAsync( input, cancellationToken: cancelled.Token ) );
 		await Task.WhenAll( Enumerable.Range( 0, 12 ).Select( index => Task.Run( () => {
 			var later = index % 2 == 0;
-			AssertSpans( later ? [[0, input.Length], [3, 5]] : [[0, 6], [1, 3]], TextSpans( expression.Match( later ? input : "bababa" ) ) );
+			AssertSpans( later ? [[0, input.Length], [captureStart, captureEnd]] : [[0, 6], [1, 3]], TextSpans( expression.Match( later ? input : "bababa" ) ) );
 		} ) ) );
 	}
 

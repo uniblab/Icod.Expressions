@@ -450,6 +450,14 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		foreach ( var input in inputs ) { separatedSearches += await VerifySearchStarts( expression, input ); }
 	}
 	Console.WriteLine( $"Verified {separatedSearches} separated-reference searches through length five against the native GNU PosixBasic profile." );
+	var longerSeparatedSearches = 0;
+	foreach ( var suffix in new[] { @"a*\1", @"a*\1$" } ) {
+		var expression = Compile( GnuRepeatedCaptureCases.RunSearch + suffix );
+		foreach ( var input in BinarySubjects( 10 ).Where( input => input.Length >= 6 ) ) {
+			longerSeparatedSearches += await VerifySearchStarts( expression, input );
+		}
+	}
+	Console.WriteLine( $"Verified {longerSeparatedSearches} longer separated-reference forward and exact-start searches against the native GNU PosixBasic profile." );
 	var composedCount = 0;
 	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
 		var expression = Compile( pattern );
