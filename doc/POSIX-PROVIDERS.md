@@ -53,6 +53,8 @@ for budget boundaries, input units and managed operational policies.
 Per-search `NotBeginningOfLine` and `NotEndOfLine` flags suppress only the
 corresponding outer subject boundary. Internal LF boundaries remain available
 under `NewLineSensitive`. See the [execution contract](POSIX-EXECUTION.md).
+The [anchor-search extension](ANCHOR-SEARCH-QUALIFICATION.md) checks every
+source start and all four boundary-flag combinations in its bounded subjects.
 
 `SuppressCaptures` supplies the result policy corresponding to `REG_NOSUB`.
 It defaults to false. When enabled, returned `Captures` collections are empty;

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 13466,
+  "minimumTests": 13935,
   "subsets": [
     {
       "name": "frozen",
@@ -900,6 +900,17 @@
         "Icod.Expressions.Tests.Conformance.WordDomainTests.BoundarySearchesKeepFullSubjectContextAndDecodedOffsets": 78,
         "Icod.Expressions.Tests.Conformance.WordDomainTests.StrictGrammarsKeepGnuEscapesOutsideTheirLanguage": 48,
         "Icod.Expressions.Tests.Conformance.WordDomainTests.BoundaryCapturesRespectWorkLimitsCancellationAndReuse": 13
+      }
+    },
+    {
+      "name": "anchor-search",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.AnchorSearchTests",
+      "expectedTests": 469,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.AnchorSearchTests.InventoryIncludesEmptySubjectsLinesAndNonAsciiBytes": 1,
+        "Icod.Expressions.Tests.Conformance.AnchorSearchTests.CanonicalProfilesKeepAnchorContextAtEveryRawByteStart": 338,
+        "Icod.Expressions.Tests.Conformance.AnchorSearchTests.StrictGrammarsKeepLineContextAndOriginalSourceCoordinates": 104,
+        "Icod.Expressions.Tests.Conformance.AnchorSearchTests.CustomSeparatorsKeepTheirScalarAndNulPolicies": 26
       }
     }
   ]

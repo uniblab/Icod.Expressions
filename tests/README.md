@@ -166,4 +166,7 @@ The [word-domain suite](../doc/GNU-WORD-BOUNDARIES.md) adds 1,453 outcomes
 for byte/UTF-8 word classes, boundary offsets, strict grammar separation and
 operational behavior. Its native matrix checks 665,600 observations, including
 2,108 separately classified quoted-lowercase case-folding results.
-The full suite requires 13,466 passing outcomes on every target framework.
+The [anchor-search suite](../doc/ANCHOR-SEARCH-QUALIFICATION.md) adds 469
+outcomes for all boundary flags and subject starts across GNU profiles, strict
+BRE/ERE and source encodings. Its pinned native matrix adds 605,696 observations.
+The full suite requires 13,935 passing outcomes on every target framework.
