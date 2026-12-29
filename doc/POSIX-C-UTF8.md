@@ -88,6 +88,11 @@ Multi-scalar names still report `UnsupportedCollatingElement` at the inner
 opening bracket. Language-specific sorting, contractions and accent
 insensitivity are outside this profile.
 
+The separate [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines future
+language-specific profiles and variable-width collating elements. It preserves
+this profile's scalar-order collation, fixed data and case families; it adds
+no currently selectable locale.
+
 ### Decoding and coordinates
 
 [Decoding](INPUT-DECODING.md) happens separately from classification.

@@ -100,8 +100,8 @@ native result equals a managed result.
 
 | Area | Status | Boundary and follow-up |
 | --- | --- | --- |
-| Built-in language-specific locales beyond C/C.UTF-8 | Unsupported | Requires a separately defined locale contract, data/version policy and qualification. A custom GNU character provider is a managed composition, not automatic native locale parity. |
-| Multi-scalar collating elements, contractions and language-specific collation/equivalence | Unsupported | Names currently represent one scalar. Supporting valid multi-scalar elements requires representation, parser/matcher and selection work as well as locale data. |
+| Built-in language-specific locales beyond C/C.UTF-8 | Unsupported; planned | The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines an explicit versioned UTF-8 catalog, data authority and release gates. No new locale is shipped. A custom GNU character provider remains a managed composition, not automatic native locale parity. |
+| Multi-scalar collating elements, contractions and language-specific collation/equivalence | Unsupported; planned | Names currently represent one scalar. The [intended collation contract](LOCALE-SUPPORT-PLAN.md#collation-and-variable-width-brackets) requires element data, parser/matcher and selection work; it does not change current behavior. |
 | Normalization, grapheme-based atoms and multi-character case expansion | Unsupported | Current units and case families preserve scalar/source boundaries; a case mapping never expands one unit into several. These are outside the shipped locale contract. |
 | GNU `RE_NO_POSIX_BACKTRACKING` first-success selection | Deferred | No public option; none of the thirteen pinned canonical macros requires it. Implement and qualify separately if the scope is expanded. |
 | Native `regex_t` ABI, global syntax state and helper/debug bits | Outside managed API scope | C structure layout, allocators/fastmaps, `RE_DEBUG` and `RE_CARET_ANCHORS_HERE` are native/internal mechanisms, not missing managed semantic flags. See [bit disposition](GNU-SYNTAX-BIT-MATRIX.md). |

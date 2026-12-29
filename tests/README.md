@@ -5,6 +5,10 @@ summarizes the current language targets, accepted deviations and qualification
 inventory. The original extraction record and the additive suites below keep
 their separate evidence scopes.
 
+The [locale-support plan](../doc/LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
+defines future data, strict-policy and native GNU gates beyond C/C.UTF-8.
+It adds no test outcomes or supported locale to this inventory.
+
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical
 README is copied unchanged as provenance. The original namespace and using

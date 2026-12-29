@@ -22,6 +22,11 @@ strict-provider and canonical GNU C-locale scope. It consolidates implemented
 features, accepted deviations, unsupported/deferred features and the bounds
 of the qualification. Release validation remains a separate gate.
 
+The next [locale-support phase](doc/LOCALE-SUPPORT-PLAN.md) defines an opt-in,
+versioned catalog for language-specific classes, case and collation. Its
+initial targets are `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`.
+These are planned profiles; the shipped strict API still offers C and C.UTF-8.
+
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
 repetition measurements include elapsed time, sampled peak live managed memory
