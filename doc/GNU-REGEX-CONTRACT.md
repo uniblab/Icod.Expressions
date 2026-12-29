@@ -77,6 +77,12 @@ Its behavior does not follow changes to current culture. A constructor accepts
 an explicit `IRegularExpressionCharacterClassProvider`; broader Unicode/culture
 policies remain managed choices with their own qualification scope.
 
+The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines a future, distinct
+catalog-profile path and independent native GNU locale qualification. It
+preserves syntax compositions and existing custom-provider behavior. The plan
+distinguishes glibc collation from the included-Gnulib build; no language
+locale or broader native parity is added by that design record.
+
 `NewlineAnchors` supplies additional boundaries at the selected separator.
 Dot and negated brackets retain independent flags. `LineSeparator` defaults to
 LF; custom separators, including NUL, are managed policy beyond the native

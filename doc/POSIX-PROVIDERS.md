@@ -134,6 +134,11 @@ The separate [C.UTF-8 qualification](POSIX-C-UTF8.md) has 156 managed outcomes
 and compares 100 whole-match and 26 numbered-capture cases with glibc. Language-specific locales and
 multi-scalar collating elements remain outside these two profiles.
 
+The [next locale phase](LOCALE-SUPPORT-PLAN.md) defines a versioned catalog,
+selection precedence, language-specific collation and separate strict/GNU
+qualification gates. Those targets are planned; the options and supported
+locales listed above describe the current API.
+
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
 fixtures and 279 outcomes for literals, captures and BRE references. It checks
 original source values and keeps five native differences separately classified.
