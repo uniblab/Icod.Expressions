@@ -26,6 +26,8 @@ The next [locale-support phase](doc/LOCALE-SUPPORT-PLAN.md) defines an opt-in,
 versioned catalog for language-specific classes, case and collation. Its
 initial targets are `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`.
 These are planned profiles; the shipped strict API still offers C and C.UTF-8.
+Their [pinned data and native capability inventory](doc/LOCALE-DATA-INVENTORY.md)
+records the next phase's reference inputs and implementation boundaries.
 
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded

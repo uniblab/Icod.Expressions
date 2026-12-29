@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "revision": "74f59e9271cbb4071671e5a474e7d4f1622b186f",
+  "scope": "whole-file copy/include closure; conservative, not a collation interpreter",
+  "characterDataVersion": "16.0.0",
+  "versionDiscrepancy": "14.0.0 identification fields are stale; Makefile and UCD inputs identify 16.0.0",
+  "collationProvenance": "iso14651_t1_common: unidata-9.0.0.txt marker plus pinned tailorings",
+  "files": [
+    {
+      "path": "COPYING",
+      "role": "upstream-license-context",
+      "bytes": 18092,
+      "gitBlob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "COPYING.LIB",
+      "role": "upstream-license-context",
+      "bytes": 26530,
+      "gitBlob": "4362b49151d7b34ef83b3067a8f9c9f877d72a0e",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "LICENSES",
+      "role": "upstream-license-context",
+      "bytes": 19665,
+      "gitBlob": "56d857f0273649bbdd14a73016ee87c507108b12",
+      "sha256": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/charmaps/UTF-8",
+      "role": "localedef-charmap",
+      "bytes": 2940097,
+      "gitBlob": "cdc33eb997aaafb1e1d34f05e08927bdb348b64b",
+      "sha256": "075de68d79f81d2d51da0666b711a7263486b842607717569ad22d158e77058f",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/locales/cs_CZ",
+      "role": "localedef-whole-file-closure",
+      "bytes": 10190,
+      "gitBlob": "91bd1cc6efa7ac883e242b17fa39bb4001563983",
+      "sha256": "2a6d3b573c4a333d68ac7d5b436422b7b2979b9049b1448e2c4ed0172de6e358",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/de_DE",
+      "role": "localedef-whole-file-closure",
+      "bytes": 4187,
+      "gitBlob": "b914337d5d3ce29d838991e4f5f6ae43cfa366b1",
+      "sha256": "5a39cd09eda1b9a4017aba24d4e17dd5039f76f060aaa21d5ade1706151e6fcf",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/en_US",
+      "role": "localedef-whole-file-closure",
+      "bytes": 3685,
+      "gitBlob": "f2e1fbacc53c21b2518e0095d39f4f071900ca2b",
+      "sha256": "ef412f94d27e3c5bf24e101bfec3035d9ed2205353914e3f975ea332c9bc5195",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/i18n",
+      "role": "localedef-whole-file-closure",
+      "bytes": 13706,
+      "gitBlob": "eb47d8072ea35f63eddd379e62bf83f7185fde78",
+      "sha256": "31be32b94ad308109cc9de918005dc51b006d1bdf4c27d37e791f05bde643fef",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/i18n_ctype",
+      "role": "localedef-whole-file-closure",
+      "bytes": 178141,
+      "gitBlob": "048d6c7d2c11d7e2399c11629d9de605aa979617",
+      "sha256": "a3f70b3265b86857b3586be109b34116645e24cb600427ecf4a83b73c703fbc3",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/iso14651_t1",
+      "role": "localedef-whole-file-closure",
+      "bytes": 649,
+      "gitBlob": "1952b3924f77f1e4a39b89f36329bf72c1199662",
+      "sha256": "368b462ba34ace172f685f7a4cdeefb95a093432e504a686912d5784a3bc85f3",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/iso14651_t1_common",
+      "role": "localedef-whole-file-closure",
+      "bytes": 3386286,
+      "gitBlob": "227400cc4ea4362d0e82464a803ec534a0cfe3a6",
+      "sha256": "e1941ce316bb5b1a987553e67728089475453a5225c24f8a88e8df2c1dccbfc5",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/tr_TR",
+      "role": "localedef-whole-file-closure",
+      "bytes": 182662,
+      "gitBlob": "ba457b051492d42b0ee3bb4d325a6b4435666c10",
+      "sha256": "027bcb70d3e3ef1a555861388a4fcb8fcc18b93be63ce397fa577c41719cc11f",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_circle",
+      "role": "localedef-whole-file-closure",
+      "bytes": 15157,
+      "gitBlob": "308cf627fe153e48d5b26c65f5fbc5aa3054b641",
+      "sha256": "b8142f0dc707dce2fb18e6ab8a4d7b57031cbdaa24b6ba5a25b6744476636b8d",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_cjk_compat",
+      "role": "localedef-whole-file-closure",
+      "bytes": 69632,
+      "gitBlob": "de1d39d2fff72a4fb9cd55f3c3de577703535d66",
+      "sha256": "fe92c69cf583117eef76a172f7ed60e0c948392e245c121c6fdb7203ec7ce759",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_combining",
+      "role": "localedef-whole-file-closure",
+      "bytes": 97665,
+      "gitBlob": "c0de4bfd742fc965f1973a84f8f2980925e476be",
+      "sha256": "2cd46a442f5f44bdfe8e593e6a0e4abe7386ad7501c3dc63ece084f3ea192b41",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_compat",
+      "role": "localedef-whole-file-closure",
+      "bytes": 57765,
+      "gitBlob": "dd36388010894efd36101b00656b651bb5242f7b",
+      "sha256": "0c87daafc2b9e8e9982dcc635cc858be24e6b0bbfedc1d5456be50f0e93def73",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_emojis",
+      "role": "localedef-whole-file-closure",
+      "bytes": 3002,
+      "gitBlob": "cfb1964afa0a915196e3ddecb71cea4e3cb92e00",
+      "sha256": "a95717f5f3d957519f3b9a37baf5554bf35564b31d41a33e413306b513d6116e",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/locales/translit_font",
+      "role": "localedef-whole-file-closure",
+      "bytes": 69502,
+      "gitBlob": "dc45eb779572af6d0c0bf38ee0cc9ed617df858e",
+      "sha256": "b3e2a47a8c0ca9dfe73b05288a2d24b6c222fd026c2e565963bef71a83026e35",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_fraction",
+      "role": "localedef-whole-file-closure",
+      "bytes": 3028,
+      "gitBlob": "06651c198bb60888fc6f11de969bf53f0748f26b",
+      "sha256": "f73a0c3a520b64d245b0ae5be3817bea4c78ce571aed37009bcc99be7c26e21c",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_narrow",
+      "role": "localedef-whole-file-closure",
+      "bytes": 6590,
+      "gitBlob": "13825880e86f17f0c8f3499bc259e7fda0625a64",
+      "sha256": "184b98b706b7c10b9d4888e445d3a9aca065d76c2c085de2616d8cf09943e327",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_neutral",
+      "role": "localedef-whole-file-closure",
+      "bytes": 21414,
+      "gitBlob": "57412ae56569da1d66be084f4e3bbfb1b9471db6",
+      "sha256": "5307a822fbb3bfbfc90ed2b54e8ef8da6ff83a4f8e3d1bc21897d4e94fcbabeb",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_small",
+      "role": "localedef-whole-file-closure",
+      "bytes": 3468,
+      "gitBlob": "e0ef57c9033f86b1541a8b2c3d9764b8ff793e8c",
+      "sha256": "cb1a339c7d70ed8e3f147fb5391c3953c9f7710396f91faf472e4d8158be7960",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/locales/translit_wide",
+      "role": "localedef-whole-file-closure",
+      "bytes": 5410,
+      "gitBlob": "bc3714bb4b53f3739194d1b0a9ef6545f1765b88",
+      "sha256": "98b36082ed8aed818a43a708e80829525d445f6ab3f794e9133c3cfc367b1e87",
+      "notice": "glibc-locale-fsf-no-copyright-interest-notice"
+    },
+    {
+      "path": "localedata/unicode-gen/DerivedCoreProperties.txt",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 1115959,
+      "gitBlob": "1075638f1a654e8f656228562f3951089b119d0c",
+      "sha256": "39d35161f2954497f69e08bdb9e701493f476a3d30222de20028feda36c1dabd",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/EastAsianWidth.txt",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 199042,
+      "gitBlob": "99f7a31ea5d8a2b2a612f73b167f4bf92090ff89",
+      "sha256": "43adc76c0686a42cb370764eb8cfe2b2a45b10b855e5572a2db4a0eecce15d5b",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/HangulSyllableType.txt",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 51360,
+      "gitBlob": "56b5eea076d34da8323820a50371241487e8539b",
+      "sha256": "329612f2aea8672379d93202ca6fcd948b4f08062d4fc43ee31c7061c66ed279",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/Makefile",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 5669,
+      "gitBlob": "466772642b65974ef0de615485a08d0455e1af02",
+      "sha256": "b19a3fbe02466ae0ab430bdbec33f33e44875ef834976c1577ae7f6d98175df2",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/UnicodeData.txt",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 2175362,
+      "gitBlob": "64258a37395359c2f8875fdf3432817c1c459c31",
+      "sha256": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/gen_translit_combining.py",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 19259,
+      "gitBlob": "082b33607e59a92b4372e4a8f11c3c6533b417af",
+      "sha256": "6df6b3f40b154416fa5cb469130b64ec5337678c40861d70c326efd09d731637",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/gen_unicode_ctype.py",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 12996,
+      "gitBlob": "7ea48c5a4b01f60c75caee5f51ec496b6afd552b",
+      "sha256": "861ecc0da15b04978e666746e7bac04acfb2c684f91594d78a59c19036cc378f",
+      "notice": "see-upstream-notices-and-license-review"
+    },
+    {
+      "path": "localedata/unicode-gen/unicode-license.txt",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 1995,
+      "gitBlob": "ee8e69b233293872fcb4d6d4930ec196b63626e7",
+      "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+      "notice": "Unicode-License-V3"
+    },
+    {
+      "path": "localedata/unicode-gen/utf8_gen.py",
+      "role": "derivation-and-notices-not-executed",
+      "bytes": 17167,
+      "gitBlob": "2e01fab96586682ba89f40748a281c1a910a9486",
+      "sha256": "65179106fd2400c6477441233a9c7a69133f64cd22840fd24083d8b028901cba",
+      "notice": "see-upstream-notices-and-license-review"
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "localedata/locales/cs_CZ",
+      "line": 143,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1"
+    },
+    {
+      "from": "localedata/locales/cs_CZ",
+      "line": 214,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/cs_CZ",
+      "line": 217,
+      "directive": "include",
+      "to": "localedata/locales/translit_combining"
+    },
+    {
+      "from": "localedata/locales/cs_CZ",
+      "line": 379,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/cs_CZ",
+      "line": 390,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/de_DE",
+      "line": 41,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/de_DE",
+      "line": 45,
+      "directive": "include",
+      "to": "localedata/locales/translit_combining"
+    },
+    {
+      "from": "localedata/locales/de_DE",
+      "line": 87,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1"
+    },
+    {
+      "from": "localedata/locales/de_DE",
+      "line": 170,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/de_DE",
+      "line": 205,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/en_US",
+      "line": 41,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/en_US",
+      "line": 44,
+      "directive": "include",
+      "to": "localedata/locales/translit_combining"
+    },
+    {
+      "from": "localedata/locales/en_US",
+      "line": 51,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1"
+    },
+    {
+      "from": "localedata/locales/i18n",
+      "line": 39,
+      "directive": "copy",
+      "to": "localedata/locales/i18n_ctype"
+    },
+    {
+      "from": "localedata/locales/i18n",
+      "line": 43,
+      "directive": "include",
+      "to": "localedata/locales/translit_neutral"
+    },
+    {
+      "from": "localedata/locales/i18n",
+      "line": 298,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1"
+    },
+    {
+      "from": "localedata/locales/iso14651_t1",
+      "line": 13,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1_common"
+    },
+    {
+      "from": "localedata/locales/tr_TR",
+      "line": 63,
+      "directive": "copy",
+      "to": "localedata/locales/iso14651_t1"
+    },
+    {
+      "from": "localedata/locales/tr_TR",
+      "line": 2811,
+      "directive": "include",
+      "to": "localedata/locales/translit_combining"
+    },
+    {
+      "from": "localedata/locales/tr_TR",
+      "line": 2890,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/tr_TR",
+      "line": 2900,
+      "directive": "copy",
+      "to": "localedata/locales/i18n"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 17,
+      "directive": "include",
+      "to": "localedata/locales/translit_circle"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 18,
+      "directive": "include",
+      "to": "localedata/locales/translit_cjk_compat"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 19,
+      "directive": "include",
+      "to": "localedata/locales/translit_compat"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 20,
+      "directive": "include",
+      "to": "localedata/locales/translit_emojis"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 21,
+      "directive": "include",
+      "to": "localedata/locales/translit_font"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 22,
+      "directive": "include",
+      "to": "localedata/locales/translit_fraction"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 23,
+      "directive": "include",
+      "to": "localedata/locales/translit_narrow"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 24,
+      "directive": "include",
+      "to": "localedata/locales/translit_small"
+    },
+    {
+      "from": "localedata/locales/translit_neutral",
+      "line": 25,
+      "directive": "include",
+      "to": "localedata/locales/translit_wide"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "en_US.UTF-8",
+      "inputs": [
+        "localedata/locales/en_US",
+        "localedata/locales/i18n",
+        "localedata/locales/i18n_ctype",
+        "localedata/locales/iso14651_t1",
+        "localedata/locales/iso14651_t1_common",
+        "localedata/locales/translit_circle",
+        "localedata/locales/translit_cjk_compat",
+        "localedata/locales/translit_combining",
+        "localedata/locales/translit_compat",
+        "localedata/locales/translit_emojis",
+        "localedata/locales/translit_font",
+        "localedata/locales/translit_fraction",
+        "localedata/locales/translit_narrow",
+        "localedata/locales/translit_neutral",
+        "localedata/locales/translit_small",
+        "localedata/locales/translit_wide"
+      ],
+      "elements": 868,
+      "maximumElementScalars": 3
+    },
+    {
+      "name": "tr_TR.UTF-8",
+      "inputs": [
+        "localedata/locales/i18n",
+        "localedata/locales/i18n_ctype",
+        "localedata/locales/iso14651_t1",
+        "localedata/locales/iso14651_t1_common",
+        "localedata/locales/tr_TR",
+        "localedata/locales/translit_circle",
+        "localedata/locales/translit_cjk_compat",
+        "localedata/locales/translit_combining",
+        "localedata/locales/translit_compat",
+        "localedata/locales/translit_emojis",
+        "localedata/locales/translit_font",
+        "localedata/locales/translit_fraction",
+        "localedata/locales/translit_narrow",
+        "localedata/locales/translit_neutral",
+        "localedata/locales/translit_small",
+        "localedata/locales/translit_wide"
+      ],
+      "elements": 868,
+      "maximumElementScalars": 3
+    },
+    {
+      "name": "de_DE.UTF-8",
+      "inputs": [
+        "localedata/locales/de_DE",
+        "localedata/locales/i18n",
+        "localedata/locales/i18n_ctype",
+        "localedata/locales/iso14651_t1",
+        "localedata/locales/iso14651_t1_common",
+        "localedata/locales/translit_circle",
+        "localedata/locales/translit_cjk_compat",
+        "localedata/locales/translit_combining",
+        "localedata/locales/translit_compat",
+        "localedata/locales/translit_emojis",
+        "localedata/locales/translit_font",
+        "localedata/locales/translit_fraction",
+        "localedata/locales/translit_narrow",
+        "localedata/locales/translit_neutral",
+        "localedata/locales/translit_small",
+        "localedata/locales/translit_wide"
+      ],
+      "elements": 868,
+      "maximumElementScalars": 3
+    },
+    {
+      "name": "cs_CZ.UTF-8",
+      "inputs": [
+        "localedata/locales/cs_CZ",
+        "localedata/locales/i18n",
+        "localedata/locales/i18n_ctype",
+        "localedata/locales/iso14651_t1",
+        "localedata/locales/iso14651_t1_common",
+        "localedata/locales/translit_circle",
+        "localedata/locales/translit_cjk_compat",
+        "localedata/locales/translit_combining",
+        "localedata/locales/translit_compat",
+        "localedata/locales/translit_emojis",
+        "localedata/locales/translit_font",
+        "localedata/locales/translit_fraction",
+        "localedata/locales/translit_narrow",
+        "localedata/locales/translit_neutral",
+        "localedata/locales/translit_small",
+        "localedata/locales/translit_wide"
+      ],
+      "elements": 872,
+      "maximumElementScalars": 3
+    }
+  ],
+  "elementsSha256": "87babbefd5d44e4d22452a5ee311c683dc5b7440824dcf8ac8adcd96fb95f0c8"
+}
