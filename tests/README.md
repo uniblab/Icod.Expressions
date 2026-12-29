@@ -116,18 +116,20 @@ The [GNU repetition-context suite](../doc/GNU-REPETITION-CONTEXTS.md) adds
 three providers and both spellings, plus independent search/language checks,
 partial overrides, syntax composition, captures, source coordinates, exact
 budgets, cancellation, concurrency and 24 fixture-validator mutations.
-The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 1,025
+The [canonical GNU profile suite](../doc/GNU-PREDEFINED-PROFILES.md) adds 1,041
 outcomes, including 702 native fixtures across all thirteen names, exact
 composition checks, aliases, independent languages/searches, source values,
 caller overrides, operational controls and 42 malformed-evidence mutations.
-It includes 43 repeated-capture, 40 unanchored search and 57 composed interval
-cases in both capture-result modes, plus thirteen tests of strict BRE, multibyte
+It includes 43 repeated-capture, 54 unanchored search and 57 composed interval
+cases in both capture-result modes, plus fifteen tests of strict BRE, multibyte
 positions and operational behavior. The pinned GNU workflow compares 1,764
 anchored interval/backreference cases, 8,988 forward and exact-start searches,
 and 20,544 searches with composed patterns, including every numbered capture.
 Longer inputs add 5,760 offset-zero controls. At all search offsets, the
 runner checks 35,584 results for two consecutive references and 40,320 for
 a single reference.
+Ten variable suffixes add 6,420 comparisons through length five. The `b*`
+and `b*$` suffixes add 80,640 comparisons at lengths six through ten.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 447 outcomes.
 The [shared text tests](Text/DecodedInputTests.cs) add 10 grammar-independent
 checks of source boundaries, byte ownership, malformed input and ASCII rules.
@@ -137,4 +139,4 @@ The [C.UTF-8 subset](../doc/POSIX-C-UTF8.md) has 156 outcomes. It checks the
 pinned character data for every Unicode scalar, independence from the caller's
 culture, 100 whole-match observations and 26 sets of capture results. Bounded
 BRE and ERE checks exercise backreferences and capture selection across UTF-8 widths.
-The full suite requires 10,728 passing outcomes on every target framework.
+The full suite requires 10,744 passing outcomes on every target framework.

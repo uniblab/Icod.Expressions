@@ -143,11 +143,19 @@ internal sealed class Parser {
 			atBranchStart = false;
 			afterIgnoredRepetition = false;
 		}
-		// At the outer branch, trailing fixed-width atoms give each match end a
-		// unique reference end. A variable suffix can admit several reference ends.
-		if ( !insideSubexpression && duplicatedGnuGroups is not null &&
-			nodes.LastOrDefault( node => !node.IsSingleSuccessorNonCapturing ) is Gnu.IntervalBackReference terminal ) {
-			terminal.UseBranchEnd();
+		if ( !insideSubexpression && duplicatedGnuGroups is not null ) {
+			var last = nodes.FindLastIndex( node => !node.IsSingleSuccessorNonCapturing &&
+				node is not RepeatRegexNode { Expression.IsSingleSuccessorNonCapturing: true } );
+			if ( last >= 0 && nodes[last] is Gnu.IntervalBackReference terminal ) {
+				var suffix = nodes.GetRange( last + 1, nodes.Count - last - 1 );
+				if ( suffix.All( node => node.IsSingleSuccessorNonCapturing ) ) {
+					terminal.UseBranchEnd();
+				} else if ( terminal.UseBranchSuffix( suffix ) ) {
+					// A variable suffix can admit several reference starts for one
+					// branch end. Resolve its captures with those starts together.
+					nodes.RemoveRange( last + 1, suffix.Count );
+				}
+			}
 		}
 		return nodes.Count switch {
 			0 => EmptyRegexNode.Instance,

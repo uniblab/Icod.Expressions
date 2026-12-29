@@ -61,6 +61,20 @@ internal static class GnuRepeatedCaptureCases {
 	];
 
 	internal static readonly GnuRepeatedCaptureCase[] Searches = [
+		new( "suffix-later", RunSearch + "b*", "babababa", [[0, 8], [3, 5]] ),
+		new( "suffix-longer", RunSearch + "b*", "bababababa", [[0, 10], [5, 7]] ),
+		new( "suffix-anchored", @"^\(a*b*\)\{2,\}\1b*$", "babababa", [[0, 8], [3, 5]] ),
+		new( "suffix-consuming", RunSearch + "b*", "bababababb", [[0, 10], [5, 7]] ),
+		new( "suffix-forced", RunSearch + "a*", "bababaab", [[0, 8], [3, 5]] ),
+		new( "suffix-before-literal", RunSearch + "b*x", "babababax", [[0, 9], [3, 5]] ),
+		new( "suffix-at-offset", RunSearch + "b*", "xbabababa!", [[1, 9], [4, 6]], Start: 1, AtStart: true ),
+		new( "suffix-alias", @"\(\(a*b*\)\)\{2,\}\2b*", "babababa", [[0, 8], [3, 5], [3, 5]] ),
+		new( "suffix-dot", RunSearch + ".*", "babababa", [[0, 8], [3, 5]] ),
+		new( "suffix-finite", RunSearch + @"b\{0,3\}", "babababa", [[0, 8], [3, 5]] ),
+		new( "suffix-one", RunSearch + @"b\?", "babababa", [[0, 8], [3, 5]] ),
+		new( "suffix-fails", @"\(a*b*\)\{2,\}\1b*x$", "babababa!", [] ),
+		new( "suffix-fold", RunSearch + "b*", "bAbABaBA", [[0, 8], [3, 5]], IgnoreCase: true ),
+		new( "suffix-extended", @"(a*b*){2,}\1b*", "babababa", [[0, 8], [3, 5]], Profile: "PosixExtended" ),
 		new( "single-reference-later-ab", RunSearch, "babababa", [[0, 8], [3, 5]] ),
 		new( "single-reference-anchored", RunTail, "babababa", [[0, 8], [3, 5]] ),
 		new( "single-reference-shorter", RunSearch, "bababa", [[0, 6], [1, 3]] ),

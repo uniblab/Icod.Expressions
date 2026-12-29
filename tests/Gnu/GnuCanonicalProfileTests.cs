@@ -107,6 +107,7 @@ public sealed class GnuCanonicalProfileTests {
 	}
 
 	[Theory]
+	[InlineData( @"\(a*😀*\)\{2,\}\1😀*", "é😀a😀a😀a😀a" )]
 	[InlineData( @"\(a*😀*\)\{2,\}\1", "é😀a😀a😀a😀a" )]
 	[InlineData( @"\(a*😀*\)\{2,\}\1\1$", "é😀a😀a😀a😀" )]
 	public async Task RetriedIntervalCaptureUsesOriginalSourceOffsets( string pattern, string input ) {
@@ -128,6 +129,7 @@ public sealed class GnuCanonicalProfileTests {
 	}
 
 	[Theory]
+	[InlineData( GnuRepeatedCaptureCases.RunSearch + "b*", "babababa" )]
 	[InlineData( GnuRepeatedCaptureCases.RunSearch, "babababa" )]
 	[InlineData( @"\(a*b*\)\{2,\}\1\1$", "bababab" )]
 	public async Task RetriedIntervalRegistersRespectWorkLimitsAndConcurrentReuse( string pattern, string input ) {
