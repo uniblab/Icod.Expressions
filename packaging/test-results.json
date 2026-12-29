@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 13935,
+  "minimumTests": 15812,
   "subsets": [
     {
       "name": "frozen",
@@ -911,6 +911,18 @@
         "Icod.Expressions.Tests.Conformance.AnchorSearchTests.CanonicalProfilesKeepAnchorContextAtEveryRawByteStart": 338,
         "Icod.Expressions.Tests.Conformance.AnchorSearchTests.StrictGrammarsKeepLineContextAndOriginalSourceCoordinates": 104,
         "Icod.Expressions.Tests.Conformance.AnchorSearchTests.CustomSeparatorsKeepTheirScalarAndNulPolicies": 26
+      }
+    },
+    {
+      "name": "bracket-domain",
+      "classPrefix": "Icod.Expressions.Tests.Conformance.BracketDomainTests",
+      "expectedTests": 1877,
+      "methods": {
+        "Icod.Expressions.Tests.Conformance.BracketDomainTests.InventorySeparatesProfileQuotingAndFoldedRangePolicies": 1,
+        "Icod.Expressions.Tests.Conformance.BracketDomainTests.CanonicalProfilesMatchIndependentBracketSetsForEveryByte": 1612,
+        "Icod.Expressions.Tests.Conformance.BracketDomainTests.StrictBracketsKeepTheirLocaleAndSourceValueContracts": 248,
+        "Icod.Expressions.Tests.Conformance.BracketDomainTests.StrictRawByteBracketsFollowOriginalRangeAndCaseRules": 8,
+        "Icod.Expressions.Tests.Conformance.BracketDomainTests.MalformedUtf8BracketsRetainDecodedMembershipAndOriginalBytes": 8
       }
     }
   ]

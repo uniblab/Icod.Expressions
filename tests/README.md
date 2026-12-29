@@ -169,4 +169,7 @@ operational behavior. Its native matrix checks 665,600 observations, including
 The [anchor-search suite](../doc/ANCHOR-SEARCH-QUALIFICATION.md) adds 469
 outcomes for all boundary flags and subject starts across GNU profiles, strict
 BRE/ERE and source encodings. Its pinned native matrix adds 605,696 observations.
-The full suite requires 13,935 passing outcomes on every target framework.
+The [bracket-domain suite](../doc/BRACKET-DOMAIN-QUALIFICATION.md) adds 1,877
+outcomes for profile quoting, ranges, strict case closure and captured source
+values. Its pinned matrix adds 776,192 byte observations and 192 compile errors.
+The full suite requires 15,812 passing outcomes on every target framework.

@@ -105,6 +105,9 @@ bytes versus valid UTF-8 scalar widths, BRE references across the Latin-1
 domain and capture/exception behavior for every malformed first byte under
 both named locales. These input-policy checks retain independent expected
 source spans and do not infer POSIX requirements from malformed native input.
+The [bracket-domain suite](BRACKET-DOMAIN-QUALIFICATION.md) independently checks
+original ranges, literal backslashes, case families outside Latin-1 and the
+source widths of captured bracket matches through both grammars.
 
 The [managed subset](../tests/Conformance/PosixCUtf8Tests.cs) contains
 156 outcomes per target. Its [50 whole-match examples](../tests/Conformance/PosixCUtf8Corpus.cs)
