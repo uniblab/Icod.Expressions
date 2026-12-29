@@ -61,6 +61,21 @@ internal static class GnuRepeatedCaptureCases {
 	];
 
 	internal static readonly GnuRepeatedCaptureCase[] Searches = [
+		new( "consuming-six", RunSearch + @"a*\1$", "baaaaa", [[0, 6], [2, 3]] ),
+		new( "consuming-eight", RunSearch + @"a*\1$", "baaaaaaa", [[0, 8], [3, 4]] ),
+		new( "consuming-ten", RunSearch + @"a*\1$", "baaaaaaaaa", [[0, 10], [4, 5]] ),
+		new( "consuming-unanchored", RunSearch + @"a*\1", "baaaaa!", [[0, 6], [2, 3]] ),
+		new( "consuming-prefix", @"x\(a*b*\)\{2,\}\1a*\1$", "xbaaaaa", [[0, 7], [3, 4]] ),
+		new( "consuming-offset", RunSearch + @"a*\1$", "xbaaaaa", [[1, 7], [3, 4]], Start: 1, AtStart: true ),
+		new( "consuming-second-prefix-b", RunSearch + @"a*\1$", "bbaaaaa", [[0, 7], [3, 4]] ),
+		new( "consuming-first-prefix-a", RunSearch + @"a*\1$", "abaaaaa", [[0, 7], [3, 4]] ),
+		new( "consuming-literal-suffix", RunSearch + @"a*\1z$", "baaaaaz", [[0, 7], [2, 3]] ),
+		new( "consuming-finite", RunSearch + @"a\{0,3\}\1$", "baaaaa", [[0, 6], [1, 2]] ),
+		new( "consuming-alias", @"\(\(a*b*\)\)\{2,\}\1a*\2$", "baaaaa", [[0, 6], [2, 3], [2, 3]] ),
+		new( "consuming-earlier-group", @"\(x\)\(a*b*\)\{2,\}\2a*\2$", "xbaaaaa", [[0, 7], [0, 1], [3, 4]] ),
+		new( "consuming-reversed", @"\(b*a*\)\{2,\}\1b*\1$", "abbbbb", [[0, 6], [2, 3]] ),
+		new( "consuming-folded", RunSearch + @"a*\1$", "bAAaAa", [[0, 6], [2, 3]], IgnoreCase: true ),
+		new( "consuming-extended", @"(a*b*){2,}\1a*\1$", "baaaaa", [[0, 6], [2, 3]], Profile: "PosixExtended" ),
 		new( "separated-later", RunSearch + @"a*\1$", "babababa", [[0, 8], [3, 5]] ),
 		new( "separated-earlier", RunSearch + @"a*\1$", "bababab", [[0, 7], [1, 3]] ),
 		new( "separated-shorter", RunSearch + @"a*\1$", "bababa", [[0, 6], [1, 3]] ),

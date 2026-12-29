@@ -13,6 +13,7 @@ internal sealed partial class IntervalTail {
 			internal bool Replayed;
 			internal Report? Report;
 			internal RegexMatchState? Preferred;
+			internal HashSet<RegexMatchState>? Targets;
 		}
 
 		// A reference can be empty or consuming. Collect its viable starts for each
@@ -41,6 +42,10 @@ internal sealed partial class IntervalTail {
 					end.FirstStarts.Add( start );
 					end.SecondStarts?.Add( first.Position );
 					end.HasCycle |= cycle;
+					if ( suffix is not null && !cycle ) {
+						end.Targets ??= new( RegexMatchStateComparer.Instance );
+						if ( end.Targets.Add( first.WithPosition( start ) ) ) { context.RegisterState(); }
+					}
 					if ( recognized.Add( result ) ) { results.Add( result ); }
 					last = Math.Max( last, result.Position );
 				}
@@ -49,6 +54,9 @@ internal sealed partial class IntervalTail {
 				var continuation = new SuffixGraph( context, suffix.Nodes, starts!.Select( item => item.State ) );
 				foreach ( var (position, end) in ends ) {
 					var viable = continuation.FindStarts( context, position );
+					foreach ( var start in viable ) {
+						if ( end.SecondStarts!.Add( start ) ) { context.RegisterState(); }
+					}
 					foreach ( var (state, start) in starts! ) {
 						context.CancellationToken.ThrowIfCancellationRequested();
 						if ( !viable.Contains( state.Position ) ) { continue; }
@@ -59,23 +67,29 @@ internal sealed partial class IntervalTail {
 				}
 			}
 			RegisterGraph? graph = null;
+			EntryGraph? entryGraph = null;
 			foreach ( var result in results ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				var end = ends[result.Position];
-				if ( end.HasCycle ) {
+				if ( end.HasCycle || suffix is not null ) {
 					if ( !end.Replayed ) {
 						graph ??= new( program, context, entries, last );
 						var viable = graph.Prune( context, end.FirstStarts );
-						end.Report = SelectRegisters( context, graph, viable, end.SecondStarts, result.Position, following );
+						HashSet<RegexMatchState>? eligible = null;
+						if ( !end.HasCycle ) {
+							entryGraph ??= new( program, context, entries, last );
+							eligible = entryGraph.FindEntries( context, end.Targets! );
+						}
+						end.Report = SelectRegisters( context, graph, viable, end.SecondStarts, result.Position, following, eligible );
 						end.Replayed = true;
 						if ( end.Report is { AtCycle: false } consumed && recognized.TryGetValue( consumed.State, out var preferred ) ) {
 							end.Preferred = preferred;
 							yield return preferred;
 						}
 					}
-					if ( end.Report is { AtCycle: true } closed ) {
+					if ( end.Report is { } report && ( report.AtCycle || end.Preferred is null ) ) {
 						// Keep the structural captures of this successful path for any later suffix.
-						yield return result.WithIntervalRegisters( IntervalRegisters.WithReportedCaptures( result, closed.State ) );
+						yield return result.WithIntervalRegisters( IntervalRegisters.WithReportedCaptures( result, report.State ) );
 						continue;
 					}
 				}
@@ -88,6 +102,7 @@ internal sealed partial class IntervalTail {
 		// across all entries to a suffix containing later backreferences.
 		private sealed class SuffixGraph {
 			private readonly List<Dictionary<int, HashSet<int>>> previous = [];
+			private readonly Dictionary<int, HashSet<int>>? leadingLoop;
 
 			internal SuffixGraph( RegexMatchContext context, IReadOnlyList<RegexNode> nodes, IEnumerable<RegexMatchState> starts ) {
 				var current = starts.Distinct( RegexMatchStateComparer.Instance ).ToList();
@@ -105,12 +120,37 @@ internal sealed partial class IntervalTail {
 						}
 					}
 					current = next.ToList();
+					if ( previous.Count == 1 && node is RepeatRegexNode { Minimum: 0, Maximum: null } repeat ) {
+						leadingLoop = [];
+						foreach ( var state in current ) {
+							context.CancellationToken.ThrowIfCancellationRequested();
+							foreach ( var result in repeat.Expression.Match( context, state ) ) {
+								if ( !edges.ContainsKey( result.Position ) || result.Position == state.Position ) { continue; }
+								if ( !leadingLoop.TryGetValue( result.Position, out var sources ) ) { leadingLoop.Add( result.Position, sources = [] ); }
+								if ( sources.Add( state.Position ) ) { context.RegisterState(); }
+							}
+						}
+					}
 				}
 			}
 
 			internal HashSet<int> FindStarts( RegexMatchContext context, int end ) {
 				var positions = new HashSet<int> { end };
 				for ( var i = previous.Count - 1; i >= 0; i-- ) {
+					if ( i == 0 && leadingLoop is not null ) {
+						var pending = new Stack<int>( positions );
+						while ( pending.TryPop( out var position ) ) {
+							context.CancellationToken.ThrowIfCancellationRequested();
+							if ( !leadingLoop.TryGetValue( position, out var sources ) ) { continue; }
+							foreach ( var source in sources ) {
+								if ( positions.Add( source ) ) {
+									context.RegisterState();
+									pending.Push( source );
+								}
+							}
+						}
+						return positions;
+					}
 					var starts = new HashSet<int>();
 					foreach ( var position in positions ) {
 						context.CancellationToken.ThrowIfCancellationRequested();
@@ -122,6 +162,51 @@ internal sealed partial class IntervalTail {
 					positions = starts;
 				}
 				return positions;
+			}
+		}
+
+		// A consuming reference can keep the tail viable while ruling out a
+		// required copy's close. Retain only entries reaching an accepted close
+		// with the same captures before walking the tail's public registers.
+		private sealed class EntryGraph {
+			private readonly Dictionary<RegexMatchState, HashSet<RegexMatchState>> previous = new( RegexMatchStateComparer.Instance );
+
+			internal EntryGraph( IntervalTail program, RegexMatchContext context, List<RegexMatchState> entries, int last ) {
+				var pending = new Queue<RegexMatchState>();
+				var seen = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+				foreach ( var entry in entries ) { Add( entry ); }
+				while ( pending.TryDequeue( out var state ) ) {
+					context.CancellationToken.ThrowIfCancellationRequested();
+					foreach ( var next in program.group.Match( context, state ) ) {
+						if ( next.Position <= state.Position || next.Position > last ) { continue; }
+						if ( !previous.TryGetValue( next, out var sources ) ) { previous.Add( next, sources = new( RegexMatchStateComparer.Instance ) ); }
+						if ( sources.Add( state ) ) { context.RegisterState(); }
+						Add( next );
+					}
+				}
+				void Add( RegexMatchState state ) {
+					context.CancellationToken.ThrowIfCancellationRequested();
+					if ( state.Position <= last && seen.Add( state ) ) {
+						context.RegisterState();
+						pending.Enqueue( state );
+					}
+				}
+			}
+
+			internal HashSet<RegexMatchState> FindEntries( RegexMatchContext context, HashSet<RegexMatchState> targets ) {
+				var viable = new HashSet<RegexMatchState>( targets, RegexMatchStateComparer.Instance );
+				var pending = new Stack<RegexMatchState>( targets );
+				while ( pending.TryPop( out var state ) ) {
+					context.CancellationToken.ThrowIfCancellationRequested();
+					if ( !previous.TryGetValue( state, out var sources ) ) { continue; }
+					foreach ( var source in sources ) {
+						if ( viable.Add( source ) ) {
+							context.RegisterState();
+							pending.Push( source );
+						}
+					}
+				}
+				return viable;
 			}
 		}
 
@@ -205,10 +290,10 @@ internal sealed partial class IntervalTail {
 			}
 		}
 
-		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, RegexNode? following ) {
+		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, RegexNode? following, HashSet<RegexMatchState>? eligible ) {
 			foreach ( var entry in entries ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
-				if ( !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }
+				if ( eligible is not null && !eligible.Contains( entry ) || !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }
 				var saved = new Stack<Path>();
 				var path = new Path( program.loop, entry, null, null );
 				while ( true ) {
