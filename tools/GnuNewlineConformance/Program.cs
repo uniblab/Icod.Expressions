@@ -431,6 +431,19 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		singleSearches += await VerifySearchStarts( singleReference, input );
 	}
 	Console.WriteLine( $"Verified {singleSearches} longer forward and exact-start searches with one interval backreference against the native GNU PosixBasic profile." );
+	var suffixSearches = 0;
+	foreach ( var suffix in new[] { "a*", "a*$", "b*", "b*$", "[ab]*", ".*", @"b\{0,3\}", @"b\?", "b*x", "a*b*$" } ) {
+		var expression = Compile( GnuRepeatedCaptureCases.RunSearch + suffix );
+		foreach ( var input in inputs ) { suffixSearches += await VerifySearchStarts( expression, input ); }
+	}
+	var longerSuffixSearches = 0;
+	foreach ( var suffix in new[] { "b*", "b*$" } ) {
+		var expression = Compile( GnuRepeatedCaptureCases.RunSearch + suffix );
+		foreach ( var input in BinarySubjects( 10 ).Where( input => input.Length >= 6 ) ) {
+			longerSuffixSearches += await VerifySearchStarts( expression, input );
+		}
+	}
+	Console.WriteLine( $"Verified {suffixSearches} variable-suffix searches through length five and {longerSuffixSearches} longer forward and exact-start searches against the native GNU PosixBasic profile." );
 	var composedCount = 0;
 	foreach ( var pattern in GnuRepeatedCaptureCases.ComposedPatterns ) {
 		var expression = Compile( pattern );

@@ -5,6 +5,7 @@ namespace Icod.Expressions.Internal.Gnu;
 /// <summary>Resolves a GNU variable interval and consecutive references to its group.</summary>
 internal sealed class IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference, IntervalTail? tail, BackReferenceRegexNode? following ) : RegexNode {
 	private bool replayRegisters = following is not null;
+	private RegexNode? branchSuffix;
 
 	internal IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference )
 		: this( interval, reference, interval.Maximum is null ? IntervalTail.Create( (GroupRegexNode)interval.Expression ) : null, null ) { }
@@ -14,13 +15,20 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 
 	internal void UseBranchEnd() => replayRegisters |= tail?.CanReplayWith( reference.CaptureNumber ) == true;
 
+	internal bool UseBranchSuffix( IReadOnlyList<RegexNode> nodes ) {
+		if ( following is not null || tail?.CanReplayWith( reference.CaptureNumber ) != true ) { return false; }
+		branchSuffix = nodes.Count == 1 ? nodes[0] : new SequenceRegexNode( nodes );
+		replayRegisters = true;
+		return true;
+	}
+
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		return MatchFrom( context, state, new Selection( reference, tail ) );
 	}
 
 	private IEnumerable<RegexMatchState> MatchFrom( RegexMatchContext context, RegexMatchState state, Selection selection ) {
 		var first = interval.MatchInterval( context, state, selection );
-		return replayRegisters ? selection.Tail!.SelectReferenceResults( context, first, following ) : first;
+		return replayRegisters ? selection.Tail!.SelectReferenceResults( context, first, branchSuffix ?? following ) : first;
 	}
 
 	internal IEnumerable<RegexMatchState> Match( RegexMatchContext context, IReadOnlyList<RegexMatchState> starts ) {

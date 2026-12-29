@@ -16,8 +16,8 @@ internal sealed partial class IntervalTail {
 		}
 
 		// A reference can be empty or consuming. Collect its viable starts for each
-		// endpoint, including the starts of a second reference when present.
-		internal IEnumerable<RegexMatchState> SelectReferenceResults( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, BackReferenceRegexNode? following ) {
+		// endpoint, including any following reference or independent branch suffix.
+		internal IEnumerable<RegexMatchState> SelectReferenceResults( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, RegexNode? following ) {
 			var ends = new Dictionary<int, ReferenceEnd>();
 			var results = new List<RegexMatchState>();
 			var recognized = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
@@ -147,7 +147,7 @@ internal sealed partial class IntervalTail {
 			}
 		}
 
-		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, BackReferenceRegexNode? following ) {
+		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, RegexNode? following ) {
 			foreach ( var entry in entries ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				if ( !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }

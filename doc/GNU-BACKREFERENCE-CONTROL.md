@@ -141,7 +141,7 @@ For `\(a\?\)\{2,\}\1b` the following searches all start at zero.
 The native runner checks both exact-start and forward searches on the original
 buffer at every offset. The seven group bodies, two variable bounds and 63
 subjects above produce 8,988 comparisons of whole matches and capture spans.
-The 40 named cases also cover required prefixes, suffixes, alternatives, group
+The 54 named cases also cover required prefixes, suffixes, alternatives, group
 aliases, multiple references and capture suppression.
 
 ### A second reference or an overlapping prefix
@@ -221,18 +221,45 @@ When Gnulib reconstructs group 1, it retries a saved alternative inside the
 interval and returns the capture closed at offset 5. The managed matcher
 uses the same register walk for one reference when its end is fixed by the
 outer branch. Trailing literals and assertions preserve that property. A
-variable suffix can admit several reference ends. For example, adding `b*`
-on `babaabab` gives a whole match of `[0,8)` and group 1 at `[1,3)`.
+variable suffix can admit several reference ends, which the matcher collects
+together before selecting the registers.
 
 The pinned runner checks the single-reference pattern at every offset in both
 forward and exact-start modes on all binary subjects through length ten.
 Lengths six through ten add 40,320 comparisons to the 642 through length five.
 
+### Group offsets with a variable suffix
+
+For `\(a*b*\)\{2,\}\1b*`, group 1 agrees with pinned Gnulib for both
+the later `ab` and cases that retain the earlier `ab`.
+
+| Subject | Whole match | Group 1 |
+| --- | --- | --- |
+| `bababa` | `[0,6)` | `[1,3)` |
+| `babababa` | `[0,8)` | `[3,5)` |
+| `bababababa` | `[0,10)` | `[5,7)` |
+| `babaabab` | `[0,8)` | `[1,3)` |
+| `bababbab` | `[0,8)` | `[1,3)` |
+
+The parser associates a single interval backreference with a trailing branch
+suffix made from noncapturing atoms and repetitions of those atoms. For each
+whole-match end, the matcher collects all reference starts whose suffix can
+reach that end, then prunes the interval register walk with those starts.
+On `babaabab`, several reference ends reach offset 8. Considering them
+together restores the earlier capture at `[1,3)`.
+
+The native runner checks ten suffix spellings at every search offset on
+all binary subjects through length five, for 6,420 comparisons. The `b*`
+and `b*$` suffixes add 80,640 forward and exact-start comparisons at every
+offset on all binary subjects of lengths six through ten. Named cases also
+check literal suffixes, direct aliases, explicit offsets, case folding,
+GNU ERE spelling and native capture suppression.
+
 ### Remaining capture differences
 
 Additional probes found these existing differences in related patterns.
 
-- With a variable suffix, `\(a*b*\)\{2,\}\1b*` on `babababa` matches `[0,8)` in both engines. Gnulib reports group 1 at `[3,5)` and the managed matcher selects `[1,3)`.
+- With a reference after the variable suffix, `\(a*b*\)\{2,\}\1a*\1$` on `babababa` matches `[0,8)` in both engines. Gnulib reports group 1 at `[3,5)` and the managed matcher selects `[1,3)`.
 - With an alternative inside the group, `\(a*\|b*\)\{2,\}\1\1` matches `[0,4)` on `baaaa`. Gnulib reports `[0,0)` for group 1 and the managed result is `[1,2)`.
 - With a further captured group, `\(a*b*\)\{2,\}\1\1\(b\)\2$` matches all of `baaabb`. Both engines report group 1 at `[1,2)`. Gnulib reports group 2 as nonparticipating and the managed result is `[4,5)`.
 
@@ -282,7 +309,7 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 10,728 passes per runtime.
+pinned Gnulib rejects. The full suite requires 10,744 passes per runtime.
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.
