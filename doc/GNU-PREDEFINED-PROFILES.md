@@ -83,7 +83,7 @@ UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
 mutations reject malformed or unclassified evidence. The complete suite
-requires 10,828 passing outcomes per runtime.
+requires 10,862 passing outcomes per runtime.
 
 ## Independent native qualification
 
@@ -114,13 +114,18 @@ five. The target with and without a final `$` adds 80,640 at lengths six
 through ten.
 Each search uses the entire subject with the requested start and range.
 
+Sixteen [complete-span fixtures](GNU-CAPTURE-RESULTS.md#complete-span-normalization)
+add 32 raw native observations with separate literal expectations for strict
+POSIX and managed GNU results. Incomplete native register endpoints remain raw
+in those observations. The runner checks each managed provider independently.
+
 Local glibc headers can retain the historical zero-bit Emacs macro; local
 qualification explicitly selects the pinned Emacs composition. Included-Gnulib
 CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 466,848 observations, plus thirteen
+checks now cover nineteen GNU corpora / 466,880 observations, plus thirteen
 independent macro-composition comparisons. Changed observations fail for review.
 
 This establishes exact canonical compositions and bounded native case coverage.

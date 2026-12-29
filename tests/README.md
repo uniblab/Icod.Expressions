@@ -138,6 +138,13 @@ The `a*\|b*` body adds 80,640 comparisons at lengths six through ten.
 Six suffixes with a later captured group add 3,852 comparisons through length
 five. The target with and without a final `$` adds 80,640 at lengths six
 through ten.
+The [complete-span suite](Conformance/CompleteSpanCaptureTests.cs) adds 34
+outcomes with separate literal expectations for strict BRE and managed GNU.
+Sixteen fixtures cover enclosing groups, later-group participation, references,
+empty and absent captures, suppression, case folding and search offsets through
+all matching surfaces. Two tests check original UTF-16/UTF-8 coordinates and
+values. The native profile runner independently verifies 32 raw observations,
+including incomplete and reversed native register bounds.
 The [POSIX diagnostic suite](../doc/POSIX-DIAGNOSTICS.md) adds 447 outcomes.
 The [shared text tests](Text/DecodedInputTests.cs) add 10 grammar-independent
 checks of source boundaries, byte ownership, malformed input and ASCII rules.
@@ -147,4 +154,4 @@ The [C.UTF-8 subset](../doc/POSIX-C-UTF8.md) has 156 outcomes. It checks the
 pinned character data for every Unicode scalar, independence from the caller's
 culture, 100 whole-match observations and 26 sets of capture results. Bounded
 BRE and ERE checks exercise backreferences and capture selection across UTF-8 widths.
-The full suite requires 10,828 passing outcomes on every target framework.
+The full suite requires 10,862 passing outcomes on every target framework.

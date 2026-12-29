@@ -60,7 +60,7 @@ positions, supplementary scalars and UTF-8 byte slices, cancellation, finite
 work limits, concurrent reuse and sixteen invalid fixture mutations. Independent
 enumeration checks all 127 subjects over `a` and LF through length six at every
 search offset, both with and without `RequireMatchAtStart`. The complete suite
-requires 10,828 passing outcomes on each runtime.
+requires 10,862 passing outcomes on each runtime.
 
 The existing [GNU harness](../tools/GnuNewlineConformance/oracle.c) accepts an
 additional optional anchor switch after its bracket switch. Earlier argument

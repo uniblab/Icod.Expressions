@@ -58,6 +58,18 @@ and untouched-register checks remain required for every suppressed row.
 
 ## Managed evidence and preservation
 
+The [complete-span qualification](../tests/Conformance/CompleteSpanCaptureTests.cs)
+records strict BRE expectations independently of GNU register selection. For
+`^\(\(a*b*\)\{2,\}\2\)$` on `baba`, strict BRE requires no match. The
+last repetition's empty capture cannot consume the remaining input through its
+backreference before the final anchor. Unanchored forms can instead select a
+shorter strict match. The sixteen shared fixtures give strict POSIX its own
+literal expected spans, including empty and absent captures, rather than
+deriving expected results from native Gnulib or managed GNU. Every managed
+capture is checked against its exact source slice. The
+[GNU result policy](GNU-CAPTURE-RESULTS.md#complete-span-normalization) records
+the separate GNU interpretation and native raw-register observations.
+
 The 326 additional outcomes include all 104 paired observations, all 49
 existing POSIX capture fixtures with suppression enabled, and all 141 shortest
 fixtures with their standard-required or managed-policy classification
@@ -73,7 +85,7 @@ Finite-budget comparisons check every limit from 1 through 128, require both
 failure and success, and preserve internal selection charging. Independent
 BRE reference checks enumerate all 127 binary subjects through length six at
 every offset, with and without a required start match. The complete suite
-requires 10,828 passing outcomes per runtime.
+requires 10,862 passing outcomes per runtime.
 
 Only the strict options record and its compiler mapping change in production.
 The shared materializers already avoid public capture arrays, objects and

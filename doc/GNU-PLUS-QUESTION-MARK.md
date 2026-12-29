@@ -51,7 +51,7 @@ values and coordinates, leading-context diagnostics and permissive skipping,
 cancellation and concurrent option copies. Equivalent spellings are compared
 at every work budget from 1 through 64, requiring both failures and successes.
 Twenty malformed-fixture mutations are rejected. The full suite requires
-10,828 passing outcomes per runtime, with fresh package consumers on all three.
+10,862 passing outcomes per runtime, with fresh package consumers on all three.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 `-`/`0`/`1` argument after interval recognition. It preserves, clears or
@@ -59,7 +59,7 @@ sets `RE_BK_PLUS_QM` respectively. Every earlier argument form retains its
 meaning, including actual capture suppression. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--plus-question-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all nineteen GNU corpora, totaling 466,848 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 466,880 observations.
 Local qualification uses glibc; CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including revision and link-symbol
 verification. Changed native observations fail for review.

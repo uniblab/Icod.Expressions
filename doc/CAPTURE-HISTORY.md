@@ -81,7 +81,7 @@ checks to the existing standards and GNU compatibility corpora.
 - Six additional cases cover nonzero UTF-16 and source-byte coordinates,
   cancellation followed by reuse, and concurrent calls.
 
-The full suite requires 10,828 passes on each runtime. The public API snapshots,
+The full suite requires 10,862 passes on each runtime. The public API snapshots,
 original 35-source manifest, 214 frozen GNU tests and 44-case extraction
 fixture remain pinned. [Capture selection](../src/Internal/Posix/CaptureSelection.cs)
 uses parse histories for strict POSIX matching. GNU providers keep their

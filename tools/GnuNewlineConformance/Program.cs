@@ -406,6 +406,22 @@ static async Task VerifyCanonicalProfiles( string executable ) {
 		await Verify( item.Id, item.Profile, item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed ?? item.Whole, start: item.Start, atStart: item.AtStart );
 	}
 	Console.WriteLine( $"Verified {GnuRepeatedCaptureCases.All.Length} repeated-capture, {GnuRepeatedCaptureCases.Searches.Length} search and {GnuRepeatedCaptureCases.Composed.Length} composed interval cases with and without native RE_NO_SUB." );
+	// Complete-span fixtures keep raw Gnulib registers separate from both managed contracts.
+	foreach ( var item in GnuCompleteSpanCases.All ) {
+		await Verify( item.Id, "PosixBasic", item.Pattern, item.Input, false, item.IgnoreCase, false, item.Native, start: item.Start, atStart: item.AtStart );
+		await Verify( item.Id, "PosixBasic", item.Pattern, item.Input, false, item.IgnoreCase, true, item.NativeSuppressed, start: item.Start, atStart: item.AtStart );
+		foreach ( var suppress in new[] { false, true } ) {
+			var posix = Icod.Expressions.Bre.Provider.Default.Compile( item.Pattern, new Icod.Expressions.Posix.PosixRegularExpressionOptions { IgnoreCase = item.IgnoreCase, SuppressCaptures = suppress } );
+			var gnu = GnuRegularExpressionProvider.Default.Compile( item.Pattern, GnuRegexProfiles.PosixBasic with { IgnoreCase = item.IgnoreCase, SuppressCaptures = suppress } );
+			if ( !posix.IsSuccess || !gnu.IsSuccess ) { throw new InvalidOperationException( $"Complete-span fixture {item.Id} failed to compile." ); }
+			var search = new RegularExpressionMatchOptions { StartIndex = item.Start, RequireMatchAtStart = item.AtStart };
+			if ( !PosixAnchorCorpus.SameSpans( suppress ? item.Posix.Take( 1 ).ToArray() : item.Posix, ManagedSpans( posix.Expression!, item.Input, search ) ) ||
+				!PosixAnchorCorpus.SameSpans( suppress ? item.Gnu.Take( 1 ).ToArray() : item.Gnu, ManagedSpans( gnu.Expression!, item.Input, search ) ) ) {
+				throw new InvalidOperationException( $"Managed complete-span contract disagreement for {item.Id} (SuppressCaptures={suppress})." );
+			}
+		}
+	}
+	Console.WriteLine( $"{2 * GnuCompleteSpanCases.All.Length}/{2 * GnuCompleteSpanCases.All.Length} raw GNU complete-span observations verified against independent POSIX and managed GNU expectations." );
 	var inputs = BinarySubjects( 5 ).ToArray();
 	var anchoredCount = 0;
 	var searchCount = 0;
