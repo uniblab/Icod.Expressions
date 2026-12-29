@@ -13,6 +13,7 @@ internal static class GnuRepeatedCaptureCases {
 	private const string AlternatingTail = @"^\(a\|aa\)\{2,3\}\1$";
 	private const string RunTail = @"^\(a*b*\)\{2,\}\1$";
 	internal const string RunSearch = @"\(a*b*\)\{2,\}\1";
+	internal const string AlternatingSearch = @"\(a*\|b*\)\{2,\}\1";
 	private const string SearchTail = @"\(a\?\)\{2,\}\1";
 	internal static readonly GnuRepeatedCaptureCase[] All = [
 		new( "repeated-empty", Twice + @"\1", "aaa", [], [[0, 0]] ),
@@ -61,6 +62,28 @@ internal static class GnuRepeatedCaptureCases {
 	];
 
 	internal static readonly GnuRepeatedCaptureCase[] Searches = [
+		new( "alternating-keep-first-single", AlternatingSearch, "abb", [[0, 3], [0, 1]] ),
+		new( "alternating-keep-first-longer", AlternatingSearch, "aabb", [[0, 4], [0, 2]] ),
+		new( "alternating-keep-first-double", AlternatingSearch + @"\1", "aba", [[0, 3], [0, 1]] ),
+		new( "alternating-empty", AlternatingSearch + @"\1", "baaaa", [[0, 4], [0, 0]] ),
+		new( "alternating-anchored", AlternatingSearch + @"\1$", "baaaa", [], [[5, 5]] ),
+		new( "alternating-anchored-four", AlternatingSearch + @"\1$", "baaa", [[0, 4], [0, 0]] ),
+		new( "alternating-shorter", AlternatingSearch + @"\1", "baaa", [[0, 4], [0, 0]] ),
+		new( "alternating-longer", AlternatingSearch + @"\1", "baaaaaa", [[0, 7], [0, 0]] ),
+		new( "alternating-single", AlternatingSearch, "baaaa", [[0, 5], [0, 0]] ),
+		new( "alternating-offset", AlternatingSearch + @"\1", "xbaaaa", [[1, 5], [1, 1]], Start: 1, AtStart: true ),
+		new( "alternating-literal-prefix", @"x\(a*\|b*\)\{2,\}\1\1", "xbaaaa", [[0, 5], [1, 1]] ),
+		new( "alternating-literal-suffix", AlternatingSearch + @"\1x", "baaax", [[0, 5], [0, 0]] ),
+		new( "alternating-alias", @"\(\(a*\|b*\)\)\{2,\}\1\2", "baaaa", [[0, 4], [0, 0], [0, 0]] ),
+		new( "alternating-reversed", @"\(b*\|a*\)\{2,\}\1\1", "abbbb", [[0, 4], [0, 0]] ),
+		new( "alternating-folded", AlternatingSearch + @"\1", "bAAaa", [[0, 4], [0, 0]], IgnoreCase: true ),
+		new( "alternating-extended", @"(a*|b*){2,}\1\1", "baaaa", [[0, 4], [0, 0]], Profile: "PosixExtended" ),
+		new( "alternating-uniform-a", AlternatingSearch + @"\1", "aaaa", [], [[0, 0]] ),
+		new( "alternating-uniform-b", AlternatingSearch + @"\1", "bbbb", [], [[0, 0]] ),
+		new( "alternating-empty-input", AlternatingSearch + @"\1", "", [], [[0, 0]] ),
+		new( "alternating-other-group", @"\(x\)\(a*\|b*\)\{2,\}\2\2", "xbaaaa", [[0, 5], [0, 1], [1, 1]] ),
+		new( "alternating-both-consume", @"\(a*\|ab*\)\{2,\}\1\1", "aaaa", [], [[0, 0]] ),
+		new( "alternating-optional-branch", @"\(a*\|b\?\)\{2,\}\1\1", "baaaa", [[0, 4], [0, 0]] ),
 		new( "consuming-six", RunSearch + @"a*\1$", "baaaaa", [[0, 6], [2, 3]] ),
 		new( "consuming-eight", RunSearch + @"a*\1$", "baaaaaaa", [[0, 8], [3, 4]] ),
 		new( "consuming-ten", RunSearch + @"a*\1$", "baaaaaaaaa", [[0, 10], [4, 5]] ),

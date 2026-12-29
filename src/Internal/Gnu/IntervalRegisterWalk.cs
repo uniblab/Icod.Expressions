@@ -42,7 +42,7 @@ internal sealed partial class IntervalTail {
 					end.FirstStarts.Add( start );
 					end.SecondStarts?.Add( first.Position );
 					end.HasCycle |= cycle;
-					if ( suffix is not null && !cycle ) {
+					if ( ( suffix is not null || program.hasAlternation ) && !cycle ) {
 						end.Targets ??= new( RegexMatchStateComparer.Instance );
 						if ( end.Targets.Add( first.WithPosition( start ) ) ) { context.RegisterState(); }
 					}
@@ -71,7 +71,7 @@ internal sealed partial class IntervalTail {
 			foreach ( var result in results ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				var end = ends[result.Position];
-				if ( end.HasCycle || suffix is not null ) {
+				if ( end.HasCycle || suffix is not null || program.hasAlternation ) {
 					if ( !end.Replayed ) {
 						graph ??= new( program, context, entries, last );
 						var viable = graph.Prune( context, end.FirstStarts );
@@ -295,7 +295,8 @@ internal sealed partial class IntervalTail {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				if ( eligible is not null && !eligible.Contains( entry ) || !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }
 				var saved = new Stack<Path>();
-				var path = new Path( program.loop, entry, null, null );
+				var initial = entryRegisters is not null && entryRegisters.TryGetValue( entry, out var registers ) ? registers : entry;
+				var path = new Path( program.loop, initial, null, null );
 				while ( true ) {
 					context.RegisterState();
 					var (step, state, open, visited) = path;

@@ -56,30 +56,30 @@
       },
       {
         "path": "src/Internal/Matching/Nodes.cs",
-        "blob": "659a6201412c14528b9bd80b6c9f9a50528a672a"
+        "blob": "56df12131355d2f304fb9bcdb36f22ac436b415e"
       },
       {
         "path": "src/Internal/Gnu/IntervalCaptureCloses.cs",
-        "blob": "bbf31f9c258ccae6bddffbdfaac52ff13116827f"
+        "blob": "cbfd3b01a26fe422bba167e7a4d40b2b83aac08b"
       },
       {
         "path": "src/Internal/Gnu/IntervalBackReference.cs",
-        "blob": "d071e7a61d0ef492e33773b0a2e1a50576a5c935"
+        "blob": "d459116f0ae81962ac2e60adb9b72f70b6a4047a"
       },
       {
         "path": "src/Internal/Gnu/IntervalTail.cs",
-        "blob": "c2ef9f1e7d6cef2b4b81b64373539630da3ec7d6"
+        "blob": "583a7140e1dd254d4b20039ca704eec741b60555"
       },
       {
         "path": "src/Internal/Gnu/IntervalRegisterWalk.cs",
-        "blob": "f88a528a017c7d25a74c7fc1fdd71bf51ad42e1b"
+        "blob": "aa3343a040b7a35833f178823c01f31a368056eb"
       },
       {
         "path": "src/Internal/Gnu/IntervalRegisters.cs",
         "blob": "4a2d1efc904e5fde49e7a247a714fa580d8dabaa"
       }
     ],
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md. Allow a rejected empty interval reference to advance at the initial position when testing whether a GNU search can retry. Preserve the availability of each referenced group for subsequent backreferences. Share first interval closes across prefix exits and replay viable unbounded tail exits in GNU order when later references constrain the whole match. See GNU-BACKREFERENCE-CONTROL.md. Resolve open-group retries using the reference starts that can reach each selected end. See GNU-BACKREFERENCE-CONTROL.md. Select the reported capture for a single GNU interval backreference by pruning the register walk to its viable starts at each branch end. Prune single-reference register selection by all reference starts that admit the complete noncapturing variable suffix. Prune register selection across later references using suffix transitions shared at each node and input position, while matching each reported register path with its own captures. Reconstruct consuming register paths after pruning required-prefix entries against accepted captures, and retain the reusable entry positions of a leading unbounded suffix loop."
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md. Allow a rejected empty interval reference to advance at the initial position when testing whether a GNU search can retry. Preserve the availability of each referenced group for subsequent backreferences. Share first interval closes across prefix exits and replay viable unbounded tail exits in GNU order when later references constrain the whole match. See GNU-BACKREFERENCE-CONTROL.md. Resolve open-group retries using the reference starts that can reach each selected end. See GNU-BACKREFERENCE-CONTROL.md. Select the reported capture for a single GNU interval backreference by pruning the register walk to its viable starts at each branch end. Prune single-reference register selection by all reference starts that admit the complete noncapturing variable suffix. Prune register selection across later references using suffix transitions shared at each node and input position, while matching each reported register path with its own captures. Reconstruct consuming register paths after pruning required-prefix entries against accepted captures, and retain the reusable entry positions of a leading unbounded suffix loop. Reconstruct GNU registers for alternation paths whose closed empty cycle precedes the structural reference, and preserve the preceding nonempty register image across empty required copies."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",

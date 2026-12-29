@@ -573,7 +573,8 @@ internal sealed class RepeatRegexNode : RegexNode {
 						if ( !addedToPath && childCount > minimum ) {
 							continue;
 						}
-						stack.Push( new( child, childCount, addedToPath ) );
+						var registers = childCount <= minimum ? variable?.Tail?.RequiredRegisters( child, frame.Registers ) : null;
+						stack.Push( new( child, childCount, addedToPath, registers ) );
 						descended = true;
 						break;
 					}
@@ -588,7 +589,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 					pathStates.Remove( frame.State );
 				}
 				if ( closes is not null ) {
-					closes.Observe( frame.State, frame.Count, context );
+					closes.Observe( frame.State, frame.Count, context, frame.Registers );
 				} else if ( frame.Count >= minimum && yielded!.Add( frame.State ) ) {
 					context.RegisterState();
 					yield return frame.State;
@@ -609,12 +610,14 @@ internal sealed class RepeatRegexNode : RegexNode {
 	private sealed class RepeatTraversalFrame(
 		RegexMatchState state,
 		int count,
-		bool addedToPath
+		bool addedToPath,
+		RegexMatchState? registers = null
 	) {
 		/// <summary>
 		/// Gets the state value.
 		/// </summary>
 		internal RegexMatchState State { get; } = state;
+		internal RegexMatchState? Registers { get; } = registers;
 
 		/// <summary>
 		/// Gets the count value.
