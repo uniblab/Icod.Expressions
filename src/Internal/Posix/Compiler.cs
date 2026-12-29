@@ -21,6 +21,7 @@ internal static class Compiler {
 			Locale.CUtf8 => CUtf8CharacterClasses.Instance,
 			_ => throw new ArgumentOutOfRangeException( nameof( options.Locale ) )
 		};
+		if ( options.LocaleProfile is { } profile ) { classes = profile.StrictProvider(); }
 		for ( var index = 0; index < pattern.Length; ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			if ( Rune.DecodeFromUtf16( pattern.AsSpan( index ), out var scalar, out var consumed ) != OperationStatus.Done || scalar.Value == 0 ) {

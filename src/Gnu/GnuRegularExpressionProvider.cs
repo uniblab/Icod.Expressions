@@ -19,6 +19,12 @@ public sealed class GnuRegularExpressionProvider : IGnuRegularExpressionProvider
 	/// <summary>Gets the stateless invariant C-locale provider.</summary>
 	public static GnuRegularExpressionProvider Default { get; } = new();
 
+	/// <summary>Creates a provider for an explicitly qualified locale profile. Data-only and strict-only profiles are rejected.</summary>
+	public static GnuRegularExpressionProvider ForLocale( Locales.Profile profile ) {
+		ArgumentNullException.ThrowIfNull( profile );
+		return new( profile.GnuProvider() );
+	}
+
 	/// <inheritdoc/>
 	public RegularExpressionCompileResult Compile( string pattern, GnuRegexOptions? options = null, CancellationToken cancellationToken = default )
 		=> compiler.Compile( pattern, ( options ?? GnuRegexProfiles.PosixBasic ).ToCompilationOptions(), cancellationToken );

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 15969,
+  "minimumTests": 16013,
   "subsets": [
     {
       "name": "frozen",
@@ -936,6 +936,25 @@
         "Icod.Expressions.Tests.Conformance.CollatingNameTests.InnerDelimiterFailuresRetainTheirOwnUtf16Offsets": 8,
         "Icod.Expressions.Tests.Conformance.CollatingNameTests.CollatingRangeEndpointsUseOriginalScalarOrder": 4,
         "Icod.Expressions.Tests.Conformance.CollatingNameTests.NamedScalarsKeepOpaqueBytesAndReplacementUnitsDistinct": 8
+      }
+    },
+    {
+      "name": "locale-profiles",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleProfileTests",
+      "expectedTests": 44,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.CatalogIdentitiesAndCapabilitiesAreFixed": 6,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.ClassesAndDirectedMappingsHaveIndependentExamples": 6,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.DataOnlyProfilesNeverFallBackToScalarCollation": 4,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.ExplicitProfilesOverrideTheValidatedEnum": 4,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.NullNamesAndUnknownVersionsFailExplicitly": 1,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.UnknownNamesAndCodesetsNeverFallBack": 10,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.TurkishFamiliesRemainSeparateInBothDirections": 6,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.EveryScalarAgreesWithIndependentNativeStreams": 3,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.ConcurrentQueriesIgnoreAmbientCulture": 1,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.GnuFactoryRetainsTheExistingCAndCustomProviderContracts": 1,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.CatalogAndClassListsCannotBeMutated": 1,
+        "Icod.Expressions.Tests.Locales.LocaleProfileTests.ProvenanceManifestBindsEveryPublishedIdentityAndAlias": 1
       }
     }
   ]

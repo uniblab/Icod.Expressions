@@ -5,6 +5,9 @@ public sealed record PosixRegularExpressionOptions {
 	/// <summary>Gets the locale used for classes, case and collation. Defaults to C. Byte decoding is selected separately.</summary>
 	public Locale Locale { get; init; } = Locale.C;
 
+	/// <summary>Gets an explicit immutable profile. When non-null, it overrides the validated Locale enum fallback. Data-only profiles cannot compile patterns.</summary>
+	public Locales.Profile? LocaleProfile { get; init; }
+
 	/// <summary>Gets whether comparisons ignore case under the selected locale.</summary>
 	public bool IgnoreCase { get; init; }
 

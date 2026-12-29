@@ -1,7 +1,8 @@
 # Locale support beyond C and C.UTF-8
 
 This is the intended design and delivery contract for the next locale phase.
-It does not add a locale, public API, generated table or conformance result.
+The original design record adds no implementation by itself. The linked
+inventory and scalar/profile work record the completed development checkpoints.
 The [completed C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) remains
 the shipped boundary. The initial goal is a small, explicit catalog of
 reproducible UTF-8 locale profiles for strict BRE/ERE and the GNU provider,
@@ -27,13 +28,13 @@ from the pinned `LC_CTYPE` data for the whole scalar domain.
 
 ### Public API direction
 
-Introduce an immutable locale-profile descriptor and explicit catalog lookup,
-shared by strict and GNU compilation. The descriptor identifies the canonical
+The [implemented foundation](LOCALE-PROFILES.md) uses `Locales.Profile` and
+`Locales.Profiles` for immutable descriptors and explicit catalog lookup,
+shared by strict and GNU selection. The descriptor identifies the canonical
 name, data revision, managed policy revision and qualified capabilities.
-Exact public type/member names and overloads belong to the implementation PR
-and its API review. This document introduces no named-profile API.
+The foundation documents the current API and its data-only capability gates.
 
-Strict options will gain an optional typed profile selector. When absent,
+Strict options provide an optional typed profile selector. When absent,
 the existing `Locale` enum selects C or C.UTF-8 exactly as today. When present,
 the descriptor is the authoritative selector; the legacy enum remains
 validated but is a fallback only. This precedence must be documented and
@@ -41,7 +42,7 @@ tested, including a nondefault enum value with an explicit profile. Do not
 grow the enum for every language, infer a profile from a string culture name,
 or silently change what an existing enum value means.
 
-GNU construction will gain a distinct named-profile path. It must not accept
+GNU construction provides the distinct `ForLocale` factory. It must not accept
 both a catalog profile and an unrelated custom character provider in the same
 configuration. Prefer a named factory over an overload that would make an
 existing constructor call with `null` ambiguous. The existing
@@ -55,8 +56,8 @@ locale, a portable data snapshot or evidence of native GNU locale parity.
 
 ## Initial catalog and data authority
 
-The first four targets are deliberately finite. **All four are planned and
-unsupported today.** Existing C and C.UTF-8 remain supported on their own
+The first four targets are deliberately finite. **Scalar data is now available
+through immutable profiles; matching remains unsupported for all four.** Existing C and C.UTF-8 remain supported on their own
 contracts. A character-only development checkpoint is not a supported
 language locale: the corresponding collation work must also pass its gates.
 
@@ -236,8 +237,9 @@ never invokes these tools at runtime.
 
 The current 15,969 managed outcomes and 9,743,050 GNU native observations
 remain the [closed milestone's inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory).
-They are not evidence that any planned language locale works. No totals or
-package feature claims change in this design PR. Native GNU parity for a
+They are not evidence that language-profile matching works. The original
+design PR changed no totals or package claims; the scalar foundation has its
+own additive evidence and package manifests. Native GNU parity for a
 new locale requires fixing or explicitly accepting each difference, including
 any inherited strict/managed case, capture or collation policy; C-locale
 agreement alone is insufficient.
@@ -247,7 +249,7 @@ agreement alone is insufficient.
 | Step | Deliverable and exit condition |
 | --- | --- |
 | 1. Reference inventory and provenance | [Recorded inventory](LOCALE-DATA-INVENTORY.md): four pinned-source UTF-8 locales, exact inputs/notices, scalar snapshots, declared/accepted element names and separate native capability observations. Strict/native classification rules remain independent. No public locale-support claim. |
-| 2. Profile selection and scalar data | Add the immutable descriptor/catalog and compatibility rules; generate class/simple-case tables and verify Turkish families, GNU comparison needs, inputs and concurrency. Any partial access is explicitly experimental and cannot imply complete locale collation. |
+| 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
 | 3. Collation representation and parsing | Generate order/equivalence/element data; add validated named and sequence endpoints with original-coordinate diagnostics; qualify the independent element inventory. |
 | 4. Matching and selection | Implement variable-width bracket paths, case/equivalence membership, backreferences, optimizations and selectors with resource accounting; qualify contractions and ambiguous repetition/capture combinations. |
 | 5. GNU composition and release qualification | Complete both native comparison paths and all release gates for each catalog entry, document accepted deviations, update the conformance matrix/counts and package claims, then declare supported profiles. |
