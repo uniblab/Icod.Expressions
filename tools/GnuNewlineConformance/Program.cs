@@ -6,9 +6,10 @@ using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
 
-if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" or "--unmatched-parentheses-oracle" or "--invalid-intervals-oracle" or "--repetition-contexts-oracle" or "--profiles-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle, --unmatched-parentheses-oracle, --invalid-intervals-oracle or --repetition-contexts-oracle or --profiles-oracle followed by the GNU oracle executable." ); }
+if ( args.Length != 2 || args[0] is not ( "--oracle" or "--brackets-oracle" or "--anchors-oracle" or "--limited-oracle" or "--references-oracle" or "--operators-oracle" or "--captures-oracle" or "--dot-oracle" or "--negated-newline-oracle" or "--classes-oracle" or "--intervals-oracle" or "--plus-question-oracle" or "--interval-braces-oracle" or "--group-parentheses-oracle" or "--alternation-bars-oracle" or "--unmatched-parentheses-oracle" or "--invalid-intervals-oracle" or "--repetition-contexts-oracle" or "--profiles-oracle" or "--profile-captures-oracle" ) ) { throw new ArgumentException( "Expected --oracle, --brackets-oracle, --anchors-oracle, --limited-oracle, --references-oracle, --operators-oracle, --captures-oracle, --dot-oracle, --negated-newline-oracle, --classes-oracle or --intervals-oracle, --plus-question-oracle, --interval-braces-oracle, --group-parentheses-oracle, --alternation-bars-oracle, --unmatched-parentheses-oracle, --invalid-intervals-oracle or --repetition-contexts-oracle or --profiles-oracle or --profile-captures-oracle followed by the GNU oracle executable." ); }
 var executable = Path.GetFullPath( args[1] );
-if ( args[0] == "--profiles-oracle" ) { await VerifyCanonicalProfiles( executable ); return; }
+if ( args[0] == "--profiles-oracle" ) { await VerifyCanonicalProfiles( executable ); await VerifyProfileCaptures( executable ); return; }
+if ( args[0] == "--profile-captures-oracle" ) { await VerifyProfileCaptures( executable ); return; }
 if ( args[0] == "--repetition-contexts-oracle" ) { await VerifyRepetitionContexts( executable ); return; }
 if ( args[0] == "--plus-question-oracle" ) {
 	await VerifyPlusQuestion( executable );
@@ -378,6 +379,76 @@ static async Task VerifyRepetitionContexts( string executable ) {
 		Console.WriteLine( $"{item.Id} GNU repetition-context result verified." );
 	}
 	Console.WriteLine( $"{corpus.Count}/{corpus.Count} GNU repetition-context observations verified in the C locale." );
+}
+
+static async Task VerifyProfileCaptures( string executable ) {
+	var observations = 0;
+	var searches = 0;
+	foreach ( var name in GnuProfileCaptureCases.ReferenceProfiles ) {
+		var profile = GnuProfileCaptureCases.Profile( name );
+		var cases = profile.LimitedOperators ? GnuProfileCaptureCases.All : GnuProfileCaptureCases.All.Concat( GnuProfileCaptureCases.Alternatives );
+		foreach ( var item in cases ) {
+			foreach ( var suppress in new[] { false, true } ) {
+				var options = profile with { IgnoreCase = item.IgnoreCase, SuppressCaptures = suppress };
+				var pattern = item.Pattern( options );
+				var native = await Invoke( executable, [name, "0", item.IgnoreCase ? "1" : "0", suppress ? "1" : "0", Hex( pattern ), Hex( item.Input ), item.Start.ToString( CultureInfo.InvariantCulture ), item.AtStart ? "1" : "0"] );
+				Check( $"{name}/{item.Id} native (RE_NO_SUB={suppress})", Read( native ), suppress ? item.NativeSuppressed : item.Native );
+				var expression = Compile( pattern, options );
+				var search = new RegularExpressionMatchOptions { StartIndex = item.Start, RequireMatchAtStart = item.AtStart };
+				Check( $"{name}/{item.Id} managed (SuppressCaptures={suppress})", Spans( expression, item.Input, search ), suppress ? item.Managed.Take( 1 ).ToArray() : item.Managed );
+				observations++;
+			}
+		}
+		foreach ( var pattern in GnuProfileCaptureCases.SearchPatterns( profile ) ) {
+			var expression = Compile( pattern, profile );
+			foreach ( var input in BinarySubjects( 5 ) ) {
+				var output = await Invoke( executable, [name, "0", "0", "0", Hex( pattern ), Hex( input ), "--all-starts"] );
+				var lines = output.Split( '\n', StringSplitOptions.TrimEntries );
+				if ( lines.Length != 2 * ( input.Length + 1 ) ) { throw new InvalidDataException( $"Missing {name} search results for {pattern}." ); }
+				var index = 0;
+				for ( var start = 0; start <= input.Length; start++ ) {
+					foreach ( var exact in new[] { false, true } ) {
+						var search = new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = exact };
+						Check( $"{name}/{pattern} on '{input}' at {start} (exact={exact})", Spans( expression, input, search ), Read( lines[index++] ) );
+						searches++;
+					}
+				}
+			}
+		}
+		Console.WriteLine( $"{name} repeated-capture fixtures and bounded searches verified." );
+	}
+	foreach ( var item in GnuProfileCaptureCases.Literals ) {
+		foreach ( var suppress in new[] { false, true } ) {
+			var options = GnuProfileCaptureCases.Profile( item.Profile ) with { SuppressCaptures = suppress };
+			var expected = suppress ? item.Expected.Take( 1 ).ToArray() : item.Expected;
+			var output = await Invoke( executable, [item.Profile, "0", "0", suppress ? "1" : "0", Hex( item.Pattern ), Hex( item.Input )] );
+			Check( $"{item.Id} native (RE_NO_SUB={suppress})", Read( output ), expected );
+			Check( $"{item.Id} managed (SuppressCaptures={suppress})", Spans( Compile( item.Pattern, options ), item.Input ), expected );
+			observations++;
+		}
+	}
+	Console.WriteLine( $"{observations}/{observations} cross-profile raw GNU capture observations verified against separate managed expectations, including literal-syntax controls." );
+	Console.WriteLine( $"{searches}/{searches} GNU interval/backreference searches verified across eleven reference-enabled profiles at every offset through binary subject length five." );
+
+	static string Hex( string value ) => Convert.ToHexStringLower( Encoding.ASCII.GetBytes( value ) );
+	static int[][] Read( string output ) => output == "no-match" ? [] : output.Split( ';' ).Select( pair => pair.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
+	static void Check( string id, int[][] observed, int[][] expected ) {
+		if ( !PosixAnchorCorpus.SameSpans( expected, observed ) ) {
+			throw new InvalidOperationException( $"GNU profile capture disagreement for {id}. Expected {System.Text.Json.JsonSerializer.Serialize( expected )}, observed {System.Text.Json.JsonSerializer.Serialize( observed )}." );
+		}
+	}
+	static ICompiledRegularExpression Compile( string pattern, GnuRegexOptions options ) {
+		var result = GnuRegularExpressionProvider.Default.Compile( pattern, options );
+		return result.Expression ?? throw new InvalidOperationException( $"Failed to compile {pattern}: {result.Diagnostic}." );
+	}
+	static int[][] Spans( ICompiledRegularExpression expression, string input, RegularExpressionMatchOptions? options = null ) {
+		var result = expression.Match( input, options );
+		if ( !result.IsSuccess ) { throw new InvalidOperationException( $"Managed search failed: {result.Diagnostic}." ); }
+		return result.Match is not { } match ? [] : [
+			[match.Index, match.Index + match.Length],
+			..match.Captures.Select( capture => capture.Success ? new[] { capture.Index, capture.Index + capture.Length } : [-1, -1] )
+		];
+	}
 }
 
 static async Task VerifyCanonicalProfiles( string executable ) {

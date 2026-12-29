@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 10862,
+  "minimumTests": 11134,
   "subsets": [
     {
       "name": "frozen",
@@ -861,6 +861,19 @@
         "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.StrictBreUsesItsIndependentCaptureSelection": 16,
         "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.GnuReturnsCompleteSpansWithIndependentParticipation": 16,
         "Icod.Expressions.Tests.Conformance.CompleteSpanCaptureTests.EnclosingSpansUseOriginalUtf16AndUtf8Coordinates": 2
+      }
+    },
+    {
+      "name": "gnu-profile-captures",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests",
+      "expectedTests": 272,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.InventorySeparatesAllThirteenCanonicalProfiles": 1,
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.RepeatedCapturesUseTheManagedProfileContract": 220,
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.AlternatingCapturesUseApplicableProfileSpellings": 20,
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.DisabledSyntaxKeepsItsLiteralMeaning": 9,
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.NormalizedCapturesRetainUtf16AndUtf8SourceValues": 11,
+        "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.ProfileRegistersRespectLimitsCancellationAndConcurrentReuse": 11
       }
     }
   ]

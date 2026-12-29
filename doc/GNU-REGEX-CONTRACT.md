@@ -88,6 +88,11 @@ Concurrent searches and immutable option copies keep independent state.
 
 ## Implementation and qualification boundary
 
+The [cross-profile capture qualification](GNU-PROFILE-CAPTURES.md) covers
+repeated intervals and references across all eleven canonical configurations
+that enable them, with separate native and managed enclosing-register results.
+Awk and PosixMinimalExtended retain their literal-digit controls.
+
 The new provider fully specifies the shared compiler's existing independent
 controls. Its internal basic-syntax carrier supplies no profile decisions;
 explicit flags select every spelling and context. This avoids legacy Emacs

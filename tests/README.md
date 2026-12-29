@@ -154,4 +154,8 @@ The [C.UTF-8 subset](../doc/POSIX-C-UTF8.md) has 156 outcomes. It checks the
 pinned character data for every Unicode scalar, independence from the caller's
 culture, 100 whole-match observations and 26 sets of capture results. Bounded
 BRE and ERE checks exercise backreferences and capture selection across UTF-8 widths.
-The full suite requires 10,862 passing outcomes on every target framework.
+The [cross-profile capture suite](../doc/GNU-PROFILE-CAPTURES.md) adds 272
+outcomes across all thirteen named GNU profiles, including source values,
+suppression, literal-syntax controls and operational checks. Its native runner
+adds 498 explicit observations and 28,248 searches across eleven profiles.
+The full suite requires 11,134 passing outcomes on every target framework.
