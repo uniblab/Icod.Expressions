@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17396,
+  "minimumTests": 17611,
   "subsets": [
     {
       "name": "frozen",
@@ -1023,10 +1023,10 @@
     {
       "name": "gnu-locale-selection",
       "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests",
-      "expectedTests": 109,
+      "expectedTests": 135,
       "methods": {
-        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.EveryBoundaryReplaysOrdinaryAndSuppressedSearches": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.DirectedRegistersPreserveSourceValuesAndSuppression": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.EveryBoundaryReplaysOrdinaryAndSuppressedSearches": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.DirectedRegistersPreserveSourceValuesAndSuppression": 65,
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.ConcurrentFoldedReferencesKeepProfileAndSourceCoordinates": 1,
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.FailedAndCancelledSearchesLeaveNoPartialRegisters": 2,
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.RawAndOpaqueBackreferencesKeepAuthoritativeBytes": 1,
@@ -1036,28 +1036,28 @@
     {
       "name": "gnu-locale-execution",
       "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests",
-      "expectedTests": 213,
+      "expectedTests": 266,
       "methods": {
-        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomLineAnchorsFollowTheIndependentScalarModel": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.ExecutionFlagsKeepFullSubjectContextAndSourceSpans": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.LeftmostFoldedLinesPreserveOriginalValuesAcrossInputSurfaces": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomSeparatorsKeepWordContextDotBracketsAndPatternLfIndependent": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.OpaqueInputCannotSupplyASeparatorOrWordCharacter": 4,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomLineAnchorsFollowTheIndependentScalarModel": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.ExecutionFlagsKeepFullSubjectContextAndSourceSpans": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.LeftmostFoldedLinesPreserveOriginalValuesAcrossInputSurfaces": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomSeparatorsKeepWordContextDotBracketsAndPatternLfIndependent": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.OpaqueInputCannotSupplyASeparatorOrWordCharacter": 5,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.NativeInventorySeparatesSearchAndSuppressionDifferences": 1
       }
     },
     {
       "name": "locale-input",
       "classPrefix": "Icod.Expressions.Tests.Locales.LocaleInputTests",
-      "expectedTests": 408,
+      "expectedTests": 486,
       "methods": {
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.BrokenSequencesConsumeOneByteAndResumeAtTheNextValidScalar": 60,
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.EveryLoneHighByteKeepsItsIdentityAndSliceRelativeDiagnostic": 60,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.BrokenSequencesConsumeOneByteAndResumeAtTheNextValidScalar": 73,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.EveryLoneHighByteKeepsItsIdentityAndSliceRelativeDiagnostic": 73,
         "Icod.Expressions.Tests.Locales.LocaleInputTests.OpaqueBytesStayOutsideCaseFamiliesAndCollatingElements": 60,
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.PreparedMatchesOwnTheBytesWhileOrdinaryMatchesRetainSourceSlices": 60,
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.GnuSeparatorsAndWordBoundariesUseTheOriginOfEachUnit": 52,
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.NumericEscapesRespectDecodedEqualityAndOriginalCaptureWidths": 56,
-        "Icod.Expressions.Tests.Locales.LocaleInputTests.IsolatedSurrogatesMatchAsReplacementUnitsWithoutRewritingText": 60
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.PreparedMatchesOwnTheBytesWhileOrdinaryMatchesRetainSourceSlices": 73,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.GnuSeparatorsAndWordBoundariesUseTheOriginOfEachUnit": 65,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.NumericEscapesRespectDecodedEqualityAndOriginalCaptureWidths": 69,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.IsolatedSurrogatesMatchAsReplacementUnitsWithoutRewritingText": 73
       }
     },
     {
@@ -1076,11 +1076,11 @@
     {
       "name": "gnu-locale-quoted",
       "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests",
-      "expectedTests": 113,
+      "expectedTests": 139,
       "methods": {
         "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.BothNativeBuildsKeepSeparateRegisterAndSuppressionEvidence": 1,
-        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.OriginalSpellingDeterminesOperatorsAndFoldedLiterals": 52,
-        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.PrefixRetriesAndReferencesKeepTheOriginalCapturedLetter": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.OriginalSpellingDeterminesOperatorsAndFoldedLiterals": 65,
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.PrefixRetriesAndReferencesKeepTheOriginalCapturedLetter": 65,
         "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.StrictLettersRemainUnquoted": 8
       }
     },
@@ -1091,6 +1091,17 @@
       "methods": {
         "Icod.Expressions.Tests.Locales.LocaleProviderTests.CurrentAndScalarOnlyIdsRemainDistinct": 4,
         "Icod.Expressions.Tests.Locales.LocaleProviderTests.PublicCompilersRetainLocalePolicyAndSourceCoordinates": 60
+      }
+    },
+    {
+      "name": "gnu-c-utf8",
+      "classPrefix": "Icod.Expressions.Tests.Locales.GnuCUtf8Tests",
+      "expectedTests": 32,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.BracketsReplayBothNativeColumnsAndUseGlibcForRanges": 13,
+        "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.CurrentAndEarlierIdsKeepTheirOwnMatchingCapabilities": 1,
+        "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.FoldedLiteralsRetainOriginalWidthsAndRespectSearchControls": 13,
+        "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.InvalidEndpointsAndNamesReportOriginalUtf16Offsets": 5
       }
     }
   ]

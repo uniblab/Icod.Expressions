@@ -76,7 +76,10 @@ internal static class Program {
 				Dataset = dataset, RawSha256 = rawHash, CaseClosureSha256 = Hash( closure ), snapshot.MaximumFamilySize
 			};
 			if ( name == "C" ) { entries.Add( Entry( "c-v1", 31 ) ); }
-			else if ( name == "C.UTF-8" ) { entries.Add( Entry( "c-utf8-v1", 15 ) ); }
+			else if ( name == "C.UTF-8" ) {
+				entries.Add( Entry( "c-utf8-v2", 31 ) );
+				previousEntries.Add( Entry( "c-utf8-v1", 15 ) );
+			}
 			else {
 				entries.Add( Entry( LanguagePolicy, 31 ) );
 				previousEntries.Add( Entry( "scalar-v1", 7 ) );

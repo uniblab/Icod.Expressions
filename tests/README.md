@@ -21,28 +21,31 @@ for variable-width matching and strict capture/backreference behavior. The
 The [GNU language bracket subset](../doc/GNU-LOCALE-BRACKETS.md) adds 76
 outcomes covering the pinned GNU API results, separate included Gnulib
 observations, endpoint orders, declared sequences and managed execution checks.
-The [GNU language selection subset](../doc/GNU-LOCALE-SELECTION.md) adds
-109 outcomes for repeated and nested captures, references, raw register
+The [GNU C.UTF-8 subset](../doc/GNU-C-UTF8.md) adds 32 dedicated outcomes.
+The following shared GNU selection, execution, input and quoted-letter
+checks include C.UTF-8 across all 13 canonical syntaxes.
+The [GNU selection subset](../doc/GNU-LOCALE-SELECTION.md) adds
+135 outcomes for repeated and nested captures, references, raw register
 observations, complete managed spans and suppression.
-The [GNU language execution subset](../doc/GNU-LOCALE-EXECUTION.md) adds
-213 outcomes for flags, line and word boundaries, custom separators and
+The [GNU execution subset](../doc/GNU-LOCALE-EXECUTION.md) adds
+266 outcomes for flags, line and word boundaries, custom separators and
 the distinction between exact and forward searches on complete subjects.
 The [literal line model](Locales/GnuLocaleLinePattern.cs) checks folded
 Turkish selection independently of the engine and native results.
-The [language profile input subset](../doc/LOCALE-INPUT.md) adds 408
+The [locale input subset](../doc/LOCALE-INPUT.md) adds 486
 outcomes covering malformed UTF-8 and UTF-16, raw bytes, collation,
 references, source values and diagnostics under strict and GNU syntax.
 The [locale operations subset](../doc/LOCALE-OPERATIONS.md) adds 315
 outcomes for search budgets, nesting limits, cancellation and concurrent
 reuse of compiled expressions and prepared input.
-The [GNU quoted-letter subset](../doc/GNU-LOCALE-QUOTED.md) adds 113
+The [GNU quoted-letter subset](../doc/GNU-LOCALE-QUOTED.md) adds 139
 outcomes for case folding, operator recognition, retries, references
-and strict grammar controls. Its 146,432 native observations are separate
+and strict grammar controls. Its 146,432 four-language and 36,608 C.UTF-8 native observations are separate
 from the C word-domain and named-locale execution inventories.
 The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
 outcomes for four pairs of policy IDs and 60 combinations of locale
-and syntax. The current required total is 17,396 outcomes per runtime
-across 56 subsets.
+and syntax. The current required total is 17,611 outcomes per runtime
+across 57 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

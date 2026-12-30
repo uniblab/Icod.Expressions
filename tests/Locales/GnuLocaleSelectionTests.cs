@@ -16,7 +16,7 @@ namespace Icod.Expressions.Tests.Locales;
 public sealed class GnuLocaleSelectionTests {
 	private static readonly string[][] Cases = Rows( "GnuSelectionCases.tsv" ).ToArray();
 	private static readonly string[][] Families = Rows( "GnuSelectionFamilies.tsv" ).ToArray();
-	private static readonly Dictionary<(string Id, string Syntax, string Language), Native> Results = ReadResults( "GnuSelectionResults.tsv" );
+	private static readonly Dictionary<(string Id, string Syntax, string Language), Native> Results = ReadResults( "GnuSelectionResults.tsv", "GnuCUtf8Selection.tsv" );
 
 	// Independent complete-span policy. Preserve the raw registers, including
 	// reversed offsets, and never derive a managed span by clamping them.
@@ -31,7 +31,7 @@ public sealed class GnuLocaleSelectionTests {
 	};
 
 	public static IEnumerable<object[]> Compositions() =>
-		from syntax in Syntaxes from language in Languages select new object[] { syntax, language };
+		from syntax in Syntaxes from language in Utf8Locales select new object[] { syntax, language };
 
 	private static IEnumerable<string> Subjects( string[] family ) {
 		for ( var length = 0; length <= 4; length++ ) {
@@ -124,7 +124,7 @@ public sealed class GnuLocaleSelectionTests {
 		Assert.Equal( 100, Cases.Length );
 		Assert.Equal( 19, Families.Length );
 		Assert.Equal( 13, Syntaxes.Length );
-		Assert.Equal( (100 + 19 * 31) * 13 * 4, Results.Count );
+		Assert.Equal( (100 + 19 * 31) * 13 * 5, Results.Count );
 		var totals = new Dictionary<(string Id, bool Exact), int>();
 		foreach ( var row in Cases ) { totals.Add( (row[0], false), 1 ); }
 		foreach ( var family in Families ) {
@@ -147,7 +147,7 @@ public sealed class GnuLocaleSelectionTests {
 		var includedMisses = 0;
 		foreach ( var ((id, exact), count) in totals ) {
 			foreach ( var syntax in Syntaxes ) {
-				foreach ( var language in Languages ) {
+				foreach ( var language in Utf8Locales ) {
 					var native = Results[(id, syntax, language)];
 					searches += count;
 					string Result( string value ) => exact && value.StartsWith( "M:", StringComparison.Ordinal )
@@ -155,7 +155,7 @@ public sealed class GnuLocaleSelectionTests {
 					var glibc = Result( native.Glibc );
 					var noSub = Result( native.GlibcNoSub );
 					var included = Result( native.Included );
-					if ( CompleteSpans.ContainsKey( id ) && glibc != "N" ) { normalized += count; }
+					if ( CompleteSpans.ContainsKey( id ) && glibc is not ("N" or Rejected) ) { normalized += count; }
 					if ( noSub != glibc.Split( ';' )[0] ) {
 						Assert.Equal( "N", glibc );
 						Assert.StartsWith( "M:", noSub );
@@ -176,9 +176,9 @@ public sealed class GnuLocaleSelectionTests {
 				}
 			}
 		}
-		Assert.Equal( 260_104, searches );
-		Assert.Equal( 308, normalized );
-		Assert.Equal( 34_144, suppressedDifferences );
+		Assert.Equal( 325_130, searches );
+		Assert.Equal( 374, normalized );
+		Assert.Equal( 42_680, suppressedDifferences );
 		Assert.Equal( 112_944, unsupported );
 		Assert.Equal( 189, includedMisses );
 	}
@@ -224,11 +224,11 @@ public sealed class GnuLocaleSelectionTests {
 		var input = RegularExpressionPreparedByteInput.Prepare( "😀iİ"u8.ToArray() );
 		var search = new RegularExpressionByteMatchOptions { StartByteOffset = 4, RequireMatchAtStart = true };
 		var options = GnuRegexProfiles.PosixExtended with { IgnoreCase = true };
-		var expressions = Languages.Select( name => Compile( @"(i)\1", Profiles.Get( name + ".UTF-8" ), options, false )! ).ToArray();
+		var expressions = Utf8Locales.Select( name => Compile( @"(i)\1", Profiles.Get( name + ".UTF-8" ), options, false )! ).ToArray();
 		await Task.WhenAll( Enumerable.Range( 0, 64 ).Select( index => Task.Run( () => {
 			var i = index % expressions.Length;
 			var result = expressions[i].Match( input, search );
-			AssertSpans( Languages[i] == "tr_TR" ? [[4, 7], [4, 5]] : [], ByteSpans( result ) );
+			AssertSpans( Utf8Locales[i] == "tr_TR" ? [[4, 7], [4, 5]] : [], ByteSpans( result ) );
 		} ) ) );
 	}
 }

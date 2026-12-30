@@ -1,8 +1,10 @@
-# Malformed input in the four language profiles
+# Malformed input in UTF-8 profiles
 
 The [input tests](../tests/Locales/LocaleInputTests.cs) exercise public
 strict BRE, strict ERE and all thirteen canonical GNU configurations with
 `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
+[GNU C.UTF-8](GNU-C-UTF8.md) runs the same input checks except those
+requiring language-specific collation or multi-scalar elements.
 The caller selects decoding independently of the locale. The tests use
 the [managed decoding contract](INPUT-DECODING.md) and explicit source
 offsets. The [native execution comparisons](GNU-LOCALE-EXECUTION.md)
@@ -77,7 +79,8 @@ an isolated surrogate as U+FFFD.
 | Five groups of checks × 15 grammars × four locales | 300 |
 | Numeric escapes in strict BRE and 13 GNU configurations, including literal-digit controls for Awk and PosixMinimalExtended | 56 |
 | GNU custom separators and word boundaries, including disabled operators in Awk and PosixAwk | 52 |
-| **Total for the locale-input subset** | **408** |
+| Six groups of GNU C.UTF-8 checks × 13 configurations | 78 |
+| **Total for the locale-input subset** | **486** |
 
 The [test contract](../packaging/test-results.json) counts each theory row
 once. The loops over bytes, offsets, flags and input paths are assertions

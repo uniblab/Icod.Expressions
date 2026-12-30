@@ -10,7 +10,7 @@ public sealed class GnuRegularExpressionProvider : IGnuRegularExpressionProvider
 	public GnuRegularExpressionProvider() : this( PosixCLocaleRegularExpressionCharacterClassProvider.Instance ) { }
 
 	/// <summary>Initializes a provider with an explicit classification, comparison and collation policy.</summary>
-	/// <param name="characterClassProvider">The character policy; native qualification covers the C locale.</param>
+	/// <param name="characterClassProvider">The explicit character policy. Use ForLocale for a qualified profile.</param>
 	public GnuRegularExpressionProvider( IRegularExpressionCharacterClassProvider characterClassProvider ) {
 		ArgumentNullException.ThrowIfNull( characterClassProvider );
 		compiler = new( characterClassProvider );

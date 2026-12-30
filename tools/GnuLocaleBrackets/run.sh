@@ -48,3 +48,9 @@ echo 'Verified GNU locale execution flags and boundaries.'
 sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/quoted" --quoted
 cmp tools/GnuLocaleQuoted/results.tsv "$output/quoted/results.tsv"
 echo 'Verified GNU locale quoted letters and case folding.'
+
+sh tools/GnuCUtf8/observe.sh "$output" "$work/libc-oracle" "$work/gnulib-oracle" "$work/libc-selection" "$work/gnulib-selection"
+for mode in brackets selection execution quoted; do
+    cmp "tools/GnuCUtf8/$mode.tsv" "$output/c-utf8/$mode.tsv"
+done
+echo 'Verified GNU C.UTF-8 brackets, selection, execution and quoted letters.'

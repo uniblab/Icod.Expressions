@@ -76,12 +76,16 @@ public sealed class GnuLocaleBracketTests {
 	public async Task CanonicalSyntaxReplaysGlibcDiagnosticsAndSourceSpans( string syntax, string name ) {
 		var profile = Profiles.Get( name );
 		var column = 2 + Array.IndexOf( Languages, name );
+		await Replay( syntax, profile, column, Cases, Results );
+	}
+
+	internal static async Task Replay( string syntax, Profile profile, int column, Dictionary<string, string[]> cases, string[][] results ) {
 		var preset = Assert.IsType<GnuRegexOptions>( typeof( GnuRegexProfiles ).GetProperty( syntax )!.GetValue( null ) );
 		var count = 0;
-		foreach ( var row in Results ) {
+		foreach ( var row in results ) {
 			if ( !Expand( row[1] ).Contains( syntax ) ) { continue; }
 			count++;
-			var item = Cases[row[0]];
+			var item = cases[row[0]];
 			var options = preset with { IgnoreCase = item[1] == "1", MaximumMatchStates = 10000 };
 			var pattern = Decode( item[2] );
 			if ( !options.BareGroupParentheses ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
@@ -118,7 +122,7 @@ public sealed class GnuLocaleBracketTests {
 				AssertSpans( [text[0]], TextSpans( suppressed.Match( subject ) ) );
 			}
 		}
-		Assert.Equal( Cases.Count, count );
+		Assert.Equal( cases.Count, count );
 	}
 
 	private static int[][] ParseSpans( string result ) {

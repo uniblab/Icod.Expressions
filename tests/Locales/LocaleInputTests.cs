@@ -17,7 +17,10 @@ public sealed class LocaleInputTests {
 	private static readonly RegularExpressionInputOptions Throw = new() { InvalidEncodingPolicy = InvalidEncodingPolicy.Throw };
 	private static readonly RegularExpressionInputOptions Raw = Throw with { DecodingMode = TextDecodingMode.Bytes };
 
-	public static IEnumerable<object[]> Compositions() => LocaleDialect.Compositions();
+	public static IEnumerable<object[]> Compositions() => LocaleDialect.Compositions()
+		.Concat( GnuLocaleCorpus.Syntaxes.Select( syntax => new object[] { syntax, "C" } ) );
+
+	public static IEnumerable<object[]> LanguageCompositions() => LocaleDialect.Compositions();
 
 	public static IEnumerable<object[]> NumericEscapes() => Compositions().Where( row => (string)row[0] != "ERE" );
 
@@ -126,7 +129,7 @@ public sealed class LocaleInputTests {
 	}
 
 	[Theory]
-	[MemberData( nameof( Compositions ) )]
+	[MemberData( nameof( LanguageCompositions ) )]
 	public async Task OpaqueBytesStayOutsideCaseFamiliesAndCollatingElements( string syntax, string language ) {
 		var dialect = new LocaleDialect( syntax, language );
 		byte[] collision = [0xff, .."\U000f00ff"u8];

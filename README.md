@@ -26,7 +26,8 @@ Current development after `0.1.0-alpha.4` adds opt-in matching for
 `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`. Strict BRE,
 strict ERE and the first-class GNU provider use [immutable profiles](doc/LOCALE-PROFILES.md)
 with [pinned character and collation data](doc/LOCALE-DATA-INVENTORY.md).
-The [locale plan](doc/LOCALE-SUPPORT-PLAN.md) defines the scope.
+The GNU factory also accepts [C.UTF-8](doc/GNU-C-UTF8.md) across all 13
+syntax profiles. The [locale plan](doc/LOCALE-SUPPORT-PLAN.md) defines the scope.
 
 See [collation](doc/LOCALE-COLLATION.md), [variable-width matching](doc/LOCALE-MATCHING.md)
 and [strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
@@ -143,7 +144,22 @@ var gnu = Icod.Expressions.Gnu.GnuRegularExpressionProvider.ForLocale( czech );
 
 `Profiles.Get` selects the current policy by name. Persist `Profile.Id` and
 use `Profiles.GetById` to pin a policy. Earlier `scalar-v1` IDs still support
-character queries only. C.UTF-8 remains a strict-only matching profile.
+character queries only. The original `c-utf8-v1` ID keeps its strict-only
+behavior. The current `c-utf8-v2` profile also supports GNU matching.
+
+```csharp
+using Icod.Expressions.Gnu;
+using Icod.Expressions.Locales;
+
+var provider = GnuRegularExpressionProvider.ForLocale( Profiles.CUtf8 );
+var options = GnuRegexProfiles.PosixBasic with { IgnoreCase = true };
+var pair = provider.Compile( @"^\(i\)\1$", options ).Expression!;
+var match = pair.Match( "ıi"u8.ToArray() ).Match!;  // 3 bytes, first capture 2 bytes
+```
+
+GNU uses directed uppercase mappings. For example, `k` and `K` compare
+differently with case ignored. Multibyte literals such as `[é]` work.
+GNU range endpoints and collating names must be ASCII after case projection.
 
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
 `ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
@@ -226,7 +242,8 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all 15,969 tests, including the original 214 focused
+Each framework must pass all [17,611 tests](tests/README.md) across 57 subsets.
+The original 15,969 outcomes include the 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),
 168 [Issue 8 shortest outcomes](doc/POSIX-SHORTEST.md), 16 additional

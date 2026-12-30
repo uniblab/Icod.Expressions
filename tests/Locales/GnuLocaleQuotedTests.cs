@@ -17,7 +17,7 @@ public sealed class GnuLocaleQuotedTests {
 	private static readonly RegularExpressionInputOptions Raw = new() { DecodingMode = TextDecodingMode.Bytes };
 
 	public static IEnumerable<object[]> Compositions() =>
-		from syntax in Syntaxes from language in Languages select new object[] { syntax, language };
+		from syntax in Syntaxes from language in Utf8Locales select new object[] { syntax, language };
 
 	public static IEnumerable<object[]> StrictGrammars() => LocaleCollationTests.Grammars();
 
@@ -79,19 +79,19 @@ public sealed class GnuLocaleQuotedTests {
 
 	[Fact]
 	public void BothNativeBuildsKeepSeparateRegisterAndSuppressionEvidence() {
-		var matrix = ReadResults( "GnuQuotedResults.tsv" );
+		var matrix = ReadResults( "GnuQuotedResults.tsv", "GnuCUtf8Quoted.tsv" );
 		Assert.Equal( 704, Cases.Length );
 		Assert.Equal( 704, Cases.Select( item => item.Id ).Distinct().Count() );
 		Assert.Equal( 69, Cases.Select( item => item.Letter ).Distinct().Count() );
 		Assert.Equal( 52, Cases.Select( item => item.Letter ).Distinct().Count( letter => letter[0] < 128 ) );
-		Assert.Equal( 704 * 13 * 4, matrix.Count );
+		Assert.Equal( 704 * 13 * 5, matrix.Count );
 		var ordinary = 0;
 		var disabled = 0;
 		var longS = 0;
 		var nativeHits = 0;
 		foreach ( var item in Cases ) {
 			foreach ( var syntax in Syntaxes ) {
-				foreach ( var language in Languages ) {
+				foreach ( var language in Utf8Locales ) {
 					var native = NativeMatch( item, syntax, language );
 					var width = Utf8.GetByteCount( item.Subject );
 					var whole = native ? $"M:0,{width}" : "N";
@@ -113,10 +113,10 @@ public sealed class GnuLocaleQuotedTests {
 				}
 			}
 		}
-		Assert.Equal( 19_711, nativeHits );
-		Assert.Equal( 2_405, ordinary );
-		Assert.Equal( 56, disabled );
-		Assert.Equal( 88, longS );
+		Assert.Equal( 24_642, nativeHits );
+		Assert.Equal( 3_016, ordinary );
+		Assert.Equal( 70, disabled );
+		Assert.Equal( 110, longS );
 	}
 
 	[Theory]

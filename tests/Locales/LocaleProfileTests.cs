@@ -22,7 +22,7 @@ public sealed class LocaleProfileTests {
 		var entries = manifest.RootElement.GetProperty( "entries" ).EnumerateArray().ToArray();
 		Assert.Equal( Profiles.All.Count, entries.Length );
 		var previous = manifest.RootElement.GetProperty( "previousEntries" ).EnumerateArray().ToArray();
-		Assert.Equal( 4, previous.Length );
+		Assert.Equal( 5, previous.Length );
 		var ids = new HashSet<string>( StringComparer.Ordinal );
 		foreach ( var entry in entries.Concat( previous ) ) {
 			var p = Profiles.GetById( entry.GetProperty( "id" ).GetString()! );
@@ -36,7 +36,9 @@ public sealed class LocaleProfileTests {
 			Assert.Equal( p.UnicodeVersion, entry.GetProperty( "unicodeVersion" ).GetString() );
 			Assert.Equal( p.CharacterDataSha256, entry.GetProperty( "rawSha256" ).GetString() );
 			Assert.Equal( p.CaseClosureSha256, entry.GetProperty( "caseClosureSha256" ).GetString() );
-			foreach ( var alias in entry.GetProperty( "aliases" ).EnumerateArray() ) { Assert.Same( p, Profiles.Get( alias.GetString()! ) ); }
+			foreach ( var alias in entry.GetProperty( "aliases" ).EnumerateArray() ) {
+				Assert.Same( Profiles.Get( p.Name ), Profiles.Get( alias.GetString()! ) );
+			}
 		}
 	}
 
@@ -52,7 +54,7 @@ public sealed class LocaleProfileTests {
 		Assert.True( (profile.Capabilities & Capabilities.SimpleCaseMappings) != 0 );
 		Assert.True( (profile.Capabilities & Capabilities.CaseClosure) != 0 );
 		Assert.True( (profile.Capabilities & Capabilities.StrictPosixMatching) != 0 );
-		Assert.Equal( name != "C.UTF-8", (profile.Capabilities & Capabilities.GnuMatching) != 0 );
+		Assert.True( (profile.Capabilities & Capabilities.GnuMatching) != 0 );
 		Assert.Equal( name == "C" ? 12 : 14, profile.CharacterClassNames.Count );
 		Assert.Equal( 64, profile.CharacterDataSha256.Length );
 		Assert.Equal( 64, profile.CaseClosureSha256.Length );
@@ -230,7 +232,7 @@ public sealed class LocaleProfileTests {
 	[Fact]
 	public void GnuFactoryRetainsTheExistingCAndCustomProviderContracts() {
 		Assert.NotNull( GnuRegularExpressionProvider.ForLocale( Profiles.C ).Compile( "[a-z]+", GnuRegexProfiles.PosixExtended ).Expression );
-		Assert.Throws<NotSupportedException>( () => GnuRegularExpressionProvider.ForLocale( Profiles.CUtf8 ) );
+		Assert.NotNull( GnuRegularExpressionProvider.ForLocale( Profiles.CUtf8 ).Compile( "[[:alpha:]]" ).Expression );
 		Assert.Throws<ArgumentNullException>( () => GnuRegularExpressionProvider.ForLocale( null! ) );
 		Assert.Throws<ArgumentNullException>( () => new GnuRegularExpressionProvider( null! ) );
 		Assert.NotNull( new GnuRegularExpressionProvider( UnicodeRegularExpressionCharacterClassProvider.InvariantCulture ).Compile( "a" ).Expression );

@@ -4,6 +4,8 @@
 
 Apply [A10](POSIX-GNU-CONFORMANCE-MATRIX.md) to the GNU locale provider
 for `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
+[GNU C.UTF-8](GNU-C-UTF8.md) uses the same policy. Its observations
+are counted separately from the four-language tables below.
 The syntax and original spelling determine whether a backslash introduces
 an operator. Once the parser has recognized a literal, the matcher applies
 the same locale-specific comparison as for an unquoted letter.
@@ -93,6 +95,6 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
 ```
 
 The [test contract](../packaging/test-results.json) counts one inventory
-check, 52 letter comparisons, 52 retry and reference checks, and eight
-strict grammar controls. These 113 outcomes cover the listed alphabet
+check, 65 letter comparisons, 65 retry and reference checks, and eight
+strict grammar controls. These 139 outcomes cover the listed alphabet
 and contexts. New locales require their own comparison.

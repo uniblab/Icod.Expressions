@@ -6,8 +6,8 @@ namespace Icod.Expressions.Locales;
 public static class Profiles {
 	/// <summary>Gets invariant ASCII C, qualified for strict and GNU matching.</summary>
 	public static Profile C { get; } = new( "C", DataKind.Ascii, "c-v1", Capabilities.StrictPosixMatching | Capabilities.GnuMatching );
-	/// <summary>Gets the existing managed C.UTF-8 policy, qualified for strict matching.</summary>
-	public static Profile CUtf8 { get; } = new( "C.UTF-8", DataKind.International, "c-utf8-v1", Capabilities.StrictPosixMatching );
+	/// <summary>Gets pinned C.UTF-8 with distinct strict POSIX and GNU matching policies.</summary>
+	public static Profile CUtf8 { get; } = new( "C.UTF-8", DataKind.International, "c-utf8-v2", Capabilities.StrictPosixMatching | Capabilities.GnuMatching );
 	/// <summary>Gets pinned en_US.UTF-8 for strict and GNU matching.</summary>
 	public static Profile EnUsUtf8 { get; } = Language( "en_US.UTF-8", DataKind.International );
 	/// <summary>Gets pinned tr_TR.UTF-8 for strict and GNU matching, with separate dotted and dotless I families.</summary>
@@ -22,8 +22,9 @@ public static class Profiles {
 	private static Profile Language( string name, DataKind kind ) =>
 		new( name, kind, "posix-gnu-v1", Capabilities.StrictPosixMatching | Capabilities.GnuMatching );
 
-	// The original IDs must never gain matching capabilities through name lookup.
+	// Earlier IDs retain their original capabilities even when name lookup moves forward.
 	private static readonly Profile[] Previous = [
+		new( CUtf8.Name, DataKind.International, "c-utf8-v1", Capabilities.StrictPosixMatching ),
 		new( EnUsUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None ),
 		new( TrTrUtf8.Name, DataKind.Turkish, "scalar-v1", Capabilities.None ),
 		new( DeDeUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None ),
@@ -40,7 +41,7 @@ public static class Profiles {
 		}
 		throw new ArgumentException( "Unknown locale name or unsupported codeset/modifier.", nameof( name ) );
 	}
-	/// <summary>Resolves an exact versioned identity, including previous scalar-only IDs. Unknown versions are rejected.</summary>
+	/// <summary>Resolves an exact versioned identity, including previous strict-only and scalar-only IDs. Unknown versions are rejected.</summary>
 	public static Profile GetById( string id ) {
 		ArgumentNullException.ThrowIfNull( id );
 		foreach ( var profile in All ) {
