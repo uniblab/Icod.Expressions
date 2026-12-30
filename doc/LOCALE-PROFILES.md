@@ -159,10 +159,8 @@ manifest bindings, strict selection/precedence, fail-closed data profiles,
 source-byte capture widths, async cancellation and concurrent culture changes.
 Together with the existing 15,969 outcomes, this checkpoint requires
 **16,013 outcomes per target runtime**, across **46 subsets**.
-Package-only checks exercise the new API without project references.
-
-This completes the scalar/profile foundation. The
-[collation foundation](LOCALE-COLLATION.md) subsequently adds order,
-equivalence, element data and parsing. The remaining steps are variable-width
-matching/selection and independent strict/GNU release qualification. Four
-data profiles becoming queryable does not close those gates.
+The [package checks](LOCALE-PACKAGE.md) exercise all six profiles without a
+library project reference. They also compare the embedded tables with the
+[collation manifest](../src/Internal/Locales/Collation/collation-data.json).
+The [internal matching tests](LOCALE-QUALIFICATION.md) exercise variable-width
+selection. Public compilation for the four language profiles remains disabled.

@@ -2,7 +2,10 @@
 
 The consumer restores `Icod.Expressions` from an isolated local feed. It checks
 the assembly identity, leftmost-longest matching on strings and source-byte
-offsets on byte input. It uses only the public API.
+offsets on byte input. [Locale checks](LocaleChecks.cs) exercise the
+public providers and compare the catalog and embedded collation resources
+to the manifests from the restored package. The [qualification guide](../../doc/LOCALE-PACKAGE.md)
+lists expected capabilities and the conditions for enabling matching.
 
 To test a local .NET 8 candidate from the repository root with a fresh cache,
 run the following in PowerShell.

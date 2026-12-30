@@ -44,8 +44,10 @@ and record included Gnulib results separately. Custom line separators
 have independent managed expectations. The [input checks](doc/LOCALE-INPUT.md)
 and [work limits, cancellation and concurrent reuse tests](doc/LOCALE-OPERATIONS.md)
 cover both strict grammars and the 13 GNU configurations.
-Public strict regex compilation still requires C or C.UTF-8. Public language-specific matching
-remains disabled.
+The [package checks](doc/LOCALE-PACKAGE.md) verify the catalog, embedded
+tables and public compilation limits on each supported runtime.
+Strict compilation accepts C and C.UTF-8. The GNU locale factory accepts C.
+The four language profiles currently expose character data only.
 
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
@@ -171,8 +173,9 @@ Install the .NET 8, 9, and 10 SDKs. On Windows 10 x64, use the x64 SDKs and run
 `build.cmd` to build and test all three frameworks locally.
 The local build scripts follow the shared `uniblab/.github` Debug sequence:
 `clean → restore → build → test → pack → validate`. The package check
-requires exactly one `Icod.Expressions` package containing its README and
-the net8.0, net9.0, and net10.0 library DLLs. Run from the repository root:
+requires exactly one `Icod.Expressions` package with its README, the
+net8.0, net9.0 and net10.0 library DLLs, all three locale manifests and
+both data notices. Run the build from the repository root.
 
 ```cmd
 build.cmd

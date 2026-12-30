@@ -239,7 +239,12 @@ never invokes these tools at runtime.
 | Composition and operations | All thirteen canonical GNU configurations where syntax permits each construct; independent strict/native columns; no unclassified differences. Concurrent different profiles, sync/async cancellation, finite work limits, malformed bytes, LF/custom GNU separators and package-only use retain their contracts. |
 | Regressions and platform scope | Existing C/C.UTF-8, original API/source and frozen qualification gates pass. New tests and native observations have separate counted subsets and capability boundaries, exercised on the supported .NET/OS/architecture matrix. |
 
-The current 15,969 managed outcomes and 9,743,050 GNU native observations
+The [package checks](LOCALE-PACKAGE.md) verify the six catalog entries,
+the embedded tables and the public provider restrictions on each target.
+Enabling matching requires a versioned policy and positive public-provider
+checks for each newly supported profile and grammar.
+
+The original 15,969 managed outcomes and 9,743,050 GNU native observations
 remain the [closed milestone's inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory).
 They are not evidence that language-profile matching works. The original
 design PR changed no totals or package claims; the scalar foundation has its
@@ -256,7 +261,7 @@ agreement alone is insufficient.
 | 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
 | 3. Collation representation and parsing | The [collation foundation](LOCALE-COLLATION.md) supplies pinned order, equivalence and element data, internal strict BRE/ERE endpoints, an independent element inventory and original-coordinate diagnostics. |
 | 4. Matching and selection | [Internal strict matching foundation](LOCALE-MATCHING.md): variable-width bracket paths, case/equivalence membership, backreferences, capture selection, coordinate checks and bounded traversal. [Expanded selection and resource qualification](LOCALE-QUALIFICATION.md) covers independent partitions, compact scalar weights and measured nested searches. Public enablement remains gated. |
-| 5. GNU composition and release qualification | [Internal GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md), [execution flags and boundaries](GNU-LOCALE-EXECUTION.md) and [quoted letters](GNU-LOCALE-QUOTED.md) cover all 13 syntax compositions against glibc with separate included Gnulib evidence. [Managed input tests](LOCALE-INPUT.md) and [operation tests](LOCALE-OPERATIONS.md) cover malformed subjects, work limits, cancellation and concurrent reuse across strict and GNU grammars. Complete platform, package and capability checks before enabling each profile. |
+| 5. GNU composition and release qualification | [Internal GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md), [execution flags and boundaries](GNU-LOCALE-EXECUTION.md) and [quoted letters](GNU-LOCALE-QUOTED.md) cover all 13 syntax compositions against glibc with separate included Gnulib evidence. [Managed input tests](LOCALE-INPUT.md) and [operation tests](LOCALE-OPERATIONS.md) cover malformed subjects, work limits, cancellation and concurrent reuse across strict and GNU grammars. [Package checks](LOCALE-PACKAGE.md) enforce the current capability boundary. |
 
 Steps may be split into reviewable PRs. A later catalog expansion requires
 the same gates for each additional profile; it is not enabled by finding a
