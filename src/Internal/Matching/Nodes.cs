@@ -45,6 +45,8 @@ internal sealed class EmptyRegexNode : RegexNode {
 /// </summary>
 /// <param name="value">The value value.</param>
 internal sealed class LiteralRegexNode( Rune value ) : RegexNode {
+	internal Rune Value => value;
+
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		context.CancellationToken.ThrowIfCancellationRequested();

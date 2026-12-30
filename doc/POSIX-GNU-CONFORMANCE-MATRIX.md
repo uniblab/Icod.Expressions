@@ -128,7 +128,9 @@ The four-language comparison records 146,432 native observations for A10.
 The C.UTF-8 inventory above includes 36,608 more for that comparison.
 The [public provider subset](../tests/Locales/LocaleProviderTests.cs) adds 64
 outcomes for four policy transitions and all 60 locale and syntax combinations.
-The current suite requires 17,611 outcomes over 57 subsets per runtime.
+The [required literal search subset](REQUIRED-LITERAL-SEARCH.md) adds 77
+managed checks for failed searches and preservation of match semantics.
+The current suite requires 17,688 outcomes over 58 subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 

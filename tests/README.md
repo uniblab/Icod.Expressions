@@ -44,8 +44,8 @@ and strict grammar controls. Its 146,432 four-language and 36,608 C.UTF-8 native
 from the C word-domain and named-locale execution inventories.
 The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
 outcomes for four pairs of policy IDs and 60 combinations of locale
-and syntax. The current required total is 17,611 outcomes per runtime
-across 57 subsets.
+and syntax. The current required total is 17,688 outcomes per runtime
+across 58 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
@@ -67,8 +67,12 @@ five consumer-shaped cases and 16 A02 syntax-option cases. Local and CI builds r
 on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE tests now live in
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
 
-The separate `Regression/` directory contains 32 prefix-search cases. CI
-requires those identities as well as the original 214 cases on each runtime.
+The `Regression/` directory contains 32 prefix-search cases and 77
+[required literal search cases](Regression/RequiredLiteralSearchTests.cs).
+The latter check allocations on misses, match selection on hits, optional
+paths, case folding, input boundaries and execution limits. See the
+[measurements](../doc/REQUIRED-LITERAL-SEARCH.md) for the separate timing run.
+CI requires these identities as well as the original 214 cases on each runtime.
 
 The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked against both providers, plus
 49 provider grammar and operational cases. The separate 49-fixture capture

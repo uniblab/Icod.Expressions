@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17611,
+  "minimumTests": 17688,
   "subsets": [
     {
       "name": "frozen",
@@ -135,7 +135,7 @@
     },
     {
       "name": "prefix-regressions",
-      "classPrefix": "Icod.Expressions.Tests.Regression.",
+      "classPrefix": "Icod.Expressions.Tests.Regression.PrefixOptimizationTests",
       "expectedTests": 32,
       "methods": {
         "Icod.Expressions.Tests.Regression.PrefixOptimizationTests.OptionalPrefixesPreserveEarliestStart": 14,
@@ -1102,6 +1102,25 @@
         "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.CurrentAndEarlierIdsKeepTheirOwnMatchingCapabilities": 1,
         "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.FoldedLiteralsRetainOriginalWidthsAndRespectSearchControls": 13,
         "Icod.Expressions.Tests.Locales.GnuCUtf8Tests.InvalidEndpointsAndNamesReportOriginalUtf16Offsets": 5
+      }
+    },
+    {
+      "name": "required-literal-search",
+      "classPrefix": "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests",
+      "expectedTests": 77,
+      "methods": {
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.AbsentRunAvoidsRetryAllocationsOnEverySurface": 15,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.CancellationAndPartialMatchesDoNotLeakAcrossSearches": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.CustomEqualityDoesNotRequireTransitivePatternComparisons": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.FiniteBudgetsStillChargeFailedAttempts": 15,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.FoldedOverlapKeepsOriginalCapturesAndByteWidths": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.IgnoredCaseAndOverlappingPrefixesStayLinearInSpace": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.LiteralHitCannotOverrideGnuIntervalSelection": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.OnlyTheValidatedSearchSuffixCanSupplyTheLiteral": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.OpaqueUnitsBreakRunsButRawAndReplacementUnitsRemainMatchable": 1,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.OverlappingOccurrencesPreserveTheFirstStartAndLongestMatch": 15,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.RequiredRunsSurviveGroupsRepetitionAndEscaping": 9,
+        "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.UnboundedSearchAgreesWithUnfilteredSearchAtEveryStart": 16
       }
     }
   ]

@@ -26,7 +26,9 @@ a mixed valid and malformed subject.
 The [shared matcher](SHARED-ENGINE.md) accepts a decoded subject in both
 `MatchDecoded` overloads. Ordinary searches decode once. Prepared searches
 reuse the stored units. Each overload validates its source offset before
-entering the same search loop. Prefix retries advance by decoded units.
+entering the same search loop. The [required literal scan](REQUIRED-LITERAL-SEARCH.md)
+starts at that validated boundary. An opaque byte interrupts a literal run.
+Prefix retries advance by decoded units.
 The matcher converts the selected span and captures to source coordinates once.
 
 For ordinary input, the source map and buffers belong to one synchronous search. Async calls
@@ -44,7 +46,7 @@ Concurrent searches remain independent.
   across the full supplied input before searching, preserving the selected
   preserve, replace or throw policy and its error ordering. Malformed UTF-16
   subjects retain the existing replacement-unit and original-source behavior.
-- Finite `MaximumMatchStates` continues to bypass prefix acceleration. Per-search
+- Finite `MaximumMatchStates` bypasses both literal search optimizations. Per-search
   work accounting and resource-limit diagnostics are unchanged.
 
 ## UTF-8 exception details

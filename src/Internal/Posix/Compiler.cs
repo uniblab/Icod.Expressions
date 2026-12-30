@@ -29,13 +29,14 @@ internal static class Compiler {
 		var parsed = new Parser( pattern, effective, classes, cancellationToken,
 			strictPosix: true, minimalRepetitions: options.Minimal ).Parse();
 		if ( parsed.Expression is not { } expression ) { return RegularExpressionCompileResult.Failed( parsed.Diagnostic! ); }
+		var requiredLiteral = RequiredLiteral.Create( expression, effective, classes, cancellationToken );
 		if ( parsed.CaptureCount > 0 || parsed.HasMinimalRepetitions ) {
 			expression = CaptureSelection.Decorate( expression, cancellationToken );
 		} else if ( effective.MaximumMatchStates < int.MaxValue ) {
 			expression = new SearchStartNode( expression );
 		}
 		return RegularExpressionCompileResult.Succeeded( new CompiledExpression(
-			pattern, expression, parsed.CaptureCount, effective, classes
+			pattern, expression, parsed.CaptureCount, effective, classes, requiredLiteral
 		) );
 	}
 }

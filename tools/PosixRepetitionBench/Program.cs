@@ -10,6 +10,10 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Console.Error.WriteLine( $"{RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
 	$"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors, " +
 	$"server GC {GCSettings.IsServerGC}, stopwatch {Stopwatch.Frequency} Hz" );
+if ( args is ["--required-literal"] ) {
+	RequiredLiteralSearch.Run();
+	return;
+}
 if ( args is ["--locale-initialization"] ) {
 	Console.WriteLine( "runtime,profile,elapsed_us,allocated_bytes,retained_delta_bytes" );
 	foreach ( var profile in new[] { Profiles.EnUsUtf8, Profiles.DeDeUtf8, Profiles.TrTrUtf8, Profiles.CsCzUtf8 } ) {
