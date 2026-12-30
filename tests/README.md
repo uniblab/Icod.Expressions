@@ -36,7 +36,11 @@ references, source values and diagnostics under strict and GNU syntax.
 The [locale operations subset](../doc/LOCALE-OPERATIONS.md) adds 315
 outcomes for search budgets, nesting limits, cancellation and concurrent
 reuse of compiled expressions and prepared input.
-The current required total is 17,219 outcomes per runtime across 54 subsets.
+The [GNU quoted-letter subset](../doc/GNU-LOCALE-QUOTED.md) adds 113
+outcomes for case folding, operator recognition, retries, references
+and strict grammar controls. Its 146,432 native observations are separate
+from the C word-domain and named-locale execution inventories.
+The current required total is 17,332 outcomes per runtime across 55 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

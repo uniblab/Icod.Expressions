@@ -86,7 +86,7 @@ are recorded separately wherever they differ.
 | A7 | Managed capture suppression versus native no-sub interfaces | Return whole-match data and group counts while omitting numbered results. Matching and references retain their internal state. Native `regexec` register suppression is a different interface. | [POSIX results](POSIX-CAPTURE-RESULTS.md), [GNU results](GNU-CAPTURE-RESULTS.md) |
 | A8 | Pinned GNU `RE_NO_SUB` changes to match acceptance | Managed suppression preserves match acceptance/selection; the pinned repeated-empty-reference example has separate native suppression expectations. | [GNU result policy](GNU-CAPTURE-RESULTS.md#managed-and-native-contracts) |
 | A9 | Pinned incomplete/reversed GNU register pairs | Return complete, valid source spans with independently specified capture participation. Preserve raw native registers in the oracle column rather than clamping or repairing them. | [Complete-span normalization](GNU-CAPTURE-RESULTS.md#complete-span-normalization) |
-| A10 | Pinned quoted-lowercase `RE_ICASE` behavior | Managed quoted literals follow the selected literal case policy. The word-domain matrix separately requires 2,108 raw native differences, including disabled operators and ordinary quoted letters. | [Quoted-lowercase qualification](GNU-WORD-BOUNDARIES.md#pinned-quoted-lowercase-case-folding-difference) |
+| A10 | GNU quoted letters under `RE_ICASE` | Recognize operators from the original spelling, then apply the selected case policy to literals. The C word-domain matrix records 2,108 differences. The internal UTF-8 profiles keep folded lowercase literals matchable and preserve quoted long s as a literal. | [C word domain](GNU-WORD-BOUNDARIES.md#pinned-quoted-lowercase-case-folding-difference), [four named profiles](GNU-LOCALE-QUOTED.md) |
 | A11 | Managed C.UTF-8 versus host native regex | Keep fixed class data, symmetric/transitive simple case families, scalar-order ranges and single-scalar names. Native case-closure, uncased-letter, extra-class and multibyte-collation differences have their own expectations. | [C.UTF-8 evidence](POSIX-C-UTF8.md#evidence-and-reproduction) |
 | A12 | Wider scalar/byte input and malformed encodings | Non-ASCII C-profile scalar behavior is managed policy beyond portable ASCII evidence. Raw bytes are individual U+0000–U+00FF units. UTF-8 preserve/replace/throw policies keep source provenance. An opaque byte cannot impersonate a real private-use scalar or separator. | [Locale boundary](POSIX-CASE-FOLDING.md#supported-locale-boundary), [decoding](INPUT-DECODING.md), [named-scalar checks](COLLATING-NAME-QUALIFICATION.md), [internal language profiles](LOCALE-INPUT.md) |
 | A13 | GNU custom separators | Logical separators, including NUL and supplementary scalars, are a managed extension. Pattern LF alternation and input line boundaries remain independent controls. | [GNU contract](GNU-REGEX-CONTRACT.md), [anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
@@ -111,14 +111,15 @@ The [GNU selection subset](GNU-LOCALE-SELECTION.md) adds 109 outcomes
 for repeated captures, backreferences, raw registers and suppression.
 The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 213 outcomes
 for search flags, line and word boundaries, managed separators and
-leftmost selection. A14 records the Turkish decision. Applying A10
-to folded quoted literals in the named profiles remains under review.
+leftmost selection. A14 records the Turkish decision.
 The [managed input subset](LOCALE-INPUT.md) adds 408 outcomes for
 malformed UTF-8 and UTF-16, byte ownership, collation and references
 across the four internal language profiles.
 The [locale operations subset](LOCALE-OPERATIONS.md) adds 315 outcomes for
 finite work and nesting limits, cancellation and concurrent reuse.
-The current suite requires 17,219 outcomes over 54 subsets. The historical
+The [GNU quoted-letter subset](GNU-LOCALE-QUOTED.md) adds 113 outcomes
+and records 146,432 native observations separately for A10.
+The current suite requires 17,332 outcomes over 55 subsets. The historical
 15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native

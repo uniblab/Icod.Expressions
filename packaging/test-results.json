@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17219,
+  "minimumTests": 17332,
   "subsets": [
     {
       "name": "frozen",
@@ -1071,6 +1071,17 @@
         "Icod.Expressions.Tests.Locales.LocaleOperationTests.CancellationPrecedesDecodingOffsetsAndStateLimits": 60,
         "Icod.Expressions.Tests.Locales.LocaleOperationTests.CancellationBetweenBracketWidthsAbandonsThePartialMatch": 60,
         "Icod.Expressions.Tests.Locales.LocaleOperationTests.SuppressionAndSourceWidthPreserveTheCompletionThreshold": 60
+      }
+    },
+    {
+      "name": "gnu-locale-quoted",
+      "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests",
+      "expectedTests": 113,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.BothNativeBuildsKeepSeparateRegisterAndSuppressionEvidence": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.OriginalSpellingDeterminesOperatorsAndFoldedLiterals": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.PrefixRetriesAndReferencesKeepTheOriginalCapturedLetter": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.StrictLettersRemainUnquoted": 8
       }
     }
   ]

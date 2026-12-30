@@ -163,7 +163,8 @@ public sealed class LocaleSelectionTests {
 			Assert.Equal( element.Weight, weight );
 		}
 		// Warm the exact traversal, then check current-thread allocation.
-		long Probe() {
+		(long Allocated, bool Collected) Probe() {
+			var collections = GC.CollectionCount( 0 );
 			var before = GC.GetAllocatedBytesForCurrentThread();
 			var sum = 0L;
 			foreach ( var element in elements ) {
@@ -171,11 +172,18 @@ public sealed class LocaleSelectionTests {
 				sum += weight.Order;
 			}
 			var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+			var collected = GC.CollectionCount( 0 ) != collections;
 			Assert.True( sum > 0 );
-			return allocated;
+			return (allocated, collected);
 		}
 		_ = Probe();
-		Assert.Equal( 0, Probe() );
+		// On .NET 8 a collection can move the counter even in a traversal
+		// that only reads fields. Retry only a nonzero sample spanning a GC.
+		var sample = Probe();
+		for ( var retry = 0; retry < 2 && sample.Allocated != 0 && sample.Collected; retry++ ) {
+			sample = Probe();
+		}
+		Assert.Equal( 0, sample.Allocated );
 	}
 
 	[Theory]

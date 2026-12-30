@@ -63,7 +63,12 @@ The existing data digest checks still enumerate every entry, with its
 original scalar/name, order, primary class and rule. Four new tests compare
 the projected metadata to the hot-path weight lookup for every declared
 element and verify zero current-thread allocations during a warmed
-complete lookup traversal. Sequence descriptors retain identity; scalar
+complete lookup traversal. A .NET 8 control that read the same elements
+without looking up weights also recorded a nonzero counter change during
+a garbage collection. The test repeats a nonzero measurement only when
+the generation 0 collection count changed during the traversal. A nonzero
+measurement without a collection fails immediately. Three consecutive
+nonzero measurements always fail. Sequence descriptors retain identity; scalar
 descriptors now have value semantics for their metadata, not object
 identity. No change to the packaged Brotli artifacts was required.
 

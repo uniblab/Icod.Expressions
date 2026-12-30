@@ -69,8 +69,11 @@ empty-match advancement, iteration, replacement and command diagnostics.
 
 The [word and boundary qualification](GNU-WORD-BOUNDARIES.md) covers GNU
 classes/assertions, disabled literal spellings and UTF-8 search coordinates.
-Pinned quoted-lowercase case-folding observations have their own expectations;
-managed literals retain the documented case-comparison policy.
+The original spelling and syntax options determine whether an escape is
+an operator. A quoted literal then uses the same case comparison as an
+unquoted literal. This also applies to the four [internal language
+profiles](GNU-LOCALE-QUOTED.md). For example, folded `\ſ` (long s)
+remains a literal even when its uppercase mapping is the letter in `\S`.
 
 The [full byte-domain qualification](BYTE-DOMAIN-QUALIFICATION.md) checks all
 256 raw byte values across every canonical profile, including NUL, high bytes,

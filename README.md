@@ -36,9 +36,10 @@ internal bracket parsing](doc/LOCALE-COLLATION.md) provide the next foundation.
 [Internal variable-width matching](doc/LOCALE-MATCHING.md) now has broader
 [strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
 The internal GNU tests cover [brackets](doc/GNU-LOCALE-BRACKETS.md),
-[capture selection and backreferences](doc/GNU-LOCALE-SELECTION.md)
-and [execution flags and boundaries](doc/GNU-LOCALE-EXECUTION.md)
-under all 13 canonical syntax profiles. They compare with pinned glibc
+[capture selection and backreferences](doc/GNU-LOCALE-SELECTION.md),
+[execution flags and boundaries](doc/GNU-LOCALE-EXECUTION.md) and
+[quoted letters under case folding](doc/GNU-LOCALE-QUOTED.md) across
+all 13 canonical syntax profiles. They compare with pinned glibc
 and record included Gnulib results separately. Custom line separators
 have independent managed expectations. The [input checks](doc/LOCALE-INPUT.md)
 and [work limits, cancellation and concurrent reuse tests](doc/LOCALE-OPERATIONS.md)
