@@ -86,5 +86,6 @@ done
 
 These are bounded checks of selected patterns and task interleavings.
 The [release plan](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-still requires review of folded quoted literals and platform, package
-and capability evidence before public enablement.
+still requires platform, package and capability evidence before public
+enablement. The [quoted-letter comparison](GNU-LOCALE-QUOTED.md)
+records the case-folding decision separately.

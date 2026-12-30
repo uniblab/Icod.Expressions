@@ -59,6 +59,10 @@ Every native and managed span is checked against its own expectation, with
 the difference count required explicitly. This is a documented compatibility
 boundary for quoted literals, rather than a change to managed case comparison.
 
+The separate [named-locale comparison](GNU-LOCALE-QUOTED.md) applies this
+decision to UTF-8 profiles. It also covers Turkish dotted and dotless I
+and the native interpretation of folded long s as an operator.
+
 ## UTF-8 and search coordinates
 
 Valid scalar tests include ASCII controls, non-ASCII letters and spaces,

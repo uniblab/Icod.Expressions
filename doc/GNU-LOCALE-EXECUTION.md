@@ -91,7 +91,9 @@ UTF-8 byte offsets. In the examples, `\n` denotes an actual LF.
 | Turkish forward search selects a later matching line | 208 | Return the earlier matching line. |
 | Turkish forward search reports a miss despite an exact success | 400 | Return the first eligible match, retaining its original width. |
 
-The first row follows the existing [quoted-literal policy](GNU-WORD-BOUNDARIES.md#pinned-quoted-lowercase-case-folding-difference).
+The first row follows the [quoted-literal policy](GNU-LOCALE-QUOTED.md)
+for the four named profiles. The dedicated letter matrix counts its
+own requests separately from these searches.
 The two Turkish rows occur with case folding and newline anchoring enabled.
 They account for every discrepancy between a native forward search with
 registers and the first successful exact search in the glibc column.
@@ -154,7 +156,8 @@ to UTF-16 using strict UTF-8 decoding. Separate tests use the independent
 ## Reproduction
 
 Use the [pinned build procedure](GNU-LOCALE-BRACKETS.md#reproduce-the-observations).
-The wrapper checks all three sets of fixtures. The [replay script](../tools/GnuLocaleSelection/observe.sh)
+The wrapper checks the bracket, selection, execution and quoted-letter
+fixtures. The [replay script](../tools/GnuLocaleSelection/observe.sh)
 checks the private locale categories, native symbols, syntax definitions
 and runtime. The [request generator](../tools/GnuLocaleExecution/requests.awk)
 encodes both fields as hex so the [runner](../tools/GnuLocaleSelection/oracle.c)
@@ -182,5 +185,5 @@ outcomes, including 52 additional leftmost-search tests. The separate
 [managed input tests](LOCALE-INPUT.md) check malformed bytes at word
 and line boundaries. The [operation tests](LOCALE-OPERATIONS.md) cover
 resource limits, cancellation and concurrent reuse across the same
-profiles. Review of folded quoted literals and platform and package
-validation remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).
+profiles. Platform and package validation remain
+[release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).

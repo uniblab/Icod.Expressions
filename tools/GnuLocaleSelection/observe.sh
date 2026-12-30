@@ -5,16 +5,20 @@ export LANG=C LC_ALL=C
 case "$#:${5-}" in
     4:) dir=tools/GnuLocaleSelection ;;
     5:--execution) dir=tools/GnuLocaleExecution ;;
-    *) echo 'Usage: observe.sh PRIVATE_LOCALES LIBC_ORACLE GNULIB_ORACLE OUTPUT [--execution]' >&2; exit 2 ;;
+    5:--quoted) dir=tools/GnuLocaleQuoted ;;
+    *) echo 'Usage: observe.sh PRIVATE_LOCALES LIBC_ORACLE GNULIB_ORACLE OUTPUT [--execution|--quoted]' >&2; exit 2 ;;
 esac
 export LOCPATH="$(CDPATH= cd -- "$1" && pwd)"
 libc=$(realpath "$2")
 gnulib=$(realpath "$3")
 mkdir -p "$4"
-out=$(CDPATH= cd -- "$4" && pwd)
+out=$(realpath "$4")
 cd "$(dirname "$0")/../.."
 shift 4
-test "$out" != "$(realpath "$dir")"
+# All modes write results.tsv. Keep the observations separate from every fixture.
+for fixture in tools/GnuLocaleBrackets tools/GnuLocaleSelection tools/GnuLocaleExecution tools/GnuLocaleQuoted; do
+    test "$out" != "$(realpath "$fixture")"
+done
 inventory=tools/LocaleInventory/reference/native-capabilities.json
 test "$(uname -m)" = x86_64
 test "$(ldd --version | sed -n '1p')" = "$(jq -r .referenceRuntime "$inventory")"
@@ -27,6 +31,13 @@ jq -r '.profiles[] | [.name, .mask, (.bits | index("RE_NO_BK_PARENS")!=null),
 if test "$#" -eq 0; then
     awk -f "$dir/requests.awk" "$out/masks" "$dir/cases.tsv" "$dir/families.tsv" > "$out/requests.tsv"
     test "$(wc -l < "$out/requests.tsv")" -eq 65026
+elif test "$1" = --quoted; then
+    # Quoted letters use the ordinary selection protocol and register columns.
+    shift
+    awk -f "$dir/expand.awk" "$dir/letters.tsv" > "$out/cases.tsv"
+    dir=tools/GnuLocaleSelection
+    awk -f "$dir/requests.awk" "$out/masks" "$out/cases.tsv" > "$out/requests.tsv"
+    test "$(wc -l < "$out/requests.tsv")" -eq 9152
 else
     awk -f "$dir/requests.awk" "$out/masks" "$dir/cases.tsv" > "$out/requests.tsv"
     test "$(wc -l < "$out/requests.tsv")" -eq 95056

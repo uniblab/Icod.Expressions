@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build both GNU API oracles and verify the checked-in bracket results.
+# Build both GNU API oracles and verify the checked-in locale results.
 set -eu
 export LANG=C LC_ALL=C
 ulimit -c 0
@@ -45,3 +45,6 @@ echo 'Verified GNU locale captures, references and suppression.'
 sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/execution" --execution
 cmp tools/GnuLocaleExecution/results.tsv "$output/execution/results.tsv"
 echo 'Verified GNU locale execution flags and boundaries.'
+sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/quoted" --quoted
+cmp tools/GnuLocaleQuoted/results.tsv "$output/quoted/results.tsv"
+echo 'Verified GNU locale quoted letters and case folding.'
