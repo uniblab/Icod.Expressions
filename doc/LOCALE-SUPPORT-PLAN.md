@@ -115,7 +115,8 @@ the host's latest locale.
 Raw bytes still represent scalar values 0–255, rather than bytes in a new
 locale-specific code page. Native UTF-8 comparisons cover valid UTF-8, not
 that raw-byte interpretation. Malformed UTF-8 retains the existing
-[preserve/replace/throw contract](INPUT-DECODING.md). Preserved opaque units
+[preserve/replace/throw contract](INPUT-DECODING.md) under all four
+[internally tested language profiles](LOCALE-INPUT.md). Preserved opaque units
 cannot participate in named classes, case families or collation sequences;
 valid private-use characters remain distinct from them. Replacement is an
 ordinary U+FFFD scalar with the original source width. Keep existing handling
@@ -254,7 +255,7 @@ agreement alone is insufficient.
 | 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
 | 3. Collation representation and parsing | The [collation foundation](LOCALE-COLLATION.md) supplies pinned order, equivalence and element data, internal strict BRE/ERE endpoints, an independent element inventory and original-coordinate diagnostics. |
 | 4. Matching and selection | [Internal strict matching foundation](LOCALE-MATCHING.md): variable-width bracket paths, case/equivalence membership, backreferences, capture selection, coordinate checks and bounded traversal. [Expanded selection and resource qualification](LOCALE-QUALIFICATION.md) covers independent partitions, compact scalar weights and measured nested searches. Public enablement remains gated. |
-| 5. GNU composition and release qualification | [Internal GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md) and [execution flags and boundaries](GNU-LOCALE-EXECUTION.md) cover all 13 syntax compositions against glibc with separate included Gnulib evidence. Review folded quoted literals, expand malformed-input and resource tests and complete the release gates before enabling each profile. |
+| 5. GNU composition and release qualification | [Internal GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md) and [execution flags and boundaries](GNU-LOCALE-EXECUTION.md) cover all 13 syntax compositions against glibc with separate included Gnulib evidence. [Managed input tests](LOCALE-INPUT.md) cover malformed subjects across the GNU and strict grammars. Review folded quoted literals, extend resource, cancellation and concurrent reuse tests and complete the release gates before enabling each profile. |
 
 Steps may be split into reviewable PRs. A later catalog expansion requires
 the same gates for each additional profile; it is not enabled by finding a

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16496,
+  "minimumTests": 16904,
   "subsets": [
     {
       "name": "frozen",
@@ -1044,6 +1044,20 @@
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomSeparatorsKeepWordContextDotBracketsAndPatternLfIndependent": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.OpaqueInputCannotSupplyASeparatorOrWordCharacter": 4,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.NativeInventorySeparatesSearchAndSuppressionDifferences": 1
+      }
+    },
+    {
+      "name": "locale-input",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleInputTests",
+      "expectedTests": 408,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.BrokenSequencesConsumeOneByteAndResumeAtTheNextValidScalar": 60,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.EveryLoneHighByteKeepsItsIdentityAndSliceRelativeDiagnostic": 60,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.OpaqueBytesStayOutsideCaseFamiliesAndCollatingElements": 60,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.PreparedMatchesOwnTheBytesWhileOrdinaryMatchesRetainSourceSlices": 60,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.GnuSeparatorsAndWordBoundariesUseTheOriginOfEachUnit": 52,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.NumericEscapesRespectDecodedEqualityAndOriginalCaptureWidths": 56,
+        "Icod.Expressions.Tests.Locales.LocaleInputTests.IsolatedSurrogatesMatchAsReplacementUnitsWithoutRewritingText": 60
       }
     }
   ]

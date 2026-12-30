@@ -40,7 +40,8 @@ The internal GNU tests cover [brackets](doc/GNU-LOCALE-BRACKETS.md),
 and [execution flags and boundaries](doc/GNU-LOCALE-EXECUTION.md)
 under all 13 canonical syntax profiles. They compare with pinned glibc
 and record included Gnulib results separately. Custom line separators
-have independent managed expectations.
+and [malformed input](doc/LOCALE-INPUT.md) have independent managed
+expectations. The input tests also cover strict BRE and ERE.
 Public strict regex compilation still requires C or C.UTF-8. Public language-specific matching
 remains disabled.
 

@@ -17,6 +17,12 @@ BRE/ERE checks of all byte-sized scalar values in C and C.UTF-8, including
 capture widths, decoded-unit references and all malformed leading bytes under
 preserve, replace and throw policies.
 
+The [named locale tests](LOCALE-INPUT.md) apply these contracts to the
+four internal language profiles in strict BRE, strict ERE and all thirteen
+canonical GNU configurations. They include broken collating elements,
+source widths across backreferences and searches at every byte offset of
+a mixed valid and malformed subject.
+
 The [shared matcher](SHARED-ENGINE.md) accepts a decoded subject in both
 `MatchDecoded` overloads. Ordinary searches decode once. Prepared searches
 reuse the stored units. Each overload validates its source offset before
