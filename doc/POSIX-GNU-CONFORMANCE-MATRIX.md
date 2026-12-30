@@ -67,7 +67,7 @@ The accepted policies and qualification boundaries below also apply.
 | Input and coordinates | Strings, raw bytes and UTF-8; original UTF-16 or source-byte offsets and capture values | Same surfaces; embedded NUL patterns/subjects supported according to GNU policies | [Decoding](INPUT-DECODING.md), [full byte domain](BYTE-DOMAIN-QUALIFICATION.md) |
 | Search positioning and preparation | Full-subject context at nonzero/exact starts; invalid scalar-interior offsets diagnosed; immutable prepared-byte snapshots | Same public input/search surfaces and ownership rules | [Execution](POSIX-EXECUTION.md), [shared engine](SHARED-ENGINE.md), [anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
 | Diagnostics and source validation | Classified compile errors with original UTF-16 positions; strict NUL/malformed UTF-16 patterns rejected | Profile-specific grammar diagnostics and original positions | [Diagnostic matrix](POSIX-DIAGNOSTICS.md), [canonical profiles](GNU-PREDEFINED-PROFILES.md) |
-| Operational controls | Cancellation, finite matching-work limits, nesting limits and reusable providers/expressions; sync/async matching and compilation | Corresponding GNU limits and cancellation retain their existing accounting | [Strict work limits](POSIX-WORK-LIMITS.md), [GNU contract](GNU-REGEX-CONTRACT.md) |
+| Operational controls | Cancellation, finite matching-work limits, nesting limits, reusable providers and expressions, sync/async matching and compilation | Corresponding GNU limits and cancellation retain their existing accounting | [Strict work limits](POSIX-WORK-LIMITS.md), [GNU contract](GNU-REGEX-CONTRACT.md), [internal language profiles](LOCALE-OPERATIONS.md) |
 
 ## Accepted policies and deviations
 
@@ -116,7 +116,9 @@ to folded quoted literals in the named profiles remains under review.
 The [managed input subset](LOCALE-INPUT.md) adds 408 outcomes for
 malformed UTF-8 and UTF-16, byte ownership, collation and references
 across the four internal language profiles.
-The current suite requires 16,904 outcomes over 53 subsets. The historical
+The [locale operations subset](LOCALE-OPERATIONS.md) adds 315 outcomes for
+finite work and nesting limits, cancellation and concurrent reuse.
+The current suite requires 17,219 outcomes over 54 subsets. The historical
 15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native

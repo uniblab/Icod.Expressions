@@ -130,5 +130,6 @@ extend the comparison to line and word boundaries and execution flags.
 They also check custom logical separators against managed expectations.
 The [managed input tests](LOCALE-INPUT.md) cover malformed subjects,
 capture values and references with unequal byte widths.
-Broader resource, platform and package evidence and a
-capability review remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).
+The [operation tests](LOCALE-OPERATIONS.md) compare suppression off and on
+under finite limits and concurrent reuse. Platform and package evidence
+and a capability review remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).

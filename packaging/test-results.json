@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16904,
+  "minimumTests": 17219,
   "subsets": [
     {
       "name": "frozen",
@@ -1058,6 +1058,19 @@
         "Icod.Expressions.Tests.Locales.LocaleInputTests.GnuSeparatorsAndWordBoundariesUseTheOriginOfEachUnit": 52,
         "Icod.Expressions.Tests.Locales.LocaleInputTests.NumericEscapesRespectDecodedEqualityAndOriginalCaptureWidths": 56,
         "Icod.Expressions.Tests.Locales.LocaleInputTests.IsolatedSurrogatesMatchAsReplacementUnitsWithoutRewritingText": 60
+      }
+    },
+    {
+      "name": "locale-operations",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleOperationTests",
+      "expectedTests": 315,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.FiniteBudgetsDistinguishFailedStartsFromCollationWork": 60,
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.NestingLimitsKeepTheOriginalGroupPosition": 60,
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.ConcurrentSearchesKeepProfilesBudgetsAndCancellationIndependent": 15,
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.CancellationPrecedesDecodingOffsetsAndStateLimits": 60,
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.CancellationBetweenBracketWidthsAbandonsThePartialMatch": 60,
+        "Icod.Expressions.Tests.Locales.LocaleOperationTests.SuppressionAndSourceWidthPreserveTheCompletionThreshold": 60
       }
     }
   ]

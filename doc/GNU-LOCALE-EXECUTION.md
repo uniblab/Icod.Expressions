@@ -180,7 +180,7 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
 The [test contract](../packaging/test-results.json) requires 213 execution
 outcomes, including 52 additional leftmost-search tests. The separate
 [managed input tests](LOCALE-INPUT.md) check malformed bytes at word
-and line boundaries. Broader coverage of resource limits, cancellation
-and concurrent use remains in the
-[release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-along with platform and package validation.
+and line boundaries. The [operation tests](LOCALE-OPERATIONS.md) cover
+resource limits, cancellation and concurrent reuse across the same
+profiles. Review of folded quoted literals and platform and package
+validation remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).

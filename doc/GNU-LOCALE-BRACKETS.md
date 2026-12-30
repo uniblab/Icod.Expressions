@@ -163,8 +163,9 @@ The subsequent [GNU selection tests](GNU-LOCALE-SELECTION.md) cover
 ambiguous repeated and nested captures, backreferences, suppression and
 search starts. The same wrapper also replays the [execution flags and
 boundaries](GNU-LOCALE-EXECUTION.md). Separate [managed input tests](LOCALE-INPUT.md)
-cover malformed bytes within and around collating elements. Extend
-concurrent reuse and resource coverage across syntax profiles, review
-differences and complete the
+cover malformed bytes within and around collating elements. The
+[operation tests](LOCALE-OPERATIONS.md) include failed bracket probes
+and cancellation between two eligible widths. Review folded quoted
+literals and complete the
 [platform and package gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
 before enabling any public language-profile compiler.

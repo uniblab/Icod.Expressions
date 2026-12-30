@@ -5,7 +5,6 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu.Conformance;
-using Icod.Expressions.Internal.Posix;
 using Icod.Expressions.Locales;
 using Xunit;
 using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
@@ -17,32 +16,12 @@ public sealed class LocaleInputTests {
 	private static readonly RegularExpressionInputOptions Replace = new() { InvalidEncodingPolicy = InvalidEncodingPolicy.Replace };
 	private static readonly RegularExpressionInputOptions Throw = new() { InvalidEncodingPolicy = InvalidEncodingPolicy.Throw };
 	private static readonly RegularExpressionInputOptions Raw = Throw with { DecodingMode = TextDecodingMode.Bytes };
-	private static readonly string[] Syntaxes = ["BRE", "ERE", .. GnuLocaleCorpus.Syntaxes];
 
-	public static IEnumerable<object[]> Compositions() =>
-		from syntax in Syntaxes from language in GnuLocaleCorpus.Languages select new object[] { syntax, language };
+	public static IEnumerable<object[]> Compositions() => LocaleDialect.Compositions();
 
 	public static IEnumerable<object[]> NumericEscapes() => Compositions().Where( row => (string)row[0] != "ERE" );
 
 	public static IEnumerable<object[]> GnuCompositions() => Compositions().Where( row => (string)row[0] is not ("BRE" or "ERE") );
-
-	private sealed class Dialect( string syntax, string language ) {
-		internal Profile Profile { get; } = Profiles.Get( language + ".UTF-8" );
-
-		internal ICompiledRegularExpression Compile( string pattern, bool fold = false, bool suppress = false, int limit = int.MaxValue ) {
-			if ( syntax is not ("BRE" or "ERE") ) {
-				return GnuLocaleCorpus.Compile( pattern, Profile, GnuProfileCaptureCases.Profile( syntax ) with {
-					IgnoreCase = fold, SuppressCaptures = suppress, MaximumMatchStates = limit
-				}, false )!;
-			}
-			if ( syntax == "BRE" ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
-			var result = Compiler.CompileLanguageForQualification( pattern, new() {
-				LocaleProfile = Profile, IgnoreCase = fold, SuppressCaptures = suppress, MaximumMatchStates = limit
-			}, syntax == "ERE" );
-			Assert.True( result.IsSuccess, result.Diagnostic?.Message );
-			return result.Expression!;
-		}
-	}
 
 	// A null expectation denotes an invalid start. An empty span list is a successful search with no match.
 	private static async Task CheckBytes( ICompiledRegularExpression expression, byte[] input, RegularExpressionInputOptions options,
@@ -76,7 +55,7 @@ public sealed class LocaleInputTests {
 	[Theory]
 	[MemberData( nameof( Compositions ) )]
 	public async Task EveryLoneHighByteKeepsItsIdentityAndSliceRelativeDiagnostic( string syntax, string language ) {
-		var dialect = new Dialect( syntax, language );
+		var dialect = new LocaleDialect( syntax, language );
 		var earlier = dialect.Compile( "é" );
 		var inverse = dialect.Compile( "([^\ufffd])" );
 		var replacement = dialect.Compile( "(\ufffd)" );
@@ -109,7 +88,7 @@ public sealed class LocaleInputTests {
 	[Theory]
 	[MemberData( nameof( Compositions ) )]
 	public async Task BrokenSequencesConsumeOneByteAndResumeAtTheNextValidScalar( string syntax, string language ) {
-		var dialect = new Dialect( syntax, language );
+		var dialect = new LocaleDialect( syntax, language );
 		var dot = dialect.Compile( "(.)" );
 		var replacement = dialect.Compile( "(\ufffd)" );
 		// Stray continuation, overlong forms, surrogate, above U+10FFFF, illegal leads,
@@ -149,7 +128,7 @@ public sealed class LocaleInputTests {
 	[Theory]
 	[MemberData( nameof( Compositions ) )]
 	public async Task OpaqueBytesStayOutsideCaseFamiliesAndCollatingElements( string syntax, string language ) {
-		var dialect = new Dialect( syntax, language );
+		var dialect = new LocaleDialect( syntax, language );
 		byte[] collision = [0xff, .."\U000f00ff"u8];
 		byte[] interrupted = [.."iL"u8, 0xb7, .."·IL·iL·"u8];
 		foreach ( var fold in new[] { false, true } ) {
@@ -190,7 +169,7 @@ public sealed class LocaleInputTests {
 	[Theory]
 	[MemberData( nameof( NumericEscapes ) )]
 	public async Task NumericEscapesRespectDecodedEqualityAndOriginalCaptureWidths( string syntax, string language ) {
-		var dialect = new Dialect( syntax, language );
+		var dialect = new LocaleDialect( syntax, language );
 		var reference = syntax is not ("Awk" or "PosixMinimalExtended");
 		foreach ( var fold in new[] { false, true } ) {
 			foreach ( var suppress in new[] { false, true } ) {
@@ -216,7 +195,7 @@ public sealed class LocaleInputTests {
 	[Theory]
 	[MemberData( nameof( Compositions ) )]
 	public async Task PreparedMatchesOwnTheBytesWhileOrdinaryMatchesRetainSourceSlices( string syntax, string language ) {
-		var expression = new Dialect( syntax, language ).Compile( "a(.)" );
+		var expression = new LocaleDialect( syntax, language ).Compile( "a(.)" );
 		foreach ( var options in new[] { Preserve, Replace, Raw } ) {
 			byte[] source = [0x80, (byte)'!', (byte)'a', 0xff, 0xfe];
 			var input = source.AsMemory( 1, 3 );
@@ -251,7 +230,7 @@ public sealed class LocaleInputTests {
 	[MemberData( nameof( Compositions ) )]
 	public async Task IsolatedSurrogatesMatchAsReplacementUnitsWithoutRewritingText( string syntax, string language ) {
 		const string input = "😀\ud800é\udc00\0\ufffd\ud800";
-		var dialect = new Dialect( syntax, language );
+		var dialect = new LocaleDialect( syntax, language );
 		var expression = dialect.Compile( "(\ufffd)" );
 		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
 		var subject = PreparedRegexInput.Prepare( input );
@@ -279,7 +258,7 @@ public sealed class LocaleInputTests {
 		foreach ( var unit in new[] { '\ud800', '\udc00', '\0' } ) {
 			var pattern = "😀é" + unit;
 			if ( syntax is "BRE" or "ERE" ) {
-				var result = Compiler.CompileLanguageForQualification( pattern, new() { LocaleProfile = dialect.Profile }, syntax == "ERE" );
+				var result = dialect.TryCompile( pattern );
 				Assert.False( result.IsSuccess );
 				Assert.Equal( RegularExpressionDiagnosticCode.UnsupportedSyntax, result.Diagnostic?.Code );
 				Assert.Equal( 3, result.Diagnostic!.PatternIndex );
