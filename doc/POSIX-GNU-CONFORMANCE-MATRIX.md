@@ -90,6 +90,7 @@ are recorded separately wherever they differ.
 | A11 | Managed C.UTF-8 versus host native regex | Keep fixed class data, symmetric/transitive simple case families, scalar-order ranges and single-scalar names. Native case-closure, uncased-letter, extra-class and multibyte-collation differences have their own expectations. | [C.UTF-8 evidence](POSIX-C-UTF8.md#evidence-and-reproduction) |
 | A12 | Wider scalar/byte input and malformed encodings | Non-ASCII C-profile scalar behavior is managed policy beyond portable ASCII evidence. Raw bytes are individual U+0000–U+00FF units; UTF-8 preserve/replace/throw policies keep source provenance. An opaque byte cannot impersonate a real private-use scalar or separator. | [Locale boundary](POSIX-CASE-FOLDING.md#supported-locale-boundary), [decoding](INPUT-DECODING.md), [named-scalar checks](COLLATING-NAME-QUALIFICATION.md) |
 | A13 | GNU custom separators | Logical separators, including NUL and supplementary scalars, are a managed extension. Pattern LF alternation and input line boundaries remain independent controls. | [GNU contract](GNU-REGEX-CONTRACT.md), [anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
+| A14 | Folded Turkish line searches under internal GNU profiles | Preserve the earliest eligible match and original source spans with and without captures. Both native builds can miss that position or return a later line. Public matching remains gated. | [Leftmost selection](GNU-LOCALE-EXECUTION.md#turkish-leftmost-selection) |
 
 The absence of a difference in a selected matrix does not remove an accepted
 boundary elsewhere. In particular, passing the native suite means each raw
@@ -108,10 +109,11 @@ The [internal GNU bracket subset](GNU-LOCALE-BRACKETS.md) adds 76 outcomes
 across the four planned locales, with separate glibc and included Gnulib observations.
 The [GNU selection subset](GNU-LOCALE-SELECTION.md) adds 109 outcomes
 for repeated captures, backreferences, raw registers and suppression.
-The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 161 outcomes
-for search flags, line and word boundaries and managed separators.
-Turkish forward searches and folded quoted literals remain under review.
-The current suite requires 16,444 outcomes over 52 subsets. The historical
+The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 213 outcomes
+for search flags, line and word boundaries, managed separators and
+leftmost selection. A14 records the Turkish decision. Applying A10
+to folded quoted literals in the named profiles remains under review.
+The current suite requires 16,496 outcomes over 52 subsets. The historical
 15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native

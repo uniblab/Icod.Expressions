@@ -7,6 +7,7 @@ using Icod.Expressions.Gnu.Conformance;
 using Icod.Expressions.Internal.Matching;
 using Icod.Expressions.Internal.Text;
 using Icod.Expressions.Locales;
+using Icod.Expressions.Tests.Conformance;
 using Xunit;
 using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
 using static Icod.Expressions.Tests.Locales.GnuLocaleCorpus;
@@ -16,7 +17,9 @@ namespace Icod.Expressions.Tests.Locales;
 public sealed class GnuLocaleExecutionTests {
 	private sealed record Probe( string Id, bool Fold, string Pattern, string Input ) {
 		internal byte[] Bytes { get; } = Utf8.GetBytes( Input );
+		internal int[] Units { get; } = Input.EnumerateRunes().Select( rune => rune.Value ).ToArray();
 		internal int[] Starts { get; } = Boundaries( Input.EnumerateRunes().Select( rune => rune.Utf8SequenceLength ) );
+		internal GnuLocaleLinePattern? Line { get; } = GnuLocaleLinePattern.For( Pattern );
 	}
 
 	private static readonly Dictionary<string, Probe> Cases = Rows( "GnuExecutionCases.tsv" )
@@ -56,9 +59,9 @@ public sealed class GnuLocaleExecutionTests {
 		return matrix;
 	}
 
-	// Managed forward search keeps the first successful exact position in
-	// these cases. Neither search truncates the context before that position.
-	private static string FirstMatch( Native[] row, int request ) {
+	// This comparison diagnoses native skips only. Managed line expectations
+	// come from the independent literal model, including for exact searches.
+	private static string FirstNativeExact( Native[] row, int request ) {
 		for ( var i = request | 1; i < row.Length; i += 2 ) {
 			if ( row[i].Glibc != "N" ) { return row[i].Glibc; }
 		}
@@ -67,25 +70,47 @@ public sealed class GnuLocaleExecutionTests {
 
 	private static string Whole( string result ) => result.Split( ';' )[0];
 
+	private sealed record NativeSkip( int Count, string First, string Forward = "N" );
+
+	private static readonly Dictionary<string, NativeSkip> TurkishSkips = new() {
+		["line-turkish"] = new( 104, "M:2,3;2,3", "M:4,6;4,6" ),
+		["line-reference"] = new( 36, "M:10,12;10,11" ),
+		["leftmost-minimal"] = new( 52, "M:1,2" ),
+		["leftmost-minimal-group"] = new( 52, "M:1,2;1,2" ),
+		["leftmost-reverse"] = new( 52, "M:1,2" ),
+		["leftmost-prefix"] = new( 52, "M:1,2" ),
+		["leftmost-astral"] = new( 104, "M:5,6;5,6", "M:7,9;7,9" ),
+		["leftmost-reference"] = new( 44, "M:1,3;1,2" ),
+		["leftmost-disabled"] = new( 8, "M:1,3;1,2" ),
+		["leftmost-adjacent"] = new( 104, "M:2,3" )
+	};
+
 	[Fact]
 	public void NativeInventorySeparatesSearchAndSuppressionDifferences() {
-		Assert.Equal( 54, Cases.Count );
-		Assert.Equal( 378, Cases.Values.Sum( item => item.Starts.Length ) );
-		Assert.Equal( 54 * 13 * 4 * 8, Matrix.Count );
+		Assert.Equal( 72, Cases.Count );
+		Assert.Equal( 21, Cases.Values.Count( item => item.Line is not null ) );
+		Assert.Equal( 107, Cases.Values.Where( item => item.Line is not null ).Sum( item => item.Starts.Length ) );
+		Assert.Equal( 457, Cases.Values.Sum( item => item.Starts.Length ) );
+		Assert.Equal( 72 * 13 * 4 * 8, Matrix.Count );
 		var searches = 0;
 		var matches = 0;
 		var rejected = 0;
 		var additionalRejections = 0;
 		var misses = 0;
 		var later = 0;
-		var skipped = 0;
-		var literalDigit = 0;
+		var skipped = TurkishSkips.Keys.ToDictionary( id => id, _ => 0 );
+		var suppressionChanges = 0;
 		var quoted = 0;
 		foreach ( var ((id, syntax, language, flags), row) in Matrix ) {
+			var item = Cases[id];
 			for ( var i = 0; i < row.Length; i++ ) {
 				searches++;
 				var result = row[i];
-				var first = (i & 1) == 0 ? FirstMatch( row, i ) : result.Glibc;
+				var first = (i & 1) == 0 ? FirstNativeExact( row, i ) : result.Glibc;
+				if ( item.Line is { } line ) {
+					var expected = line.Expected( item.Units, item.Starts, item.Fold, language, syntax, flags, i / 2, (i & 1) != 0 );
+					AssertSpans( expected, Parse( first ) );
+				}
 				if ( IsRejected( id, language ) ) {
 					Assert.Equal( Rejected, result.Glibc );
 					rejected++;
@@ -93,30 +118,26 @@ public sealed class GnuLocaleExecutionTests {
 					Assert.StartsWith( "M:", result.Glibc );
 					matches++;
 				}
+				var suppressed = Whole( result.Glibc );
 				if ( first != result.Glibc ) {
 					Assert.Equal( "tr_TR", language );
 					Assert.True( (flags & 4) != 0 );
-					if ( id == "line-turkish" ) {
-						Assert.True( i is 0 or 2 );
-						Assert.Equal( "M:4,6;4,6", result.Glibc );
-						Assert.Equal( "M:2,3;2,3", first );
-						Assert.Equal( "M:2,3", result.GlibcNoSub );
-						skipped++;
-					} else {
-						Assert.Equal( "line-reference", id );
-						Assert.True( syntax is "Awk" or "PosixMinimalExtended" );
-						Assert.True( (flags is 4 or 5) && Cases[id].Starts[i / 2] < 10 );
-						Assert.Equal( "N", result.Glibc );
-						Assert.Equal( "M:10,12;10,11", first );
-						literalDigit++;
+					Assert.NotNull( item.Line );
+					Assert.True( item.Fold );
+					var skip = TurkishSkips[id];
+					Assert.Equal( skip.First, first );
+					Assert.Equal( skip.Forward, result.Glibc );
+					Assert.True( item.Starts[i / 2] < Parse( first )[0][0] );
+					skipped[id]++;
+					if ( skip.Forward != "N" ) {
+						suppressed = Whole( first );
+						suppressionChanges++;
 					}
 				}
-				if ( id != "line-turkish" || first == result.Glibc ) {
-					Assert.Equal( Whole( result.Glibc ), result.GlibcNoSub );
-				}
+				Assert.Equal( suppressed, result.GlibcNoSub );
 				if ( IsFoldedLiteral( id, syntax ) ) {
 					Assert.Equal( "N", result.Glibc );
-					if ( LiteralStart( Cases[id], i ) >= 0 ) { quoted++; }
+					if ( LiteralStart( item, i ) >= 0 ) { quoted++; }
 				}
 				if ( result.Included == result.Glibc ) {
 					Assert.Equal( result.GlibcNoSub, result.IncludedNoSub );
@@ -136,14 +157,15 @@ public sealed class GnuLocaleExecutionTests {
 				}
 			}
 		}
-		Assert.Equal( 314_496, searches );
-		Assert.Equal( 127_222, matches );
+		Assert.Equal( 380_224, searches );
+		Assert.Equal( 137_544, matches );
 		Assert.Equal( 9_984, rejected );
 		Assert.Equal( 16_640, additionalRejections );
 		Assert.Equal( 650, misses );
 		Assert.Equal( 416, later );
-		Assert.Equal( 104, skipped );
-		Assert.Equal( 36, literalDigit );
+		foreach ( var (id, skip) in TurkishSkips ) { Assert.Equal( skip.Count, skipped[id] ); }
+		Assert.Equal( 608, skipped.Values.Sum() );
+		Assert.Equal( 208, suppressionChanges );
 		Assert.Equal( 1_344, quoted );
 	}
 
@@ -162,13 +184,16 @@ public sealed class GnuLocaleExecutionTests {
 		return delta < 0 || (delta > 0 && (request & 1) != 0) ? -1 : start + delta;
 	}
 
-	private static int[][] Expected( Probe item, string syntax, Native[] row, int request ) {
+	private static int[][] Expected( Probe item, string syntax, string language, int flags, int request, Native result ) {
+		if ( item.Line is { } line ) {
+			return line.Expected( item.Units, item.Starts, item.Fold, language, syntax, flags, request / 2, (request & 1) != 0 );
+		}
 		if ( IsFoldedLiteral( item.Id, syntax ) ) {
 			var offset = LiteralStart( item, request );
 			if ( offset < 0 ) { return []; }
 			return [[offset, offset + 1], [offset, offset + 1]];
 		}
-		return Parse( (request & 1) == 0 ? FirstMatch( row, request ) : row[request].Glibc );
+		return Parse( result.Glibc );
 	}
 
 	[Theory]
@@ -187,7 +212,8 @@ public sealed class GnuLocaleExecutionTests {
 				var suppressed = Compile( item.Pattern, profile, options with { SuppressCaptures = true }, rejected );
 				if ( ordinary is null || suppressed is null ) { continue; }
 				for ( var flags = 0; flags < 4; flags++ ) {
-					var row = Matrix[(item.Id, syntax, language, flags + (newline ? 4 : 0))];
+					var combination = flags + (newline ? 4 : 0);
+					var row = Matrix[(item.Id, syntax, language, combination)];
 					for ( var request = 0; request < row.Length; request++ ) {
 						var start = item.Starts[request / 2];
 						var exact = (request & 1) != 0;
@@ -199,7 +225,7 @@ public sealed class GnuLocaleExecutionTests {
 							StartIndex = TextIndex( start ), RequireMatchAtStart = exact,
 							NotBeginningOfLine = search.NotBeginningOfLine, NotEndOfLine = search.NotEndOfLine
 						};
-						var bytes = Expected( item, syntax, row, request );
+						var bytes = Expected( item, syntax, language, combination, request, row[request] );
 						var chars = bytes.Select( pair => pair.Select( TextIndex ).ToArray() ).ToArray();
 						Check( bytes, ByteSpans( ordinary.Match( item.Bytes, matchOptions: search ) ) );
 						Check( chars, TextSpans( ((IPreparedCompiledRegularExpression)ordinary).MatchPrepared( text, textSearch ) ) );
@@ -210,6 +236,48 @@ public sealed class GnuLocaleExecutionTests {
 							CheckSpans( item.Id, expected, actual, start, exact, newline, flags );
 					}
 				}
+			}
+		}
+	}
+
+	[Theory]
+	[MemberData( nameof( Compositions ) )]
+	public async Task LeftmostFoldedLinesPreserveOriginalValuesAcrossInputSurfaces( string syntax, string language ) {
+		var profile = Profiles.Get( language + ".UTF-8" );
+		var preset = GnuProfileCaptureCases.Profile( syntax );
+		var turkish = language == "tr_TR";
+		var literalDigit = syntax is "Awk" or "PosixMinimalExtended";
+		foreach ( var separator in new[] { '\n', '\0' } ) {
+			foreach ( var suppress in new[] { false, true } ) {
+				var options = preset with {
+					IgnoreCase = true, NewlineAnchors = true, LineSeparator = new Rune( separator ),
+					SuppressCaptures = suppress, MaximumMatchStates = 10_000
+				};
+				// The smallest skip needs no group. Include raw byte mode for
+				// this ASCII subject, with an exact miss and an exact hit.
+				var bare = Compile( "^i$", profile, options, false )!;
+				var single = $"{separator}i{separator}";
+				await CompleteSpanCaptureTests.AssertResults( bare, single, [[1, 2]], 0, 0, false );
+				await CompleteSpanCaptureTests.AssertResults( bare, single, [], 0, 0, true );
+				await CompleteSpanCaptureTests.AssertResults( bare, single, [[1, 2]], 1, 1, true );
+
+				int[][] Spans( int start, int length, int capture ) => suppress
+					? [[start, start + length]] : [[start, start + length], [start, start + capture]];
+
+				var group = Compile( "^(i)$", profile, options, false )!;
+				var lines = "😀\ni\nİ\nı".Replace( '\n', separator );
+				await CompleteSpanCaptureTests.AssertResults( group, lines, Spans( 3, 1, 1 ), 0, 0, false, Spans( 5, 1, 1 ) );
+				await CompleteSpanCaptureTests.AssertResults( group, lines, Spans( turkish ? 5 : 7, 1, 1 ), 4, 6, false,
+					Spans( turkish ? 7 : 10, 2, 2 ) );
+
+				// The first eligible pair is iİ, iI or i1. Group 1 always
+				// captures the single original i when registers are requested.
+				var pair = Compile( @"^(i)\1$", profile, options, false )!;
+				var pairs = "😀\niİ\niI\ni1".Replace( '\n', separator );
+				var textStart = literalDigit ? 9 : turkish ? 3 : 6;
+				var byteStart = literalDigit ? 12 : turkish ? 5 : 9;
+				await CompleteSpanCaptureTests.AssertResults( pair, pairs, Spans( textStart, 2, 1 ), 2, 4, false,
+					Spans( byteStart, turkish && !literalDigit ? 3 : 2, 1 ) );
 			}
 		}
 	}

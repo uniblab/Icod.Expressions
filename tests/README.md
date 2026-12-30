@@ -26,9 +26,11 @@ The [GNU language selection subset](../doc/GNU-LOCALE-SELECTION.md) adds
 109 outcomes for repeated and nested captures, references, raw register
 observations, complete managed spans and suppression.
 The [GNU language execution subset](../doc/GNU-LOCALE-EXECUTION.md) adds
-161 outcomes for flags, line and word boundaries, custom separators and
+213 outcomes for flags, line and word boundaries, custom separators and
 the distinction between exact and forward searches on complete subjects.
-The current required total is 16,444 outcomes per runtime across 52 subsets.
+The [literal line model](Locales/GnuLocaleLinePattern.cs) checks folded
+Turkish selection independently of the engine and native results.
+The current required total is 16,496 outcomes per runtime across 52 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
