@@ -103,7 +103,8 @@ data queries and explicit C/C.UTF-8 selection. Language-profile regex matching
 remains unavailable. Its 44 managed outcomes are additive to this milestone:
 the [collation and parsing subset](LOCALE-COLLATION.md) adds 30 more without
 qualifying execution. The [internal matching subset](LOCALE-MATCHING.md) adds
-30 more. The current suite requires 16,073 outcomes over 48
+30 more, and the [selection and resource subset](LOCALE-QUALIFICATION.md) adds 25.
+The current suite requires 16,098 outcomes over 49
 subsets; the historical 15,969 inventory below remains the closed milestone's
 count.
 

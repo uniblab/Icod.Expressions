@@ -99,7 +99,9 @@ fixtures exercise:
 - Failed-candidate resource accounting and cancellation; the existing
   public capability-rejection tests remain in force.
 
-The expected test inventory is 16,073 outcomes across 48 subsets. These
+This checkpoint raised the historical inventory to 16,073 outcomes across 48
+subsets. The subsequent [selection and resource checkpoint](LOCALE-QUALIFICATION.md)
+raises the current inventory to 16,098 across 49 subsets. These
 tests implement the documented strict managed choices, not a claim that
 all native GNU interfaces return the same result. The native observations
 from the earlier data/parser checkpoints retain their scope.
@@ -133,8 +135,9 @@ measurement remain release-gate work.
 
 ## Remaining qualification
 
-Continue with independent broader strict named-profile selection and
-resource measurements, GNU-specific collation parsing and matching policy,
+See the [subsequent strict selection and resource checkpoint](LOCALE-QUALIFICATION.md)
+for expanded evidence. Continue with broader resource measurements and
+GNU-specific collation parsing and matching policy,
 all thirteen canonical GNU compositions, and release gates from the plan.
 In particular the glibc wide/byte weight-rule distinction and included
 Gnulib's lack of multiscalar collation must not be silently treated as

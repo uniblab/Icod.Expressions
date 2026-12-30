@@ -11,11 +11,11 @@ internal sealed class CollationData {
 	private static readonly Lazy<CollationData> International = new( () => Load( "international", 868, 37428 ) );
 	private static readonly Lazy<CollationData> Turkish = new( () => Load( "turkish", 868, 37434 ) );
 	private static readonly Lazy<CollationData> Czech = new( () => Load( "czech", 872, 37433 ) );
-	private readonly FrozenDictionary<int, CollatingElement> scalars;
+	private readonly FrozenDictionary<int, CollationWeight> scalars;
 	private readonly FrozenDictionary<string, CollatingElement> sequences;
 	private readonly FrozenDictionary<(int First, int Second, int Third), CollatingElement> sequenceKeys;
 
-	private CollationData( Dictionary<int, CollatingElement> scalars, Dictionary<string, CollatingElement> sequences ) {
+	private CollationData( Dictionary<int, CollationWeight> scalars, Dictionary<string, CollatingElement> sequences ) {
 		this.scalars = scalars.ToFrozenDictionary();
 		this.sequences = sequences.ToFrozenDictionary( StringComparer.Ordinal );
 		sequenceKeys = sequences.Values.ToFrozenDictionary( element => SequenceKey( element.Scalars ) );
@@ -30,13 +30,19 @@ internal sealed class CollationData {
 
 	internal int ScalarCount => scalars.Count;
 	internal int SequenceCount => sequences.Count;
-	internal IEnumerable<CollatingElement> Elements => scalars.Values.Concat( sequences.Values );
-	internal CollatingElement? Find( Rune scalar ) => scalars.GetValueOrDefault( scalar.Value );
-	internal CollatingElement? Find( ReadOnlySpan<Rune> values ) => values.Length switch {
-		1 => Find( values[0] ),
-		2 or 3 => sequenceKeys.GetValueOrDefault( SequenceKey( values ) ),
-		_ => null
-	};
+	internal IEnumerable<CollatingElement> Elements => scalars.Select( pair => ScalarElement( pair.Key, pair.Value ) ).Concat( sequences.Values );
+	internal CollatingElement? Find( Rune scalar ) => scalars.TryGetValue( scalar.Value, out var weight ) ? ScalarElement( scalar.Value, weight ) : null;
+
+	private static CollatingElement ScalarElement( int value, CollationWeight weight ) => new( [new Rune( value )], weight.Order, weight.PrimaryClass, weight.Rule );
+	internal bool TryFindWeight( ReadOnlySpan<Rune> values, out CollationWeight weight ) {
+		if ( values.Length == 1 ) { return scalars.TryGetValue( values[0].Value, out weight ); }
+		if ( values.Length is 2 or 3 && sequenceKeys.TryGetValue( SequenceKey( values ), out var element ) ) {
+			weight = element.Weight;
+			return true;
+		}
+		weight = default;
+		return false;
+	}
 
 	private static (int, int, int) SequenceKey( ReadOnlySpan<Rune> values ) =>
 		(values[0].Value, values[1].Value, values.Length == 3 ? values[2].Value : -1);
@@ -60,7 +66,7 @@ internal sealed class CollationData {
 		if ( reader.ReadInt32() != 1 || reader.ReadInt32() != scalarCount || reader.ReadInt32() != sequenceCount ) {
 			throw new InvalidDataException( "Unexpected collation resource header." );
 		}
-		var scalars = new Dictionary<int, CollatingElement>( scalarCount );
+		var scalars = new Dictionary<int, CollationWeight>( scalarCount );
 		var sequences = new Dictionary<string, CollatingElement>( sequenceCount, StringComparer.Ordinal );
 		var orders = new HashSet<int>();
 		var primaryClasses = new HashSet<int>();
@@ -68,12 +74,12 @@ internal sealed class CollationData {
 		var order = 0;
 		var primary = 0;
 		for ( var i = 0; i < scalarCount + sequenceCount; i++ ) {
-			Rune[] values;
+			Rune[]? values = null;
 			if ( i < scalarCount ) {
 				var delta = reader.Read7BitEncodedInt();
 				if ( delta < 0 || (i > 0 && delta == 0) ) { throw new InvalidDataException( "Unordered scalar data." ); }
 				previousScalar = checked(previousScalar + delta);
-				values = [new Rune( previousScalar )];
+				if ( !Rune.IsValid( previousScalar ) ) { throw new InvalidDataException( "Invalid scalar data." ); }
 			} else {
 				var count = reader.ReadByte();
 				if ( count is < 2 or > 3 ) { throw new InvalidDataException( "Unexpected collating sequence length." ); }
@@ -87,9 +93,12 @@ internal sealed class CollationData {
 				throw new InvalidDataException( "Invalid order, primary class or rule." );
 			}
 			primaryClasses.Add( primary );
-			var element = new CollatingElement( values, order, primary, rule );
-			if ( i < scalarCount ) { scalars.Add( previousScalar, element ); }
-			else { sequences.Add( element.Name, element ); }
+			if ( values is null ) {
+				scalars.Add( previousScalar, new( order, primary, rule ) );
+			} else {
+				var element = new CollatingElement( values, order, primary, rule );
+				sequences.Add( element.Name, element );
+			}
 		}
 		if ( primaryClasses.Count != classCount || decompressed.ReadByte() != -1 ) { throw new InvalidDataException( "Incomplete or trailing collation data." ); }
 		return new( scalars, sequences );

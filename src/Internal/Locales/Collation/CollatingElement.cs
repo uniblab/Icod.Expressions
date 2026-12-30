@@ -21,4 +21,5 @@ internal sealed class CollatingElement {
 	internal int Order { get; }
 	internal int PrimaryClass { get; }
 	internal byte Rule { get; }
+	internal CollationWeight Weight => new( Order, PrimaryClass, Rule );
 }

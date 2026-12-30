@@ -18,7 +18,8 @@ and fail-closed capability boundaries. The
 for the pinned order/equivalence data and internal BRE/ERE representation.
 The [internal matching subset](../doc/LOCALE-MATCHING.md) adds 30 outcomes
 for variable-width matching and strict capture/backreference behavior. The
-current required total is 16,073 outcomes per runtime across 48 subsets.
+[selection and resource subset](../doc/LOCALE-QUALIFICATION.md) adds 25 outcomes. The
+current required total is 16,098 outcomes per runtime across 49 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

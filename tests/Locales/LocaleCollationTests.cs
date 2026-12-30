@@ -131,12 +131,12 @@ public sealed class LocaleCollationTests {
 		// the native ch-to-h range succeeds and the reverse fails.
 		var mixed = Assert.IsType<LocaleRangeTerm>( Assert.Single( Bracket( profile, "[[.ch.]-h]", extended, true ).Terms ) );
 		Assert.Same( data.Find( "ch" ), mixed.Start );
-		Assert.Same( data.Find( "h" ), mixed.End );
+		Assert.Equal( data.Find( "h" )!.Weight, mixed.End.Weight );
 		Assert.Equal( RegularExpressionDiagnosticCode.InvalidRange, Parse( profile, "[h-[.ch.]]", extended, true ).Diagnostic!.Code );
 		Assert.Equal( RegularExpressionDiagnosticCode.InvalidRange, Parse( profile, "[z-a]", extended ).Diagnostic!.Code );
 		var scalar = Assert.IsType<LocaleRangeTerm>( Assert.Single( Bracket( profile, "[d-f]", extended ).Terms ) );
-		Assert.Same( data.Find( "d" ), scalar.Start );
-		Assert.Same( data.Find( "f" ), scalar.End );
+		Assert.Equal( data.Find( "d" )!.Weight, scalar.Start.Weight );
+		Assert.Equal( data.Find( "f" )!.Weight, scalar.End.Weight );
 	}
 
 	[Theory]

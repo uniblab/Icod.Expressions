@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16073,
+  "minimumTests": 16098,
   "subsets": [
     {
       "name": "frozen",
@@ -988,6 +988,18 @@
         "Icod.Expressions.Tests.Locales.LocaleMatchingTests.BreBackreferencesCompareCapturedScalarsNotPrimaryWeights": 1,
         "Icod.Expressions.Tests.Locales.LocaleMatchingTests.ThreeScalarElementsRetainAlternativeWidthsAndSourceLength": 1,
         "Icod.Expressions.Tests.Locales.LocaleMatchingTests.ResourceLimitChargesFailedCandidateTraversalAndCancellation": 1
+      }
+    },
+    {
+      "name": "locale-selection",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleSelectionTests",
+      "expectedTests": 25,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleSelectionTests.NestedEmptyCapturesFlagsAndOriginalCoordinates": 8,
+        "Icod.Expressions.Tests.Locales.LocaleSelectionTests.ResourceFailureDoesNotReturnPartialCaptureAndPreparedInputIsReusable": 8,
+        "Icod.Expressions.Tests.Locales.LocaleSelectionTests.MixedWidthPartitionsChooseCompleteSpansInBothGrammars": 4,
+        "Icod.Expressions.Tests.Locales.LocaleSelectionTests.WeightLookupPreservesAllMetadataWithoutAllocatingOnProbes": 4,
+        "Icod.Expressions.Tests.Locales.LocaleSelectionTests.ConcurrentProfilesSharePreparedInputWithoutSharingCasePolicy": 1
       }
     }
   ]
