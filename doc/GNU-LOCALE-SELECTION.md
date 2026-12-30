@@ -3,6 +3,8 @@
 The capture and backreference tests use the [GNU locale factory](LOCALE-PROFILES.md)
 for `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
 These are the same four profiles as the [bracket tests](GNU-LOCALE-BRACKETS.md).
+The counts below cover those four profiles. [GNU C.UTF-8](GNU-C-UTF8.md)
+runs the same requests with a separate native result table.
 
 ## What the comparisons establish
 
@@ -88,9 +90,9 @@ accounts for 13. No extra managed compatibility mode is introduced.
   sweep checks ordinary UTF-8 and suppressed prepared UTF-8 results.
 - The [managed tests](../tests/Locales/GnuLocaleSelectionTests.cs) also
   check raw and malformed input, cancellation, finite work limits and
-  concurrent folded references on shared prepared input. They add 109
-  xUnit outcomes to the [test contract](../packaging/test-results.json),
-  for a total of 16,283 per runtime across 51 subsets.
+  concurrent folded references on shared prepared input. The
+  [test contract](../packaging/test-results.json) counts 135 outcomes
+  including 26 for GNU C.UTF-8.
 
 Use the [bracket reproduction commands](GNU-LOCALE-BRACKETS.md#reproduce-the-observations).
 The same wrapper now builds the [selection runner](../tools/GnuLocaleSelection/oracle.c)

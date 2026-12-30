@@ -56,7 +56,8 @@ internal sealed class Parser {
 		collation = characterClassProvider switch {
 			LanguageCharacterClasses language when strictPosix => language.Data,
 			Gnu.LanguageCharacterClasses language when !strictPosix => language.Data,
-			LanguageCharacterClasses or Gnu.LanguageCharacterClasses =>
+			Gnu.CUtf8CharacterClasses when !strictPosix => null,
+			LanguageCharacterClasses or Gnu.Utf8CharacterClasses =>
 				throw new NotSupportedException( "The selected locale policy does not match the grammar." ),
 			_ => null
 		};
@@ -638,6 +639,12 @@ internal sealed class Parser {
 						} else {
 							terms.Add( new LocaleRangeTerm( start, end ) );
 						}
+					} else if ( characterClassProvider is Gnu.CUtf8CharacterClasses utf8 &&
+						(!utf8.HasByteOrder( element.RangeEndpoint!.Value, options.IgnoreCase ) ||
+						 !utf8.HasByteOrder( endElement.RangeEndpoint!.Value, options.IgnoreCase )) ) {
+						Fail( RegularExpressionDiagnosticCode.UnsupportedCollatingElement,
+							"range endpoint has no single-byte C.UTF-8 collation position",
+							utf8.HasByteOrder( element.RangeEndpoint.Value, options.IgnoreCase ) ? endIndex : elementIndex );
 					} else if ( 0 < characterClassProvider.Compare(
 							element.RangeEndpoint!.Value,
 							endElement.RangeEndpoint!.Value,
@@ -705,8 +712,8 @@ internal sealed class Parser {
 			var contentStart = index + 2;
 			var closing = string.Concat( delimiter, "]" );
 			var contentEnd = pattern.IndexOf( closing, contentStart, StringComparison.Ordinal );
-			if ( contentEnd < 0 || (gnuLanguage is not null &&
-				gnuLanguage.NameTooLong( pattern.AsSpan( contentStart, contentEnd - contentStart ), delimiter != ':' && options.IgnoreCase )) ) {
+			if ( contentEnd < 0 || (characterClassProvider is Gnu.Utf8CharacterClasses classes &&
+				classes.NameTooLong( pattern.AsSpan( contentStart, contentEnd - contentStart ), delimiter != ':' && options.IgnoreCase )) ) {
 				Fail(
 					RegularExpressionDiagnosticCode.UnterminatedBracketExpression,
 					"unterminated bracket-expression construct",
@@ -754,6 +761,11 @@ internal sealed class Parser {
 					sourceIndex
 				);
 				return new( new BracketLiteralTerm( Rune.ReplacementChar ), null );
+			}
+			if ( characterClassProvider is Gnu.CUtf8CharacterClasses utf8 &&
+				(value.Value == 0 || !utf8.HasByteOrder( value, options.IgnoreCase )) ) {
+				Fail( RegularExpressionDiagnosticCode.UnsupportedCollatingElement, "unknown collating element in C.UTF-8", sourceIndex );
+				return new( BracketNeverTerm.Instance, null );
 			}
 			return '=' == delimiter
 				? new( new BracketEquivalenceTerm( value ), null )

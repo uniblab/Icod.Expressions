@@ -13,6 +13,7 @@ internal static class GnuLocaleCorpus {
 	internal static readonly Encoding Utf8 = new UTF8Encoding( false, true );
 	internal static readonly string[] Syntaxes = GnuCanonicalProfileTests.ProfileNames().Select( row => (string)row[0] ).ToArray();
 	internal static readonly string[] Languages = ["en_US", "de_DE", "tr_TR", "cs_CZ"];
+	internal static readonly string[] Utf8Locales = ["C", .. Languages];
 
 	internal sealed record Native( string Glibc, string GlibcNoSub, string Included, string IncludedNoSub );
 
@@ -31,18 +32,29 @@ internal static class GnuLocaleCorpus {
 		return except ? names.Except( list ).ToArray() : list;
 	}
 
-	internal static Dictionary<(string Id, string Syntax, string Language), Native> ReadResults( string name ) {
+	internal static Dictionary<(string Id, string Syntax, string Language), Native> ReadResults( string name, string cUtf8 ) {
 		var results = new Dictionary<(string, string, string), Native>();
-		foreach ( var row in Rows( name ) ) {
+		// A wildcard in the original fixtures covers only the four language locales.
+		string[] cLocale = ["C"];
+		foreach ( var row in Rows( name ) ) { Add( row, Languages ); }
+		foreach ( var row in Rows( cUtf8 ) ) {
+			var native = Add( row, cLocale );
+			Assert.Equal( "C", row[2] );
+			Assert.Equal( native.Glibc, native.Included );
+			Assert.Equal( native.GlibcNoSub, native.IncludedNoSub );
+		}
+		return results;
+
+		Native Add( string[] row, string[] locales ) {
 			if ( row.Length != 7 ) { throw new InvalidDataException( row[0] ); }
 			var native = new Native( row[3], row[4], row[5], row[6] );
 			foreach ( var syntax in Expand( row[1], Syntaxes ) ) {
-				foreach ( var language in Expand( row[2], Languages ) ) {
+				foreach ( var language in Expand( row[2], locales ) ) {
 					results.Add( (row[0], syntax, language), native );
 				}
 			}
+			return native;
 		}
-		return results;
 	}
 
 	// Parentheses, braces and bars in the corpus denote operators. Under

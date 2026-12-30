@@ -27,7 +27,8 @@ The locale is fixed at compile time. It applies to both the short and
 original [provider names](POSIX-PROVIDERS.md), including asynchronous
 compilation. Unknown enum values throw `ArgumentOutOfRangeException`.
 An expression can be shared across threads regardless of current culture.
-The GNU profiles and their character providers keep their existing rules.
+For GNU syntax, use the [GNU C.UTF-8 factory](GNU-C-UTF8.md). It has its
+own case comparison, class names and range rules.
 
 ## What the profile means
 

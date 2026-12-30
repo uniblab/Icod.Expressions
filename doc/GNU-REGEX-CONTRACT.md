@@ -87,8 +87,10 @@ policies remain managed choices with their own qualification scope.
 The distinct [locale factory](LOCALE-PROFILES.md#provider-selection-and-compatibility)
 `ForLocale(Profiles.C)` preserves the C contract. The four current language
 profiles select pinned case, class and [bracket policies](GNU-LOCALE-BRACKETS.md)
-without changing the syntax options. The factory rejects C.UTF-8 and
-earlier scalar-only IDs with `NotSupportedException`. The
+without changing the syntax options. [GNU C.UTF-8](GNU-C-UTF8.md) shares
+their directed case policy and uses single-byte collation for endpoints
+and names. The factory rejects the earlier strict-only `c-utf8-v1` and
+scalar-only `scalar-v1` IDs with `NotSupportedException`. The
 [locale plan](LOCALE-SUPPORT-PLAN.md) distinguishes glibc collation
 results from observations on the included Gnulib build.
 

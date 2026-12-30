@@ -7,7 +7,8 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 | Profile | Policy | Strict BRE and ERE | GNU factory | Embedded language collation |
 | --- | --- | --- | --- | --- |
 | `C` (alias `POSIX`) | `c-v1` | Enabled | Enabled | None |
-| `C.UTF-8` (alias `C.utf8`) | `c-utf8-v1` | Enabled | Unavailable | None |
+| `C.UTF-8` (alias `C.utf8`) | `c-utf8-v2` | Enabled | [Enabled](GNU-C-UTF8.md) | None |
+| Earlier C.UTF-8 ID | `c-utf8-v1` | Enabled | Unavailable | None |
 | `en_US.UTF-8` | `posix-gnu-v1` | Enabled | Enabled | `international.br` |
 | `de_DE.UTF-8` | `posix-gnu-v1` | Enabled | Enabled | `international.br` |
 | `tr_TR.UTF-8` | `posix-gnu-v1` | Enabled | Enabled | `turkish.br` |
@@ -41,7 +42,7 @@ its manifest resources and those files.
 - Verify the pinned source revision and inventory digest in both data
   manifests. Compare names, aliases, versioned IDs, policies, capabilities,
   Unicode versions and character digests with the public catalog.
-- Check six current profiles and four previous IDs against an independent
+- Check six current profiles and five previous IDs against an independent
   capability table. Probe Unicode 16 uppercase U+1C89 and both Turkish I families.
 - Require exactly the three named collation resources. For each language
   verify the profile and resource binding, then compare lengths and SHA-256
@@ -51,11 +52,12 @@ its manifest resources and those files.
   override the opposite fallback enum. Check accented letters, Turkish case
   and multi-scalar matches with original captures in strings and UTF-8 bytes.
 - Check GNU folded `\q`, backreferences, Czech `ch` and the corresponding
-  unsupported-element diagnostic for the other three languages. The factory
-  rejects C.UTF-8.
+  unsupported-element diagnostic for the other three languages. Check
+  C.UTF-8 character classes, directed folding, byte widths and rejection of
+  multibyte range endpoints. Only the older C.UTF-8 ID rejects GNU construction.
 - Require every earlier `scalar-v1` ID to fail strict compilation before
   parsing a literal, range, element or incomplete bracket. The GNU factory
-  rejects each earlier ID as well.
+  rejects each scalar-only ID as well.
 
 These checks run outside the counted xUnit suite on all
 [18 platform and runtime combinations](CI-VALIDATION.md).

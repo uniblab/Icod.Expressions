@@ -25,6 +25,11 @@
 		<EmbeddedResource Include="../src/Internal/Locales/character-data.json" LogicalName="LocaleCharacterData.json" />
 		<EmbeddedResource Include="../src/Internal/Locales/Collation/collation-data.json" LogicalName="LocaleCollationData.json" />
 		<EmbeddedResource Include="../tools/LocaleInventory/reference/elements.tsv" LogicalName="LocaleElementInventory.tsv" />
+		<EmbeddedResource Include="../tools/GnuCUtf8/cases.tsv" LogicalName="GnuCUtf8Cases.tsv" />
+		<EmbeddedResource Include="../tools/GnuCUtf8/brackets.tsv" LogicalName="GnuCUtf8Brackets.tsv" />
+		<EmbeddedResource Include="../tools/GnuCUtf8/selection.tsv" LogicalName="GnuCUtf8Selection.tsv" />
+		<EmbeddedResource Include="../tools/GnuCUtf8/execution.tsv" LogicalName="GnuCUtf8Execution.tsv" />
+		<EmbeddedResource Include="../tools/GnuCUtf8/quoted.tsv" LogicalName="GnuCUtf8Quoted.tsv" />
 		<EmbeddedResource Include="../tools/GnuLocaleBrackets/cases.tsv" LogicalName="GnuLocaleCases.tsv" />
 		<EmbeddedResource Include="../tools/GnuLocaleBrackets/results.tsv" LogicalName="GnuLocaleResults.tsv" />
 		<EmbeddedResource Include="../tools/GnuLocaleBrackets/ascii.tsv" LogicalName="GnuLocaleAscii.tsv" />

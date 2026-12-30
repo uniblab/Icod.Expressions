@@ -27,7 +27,7 @@ public sealed class GnuLocaleExecutionTests {
 	private static readonly Dictionary<(string Id, string Syntax, string Language, int Flags), Native[]> Matrix = ReadMatrix();
 
 	public static IEnumerable<object[]> Compositions() =>
-		from syntax in Syntaxes from language in Languages select new object[] { syntax, language };
+		from syntax in Syntaxes from language in Utf8Locales select new object[] { syntax, language };
 
 	private static string Decode( string value ) => value == "<empty>" ? "" : value
 		.Replace( "<LF>", "\n" ).Replace( "<CR>", "\r" ).Replace( "<NUL>", "\0" ).Replace( "<TAB>", "\t" );
@@ -42,7 +42,7 @@ public sealed class GnuLocaleExecutionTests {
 	// alternates forward and exact requests at successive scalar boundaries.
 	private static Dictionary<(string, string, string, int), Native[]> ReadMatrix() {
 		var matrix = new Dictionary<(string, string, string, int), Native[]>();
-		foreach ( var ((key, syntax, language), row) in ReadResults( "GnuExecutionResults.tsv" ) ) {
+		foreach ( var ((key, syntax, language), row) in ReadResults( "GnuExecutionResults.tsv", "GnuCUtf8Execution.tsv" ) ) {
 			var parts = key.Split( '.' );
 			var id = parts[0];
 			if ( parts.Length != 2 || parts[1].Length == 0 ) { throw new InvalidDataException( key ); }
@@ -91,7 +91,7 @@ public sealed class GnuLocaleExecutionTests {
 		Assert.Equal( 21, Cases.Values.Count( item => item.Line is not null ) );
 		Assert.Equal( 107, Cases.Values.Where( item => item.Line is not null ).Sum( item => item.Starts.Length ) );
 		Assert.Equal( 457, Cases.Values.Sum( item => item.Starts.Length ) );
-		Assert.Equal( 72 * 13 * 4 * 8, Matrix.Count );
+		Assert.Equal( 72 * 13 * 5 * 8, Matrix.Count );
 		var searches = 0;
 		var matches = 0;
 		var rejected = 0;
@@ -157,20 +157,21 @@ public sealed class GnuLocaleExecutionTests {
 				}
 			}
 		}
-		Assert.Equal( 380_224, searches );
-		Assert.Equal( 137_544, matches );
-		Assert.Equal( 9_984, rejected );
+		Assert.Equal( 475_280, searches );
+		Assert.Equal( 171_310, matches );
+		Assert.Equal( 16_640, rejected );
 		Assert.Equal( 16_640, additionalRejections );
 		Assert.Equal( 650, misses );
 		Assert.Equal( 416, later );
 		foreach ( var (id, skip) in TurkishSkips ) { Assert.Equal( skip.Count, skipped[id] ); }
 		Assert.Equal( 608, skipped.Values.Sum() );
 		Assert.Equal( 208, suppressionChanges );
-		Assert.Equal( 1_344, quoted );
+		Assert.Equal( 1_680, quoted );
 	}
 
 	private static bool IsRejected( string id, string language ) =>
-		language != "cs_CZ" && (id is "line-czech" or "czech-boundary");
+		(language != "cs_CZ" && (id is "line-czech" or "czech-boundary")) ||
+		(language == "C" && (id is "line-common" or "common-boundary"));
 
 	private static bool IsFoldedLiteral( string id, string syntax ) =>
 		(syntax is "Awk" or "PosixAwk") && (id is "word-fold" or "boundary-fold");
@@ -380,6 +381,7 @@ public sealed class GnuLocaleExecutionTests {
 	[Theory]
 	[InlineData( "en_US" )]
 	[InlineData( "de_DE" )]
+	[InlineData( "C" )]
 	[InlineData( "tr_TR" )]
 	[InlineData( "cs_CZ" )]
 	public void OpaqueInputCannotSupplyASeparatorOrWordCharacter( string language ) {

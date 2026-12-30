@@ -56,7 +56,8 @@ locale, a portable data snapshot or evidence of native GNU locale parity.
 
 All four `posix-gnu-v1` profiles support strict and GNU matching. The
 earlier `scalar-v1` identities remain available for character queries only.
-C and C.UTF-8 retain their existing contracts.
+C retains its existing contract. The [GNU C.UTF-8 profile](GNU-C-UTF8.md)
+adds matching under `c-utf8-v2` while preserving the strict-only `c-utf8-v1` ID.
 
 | Canonical name | Purpose of qualification | Pinned locale source |
 | --- | --- | --- |
@@ -238,7 +239,7 @@ never invokes these tools at runtime.
 
 The [provider tests](../tests/Locales/LocaleProviderTests.cs) check the four
 policy transitions and all 60 locale and syntax combinations. The
-[package checks](LOCALE-PACKAGE.md) verify six current entries, four older
+[package checks](LOCALE-PACKAGE.md) verify six current entries, five older
 IDs, embedded tables, matches, captures and rejected selections on each target.
 
 The original 15,969 managed outcomes and 9,743,050 GNU native observations

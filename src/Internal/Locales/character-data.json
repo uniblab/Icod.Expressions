@@ -5,7 +5,7 @@
   "policyRevision": "posix-gnu-v1",
   "sourceInventorySha256": "8da4c57ecd26594b90b781644544fe7563e91c60680b35f56e286db42fd85f2a",
   "nativeInventorySha256": "841c0f2259922c17abf885549a4dad36649be3d0c1b649fe874fb7a656c864cc",
-  "generatorSha256": "ebc63c2fbbfd7da62010c21f121449865e5ba0b2a12aa574d3d12e416fe14038",
+  "generatorSha256": "7132259d1ddb594812e4adb9393fc1792c62fef84ec0be533bf2f605845ddee3",
   "oracleSha256": "1ce59b966a39c22fdf9d05dc57a119746859fd19871f11fa8ec93aa0046e55ed",
   "extraSourceInput": {
     "path": "localedata/locales/C",
@@ -30,13 +30,13 @@
     },
     {
       "name": "C.UTF-8",
-      "id": "C.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bc-utf8-v1",
+      "id": "C.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bc-utf8-v2",
       "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
-      "policyRevision": "c-utf8-v1",
+      "policyRevision": "c-utf8-v2",
       "aliases": [
         "C.utf8"
       ],
-      "capabilities": 15,
+      "capabilities": 31,
       "unicodeVersion": "16.0.0",
       "dataset": "International",
       "rawSha256": "ea31632fc725ecba3875cd403df44a614fbfa6c7e3c99764ec943ca1b2bf4df1",
@@ -97,6 +97,21 @@
     }
   ],
   "previousEntries": [
+    {
+      "name": "C.UTF-8",
+      "id": "C.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bc-utf8-v1",
+      "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
+      "policyRevision": "c-utf8-v1",
+      "aliases": [
+        "C.utf8"
+      ],
+      "capabilities": 15,
+      "unicodeVersion": "16.0.0",
+      "dataset": "International",
+      "rawSha256": "ea31632fc725ecba3875cd403df44a614fbfa6c7e3c99764ec943ca1b2bf4df1",
+      "caseClosureSha256": "8765a91fc2fbecff85d40bf0c1ac6f82047c0c3ef40cfae2740d07bf7f402f13",
+      "maximumFamilySize": 4
+    },
     {
       "name": "en_US.UTF-8",
       "id": "en_US.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",

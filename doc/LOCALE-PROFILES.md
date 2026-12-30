@@ -9,7 +9,7 @@ alpha package.
 | Profile | Scalar data | Strict BRE/ERE compilation | GNU factory compilation |
 | --- | --- | --- | --- |
 | `Profiles.C` | ASCII classes and case mappings | Existing invariant C policy | Existing invariant C policy |
-| `Profiles.CUtf8` | Pinned Unicode 16.0.0 classes and case mappings | Existing managed C.UTF-8 policy | Unavailable |
+| `Profiles.CUtf8` | Pinned Unicode 16.0.0 classes and case mappings | Existing managed C.UTF-8 policy | [GNU C.UTF-8](GNU-C-UTF8.md) |
 | `Profiles.EnUsUtf8` | Pinned en_US.UTF-8 | Enabled | Enabled |
 | `Profiles.TrTrUtf8` | Pinned tr_TR.UTF-8 with separate I families | Enabled | Enabled |
 | `Profiles.DeDeUtf8` | Pinned de_DE.UTF-8 | Enabled | Enabled |
@@ -37,12 +37,13 @@ var alpha = profile.IsCharacterClass( new Rune( 'é' ), "alpha" ); // true
 Unicode version, raw-data/case-closure digests and capabilities are read-only.
 The canonical identity is `Name@DataRevision+PolicyRevision`. The data revision
 contains glibc 2.41 and the full source commit
-`74f59e9271cbb4071671e5a474e7d4f1622b186f`. C and C.UTF-8 keep `c-v1` and
-`c-utf8-v1`. The four languages use `posix-gnu-v1` for matching.
+`74f59e9271cbb4071671e5a474e7d4f1622b186f`. C uses `c-v1` and C.UTF-8 uses
+`c-utf8-v2`. The four languages use `posix-gnu-v1` for matching.
 
 `Profiles.All`, the named properties and `Get(name)` expose one current profile
 per name. Store the complete ID and call `GetById(id)` to retain a policy
-across catalog updates. The four earlier `scalar-v1` IDs still resolve to
+across catalog updates. The earlier `c-utf8-v1` ID preserves strict matching
+and rejects GNU construction. The four earlier `scalar-v1` IDs still resolve to
 their original data and three scalar capabilities. Selecting those IDs for
 strict compilation or the GNU factory throws `NotSupportedException` before
 parsing. The character manifest retains them in `previousEntries`. Only the
@@ -118,8 +119,9 @@ flags, numbered captures and original string/byte values are preserved.
 C/C.UTF-8 selection delegates to the existing singleton character providers;
 the original C.UTF-8 table is unchanged.
 
-`GnuRegularExpressionProvider.ForLocale` accepts C and the four current
-language profiles. C.UTF-8 remains strict-only. The constructor taking
+`GnuRegularExpressionProvider.ForLocale` accepts all six current profiles.
+[GNU C.UTF-8](GNU-C-UTF8.md) uses directed uppercase comparison and
+single-byte collation for range endpoints and names. The constructor taking
 `IRegularExpressionCharacterClassProvider` is unchanged. The thirteen GNU
 syntax compositions and custom character providers retain their defaults.
 
@@ -177,4 +179,4 @@ strict grammars and thirteen GNU syntaxes. They cover character policies,
 element names, cancellation and original UTF-16 and UTF-8 capture spans.
 The [selection tests](LOCALE-QUALIFICATION.md) use the same compilation
 paths. The [package checks](LOCALE-PACKAGE.md) exercise all six current and
-four previous identities without a library project reference.
+five previous identities without a library project reference.

@@ -32,6 +32,7 @@ and this record together.
 | `Ere.Provider`, `Locale.C` | Strict ERE, including Issue 8 shortest repetitions and `Minimal` | [ERE](POSIX-ERE-CONTRACT.md), [shortest repetitions](POSIX-SHORTEST.md) |
 | Both strict providers, `Locale.CUtf8` | POSIX grammar with fixed glibc 2.41 character data, symmetric single-scalar case families and scalar-order collation | [C.UTF-8](POSIX-C-UTF8.md) |
 | `GnuRegularExpressionProvider` and `GnuRegexProfiles` | All thirteen pinned names, including aliases, and all 23 required independent semantic controls | [GNU contract](GNU-REGEX-CONTRACT.md), [profile inventory](GNU-PREDEFINED-PROFILES.md), [syntax-bit disposition](GNU-SYNTAX-BIT-MATRIX.md) |
+| `GnuRegularExpressionProvider.ForLocale(Profiles.CUtf8)` | All thirteen syntax profiles, directed uppercase matching, standard classes and single-byte collation for names and endpoints | [GNU C.UTF-8](GNU-C-UTF8.md) |
 | Original GNU providers and compatibility presets | Preserved historical defaults and extraction behavior; distinct from the canonical configurations and strict contracts | [GNU contract](GNU-REGEX-CONTRACT.md), [extraction record](EXTRACTION-READINESS.md) |
 
 The strict language target is POSIX.1-2024 Issue 8. Required behavior, expressly
@@ -86,8 +87,8 @@ are recorded separately wherever they differ.
 | A7 | Managed capture suppression versus native no-sub interfaces | Return whole-match data and group counts while omitting numbered results. Matching and references retain their internal state. Native `regexec` register suppression is a different interface. | [POSIX results](POSIX-CAPTURE-RESULTS.md), [GNU results](GNU-CAPTURE-RESULTS.md) |
 | A8 | Pinned GNU `RE_NO_SUB` changes to match acceptance | Managed suppression preserves match acceptance/selection; the pinned repeated-empty-reference example has separate native suppression expectations. | [GNU result policy](GNU-CAPTURE-RESULTS.md#managed-and-native-contracts) |
 | A9 | Pinned incomplete/reversed GNU register pairs | Return complete, valid source spans with independently specified capture participation. Preserve raw native registers in the oracle column rather than clamping or repairing them. | [Complete-span normalization](GNU-CAPTURE-RESULTS.md#complete-span-normalization) |
-| A10 | GNU quoted letters under `RE_ICASE` | Recognize operators from the original spelling, then apply the selected case policy to literals. The C word-domain matrix records 2,108 differences. The four named UTF-8 profiles keep folded lowercase literals matchable and preserve quoted long s as a literal. | [C word domain](GNU-WORD-BOUNDARIES.md#pinned-quoted-lowercase-case-folding-difference), [four named profiles](GNU-LOCALE-QUOTED.md) |
-| A11 | Managed C.UTF-8 versus host native regex | Keep fixed class data, symmetric/transitive simple case families, scalar-order ranges and single-scalar names. Native case-closure, uncased-letter, extra-class and multibyte-collation differences have their own expectations. | [C.UTF-8 evidence](POSIX-C-UTF8.md#evidence-and-reproduction) |
+| A10 | GNU quoted letters under `RE_ICASE` | Recognize operators from the original spelling, then apply the selected case policy to literals. The C word-domain matrix records 2,108 differences. The five UTF-8 profiles keep folded lowercase literals matchable and preserve quoted long s as a literal. | [C word domain](GNU-WORD-BOUNDARIES.md#pinned-quoted-lowercase-case-folding-difference), [four language profiles](GNU-LOCALE-QUOTED.md), [GNU C.UTF-8](GNU-C-UTF8.md) |
+| A11 | Strict POSIX C.UTF-8 versus host native regex | Keep fixed class data, symmetric/transitive simple case families, scalar-order ranges and single-scalar names. Native case-closure, uncased-letter, extra-class and multibyte-collation differences have their own expectations. | [C.UTF-8 evidence](POSIX-C-UTF8.md#evidence-and-reproduction) |
 | A12 | Wider scalar/byte input and malformed encodings | Non-ASCII C-profile scalar behavior is managed policy beyond portable ASCII evidence. Raw bytes are individual U+0000–U+00FF units. UTF-8 preserve/replace/throw policies keep source provenance. An opaque byte cannot impersonate a real private-use scalar or separator. | [Locale boundary](POSIX-CASE-FOLDING.md#supported-locale-boundary), [decoding](INPUT-DECODING.md), [named-scalar checks](COLLATING-NAME-QUALIFICATION.md), [named language profiles](LOCALE-INPUT.md) |
 | A13 | GNU custom separators | Logical separators, including NUL and supplementary scalars, are a managed extension. Pattern LF alternation and input line boundaries remain independent controls. | [GNU contract](GNU-REGEX-CONTRACT.md), [anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
 | A14 | Folded Turkish line searches under GNU profiles | Preserve the earliest eligible match and original source spans with and without captures. Both native builds can miss that position or return a later line. | [Leftmost selection](GNU-LOCALE-EXECUTION.md#turkish-leftmost-selection) |
@@ -107,35 +108,42 @@ adds 30, the [strict matching subset](LOCALE-MATCHING.md) adds 30 and the
 [selection and resource subset](LOCALE-QUALIFICATION.md) adds 25.
 The [GNU bracket subset](GNU-LOCALE-BRACKETS.md) adds 76 outcomes
 across the four locales, with separate glibc and included Gnulib observations.
-The [GNU selection subset](GNU-LOCALE-SELECTION.md) adds 109 outcomes
+[GNU C.UTF-8](GNU-C-UTF8.md) adds 32 dedicated outcomes for profile identity,
+brackets, folded searches and diagnostics. Its 682,344 native observations
+include 104 disagreements between builds on multibyte range endpoints.
+Managed matching follows glibc for those endpoints.
+The [GNU selection subset](GNU-LOCALE-SELECTION.md) covers all five UTF-8
+profiles with 135 outcomes
 for repeated captures, backreferences, raw registers and suppression.
-The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 213 outcomes
+The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 266 outcomes
 for search flags, line and word boundaries, managed separators and
 leftmost selection. A14 records the Turkish decision.
-The [managed input subset](LOCALE-INPUT.md) adds 408 outcomes for
+The [managed input subset](LOCALE-INPUT.md) adds 486 outcomes for
 malformed UTF-8 and UTF-16, byte ownership, collation and references
-across the four language profiles.
+across the four language profiles and GNU C.UTF-8.
 The [locale operations subset](LOCALE-OPERATIONS.md) adds 315 outcomes for
 finite work and nesting limits, cancellation and concurrent reuse.
-The [GNU quoted-letter subset](GNU-LOCALE-QUOTED.md) adds 113 outcomes
-and records 146,432 native observations separately for A10.
+The [GNU quoted-letter subset](GNU-LOCALE-QUOTED.md) adds 139 outcomes.
+The four-language comparison records 146,432 native observations for A10.
+The C.UTF-8 inventory above includes 36,608 more for that comparison.
 The [public provider subset](../tests/Locales/LocaleProviderTests.cs) adds 64
 outcomes for four policy transitions and all 60 locale and syntax combinations.
-The current suite requires 17,396 outcomes over 56 subsets per runtime.
+The current suite requires 17,611 outcomes over 57 subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 
 The [pinned inventory](LOCALE-DATA-INVENTORY.md) defines the available
 collating elements and the bounds of native evidence. In these four profiles,
 [strict matching](LOCALE-MATCHING.md) and [GNU brackets](GNU-LOCALE-BRACKETS.md)
-support multi-scalar elements, ranges and equivalence classes. C and C.UTF-8
-retain single-scalar names.
+support multi-scalar elements, ranges and equivalence classes. Strict C and C.UTF-8
+retain single-scalar names. GNU C.UTF-8 requires a non-NUL ASCII name
+after case projection.
 
 ## Unsupported and deferred features
 
 | Area | Status | Boundary and follow-up |
 | --- | --- | --- |
-| Locales outside the fixed catalog, arbitrary codesets or mixed categories | Unsupported | Use a [versioned profile](LOCALE-PROFILES.md). Earlier `scalar-v1` IDs permit only character queries. C.UTF-8 remains strict-only. |
+| Locales outside the fixed catalog, arbitrary codesets or mixed categories | Unsupported | Use a [versioned profile](LOCALE-PROFILES.md). Earlier `scalar-v1` IDs permit only character queries. The previous `c-utf8-v1` ID remains strict-only. |
 | Normalization, grapheme-based atoms and multi-character case expansion | Unsupported | Current units and case families preserve scalar/source boundaries; a case mapping never expands one unit into several. These are outside the shipped locale contract. |
 | GNU `RE_NO_POSIX_BACKTRACKING` first-success selection | Deferred | No public option; none of the thirteen pinned canonical macros requires it. Implement and qualify separately if the scope is expanded. |
 | Native `regex_t` ABI, global syntax state and helper/debug bits | Outside managed API scope | C structure layout, allocators/fastmaps, `RE_DEBUG` and `RE_CARET_ANCHORS_HERE` are native/internal mechanisms, not missing managed semantic flags. See [bit disposition](GNU-SYNTAX-BIT-MATRIX.md). |
@@ -143,7 +151,7 @@ retain single-scalar names.
 
 ## Qualification boundaries and inventory
 
-| Evidence | Current extent | Interpretation and limits |
+| Evidence | Original milestone extent | Interpretation and limits |
 | --- | --- | --- |
 | Managed suite | 15,969 outcomes per .NET 8/9/10 runtime across 45 required subsets | [Result contract](../packaging/test-results.json); generated combinations inside outcomes are not additional xUnit outcomes. [CI policy](CI-VALIDATION.md) configures Windows/Linux/macOS on x64/ARM64. This is an inventory, not live job status. |
 | GNU configuration identity | Thirteen exact macro compositions; 23 required semantic controls | Includes aliases. Composition identity alone does not prove arbitrary expression equivalence. [Inventory](GNU-PREDEFINED-PROFILES.md), [bit matrix](GNU-SYNTAX-BIT-MATRIX.md). |

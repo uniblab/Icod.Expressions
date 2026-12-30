@@ -19,7 +19,7 @@ internal static class LocaleChecks {
 	// Keep expectations independent of both the package manifests and the flags on the loaded profiles.
 	private static readonly Expected[] Catalog = [
 		new( Profiles.C, "C", "c-v1", Matching, "POSIX" ),
-		new( Profiles.CUtf8, "C.UTF-8", "c-utf8-v1", Scalar | Capabilities.StrictPosixMatching, "C.utf8" ),
+		new( Profiles.CUtf8, "C.UTF-8", "c-utf8-v2", Matching, "C.utf8" ),
 		new( Profiles.EnUsUtf8, "en_US.UTF-8", "posix-gnu-v1", Matching, Artifact: "international.br" ),
 		new( Profiles.DeDeUtf8, "de_DE.UTF-8", "posix-gnu-v1", Matching, Artifact: "international.br" ),
 		new( Profiles.TrTrUtf8, "tr_TR.UTF-8", "posix-gnu-v1", Matching, Artifact: "turkish.br" ),
@@ -48,7 +48,7 @@ internal static class LocaleChecks {
 		var previous = Entries( characterData, "previousEntries" );
 		var collation = Entries( ReadManifest( "collation-data.json" ) );
 		Require( Profiles.All.Count == Catalog.Length && characters.Count == Catalog.Length &&
-			previous.Count == collation.Count && collation.Count == Catalog.Count( item => item.Artifact is not null ),
+			previous.Count == collation.Count + 1 && collation.Count == Catalog.Count( item => item.Artifact is not null ),
 			"Unexpected locale catalog size." );
 		var resources = typeof( Profile ).Assembly.GetManifestResourceNames()
 			.Where( name => name.StartsWith( "LocaleCollation.", StringComparison.Ordinal ) ).ToHashSet( StringComparer.Ordinal );
@@ -65,6 +65,10 @@ internal static class LocaleChecks {
 			VerifyProfile( prior, previous[item.Name] );
 			await VerifyProvidersAsync( prior );
 		}
+		var strictId = String.Concat( "C.UTF-8@", Profiles.CUtf8.DataRevision, "+c-utf8-v1" );
+		var strict = new Expected( Profiles.GetById( strictId ), "C.UTF-8", "c-utf8-v1", Scalar | Capabilities.StrictPosixMatching, "C.utf8" );
+		VerifyProfile( strict, previous[strict.Name] );
+		await VerifyProvidersAsync( strict );
 	}
 
 	private static async Task VerifyProvidersAsync( Expected item ) {
@@ -78,11 +82,11 @@ internal static class LocaleChecks {
 	private static void VerifyProfile( Expected item, JsonElement row ) {
 		var profile = item.Profile;
 		var aliases = row.GetProperty( "aliases" ).EnumerateArray().Select( alias => alias.GetString() );
-		var current = item.Policy != "scalar-v1";
+		var current = item.Policy is not ("scalar-v1" or "c-utf8-v1");
 		Require( profile.Name == item.Name && Profiles.All.Contains( profile ) == current &&
 			ReferenceEquals( Profiles.Get( item.Name ), profile ) == current && ReferenceEquals( Profiles.GetById( profile.Id ), profile ) &&
 			aliases.SequenceEqual( item.Alias is null ? [] : new[] { item.Alias } ) &&
-			(item.Alias is null || ReferenceEquals( Profiles.Get( item.Alias ), profile )), $"Catalog mismatch for {item.Name}." );
+			(item.Alias is null || ReferenceEquals( Profiles.Get( item.Alias ), Profiles.Get( item.Name ) )), $"Catalog mismatch for {item.Name}." );
 		Require( profile.Capabilities == item.Capabilities && row.GetProperty( "capabilities" ).GetInt32() == (int)item.Capabilities,
 			$"Unexpected capabilities for {item.Name}." );
 		Require( profile.SourceRevision == SourceRevision && profile.PolicyRevision == item.Policy &&
@@ -162,6 +166,15 @@ internal static class LocaleChecks {
 		var provider = GnuRegularExpressionProvider.ForLocale( item.Profile );
 		var expression = provider.Compile( @"^\q$", options ).Expression!;
 		Require( expression.Match( "Q" ).IsMatch && !expression.Match( "!" ).IsMatch, $"GNU folding failed for {item.Name}." );
+		if ( item.Name == "C.UTF-8" ) {
+			var basic = GnuRegexProfiles.PosixBasic with { IgnoreCase = true };
+			var match = provider.Compile( @"^\(i\)\1$", basic ).Expression!.Match( "ıi"u8.ToArray() ).Match;
+			Require( match is { ByteIndex: 0, ByteLength: 3 } && match.Captures.Single().Value.Span.SequenceEqual( "ı"u8 ) &&
+				provider.Compile( "[[:alpha:]]" ).Expression!.Match( "é" ).IsMatch &&
+				!provider.Compile( "k", options ).Expression!.Match( "K" ).IsMatch &&
+				provider.Compile( "[À-ÿ]" ).Diagnostic?.Code == RegularExpressionDiagnosticCode.UnsupportedCollatingElement,
+				"GNU C.UTF-8 folding, source bytes or bracket policy changed." );
+		}
 		if ( item.Artifact is not null ) {
 			VerifyElement( provider.Compile( @"\([[.L·.]]\)\1" ).Expression!, item.Name );
 			var czech = provider.Compile( "[[.ch.]]" );

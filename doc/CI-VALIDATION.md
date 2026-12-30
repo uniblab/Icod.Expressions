@@ -14,7 +14,7 @@ The SDK 10 compiler builds all three targets. Each job installs the three
 SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
-verify six current profiles, four earlier IDs and three collation tables on each
+verify six current profiles, five earlier IDs and three collation tables on each
 runtime. Linux x64 also verifies that changing, removing or duplicating
 any locale manifest or data notice causes package validation to fail.
 

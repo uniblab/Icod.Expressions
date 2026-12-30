@@ -89,7 +89,7 @@ public sealed class Profile {
 			throw new NotSupportedException( String.Concat( "Locale profile '", Name, "' provides character data only; collation and strict matching are not available." ) );
 		}
 		if ( ReferenceEquals( this, Profiles.C ) ) { return PosixCLocaleRegularExpressionCharacterClassProvider.Instance; }
-		if ( ReferenceEquals( this, Profiles.CUtf8 ) ) { return Internal.Posix.CUtf8CharacterClasses.Instance; }
+		if ( Name == Profiles.CUtf8.Name ) { return Internal.Posix.CUtf8CharacterClasses.Instance; }
 		return new Internal.Locales.Collation.LanguageCharacterClasses( this );
 	}
 	internal IRegularExpressionCharacterClassProvider GnuProvider() {
@@ -97,6 +97,7 @@ public sealed class Profile {
 			throw new NotSupportedException( String.Concat( "Locale profile '", Name, "' has no qualified GNU matching policy." ) );
 		}
 		if ( ReferenceEquals( this, Profiles.C ) ) { return PosixCLocaleRegularExpressionCharacterClassProvider.Instance; }
+		if ( ReferenceEquals( this, Profiles.CUtf8 ) ) { return new Internal.Gnu.CUtf8CharacterClasses( this ); }
 		return new Internal.Gnu.LanguageCharacterClasses( this );
 	}
 }

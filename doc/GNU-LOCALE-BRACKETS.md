@@ -151,7 +151,9 @@ with libc and once with `--with-included-regex`. The
 [replay](../tools/GnuLocaleBrackets/observe.sh) checks both descriptors,
 the source and input hashes, all eight compiled category files, request
 identities, the earlier GNU inventory and both checked-in result tables.
-Each process selects the private locale for compilation and execution.
+Each language pass selects the private locale for compilation and execution.
+The final [GNU C.UTF-8 pass](GNU-C-UTF8.md) uses the pinned Debian
+`C.utf8` files instead and checks both category hashes before replay.
 The output directory retains the raw observations and executable hashes.
 Build paths can affect the included binary's hash. No native tool or
 system locale is required for managed tests or package execution.

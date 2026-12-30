@@ -3,7 +3,9 @@
 The [execution tests](../tests/Locales/GnuLocaleExecutionTests.cs) exercise
 `GnuRegularExpressionProvider.ForLocale` on `en_US.UTF-8`, `de_DE.UTF-8`,
 `tr_TR.UTF-8` and `cs_CZ.UTF-8`. All thirteen [canonical syntax profiles](../tests/Gnu/canonical-profiles.json)
-run against each locale, including aliases.
+run against each locale, including aliases. This inventory covers the four
+language profiles. [GNU C.UTF-8](GNU-C-UTF8.md) reuses the requests with
+its own raw observations and expectations.
 
 ## Turkish leftmost selection
 
@@ -179,8 +181,8 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
   --filter FullyQualifiedName~GnuLocaleExecutionTests
 ```
 
-The [test contract](../packaging/test-results.json) requires 213 execution
-outcomes, including 52 additional leftmost-search tests. The separate
+The [test contract](../packaging/test-results.json) requires 266 execution
+outcomes, including 65 leftmost-search tests across all five UTF-8 profiles. The separate
 [managed input tests](LOCALE-INPUT.md) check malformed bytes at word
 and line boundaries. The [operation tests](LOCALE-OPERATIONS.md) cover
 resource limits, cancellation and concurrent reuse across the same
