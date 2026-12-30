@@ -108,7 +108,10 @@ The [internal GNU bracket subset](GNU-LOCALE-BRACKETS.md) adds 76 outcomes
 across the four planned locales, with separate glibc and included Gnulib observations.
 The [GNU selection subset](GNU-LOCALE-SELECTION.md) adds 109 outcomes
 for repeated captures, backreferences, raw registers and suppression.
-The current suite requires 16,283 outcomes over 51 subsets. The historical
+The [GNU execution subset](GNU-LOCALE-EXECUTION.md) adds 161 outcomes
+for search flags, line and word boundaries and managed separators.
+Turkish forward searches and folded quoted literals remain under review.
+The current suite requires 16,444 outcomes over 52 subsets. The historical
 15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native

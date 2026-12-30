@@ -42,3 +42,6 @@ selection=tools/GnuLocaleSelection
 sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/selection"
 cmp "$selection/results.tsv" "$output/selection/results.tsv"
 echo 'Verified GNU locale captures, references and suppression.'
+sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/execution" --execution
+cmp tools/GnuLocaleExecution/results.tsv "$output/execution/results.tsv"
+echo 'Verified GNU locale execution flags and boundaries.'
