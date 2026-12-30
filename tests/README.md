@@ -22,7 +22,10 @@ for variable-width matching and strict capture/backreference behavior. The
 The [GNU language bracket subset](../doc/GNU-LOCALE-BRACKETS.md) adds 76
 outcomes covering the pinned GNU API results, separate included Gnulib
 observations, endpoint orders, declared sequences and managed execution checks.
-The current required total is 16,174 outcomes per runtime across 50 subsets.
+The [GNU language selection subset](../doc/GNU-LOCALE-SELECTION.md) adds
+109 outcomes for repeated and nested captures, references, raw register
+observations, complete managed spans and suppression.
+The current required total is 16,283 outcomes per runtime across 51 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

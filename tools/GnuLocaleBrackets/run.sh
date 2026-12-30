@@ -33,3 +33,12 @@ sh tools/GnuLocaleBrackets/observe.sh "$locales" "$work/libc-oracle" "$work/gnul
 cmp tools/GnuLocaleBrackets/ascii.tsv "$output/ascii.tsv"
 cmp tools/GnuLocaleBrackets/results.tsv "$output/results.tsv"
 echo 'Verified GNU bracket results and single-byte orders.'
+
+# Use the same verified inputs and included regex build for register selection.
+selection=tools/GnuLocaleSelection
+"${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror "$selection/oracle.c" -o "$work/libc-selection"
+"${CC:-cc}" -std=c11 -O2 -Wall -Wextra -Werror -DHAVE_CONFIG_H \
+    -I"$oracle" -I"$oracle/gllib" "$selection/oracle.c" "$oracle/gllib/libgnu.a" -o "$work/gnulib-selection"
+sh "$selection/observe.sh" "$locales" "$work/libc-selection" "$work/gnulib-selection" "$output/selection"
+cmp "$selection/results.tsv" "$output/selection/results.tsv"
+echo 'Verified GNU locale captures, references and suppression.'
