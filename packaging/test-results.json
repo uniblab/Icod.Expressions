@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16013,
+  "minimumTests": 16043,
   "subsets": [
     {
       "name": "frozen",
@@ -955,6 +955,21 @@
         "Icod.Expressions.Tests.Locales.LocaleProfileTests.GnuFactoryRetainsTheExistingCAndCustomProviderContracts": 1,
         "Icod.Expressions.Tests.Locales.LocaleProfileTests.CatalogAndClassListsCannotBeMutated": 1,
         "Icod.Expressions.Tests.Locales.LocaleProfileTests.ProvenanceManifestBindsEveryPublishedIdentityAndAlias": 1
+      }
+    },
+    {
+      "name": "locale-collation",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleCollationTests",
+      "expectedTests": 30,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.PrimaryWeightsAreNotOrdinalOrderOrSimpleCase": 4,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.MalformedPatternsAreRejectedBeforeLocaleParsing": 1,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.EveryDeclaredSequenceUsesItsNativeSpellingNotSourceIdentifier": 8,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.PackagedDataBindsTheExistingProfileIdentities": 1,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.CzechRangesPreserveOriginalSequenceEndpoints": 2,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.DiagnosticsUseOriginalUtf16Positions": 11,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.OrdinaryListMembersRemainSeparateFromNamedTerms": 2,
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.ParsingHonorsCancellationAndDoesNotEnablePublicMatching": 1
       }
     }
   ]

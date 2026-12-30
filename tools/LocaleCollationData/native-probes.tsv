@@ -1,0 +1,17 @@
+id	pattern	subject	en_US	de_DE	tr_TR	cs_CZ
+accent-range	^[d-f]$	é	M:0,2	M:0,2	M:0,2	M:0,2
+accent-equivalence	^[[=e=]]$	é	M:0,2	M:0,2	M:0,2	M:0,2
+ligature-not-equivalence	^[[=s=]]$	ß	N	N	N	N
+case-primary	^[[=e=]]$	E	M:0,1	M:0,1	M:0,1	M:0,1
+reverse	^[z-a]$	z	E:REG_ERANGE	E:REG_ERANGE	E:REG_ERANGE	E:REG_ERANGE
+czech-range	^[h-i]$	ch	N	N	E:REG_ERANGE	N
+czech-symbol	^[[.ch.]]$	ch	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	M:0,2
+czech-equivalence	^[[=ch=]]$	CH	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	N
+czech-equal-range	^[[.ch.]-[.ch.]]$	ch	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	M:0,2
+czech-reverse	^[[.ch.]-h]$	ch	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	M:0,2
+czech-forward	^[h-[.ch.]]$	ch	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ERANGE
+czech-source-name	^[[.c-h.]]$	ch	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE
+turkish-dotless	^[[=I=]]$	ı	N	N	M:0,2	N
+turkish-dotted	^[[=I=]]$	i	M:0,1	M:0,1	N	M:0,1
+scalar-symbol	^[[.é.]]$	é	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE	E:REG_ECOLLATE
+ligature-equivalence	^[[=ß=]]$	ẞ	M:0,3	M:0,3	M:0,3	M:0,3

@@ -172,15 +172,16 @@ opaque unit, source boundary or invalid starting position.
 
 ### Required engine work
 
-The current [parser](../src/Internal/Parsing/Parser.cs) represents a range
-endpoint as a `Rune` and rejects names containing more than one scalar. The
+Before step 3, the scalar [parser](../src/Internal/Parsing/Parser.cs) represented
+a range endpoint as a `Rune` and rejected names containing more than one scalar. The
 [bracket matcher](../src/Internal/Matching/Nodes.cs) tests scalar membership
 and advances one unit. Extending the current provider's `Compare(Rune, Rune)`
 cannot implement the design above.
 
-Add internal element lookup and bounded sequence traversal, generalize range
-endpoints/bracket transitions, and carry alternative consumed widths through
-the shared matcher and selectors. Keep current C/C.UTF-8 and custom scalar
+Step 3 adds internal element lookup and generalized strict range endpoints.
+Next add bounded sequence traversal and bracket transitions, and carry
+alternative consumed widths through the shared matcher and selectors. Keep
+current C/C.UTF-8 and custom scalar
 providers on compatible paths. Audit literal-prefix/first-set optimizations,
 exact/nonzero search starts, backreferences and capture histories for invalid
 one-unit assumptions. Prepared text owns decoding/source maps independently
@@ -250,7 +251,7 @@ agreement alone is insufficient.
 | --- | --- |
 | 1. Reference inventory and provenance | [Recorded inventory](LOCALE-DATA-INVENTORY.md): four pinned-source UTF-8 locales, exact inputs/notices, scalar snapshots, declared/accepted element names and separate native capability observations. Strict/native classification rules remain independent. No public locale-support claim. |
 | 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
-| 3. Collation representation and parsing | Generate order/equivalence/element data; add validated named and sequence endpoints with original-coordinate diagnostics; qualify the independent element inventory. |
+| 3. Collation representation and parsing | [Implemented foundation](LOCALE-COLLATION.md): pinned order/equivalence/element data, internal strict BRE/ERE named and sequence endpoints, independent element inventory and original-coordinate diagnostics. Matching remains gated; GNU parsing and execution qualification are deferred. |
 | 4. Matching and selection | Implement variable-width bracket paths, case/equivalence membership, backreferences, optimizations and selectors with resource accounting; qualify contractions and ambiguous repetition/capture combinations. |
 | 5. GNU composition and release qualification | Complete both native comparison paths and all release gates for each catalog entry, document accepted deviations, update the conformance matrix/counts and package claims, then declare supported profiles. |
 

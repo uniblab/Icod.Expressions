@@ -2,7 +2,9 @@ using System.Buffers;
 using System.Globalization;
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
+using Icod.Expressions.Internal.Locales.Collation;
 using Icod.Expressions.Internal.Matching;
+using Icod.Expressions.Locales;
 using Strict = Icod.Expressions.Internal.Posix;
 
 namespace Icod.Expressions.Internal.Parsing;
@@ -20,6 +22,8 @@ internal sealed class Parser {
 	private readonly CancellationToken cancellationToken;
 	private readonly bool strictPosix;
 	private readonly bool minimalRepetitions;
+	private readonly Profile? collationProfile;
+	private readonly CollationData? collation;
 	// Only \1 through \9 are numeric references. Bit n marks a visible, closed group n.
 	private int closedCaptureMask;
 	private RepeatRegexNode?[]? duplicatedGnuGroups;
@@ -38,7 +42,8 @@ internal sealed class Parser {
 		IRegularExpressionCharacterClassProvider characterClassProvider,
 		CancellationToken cancellationToken,
 		bool strictPosix = false,
-		bool minimalRepetitions = false
+		bool minimalRepetitions = false,
+		Profile? collationProfile = null
 	) {
 		this.pattern = pattern;
 		this.options = options;
@@ -46,6 +51,14 @@ internal sealed class Parser {
 		this.cancellationToken = cancellationToken;
 		this.strictPosix = strictPosix;
 		this.minimalRepetitions = strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended && minimalRepetitions;
+		// This is an internal syntax-only path until the language matching
+		// gates are qualified. Do not route public compilation through it.
+		if ( collationProfile is not null ) {
+			cancellationToken.ThrowIfCancellationRequested();
+			if ( !strictPosix ) { throw new NotSupportedException( "Named-locale GNU parsing is not yet qualified." ); }
+			this.collationProfile = collationProfile;
+			collation = CollationData.ForProfile( collationProfile );
+		}
 	}
 
 	/// <summary>
@@ -53,6 +66,17 @@ internal sealed class Parser {
 	/// </summary>
 	internal ParseResult Parse() {
 		cancellationToken.ThrowIfCancellationRequested();
+		if ( collation is not null ) {
+			// Match the strict compiler's pattern validation even at this
+			// internal syntax-only entry point.
+			for ( var position = 0; position < pattern.Length; ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( Rune.DecodeFromUtf16( pattern.AsSpan( position ), out var scalar, out var consumed ) != OperationStatus.Done || scalar.Value == 0 ) {
+					return new( null, 0, new( RegularExpressionDiagnosticCode.UnsupportedSyntax, "POSIX patterns must contain valid UTF-16 without NUL.", position ) );
+				}
+				position += consumed;
+			}
+		}
 		var expression = ParseAlternation( false, 0 );
 		if ( diagnostic is null && pattern.Length != index ) {
 			if ( IsClosingSubexpressionOperator( index ) ) {
@@ -554,7 +578,7 @@ internal sealed class Parser {
 			cancellationToken.ThrowIfCancellationRequested();
 			if ( ']' == pattern[ index ] && !first ) {
 				index++;
-				return new BracketRegexNode( terms, isNegated );
+				return collation is null ? new BracketRegexNode( terms, isNegated ) : new LocaleBracketNode( terms, isNegated );
 			}
 			if (
 				!first
@@ -569,25 +593,37 @@ internal sealed class Parser {
 				);
 				return EmptyRegexNode.Instance;
 			}
+			var elementIndex = index;
 			var element = ParseBracketElement();
 			if ( diagnostic is null ) {
 				if (
-					element.RangeEndpoint is Rune rangeStart
+					element.HasEndpoint
 					&& pattern.Length > index + 1
 					&& '-' == pattern[ index ]
 					&& ']' != pattern[ index + 1 ]
 				) {
 					index++;
+					var endIndex = index;
 					var endElement = ParseBracketElement();
-					if ( endElement.RangeEndpoint is not Rune rangeEnd ) {
+					if ( !endElement.HasEndpoint ) {
 						Fail(
 							RegularExpressionDiagnosticCode.InvalidRange,
 							"a bracket range endpoint must be one collating element",
-							index
+							collation is null ? index : endIndex
 						);
+					} else if ( collation is not null ) {
+						var start = ResolveEndpoint( element );
+						var end = ResolveEndpoint( endElement );
+						if ( start is null || end is null ) {
+							Fail( RegularExpressionDiagnosticCode.InvalidRange, "range endpoint has no declared collation position", start is null ? elementIndex : endIndex );
+						} else if ( start.Order > end.Order ) {
+							Fail( RegularExpressionDiagnosticCode.InvalidRange, "bracket range has reverse collation order", sourceIndex );
+						} else {
+							terms.Add( new LocaleRangeTerm( start, end ) );
+						}
 					} else if ( 0 < characterClassProvider.Compare(
-						rangeStart,
-						rangeEnd,
+							element.RangeEndpoint!.Value,
+							endElement.RangeEndpoint!.Value,
 						!strictPosix && options.IgnoreCase
 					) ) {
 						if ( options.AllowEmptyRanges ) {
@@ -601,8 +637,8 @@ internal sealed class Parser {
 						}
 					} else {
 						terms.Add( strictPosix
-							? new Strict.BracketRangeTerm( rangeStart, rangeEnd )
-							: new BracketRangeTerm( rangeStart, rangeEnd ) );
+							? new Strict.BracketRangeTerm( element.RangeEndpoint!.Value, endElement.RangeEndpoint!.Value )
+							: new BracketRangeTerm( element.RangeEndpoint!.Value, endElement.RangeEndpoint!.Value ) );
 					}
 				} else {
 					terms.Add( element.Term );
@@ -620,6 +656,9 @@ internal sealed class Parser {
 		);
 		return EmptyRegexNode.Instance;
 	}
+
+	private CollatingElement? ResolveEndpoint( ParsedBracketElement element ) =>
+		element.NamedEndpoint ?? (element.RangeEndpoint is Rune scalar ? collation!.Find( scalar ) : null);
 
 	private ParsedBracketElement ParseBracketElement() {
 		var sourceIndex = index;
@@ -646,11 +685,20 @@ internal sealed class Parser {
 				);
 				return new( new BracketLiteralTerm( Rune.ReplacementChar ), null );
 			}
-			var content = pattern[ contentStart..contentEnd ];
 			index = contentEnd + 2;
+			if ( collation is not null && delimiter != ':' ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				var named = contentEnd - contentStart <= 6 ? collation.Find( pattern[contentStart..contentEnd] ) : null;
+				if ( named is null ) {
+					Fail( RegularExpressionDiagnosticCode.UnsupportedCollatingElement, "unknown collating element in the selected locale", sourceIndex );
+					return new( BracketNeverTerm.Instance, null );
+				}
+				return new( new LocaleElementTerm( named, delimiter == '=' ), null, delimiter == '.' ? named : null );
+			}
+			var content = pattern[ contentStart..contentEnd ];
 			if ( ':' == delimiter ) {
 				var className = content;
-				if ( !characterClassProvider.IsSupportedClass( className ) ) {
+				if ( !(collationProfile?.IsSupportedClass( className ) ?? characterClassProvider.IsSupportedClass( className )) ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidCharacterClass,
 						string.Concat( "invalid character class '", content, "'" ),
@@ -906,6 +954,9 @@ internal sealed class Parser {
 
 	private readonly record struct ParsedBracketElement(
 		BracketExpressionTerm Term,
-		Rune? RangeEndpoint
-	);
+		Rune? RangeEndpoint,
+		CollatingElement? NamedEndpoint = null
+	) {
+		internal bool HasEndpoint => RangeEndpoint.HasValue || NamedEndpoint is not null;
+	}
 }
