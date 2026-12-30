@@ -48,7 +48,7 @@ internal static class GnuLocaleCorpus {
 
 	// Parentheses, braces and bars in the corpus denote operators. Under
 	// limited profiles the corresponding literal controls are intentional.
-	private static string Spell( string pattern, GnuRegexOptions options ) {
+	internal static string Spell( string pattern, GnuRegexOptions options ) {
 		if ( !options.BareGroupParentheses ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
 		if ( options.RecognizeIntervals && !options.BareIntervalBraces ) { pattern = pattern.Replace( "{", @"\{" ).Replace( "}", @"\}" ); }
 		return options.BareAlternationBar ? pattern : pattern.Replace( "|", @"\|" );

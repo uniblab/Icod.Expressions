@@ -33,7 +33,10 @@ Turkish selection independently of the engine and native results.
 The [language profile input subset](../doc/LOCALE-INPUT.md) adds 408
 outcomes covering malformed UTF-8 and UTF-16, raw bytes, collation,
 references, source values and diagnostics under strict and GNU syntax.
-The current required total is 16,904 outcomes per runtime across 53 subsets.
+The [locale operations subset](../doc/LOCALE-OPERATIONS.md) adds 315
+outcomes for search budgets, nesting limits, cancellation and concurrent
+reuse of compiled expressions and prepared input.
+The current required total is 17,219 outcomes per runtime across 54 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

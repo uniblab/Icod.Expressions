@@ -92,6 +92,6 @@ do
 done
 ```
 
-The cases are bounded. They leave concurrent reuse, cancellation, broader
-work-limit checks and the other [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-for separate qualification.
+The [operation tests](LOCALE-OPERATIONS.md) extend these checks to
+concurrent reuse, cancellation and finite work limits. Public matching
+still depends on the [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).
