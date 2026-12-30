@@ -104,9 +104,10 @@ remains unavailable. Its 44 managed outcomes are additive to this milestone:
 the [collation and parsing subset](LOCALE-COLLATION.md) adds 30 more without
 qualifying execution. The [internal matching subset](LOCALE-MATCHING.md) adds
 30 more, and the [selection and resource subset](LOCALE-QUALIFICATION.md) adds 25.
-The current suite requires 16,098 outcomes over 49
-subsets; the historical 15,969 inventory below remains the closed milestone's
-count.
+The [internal GNU bracket subset](GNU-LOCALE-BRACKETS.md) adds 76 outcomes
+across the four planned locales, with separate glibc and included Gnulib observations.
+The current suite requires 16,174 outcomes over 50 subsets. The historical
+15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native
 capabilities for the planned language profiles. It adds no supported target
