@@ -2,3 +2,9 @@ doc/*.jsonl text eol=lf
 doc/Icod.Expressions-A05-Source-Blobs.txt text eol=lf
 *.sh text eol=lf
 tests/Conformance/*.jsonl text eol=lf
+tools/LocaleInventory/reference/source-inventory.json text eol=lf
+src/Internal/Locales/character-data.json text eol=lf
+src/Internal/Locales/Collation/collation-data.json text eol=lf
+src/Internal/Locales/Collation/*.br binary
+licenses/Locale-Data.txt text eol=lf
+licenses/Unicode-3.0.txt text eol=lf

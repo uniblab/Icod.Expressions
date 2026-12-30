@@ -119,8 +119,9 @@ The [locale operations subset](LOCALE-OPERATIONS.md) adds 315 outcomes for
 finite work and nesting limits, cancellation and concurrent reuse.
 The [GNU quoted-letter subset](GNU-LOCALE-QUOTED.md) adds 113 outcomes
 and records 146,432 native observations separately for A10.
-The current suite requires 17,332 outcomes over 55 subsets. The historical
-15,969 inventory below remains the closed milestone's count.
+The current suite requires 17,332 outcomes over 55 subsets. The
+[package checks](LOCALE-PACKAGE.md) run separately on each target.
+The historical 15,969 inventory below remains the closed milestone's count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native
 capabilities for the planned language profiles. It adds no supported target
@@ -128,8 +129,8 @@ or outcomes to this milestone's inventory below.
 
 | Area | Status | Boundary and follow-up |
 | --- | --- | --- |
-| Built-in language-specific locales beyond C/C.UTF-8 | Unsupported; planned | The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines an explicit versioned UTF-8 catalog, data authority and release gates. No new locale is shipped. A custom GNU character provider remains a managed composition, not automatic native locale parity. |
-| Multi-scalar collating elements, contractions and language-specific collation/equivalence | Unsupported; planned | Names currently represent one scalar. The [intended collation contract](LOCALE-SUPPORT-PLAN.md#collation-and-variable-width-brackets) requires element data, parser/matcher and selection work; it does not change current behavior. |
+| Built-in language-specific locales beyond C/C.UTF-8 | Character data available in development, public matching unavailable | The four [versioned profiles](LOCALE-PROFILES.md) expose scalar queries. The strict and GNU entry points reject them without falling back to C or C.UTF-8. |
+| Multi-scalar collating elements, contractions and language-specific collation/equivalence | Internal qualification only | Public C and C.UTF-8 names represent one scalar. [Variable-width matching](LOCALE-MATCHING.md) and [GNU brackets](GNU-LOCALE-BRACKETS.md) use pinned data through internal compilers. |
 | Normalization, grapheme-based atoms and multi-character case expansion | Unsupported | Current units and case families preserve scalar/source boundaries; a case mapping never expands one unit into several. These are outside the shipped locale contract. |
 | GNU `RE_NO_POSIX_BACKTRACKING` first-success selection | Deferred | No public option; none of the thirteen pinned canonical macros requires it. Implement and qualify separately if the scope is expanded. |
 | Native `regex_t` ABI, global syntax state and helper/debug bits | Outside managed API scope | C structure layout, allocators/fastmaps, `RE_DEBUG` and `RE_CARET_ANCHORS_HERE` are native/internal mechanisms, not missing managed semantic flags. See [bit disposition](GNU-SYNTAX-BIT-MATRIX.md). |

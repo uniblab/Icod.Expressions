@@ -80,6 +80,10 @@ runs:
       run: |
         ./packaging/Invoke-Build.ps1 -Section pack -Configuration ${{ inputs.configuration }}
         ./packaging/Invoke-Build.ps1 -Section validate -Configuration ${{ inputs.configuration }}
+    - name: Reject missing, changed and duplicate locale files in package copies
+      if: runner.os == 'Linux' && runner.arch == 'X64'
+      shell: pwsh
+      run: ./tests/Build/PackageLocales.Tests.ps1 -ArtifactDirectory artifacts -Configuration ${{ inputs.configuration }}
     - uses: ./.github/actions/package-consumer
       with:
         configuration: ${{ inputs.configuration }}

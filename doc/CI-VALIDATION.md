@@ -13,7 +13,10 @@ suite on .NET 8, 9 and 10. That gives 18 combinations per workflow.
 The SDK 10 compiler builds all three targets. Each job installs the three
 SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
-package from a local feed in a fresh cache.
+package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
+verify all six profiles and the three embedded collation tables on each
+runtime. Linux x64 also verifies that changing, removing or duplicating
+any locale manifest or data notice causes package validation to fail.
 
 | Trigger | Configuration | Additional checks |
 |---|---|---|

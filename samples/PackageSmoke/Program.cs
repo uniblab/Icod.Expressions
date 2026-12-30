@@ -6,31 +6,13 @@ using Icod.Expressions.Gnu;
 using Icod.Expressions.Posix;
 using Bre = Icod.Expressions.Bre;
 using Ere = Icod.Expressions.Ere;
-using Icod.Expressions.Locales;
-
-var turkishProfile = Profiles.Get( "tr_TR.UTF-8" );
-if ( turkishProfile.ToUpper( new Rune( 'i' ) ).Value != 0x130 ||
-	!turkishProfile.IsCharacterClass( new Rune( 0x1c89 ), "upper" ) ||
-	turkishProfile.AreCaseEquivalent( new Rune( 'I' ), new Rune( 'i' ) ) ||
-	!ReferenceEquals( turkishProfile, Profiles.GetById( turkishProfile.Id ) ) ||
-	(turkishProfile.Capabilities & Capabilities.StrictPosixMatching) != 0 ) {
-	throw new InvalidOperationException( "Pinned immutable locale data failed in the package-only consumer." );
-}
-try {
-	Ere.Provider.Default.Compile( "a", new() { LocaleProfile = turkishProfile } );
-	throw new InvalidOperationException( "A data-only locale incorrectly enabled matching." );
-} catch ( NotSupportedException ) {
-	// Character data is available; locale collation is still a separate gate.
-}
-var pinnedUtf8 = Ere.Provider.Default.Compile( "[[:alpha:]]+", new() { LocaleProfile = Profiles.CUtf8 } ).Expression!;
-if ( pinnedUtf8.Match( "é"u8.ToArray() ).Match?.ByteLength != 2 ||
-	GnuRegularExpressionProvider.ForLocale( Profiles.C ).Compile( "a" ).Expression is null ) {
-	throw new InvalidOperationException( "Explicit qualified profile selection failed in the package consumer." );
-}
+using Icod.Expressions.PackageSmoke;
 
 if ( typeof( GnuExtendedRegularExpressionProvider ).Assembly.GetName().Name != "Icod.Expressions" ) {
 	throw new InvalidOperationException( "The package consumer loaded the wrong assembly." );
 }
+
+await LocaleChecks.VerifyAsync();
 
 var provider = new GnuExtendedRegularExpressionProvider( PosixCLocaleRegularExpressionCharacterClassProvider.Instance );
 var expression = provider.Compile( "(a|aa)" );

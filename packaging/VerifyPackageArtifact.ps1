@@ -90,6 +90,34 @@ foreach ($package in $packages) {
             }
         }
 
+        if ($metadata.Id -ceq 'Icod.Expressions') {
+            $localeFiles = @{
+                'locale-data/character-data.json' = 'src/Internal/Locales/character-data.json'
+                'locale-data/collation-data.json' = 'src/Internal/Locales/Collation/collation-data.json'
+                'locale-data/source-inventory.json' = 'tools/LocaleInventory/reference/source-inventory.json'
+                'licenses/Locale-Data.txt' = 'licenses/Locale-Data.txt'
+                'licenses/Unicode-3.0.txt' = 'licenses/Unicode-3.0.txt'
+            }
+            foreach ($path in $localeFiles.Keys) {
+                # NuGet can extract on a case-insensitive file system.
+                $entries = @($archive.Entries | Where-Object {
+                    $_.FullName.Replace('\', '/').Equals($path, [StringComparison]::OrdinalIgnoreCase)
+                })
+                if ($entries.Count -ne 1 -or $entries[0].FullName -cne $path) {
+                    throw "Package '$($package.Name)' must contain exactly one '$path' with that spelling."
+                }
+                $source = Join-Path $repositoryRoot $localeFiles[$path]
+                $expected = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+                $stream = $entries[0].Open()
+                try {
+                    $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
+                } finally {
+                    $stream.Dispose()
+                }
+                if ($actual -cne $expected) { throw "Packaged '$path' differs from '$source'." }
+            }
+        }
+
         $toolSettings = @(
             $archive.Entries |
                 Where-Object { $_.FullName.EndsWith('/DotnetToolSettings.xml', [System.StringComparison]::OrdinalIgnoreCase) }
