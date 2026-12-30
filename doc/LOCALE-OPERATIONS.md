@@ -1,11 +1,10 @@
 # Work limits, cancellation and concurrent locale searches
 
 The [operation tests](../tests/Locales/LocaleOperationTests.cs) exercise
-internal matching with `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and
+public matching with `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and
 `cs_CZ.UTF-8`. They cover strict BRE and ERE and all thirteen canonical GNU
 configurations, including aliases. Work limits and cancellation are managed
-API contracts. These checks leave the native comparison counts and public
-locale capabilities unchanged.
+API contracts. These checks leave the native comparison counts unchanged.
 
 ## How the budget is spent
 
@@ -86,6 +85,5 @@ done
 
 These are bounded checks of selected patterns and task interleavings.
 The [release plan](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-still requires platform, package and capability evidence before public
-enablement. The [quoted-letter comparison](GNU-LOCALE-QUOTED.md)
+requires platform and package evidence for release. The [quoted-letter comparison](GNU-LOCALE-QUOTED.md)
 records the case-folding decision separately.

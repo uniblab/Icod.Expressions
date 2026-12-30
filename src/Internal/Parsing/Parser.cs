@@ -4,7 +4,6 @@ using System.Text;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.Expressions.Internal.Locales.Collation;
 using Icod.Expressions.Internal.Matching;
-using Icod.Expressions.Locales;
 using Gnu = Icod.Expressions.Internal.Gnu;
 using Strict = Icod.Expressions.Internal.Posix;
 
@@ -23,7 +22,6 @@ internal sealed class Parser {
 	private readonly CancellationToken cancellationToken;
 	private readonly bool strictPosix;
 	private readonly bool minimalRepetitions;
-	private readonly Profile? collationProfile;
 	private readonly CollationData? collation;
 	private readonly Gnu.LanguageCharacterClasses? gnuLanguage;
 	// Only \1 through \9 are numeric references. Bit n marks a visible, closed group n.
@@ -44,8 +42,7 @@ internal sealed class Parser {
 		IRegularExpressionCharacterClassProvider characterClassProvider,
 		CancellationToken cancellationToken,
 		bool strictPosix = false,
-		bool minimalRepetitions = false,
-		Profile? collationProfile = null
+		bool minimalRepetitions = false
 	) {
 		this.pattern = pattern;
 		this.options = options;
@@ -53,19 +50,16 @@ internal sealed class Parser {
 		this.cancellationToken = cancellationToken;
 		this.strictPosix = strictPosix;
 		this.minimalRepetitions = strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended && minimalRepetitions;
-		// This is an internal qualification path until the language matching
-		// gates are qualified. Do not route public compilation through it.
-		if ( collationProfile is not null ) {
-			cancellationToken.ThrowIfCancellationRequested();
-			if ( !strictPosix ) {
-				gnuLanguage = characterClassProvider as Gnu.LanguageCharacterClasses;
-				if ( gnuLanguage?.Profile != collationProfile ) {
-					throw new NotSupportedException( "GNU language parsing requires the selected profile's character policy." );
-				}
-			}
-			this.collationProfile = collationProfile;
-			collation = CollationData.ForProfile( collationProfile );
-		}
+		// A single provider owns both character policy and collation. Custom
+		// scalar providers and the original C policies have no sequence table.
+		gnuLanguage = characterClassProvider as Gnu.LanguageCharacterClasses;
+		collation = characterClassProvider switch {
+			LanguageCharacterClasses language when strictPosix => language.Data,
+			Gnu.LanguageCharacterClasses language when !strictPosix => language.Data,
+			LanguageCharacterClasses or Gnu.LanguageCharacterClasses =>
+				throw new NotSupportedException( "The selected locale policy does not match the grammar." ),
+			_ => null
+		};
 	}
 
 	/// <summary>
@@ -73,9 +67,7 @@ internal sealed class Parser {
 	/// </summary>
 	internal ParseResult Parse() {
 		cancellationToken.ThrowIfCancellationRequested();
-		if ( strictPosix && collation is not null ) {
-			// Match the strict compiler's pattern validation even at this
-			// internal qualification entry point.
+		if ( strictPosix ) {
 			for ( var position = 0; position < pattern.Length; ) {
 				cancellationToken.ThrowIfCancellationRequested();
 				if ( Rune.DecodeFromUtf16( pattern.AsSpan( position ), out var scalar, out var consumed ) != OperationStatus.Done || scalar.Value == 0 ) {
@@ -746,7 +738,7 @@ internal sealed class Parser {
 			var content = pattern[ contentStart..contentEnd ];
 			if ( ':' == delimiter ) {
 				var className = content;
-				if ( !(gnuLanguage?.IsSupportedClass( className ) ?? collationProfile?.IsSupportedClass( className ) ?? characterClassProvider.IsSupportedClass( className )) ) {
+				if ( !characterClassProvider.IsSupportedClass( className ) ) {
 					Fail(
 						RegularExpressionDiagnosticCode.InvalidCharacterClass,
 						string.Concat( "invalid character class '", content, "'" ),

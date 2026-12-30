@@ -194,7 +194,7 @@ public sealed class LocaleOperationTests {
 		IRegularExpressionCharacterClassProvider classes = strict
 			? new Internal.Locales.Collation.LanguageCharacterClasses( dialect.Profile )
 			: new Internal.Gnu.LanguageCharacterClasses( dialect.Profile );
-		var parser = new Parser( BothWidths, options, classes, default, strictPosix: strict, collationProfile: dialect.Profile );
+		var parser = new Parser( BothWidths, options, classes, default, strictPosix: strict );
 		var node = Assert.IsAssignableFrom<RegexNode>( parser.Parse().Expression );
 		var input = DecodedInput.Decode( "L·", default );
 		IEnumerable<RegexMatchState> Candidates( CancellationToken token ) =>

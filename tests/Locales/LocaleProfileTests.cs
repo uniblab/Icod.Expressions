@@ -13,7 +13,7 @@ namespace Icod.Expressions.Tests.Locales;
 
 public sealed class LocaleProfileTests {
 	public static IEnumerable<object[]> AllProfiles() => Profiles.All.Select( profile => new object[] { profile.Name } );
-	public static IEnumerable<object[]> DataOnlyProfiles() => Profiles.All.Where( profile => (profile.Capabilities & Capabilities.StrictPosixMatching) == 0 ).Select( profile => new object[] { profile.Name } );
+	public static IEnumerable<object[]> DataOnlyProfiles() => LocaleCollationTests.Languages();
 
 	[Fact]
 	public void ProvenanceManifestBindsEveryPublishedIdentityAndAlias() {
@@ -21,8 +21,14 @@ public sealed class LocaleProfileTests {
 		using var manifest = JsonDocument.Parse( stream );
 		var entries = manifest.RootElement.GetProperty( "entries" ).EnumerateArray().ToArray();
 		Assert.Equal( Profiles.All.Count, entries.Length );
-		foreach ( var entry in entries ) {
-			var p = Profiles.Get( entry.GetProperty( "name" ).GetString()! );
+		var previous = manifest.RootElement.GetProperty( "previousEntries" ).EnumerateArray().ToArray();
+		Assert.Equal( 4, previous.Length );
+		var ids = new HashSet<string>( StringComparer.Ordinal );
+		foreach ( var entry in entries.Concat( previous ) ) {
+			var p = Profiles.GetById( entry.GetProperty( "id" ).GetString()! );
+			Assert.True( ids.Add( p.Id ) );
+			Assert.Equal( p.Name, entry.GetProperty( "name" ).GetString() );
+			Assert.Equal( entries.Contains( entry ), ReferenceEquals( p, Profiles.Get( p.Name ) ) );
 			Assert.Equal( p.Id, entry.GetProperty( "id" ).GetString() );
 			Assert.Equal( p.DataRevision, entry.GetProperty( "dataRevision" ).GetString() );
 			Assert.Equal( p.PolicyRevision, entry.GetProperty( "policyRevision" ).GetString() );
@@ -45,8 +51,8 @@ public sealed class LocaleProfileTests {
 		Assert.True( (profile.Capabilities & Capabilities.CharacterClasses) != 0 );
 		Assert.True( (profile.Capabilities & Capabilities.SimpleCaseMappings) != 0 );
 		Assert.True( (profile.Capabilities & Capabilities.CaseClosure) != 0 );
-		Assert.Equal( name is "C" or "C.UTF-8", (profile.Capabilities & Capabilities.StrictPosixMatching) != 0 );
-		Assert.Equal( name == "C", (profile.Capabilities & Capabilities.GnuMatching) != 0 );
+		Assert.True( (profile.Capabilities & Capabilities.StrictPosixMatching) != 0 );
+		Assert.Equal( name != "C.UTF-8", (profile.Capabilities & Capabilities.GnuMatching) != 0 );
 		Assert.Equal( name == "C" ? 12 : 14, profile.CharacterClassNames.Count );
 		Assert.Equal( 64, profile.CharacterDataSha256.Length );
 		Assert.Equal( 64, profile.CaseClosureSha256.Length );
@@ -209,7 +215,8 @@ public sealed class LocaleProfileTests {
 	[Theory]
 	[MemberData( nameof( DataOnlyProfiles ) )]
 	public async Task DataOnlyProfilesNeverFallBackToScalarCollation( string name ) {
-		var p = Profiles.Get( name ); var options = new PosixRegularExpressionOptions { LocaleProfile = p };
+		var p = Profiles.GetById( String.Concat( name, "@", Profiles.Get( name ).DataRevision, "+scalar-v1" ) );
+		var options = new PosixRegularExpressionOptions { LocaleProfile = p };
 		IPosixRegularExpressionProvider[] providers = [Bre.Provider.Default, Ere.Provider.Default, Bre.PosixBreRegularExpressionProvider.Default, Ere.PosixEreRegularExpressionProvider.Default];
 		foreach ( var provider in providers ) {
 			Assert.Throws<NotSupportedException>( () => provider.Compile( "[a-z]", options ) );

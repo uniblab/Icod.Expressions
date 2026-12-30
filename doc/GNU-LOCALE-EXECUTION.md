@@ -1,10 +1,9 @@
 # GNU execution flags and boundaries in named UTF-8 locales
 
 The [execution tests](../tests/Locales/GnuLocaleExecutionTests.cs) exercise
-the internal GNU compiler on `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8`
-and `cs_CZ.UTF-8`. All thirteen [canonical syntax profiles](../tests/Gnu/canonical-profiles.json)
-run against each locale, including aliases. This checkpoint leaves the
-engine and public locale capabilities unchanged.
+`GnuRegularExpressionProvider.ForLocale` on `en_US.UTF-8`, `de_DE.UTF-8`,
+`tr_TR.UTF-8` and `cs_CZ.UTF-8`. All thirteen [canonical syntax profiles](../tests/Gnu/canonical-profiles.json)
+run against each locale, including aliases.
 
 ## Turkish leftmost selection
 

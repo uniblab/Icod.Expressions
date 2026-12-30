@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.Expressions.Gnu;
-using Icod.Expressions.Internal.Gnu;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Tests.Gnu;
 using Xunit;
@@ -55,7 +54,7 @@ internal static class GnuLocaleCorpus {
 	}
 
 	internal static ICompiledRegularExpression? Compile( string pattern, Profile profile, GnuRegexOptions options, bool rejected ) {
-		var result = Compiler.CompileLanguageForQualification( Spell( pattern, options ), profile, options );
+		var result = GnuRegularExpressionProvider.ForLocale( profile ).Compile( Spell( pattern, options ), options );
 		if ( rejected ) {
 			Assert.Equal( RegularExpressionDiagnosticCode.UnsupportedCollatingElement, result.Diagnostic!.Code );
 			return null;

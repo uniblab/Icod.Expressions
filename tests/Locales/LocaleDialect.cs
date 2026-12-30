@@ -11,6 +11,8 @@ internal sealed class LocaleDialect( string syntax, string language ) {
 	internal static readonly string[] Syntaxes = ["BRE", "ERE", .. GnuLocaleCorpus.Syntaxes];
 	internal static IEnumerable<object[]> Compositions() =>
 		from name in Syntaxes from locale in GnuLocaleCorpus.Languages select new object[] { name, locale };
+	internal static Posix.IPosixRegularExpressionProvider Strict( bool extended ) =>
+		extended ? Ere.Provider.Default : Bre.Provider.Default;
 
 	internal Profile Profile { get; } = Profiles.Get( language + ".UTF-8" );
 	internal GnuRegexOptions? GnuOptions { get; } = syntax is "BRE" or "ERE" ? null : GnuProfileCaptureCases.Profile( syntax );
@@ -21,12 +23,12 @@ internal sealed class LocaleDialect( string syntax, string language ) {
 			var options = preset with {
 				IgnoreCase = fold, SuppressCaptures = suppress, MaximumMatchStates = limit, MaximumNestingDepth = depth
 			};
-			return Internal.Gnu.Compiler.CompileLanguageForQualification( GnuLocaleCorpus.Spell( pattern, options ), Profile, options, token );
+			return GnuRegularExpressionProvider.ForLocale( Profile ).Compile( GnuLocaleCorpus.Spell( pattern, options ), options, token );
 		}
 		if ( syntax == "BRE" ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
-		return Internal.Posix.Compiler.CompileLanguageForQualification( pattern, new() {
+		return Strict( syntax == "ERE" ).Compile( pattern, new() {
 			LocaleProfile = Profile, IgnoreCase = fold, SuppressCaptures = suppress, MaximumMatchStates = limit, MaximumNestingDepth = depth
-		}, syntax == "ERE", token );
+		}, token );
 	}
 
 	internal ICompiledRegularExpression Compile( string pattern, bool fold = false, bool suppress = false, int limit = int.MaxValue ) {

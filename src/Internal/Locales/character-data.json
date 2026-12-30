@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "sourceRevision": "74f59e9271cbb4071671e5a474e7d4f1622b186f",
   "unicodeVersion": "16.0.0",
-  "policyRevision": "scalar-v1",
+  "policyRevision": "posix-gnu-v1",
   "sourceInventorySha256": "8da4c57ecd26594b90b781644544fe7563e91c60680b35f56e286db42fd85f2a",
   "nativeInventorySha256": "841c0f2259922c17abf885549a4dad36649be3d0c1b649fe874fb7a656c864cc",
-  "generatorSha256": "4824173b47f0c5fd2ec01f24f9714e96fbc98c77cdd7b02f16984dbdcfa38e0d",
+  "generatorSha256": "ebc63c2fbbfd7da62010c21f121449865e5ba0b2a12aa574d3d12e416fe14038",
   "oracleSha256": "1ce59b966a39c22fdf9d05dc57a119746859fd19871f11fa8ec93aa0046e55ed",
   "extraSourceInput": {
     "path": "localedata/locales/C",
@@ -43,6 +43,60 @@
       "caseClosureSha256": "8765a91fc2fbecff85d40bf0c1ac6f82047c0c3ef40cfae2740d07bf7f402f13",
       "maximumFamilySize": 4
     },
+    {
+      "name": "en_US.UTF-8",
+      "id": "en_US.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
+      "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
+      "policyRevision": "posix-gnu-v1",
+      "aliases": [],
+      "capabilities": 31,
+      "unicodeVersion": "16.0.0",
+      "dataset": "International",
+      "rawSha256": "ea31632fc725ecba3875cd403df44a614fbfa6c7e3c99764ec943ca1b2bf4df1",
+      "caseClosureSha256": "8765a91fc2fbecff85d40bf0c1ac6f82047c0c3ef40cfae2740d07bf7f402f13",
+      "maximumFamilySize": 4
+    },
+    {
+      "name": "tr_TR.UTF-8",
+      "id": "tr_TR.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
+      "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
+      "policyRevision": "posix-gnu-v1",
+      "aliases": [],
+      "capabilities": 31,
+      "unicodeVersion": "16.0.0",
+      "dataset": "Turkish",
+      "rawSha256": "9450dca1b542fc63048b20012a9d074b2f729fe803b6e1721239d44f02c0ad08",
+      "caseClosureSha256": "1be3aa658c8586b951366212f171012138d9e620a66689524135d0f0ebb5287c",
+      "maximumFamilySize": 4
+    },
+    {
+      "name": "de_DE.UTF-8",
+      "id": "de_DE.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
+      "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
+      "policyRevision": "posix-gnu-v1",
+      "aliases": [],
+      "capabilities": 31,
+      "unicodeVersion": "16.0.0",
+      "dataset": "International",
+      "rawSha256": "ea31632fc725ecba3875cd403df44a614fbfa6c7e3c99764ec943ca1b2bf4df1",
+      "caseClosureSha256": "8765a91fc2fbecff85d40bf0c1ac6f82047c0c3ef40cfae2740d07bf7f402f13",
+      "maximumFamilySize": 4
+    },
+    {
+      "name": "cs_CZ.UTF-8",
+      "id": "cs_CZ.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
+      "dataRevision": "glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f",
+      "policyRevision": "posix-gnu-v1",
+      "aliases": [],
+      "capabilities": 31,
+      "unicodeVersion": "16.0.0",
+      "dataset": "International",
+      "rawSha256": "ea31632fc725ecba3875cd403df44a614fbfa6c7e3c99764ec943ca1b2bf4df1",
+      "caseClosureSha256": "8765a91fc2fbecff85d40bf0c1ac6f82047c0c3ef40cfae2740d07bf7f402f13",
+      "maximumFamilySize": 4
+    }
+  ],
+  "previousEntries": [
     {
       "name": "en_US.UTF-8",
       "id": "en_US.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",

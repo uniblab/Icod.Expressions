@@ -1,13 +1,12 @@
 # Malformed input in the four language profiles
 
-The [input tests](../tests/Locales/LocaleInputTests.cs) exercise internal
+The [input tests](../tests/Locales/LocaleInputTests.cs) exercise public
 strict BRE, strict ERE and all thirteen canonical GNU configurations with
 `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
 The caller selects decoding independently of the locale. The tests use
 the [managed decoding contract](INPUT-DECODING.md) and explicit source
 offsets. The [native execution comparisons](GNU-LOCALE-EXECUTION.md)
-cover valid UTF-8 and keep their own counts. Public matching with these
-four profiles remains disabled.
+cover valid UTF-8 and keep their own counts.
 
 ## One byte, three interpretations
 
@@ -93,5 +92,4 @@ done
 ```
 
 The [operation tests](LOCALE-OPERATIONS.md) extend these checks to
-concurrent reuse, cancellation and finite work limits. Public matching
-still depends on the [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).
+concurrent reuse, cancellation and finite work limits.

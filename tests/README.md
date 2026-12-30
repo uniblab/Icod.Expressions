@@ -6,8 +6,7 @@ inventory. The original extraction record and the additive suites below keep
 their separate evidence scopes.
 
 The [locale-support plan](../doc/LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-defines future data, strict-policy and native GNU gates beyond C/C.UTF-8.
-It adds no test outcomes or supported locale to this inventory.
+defines data, strict-policy and native GNU gates beyond C/C.UTF-8.
 The separate [locale data/capability inventory](../doc/LOCALE-DATA-INVENTORY.md)
 records reference-only observations and their own reproduction procedure.
 
@@ -16,7 +15,7 @@ pinned scalar data, case closure, manifest/identity binding, provider selection
 and fail-closed capability boundaries. The
 [collation and parsing subset](../doc/LOCALE-COLLATION.md) adds 30 outcomes
 for the pinned order/equivalence data and internal BRE/ERE representation.
-The [internal matching subset](../doc/LOCALE-MATCHING.md) adds 30 outcomes
+The [strict matching subset](../doc/LOCALE-MATCHING.md) adds 30 outcomes
 for variable-width matching and strict capture/backreference behavior. The
 [selection and resource subset](../doc/LOCALE-QUALIFICATION.md) adds 25 outcomes.
 The [GNU language bracket subset](../doc/GNU-LOCALE-BRACKETS.md) adds 76
@@ -40,7 +39,10 @@ The [GNU quoted-letter subset](../doc/GNU-LOCALE-QUOTED.md) adds 113
 outcomes for case folding, operator recognition, retries, references
 and strict grammar controls. Its 146,432 native observations are separate
 from the C word-domain and named-locale execution inventories.
-The current required total is 17,332 outcomes per runtime across 55 subsets.
+The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
+outcomes for four pairs of policy IDs and 60 combinations of locale
+and syntax. The current required total is 17,396 outcomes per runtime
+across 56 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

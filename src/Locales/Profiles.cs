@@ -8,16 +8,27 @@ public static class Profiles {
 	public static Profile C { get; } = new( "C", DataKind.Ascii, "c-v1", Capabilities.StrictPosixMatching | Capabilities.GnuMatching );
 	/// <summary>Gets the existing managed C.UTF-8 policy, qualified for strict matching.</summary>
 	public static Profile CUtf8 { get; } = new( "C.UTF-8", DataKind.International, "c-utf8-v1", Capabilities.StrictPosixMatching );
-	/// <summary>Gets pinned en_US.UTF-8 character data; pattern compilation remains unavailable.</summary>
-	public static Profile EnUsUtf8 { get; } = new( "en_US.UTF-8", DataKind.International, "scalar-v1", Capabilities.None );
-	/// <summary>Gets pinned tr_TR.UTF-8 character data; pattern compilation remains unavailable.</summary>
-	public static Profile TrTrUtf8 { get; } = new( "tr_TR.UTF-8", DataKind.Turkish, "scalar-v1", Capabilities.None );
-	/// <summary>Gets pinned de_DE.UTF-8 character data; pattern compilation remains unavailable.</summary>
-	public static Profile DeDeUtf8 { get; } = new( "de_DE.UTF-8", DataKind.International, "scalar-v1", Capabilities.None );
-	/// <summary>Gets pinned cs_CZ.UTF-8 character data; pattern compilation remains unavailable.</summary>
-	public static Profile CsCzUtf8 { get; } = new( "cs_CZ.UTF-8", DataKind.International, "scalar-v1", Capabilities.None );
-	/// <summary>Gets the immutable catalog, including profiles whose current capabilities are data only.</summary>
+	/// <summary>Gets pinned en_US.UTF-8 for strict and GNU matching.</summary>
+	public static Profile EnUsUtf8 { get; } = Language( "en_US.UTF-8", DataKind.International );
+	/// <summary>Gets pinned tr_TR.UTF-8 for strict and GNU matching, with separate dotted and dotless I families.</summary>
+	public static Profile TrTrUtf8 { get; } = Language( "tr_TR.UTF-8", DataKind.Turkish );
+	/// <summary>Gets pinned de_DE.UTF-8 for strict and GNU matching.</summary>
+	public static Profile DeDeUtf8 { get; } = Language( "de_DE.UTF-8", DataKind.International );
+	/// <summary>Gets pinned cs_CZ.UTF-8 for strict and GNU matching, including Czech ch collating elements.</summary>
+	public static Profile CsCzUtf8 { get; } = Language( "cs_CZ.UTF-8", DataKind.International );
+	/// <summary>Gets one current profile per canonical name. Earlier versions can be resolved by exact ID.</summary>
 	public static IReadOnlyList<Profile> All { get; } = Array.AsReadOnly( new[] { C, CUtf8, EnUsUtf8, TrTrUtf8, DeDeUtf8, CsCzUtf8 } );
+
+	private static Profile Language( string name, DataKind kind ) =>
+		new( name, kind, "posix-gnu-v1", Capabilities.StrictPosixMatching | Capabilities.GnuMatching );
+
+	// The original IDs must never gain matching capabilities through name lookup.
+	private static readonly Profile[] Previous = [
+		new( EnUsUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None ),
+		new( TrTrUtf8.Name, DataKind.Turkish, "scalar-v1", Capabilities.None ),
+		new( DeDeUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None ),
+		new( CsCzUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None )
+	];
 
 	/// <summary>Resolves an exact canonical name. POSIX aliases C and C.utf8 aliases C.UTF-8. Other spellings are rejected.</summary>
 	public static Profile Get( string name ) {
@@ -29,10 +40,13 @@ public static class Profiles {
 		}
 		throw new ArgumentException( "Unknown locale name or unsupported codeset/modifier.", nameof( name ) );
 	}
-	/// <summary>Resolves an exact versioned identity. Unknown versions are rejected without fallback.</summary>
+	/// <summary>Resolves an exact versioned identity, including previous scalar-only IDs. Unknown versions are rejected.</summary>
 	public static Profile GetById( string id ) {
 		ArgumentNullException.ThrowIfNull( id );
 		foreach ( var profile in All ) {
+			if ( String.Equals( profile.Id, id, StringComparison.Ordinal ) ) { return profile; }
+		}
+		foreach ( var profile in Previous ) {
 			if ( String.Equals( profile.Id, id, StringComparison.Ordinal ) ) { return profile; }
 		}
 		throw new ArgumentException( "Unknown locale profile identity or version.", nameof( id ) );

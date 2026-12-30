@@ -7,6 +7,7 @@ namespace Icod.Expressions.Tools.LocaleCharacterData;
 
 internal static class Program {
 	private const string Revision = "74f59e9271cbb4071671e5a474e7d4f1622b186f";
+	private const string LanguagePolicy = "posix-gnu-v1";
 	private const int Limit = 0x110000;
 	private static readonly UTF8Encoding Utf8 = new( false, true );
 	private static readonly string[] Names = ["C", "C.UTF-8", "en_US.UTF-8", "tr_TR.UTF-8", "de_DE.UTF-8", "cs_CZ.UTF-8"];
@@ -37,6 +38,7 @@ internal static class Program {
 		expected.Add( "C", "ef55dee5af75ec0cb803a2415efca287fc909f12ada31c0a7bb30bd78df7696f" );
 		var datasets = new Dictionary<string, Snapshot>( StringComparer.Ordinal );
 		var entries = new List<object>();
+		var previousEntries = new List<object>();
 		Directory.CreateDirectory( output );
 		foreach ( var name in Names ) {
 			var bytes = File.ReadAllBytes( Path.Combine( input, String.Concat( name, ".bin" ) ) );
@@ -65,25 +67,30 @@ internal static class Program {
 				datasets.Add( dataset, snapshot );
 				Write( output, dataset, snapshot, Hash( closure ) );
 			}
-			var policy = name == "C" ? "c-v1" : name == "C.UTF-8" ? "c-utf8-v1" : "scalar-v1";
 			var revision = String.Concat( "glibc-2.41-", Revision );
-			entries.Add( new {
+			object Entry( string policy, int capabilities ) => new {
 				Name = name, Id = String.Concat( name, "@", revision, "+", policy ), DataRevision = revision, PolicyRevision = policy,
 				Aliases = name == "C" ? new[] { "POSIX" } : name == "C.UTF-8" ? new[] { "C.utf8" } : Array.Empty<string>(),
-				Capabilities = name == "C" ? 31 : name == "C.UTF-8" ? 15 : 7,
+				Capabilities = capabilities,
 				UnicodeVersion = name == "C" ? null : "16.0.0",
 				Dataset = dataset, RawSha256 = rawHash, CaseClosureSha256 = Hash( closure ), snapshot.MaximumFamilySize
-			} );
+			};
+			if ( name == "C" ) { entries.Add( Entry( "c-v1", 31 ) ); }
+			else if ( name == "C.UTF-8" ) { entries.Add( Entry( "c-utf8-v1", 15 ) ); }
+			else {
+				entries.Add( Entry( LanguagePolicy, 31 ) );
+				previousEntries.Add( Entry( "scalar-v1", 7 ) );
+			}
 		}
 		var options = new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 		var report = new {
-			SchemaVersion = 1, SourceRevision = Revision, UnicodeVersion = "16.0.0", PolicyRevision = "scalar-v1",
+			SchemaVersion = 1, SourceRevision = Revision, UnicodeVersion = "16.0.0", PolicyRevision = LanguagePolicy,
 			SourceInventorySha256 = Hash( File.ReadAllBytes( Path.Combine( root, "tools/LocaleInventory/reference/source-inventory.json" ) ) ),
 			NativeInventorySha256 = Hash( File.ReadAllBytes( Path.Combine( root, "tools/LocaleInventory/reference/native-capabilities.json" ) ) ),
 			GeneratorSha256 = Hash( File.ReadAllBytes( Path.Combine( root, "tools/LocaleCharacterData/Program.cs" ) ) ),
 			OracleSha256 = Hash( File.ReadAllBytes( Path.Combine( root, "tools/LocaleCharacterData/oracle.c" ) ) ),
 			ExtraSourceInput = new { Path = "localedata/locales/C", GitBlob = "fc0614e551519c6b162379bf672b428dba21c12a", Sha256 = "7c6bb259437cd28eb89287206c06fa86b5f68d48688d4d12725859d2dc2eeb24" },
-			Entries = entries,
+			Entries = entries, PreviousEntries = previousEntries,
 			Artifacts = datasets.Keys.Select( name => new { Path = String.Concat( name, "Data.g.cs" ), Sha256 = Hash( File.ReadAllBytes( Path.Combine( output, String.Concat( name, "Data.g.cs" ) ) ) ) } ).ToArray()
 		};
 		File.WriteAllText( Path.Combine( output, "character-data.json" ), String.Concat( JsonSerializer.Serialize( report, options ), "\n" ), Utf8 );

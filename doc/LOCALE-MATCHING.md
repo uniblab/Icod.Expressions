@@ -1,23 +1,19 @@
 # Strict named-locale matching foundation
 
-This implements step 4 of the [locale plan](LOCALE-SUPPORT-PLAN.md#delivery-order)
-on an **internal qualification path** for the four language profiles. The
-[scalar data](LOCALE-PROFILES.md) and [collation tables](LOCALE-COLLATION.md)
-are unchanged. Public strict and GNU factories still reject these profiles;
-the published IDs, capability flags, public API, default C and qualified
-C.UTF-8 behavior, and package version remain unchanged.
+This describes the strict matching policy for the four [language profiles](LOCALE-PROFILES.md).
+Set `LocaleProfile` on the public BRE or ERE options to select the pinned
+[collation tables](LOCALE-COLLATION.md). The [GNU factory](GNU-LOCALE-BRACKETS.md)
+uses the same tables with GNU comparison rules.
 
 ## Matching policy
 
 The language-character adapter supplies the selected profile's scalar classes,
 word membership and symmetric transitive simple-case families to the shared
-literal, dot, bracket, prefix and BRE backreference paths. It does not
-pretend that the old scalar collation comparison interface can implement
-language ranges or equivalences. The internal compiler selects the existing
-strict BRE/ERE parser and capture selector with the language bracket node;
-no GNU syntax or register policy changes.
+literal, dot, bracket, prefix and BRE backreference paths. The strict
+compiler selects the language bracket node for ranges and equivalences.
+The parser and capture selector retain their strict BRE/ERE policies.
 
-| Construct | Strict internal behavior |
+| Construct | Strict behavior |
 | --- | --- |
 | Literal, dot, ordinary bracket member, named class | One decoded unit, under the existing strict scalar rules. |
 | Named collating symbol | Its complete declared scalar sequence; ignore-case compares corresponding scalar families. |
@@ -67,7 +63,7 @@ case walk has depth at most three; scratch scalar storage is stack allocated.
 Finite-budget searches retain the existing no-prefix-skip accounting.
 There is no new claim of a linear overall search, a hard heap bound or native
 GNU matching parity. The shared sequence and repetition engines still have
-potentially ambiguous paths, and the public locale gate remains in place.
+potentially ambiguous paths.
 
 Opaque preserved bytes never participate in a positive collation sequence:
 a candidate cannot cross one, even if its stored scalar value happens to
@@ -81,7 +77,7 @@ multiple scalars. Raw-byte interpretation remains independently selected.
 
 ## Qualification
 
-The new 30 managed outcomes test the internal compiler through the existing
+The 30 managed outcomes test the public strict providers through the
 string, byte and prepared-input search paths. For both strict grammars and
 all four profiles, they iterate every declared sequence occurrence from
 the independent source inventory, testing explicit symbols, equivalence
@@ -96,8 +92,7 @@ fixtures exercise:
   separation, original Czech regex sequence order and unknown scalars.
 - Literal-prefix retries, exact and nonzero starts, ordinary and prepared
   UTF-16 and byte offsets, raw bytes, opaque boundaries and LF exclusion.
-- Failed-candidate resource accounting and cancellation; the existing
-  public capability-rejection tests remain in force.
+- Failed-candidate resource accounting and cancellation.
 
 This checkpoint raised the historical inventory to 16,073 outcomes across 48
 subsets. The subsequent [selection and resource checkpoint](LOCALE-QUALIFICATION.md)
@@ -128,14 +123,7 @@ a 20 ms delay were observed after 14.796, 1.056 and 2.216 ms respectively
 (measured from the issuing thread immediately before cancellation to
 the caught exception). The probe did not run to completion or measure peak
 search memory. These are exploratory single-host observations, not a
-portable threshold or a full resource qualification. The expanded lookup
-representation is materially larger than the 61,108-byte compressed data;
-compact initialization/retention and representative nested-search cost
-measurement remain release-gate work.
-
-## Remaining qualification
-
-See the [strict selection and resource checkpoint](LOCALE-QUALIFICATION.md)
-and [GNU bracket qualification](GNU-LOCALE-BRACKETS.md) for subsequent
-evidence. Broader selection and resource tests and the remaining release
-gates still apply before enabling the corresponding public capabilities.
+portable threshold or a full resource qualification. The subsequent
+[strict selection and resource checkpoint](LOCALE-QUALIFICATION.md)
+measured the compact representation and nested searches. See also
+[GNU brackets](GNU-LOCALE-BRACKETS.md) and [package checks](LOCALE-PACKAGE.md).

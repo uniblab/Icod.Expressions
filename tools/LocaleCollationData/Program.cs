@@ -92,7 +92,7 @@ foreach ( var name in new[] { "en_US", "de_DE", "tr_TR", "cs_CZ" } ) {
     var encoded = compressed.ToArray();
     if ( name == "de_DE" && !File.ReadAllBytes( path ).AsSpan().SequenceEqual( encoded ) ) { throw new InvalidDataException( "Shared locale data differs." ); }
     File.WriteAllBytes( path, encoded );
-    entries.Add( new { name = canonical, profileId = canonical + "@glibc-2.41-" + revision + "+scalar-v1", compiledSha256 = expected, artifact, scalarCount = records.Count - compiled.Count,
+    entries.Add( new { name = canonical, profileId = canonical + "@glibc-2.41-" + revision + "+posix-gnu-v1", compiledSha256 = expected, artifact, scalarCount = records.Count - compiled.Count,
         elementCount = compiled.Count, maxScalars = compiled.Max( e => e.Sequence.EnumerateRunes().Count() ), equivalenceCount = classes.Count, semanticSha256 = Hash( semantic.ToArray() ), rawBytes = rawBytes.Length, rawSha256 = Hash( rawBytes ), compressedBytes = encoded.Length, compressedSha256 = Hash( encoded ) } );
     Console.WriteLine( $"{canonical}: {records.Count - compiled.Count} scalars, {compiled.Count} sequences, {classes.Count} primary classes, {encoded.Length} bytes" );
 }
