@@ -1,0 +1,12 @@
+Locale data derived from GNU C Library 2.41, source commit
+74f59e9271cbb4071671e5a474e7d4f1622b186f.
+
+This file is part of the GNU C Library and contains locale data.
+The Free Software Foundation does not claim any copyright interest
+in the locale data contained in this file.  The foregoing does not
+affect the license of the GNU C Library as a whole.  It does not
+exempt you from the conditions of the license if your use would
+otherwise be governed by that license.
+
+See locale-data/source-inventory.json, locale-data/collation-data.json
+and Unicode-3.0.txt for source provenance and Unicode terms.

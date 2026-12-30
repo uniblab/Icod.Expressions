@@ -204,9 +204,10 @@ reference build needs an explicitly reviewed record, not a silent update.
 `oracle-binaries.sha256` identifies each run's executables separately; temporary
 debug/build paths may change those binary hashes without changing capabilities.
 
-The next step is the plan's scalar-data/profile work: generate and independently
-verify immutable class/simple-case data, preserve distinct strict and GNU
-comparison policies, and design the typed profile-selection surface. Collation
-weight interpretation, multi-scalar parser/matcher changes, broader selection
-matrices and release qualification remain later steps. All four language
-profiles remain unsupported until their full gates pass.
+The next step after this inventory was the plan's [scalar-data/profile work](LOCALE-PROFILES.md):
+generate and independently verify immutable class/simple-case data, preserve
+distinct strict and GNU comparison policies, and design the typed profile
+selection surface. Collation weight interpretation and multi-scalar parsing
+are now recorded in the [collation foundation](LOCALE-COLLATION.md); matcher
+changes, broader selection matrices and release qualification remain later
+steps. All four language profiles remain unsupported until their full gates pass.

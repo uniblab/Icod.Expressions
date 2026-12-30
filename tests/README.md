@@ -13,9 +13,11 @@ records reference-only observations and their own reproduction procedure.
 
 The [immutable profile subset](../doc/LOCALE-PROFILES.md) adds 44 outcomes for
 pinned scalar data, case closure, manifest/identity binding, provider selection
-and fail-closed capability boundaries. The current required total is 16,013
-outcomes per runtime across 46 subsets. Earlier counts below retain their
-qualification-era scope.
+and fail-closed capability boundaries. The
+[collation and parsing subset](../doc/LOCALE-COLLATION.md) adds 30 outcomes
+for the pinned order/equivalence data and internal BRE/ERE representation.
+The current required total is 16,043 outcomes per runtime across 47 subsets.
+Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical

@@ -31,8 +31,10 @@ records the next phase's reference inputs and implementation boundaries.
 
 Current development adds [immutable locale profiles](doc/LOCALE-PROFILES.md)
 with pinned character-class/simple-case data and explicit capabilities. The
-four language profiles support scalar queries; regex compilation still
-requires C or C.UTF-8. They do not yet enable language-specific collation.
+four language profiles support scalar queries, and [pinned collation data and
+internal bracket parsing](doc/LOCALE-COLLATION.md) provide the next foundation.
+Regex compilation still requires C or C.UTF-8. Language-specific matching
+remains disabled.
 
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded

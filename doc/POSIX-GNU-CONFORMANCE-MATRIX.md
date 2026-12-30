@@ -101,8 +101,10 @@ native result equals a managed result.
 The [immutable profile foundation](LOCALE-PROFILES.md) adds qualified scalar
 data queries and explicit C/C.UTF-8 selection. Language-profile regex matching
 remains unavailable. Its 44 managed outcomes are additive to this milestone:
-the current suite requires 16,013 outcomes over 46 subsets; the historical
-15,969 inventory below remains the closed milestone's count.
+the [collation and parsing subset](LOCALE-COLLATION.md) adds 30 more without
+qualifying execution. The current suite requires 16,043 outcomes over 47
+subsets; the historical 15,969 inventory below remains the closed milestone's
+count.
 
 The [pinned locale inventory](LOCALE-DATA-INVENTORY.md) records data and native
 capabilities for the planned language profiles. It adds no supported target

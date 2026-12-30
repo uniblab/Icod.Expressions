@@ -25,7 +25,10 @@
 		<Compile Include="src/**/*.cs" />
 		<None Include="README.md" Pack="true" PackagePath="/" />
 		<None Include="licenses/Unicode-3.0.txt" Pack="true" PackagePath="licenses/" />
+		<None Include="licenses/Locale-Data.txt" Pack="true" PackagePath="licenses/" />
 		<None Include="src/Internal/Locales/character-data.json" Pack="true" PackagePath="locale-data/character-data.json" />
+		<EmbeddedResource Include="src/Internal/Locales/Collation/*.br" LogicalName="LocaleCollation.%(Filename)%(Extension)" />
+		<None Include="src/Internal/Locales/Collation/collation-data.json" Pack="true" PackagePath="locale-data/collation-data.json" />
 		<None Include="tools/LocaleInventory/reference/source-inventory.json" Pack="true" PackagePath="locale-data/source-inventory.json" />
 	</ItemGroup>
 
