@@ -53,3 +53,21 @@ word-adjacent	0	(\w)\B(\w)	éβ😀𐐨_
 word-space	0	(\w)(\s)(\w)	é β<LF>𐐨
 common-boundary	0	([[.L·.]])\b	L·β<LF>L·!
 czech-boundary	0	([[.ch.]])\b	ch!<LF>ché
+leftmost-minimal	1	^i$	<LF>i<LF>
+leftmost-minimal-group	1	^(i)$	<LF>i<LF>
+leftmost-minimal-sensitive	0	^i$	<LF>i<LF>
+leftmost-reverse	1	^İ$	<LF>i<LF>
+leftmost-dotted	1	^i$	<LF>İ<LF>
+leftmost-capital	1	^I$	<LF>ı<LF>
+leftmost-dotless	1	^ı$	<LF>I<LF>
+leftmost-prefix	1	^i	<LF>ix
+leftmost-suffix	1	i$	<LF>i<LF>
+leftmost-plain	1	i	<LF>i<LF>
+leftmost-astral	1	^(i)$	😀<LF>i<LF>İ<LF>ı
+leftmost-later	1	^i$	<LF>i<LF>İ
+leftmost-later-group	1	^(i)$	<LF>i<LF>İ
+leftmost-reference	1	^(i)\1$	<LF>ii<LF>
+leftmost-disabled	1	^(i)\1$	<LF>i1<LF>
+leftmost-adjacent	1	^i$	<LF><LF>i<LF>
+leftmost-last	1	^i$	<LF>i
+leftmost-first	1	^i$	i<LF>

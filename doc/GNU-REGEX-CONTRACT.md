@@ -47,6 +47,11 @@ span there. Equal-span GNU capture ordering remains the existing engine's
 ordering. Groups continue to participate in references and matching when
 `SuppressCaptures` is true; only returned numbered captures are omitted.
 Whole-match values and compiled capture counts remain available.
+For [folded Turkish line searches](GNU-LOCALE-EXECUTION.md#turkish-leftmost-selection)
+the internal named-locale compiler preserves the earliest eligible match
+even where both native builds skip a position that succeeds exactly.
+Case projection never changes the returned source offsets or values.
+Public language-profile matching remains disabled.
 The [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures)
 show how GNU resolves a reference after a required interval, including the
 `RE_NO_SUB` difference for `\(a*\)\{2\}\1`.

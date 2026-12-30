@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16444,
+  "minimumTests": 16496,
   "subsets": [
     {
       "name": "frozen",
@@ -1036,10 +1036,11 @@
     {
       "name": "gnu-locale-execution",
       "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests",
-      "expectedTests": 161,
+      "expectedTests": 213,
       "methods": {
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomLineAnchorsFollowTheIndependentScalarModel": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.ExecutionFlagsKeepFullSubjectContextAndSourceSpans": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.LeftmostFoldedLinesPreserveOriginalValuesAcrossInputSurfaces": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomSeparatorsKeepWordContextDotBracketsAndPatternLfIndependent": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.OpaqueInputCannotSupplyASeparatorOrWordCharacter": 4,
         "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.NativeInventorySeparatesSearchAndSuppressionDifferences": 1

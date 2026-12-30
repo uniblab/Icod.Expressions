@@ -29,7 +29,7 @@ if test "$#" -eq 0; then
     test "$(wc -l < "$out/requests.tsv")" -eq 65026
 else
     awk -f "$dir/requests.awk" "$out/masks" "$dir/cases.tsv" > "$out/requests.tsv"
-    test "$(wc -l < "$out/requests.tsv")" -eq 78624
+    test "$(wc -l < "$out/requests.tsv")" -eq 95056
 fi
 cut -f1 "$out/requests.tsv" > "$out/ids"
 for locale in en_US de_DE tr_TR cs_CZ; do
