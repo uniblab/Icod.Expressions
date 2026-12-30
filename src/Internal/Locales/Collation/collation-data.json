@@ -8,7 +8,7 @@
   "sourceInventorySha256": "8da4c57ecd26594b90b781644544fe7563e91c60680b35f56e286db42fd85f2a",
   "elementInventorySha256": "87babbefd5d44e4d22452a5ee311c683dc5b7440824dcf8ac8adcd96fb95f0c8",
   "nativeInventorySha256": "841c0f2259922c17abf885549a4dad36649be3d0c1b649fe874fb7a656c864cc",
-  "generatorSha256": "6a22ed0060f357911ed336d94790f6b642ab5178bf6d9aa37d2541ff11561f74",
+  "generatorSha256": "232aa6f82d1cf5fd907a176063e8e21cee70d06124fe264451d5a62da7935bbc",
   "wrapperSha256": "430746e76fd16264320955ca6914b05d1da0dd18d6fb6111f84d69763f9c05a6",
   "nativeProbesSha256": "63d71582694710436e05f79025344d5fe0792cf7852d371bb144581ee18f2c92",
   "nativeVerifierSha256": "5be02e7507e9bafbff491b9491788d6955c9f254f1bd62614f5aa499f1091608",
@@ -16,7 +16,7 @@
   "entries": [
     {
       "name": "en_US.UTF-8",
-      "profileId": "en_US.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",
+      "profileId": "en_US.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
       "compiledSha256": "f062bf818ec7c394208e4b12db855fbe3765ca1463b2e0cfe05e434f1c293981",
       "artifact": "international.br",
       "scalarCount": 50711,
@@ -31,7 +31,7 @@
     },
     {
       "name": "de_DE.UTF-8",
-      "profileId": "de_DE.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",
+      "profileId": "de_DE.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
       "compiledSha256": "f062bf818ec7c394208e4b12db855fbe3765ca1463b2e0cfe05e434f1c293981",
       "artifact": "international.br",
       "scalarCount": 50711,
@@ -46,7 +46,7 @@
     },
     {
       "name": "tr_TR.UTF-8",
-      "profileId": "tr_TR.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",
+      "profileId": "tr_TR.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
       "compiledSha256": "64f38ff5bf682fc9ff535c2b810d54102ca462936d821bd162cabb04bc18b407",
       "artifact": "turkish.br",
       "scalarCount": 50711,
@@ -61,7 +61,7 @@
     },
     {
       "name": "cs_CZ.UTF-8",
-      "profileId": "cs_CZ.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bscalar-v1",
+      "profileId": "cs_CZ.UTF-8@glibc-2.41-74f59e9271cbb4071671e5a474e7d4f1622b186f\u002Bposix-gnu-v1",
       "compiledSha256": "0e53685a0dbf5737f7b76445d173bdb13fc1398466803d6e06eee994222f53bc",
       "artifact": "czech.br",
       "scalarCount": 50711,

@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Icod.CommandFramework.RegularExpressions;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Posix;
@@ -11,17 +12,18 @@ namespace Icod.Expressions.PackageSmoke;
 internal static class LocaleChecks {
 	private const string SourceRevision = "74f59e9271cbb4071671e5a474e7d4f1622b186f";
 	private const Capabilities Scalar = Capabilities.CharacterClasses | Capabilities.SimpleCaseMappings | Capabilities.CaseClosure;
+	private const Capabilities Matching = Scalar | Capabilities.StrictPosixMatching | Capabilities.GnuMatching;
 	private sealed record Expected( Profile Profile, string Name, string Policy, Capabilities Capabilities,
 		string? Alias = null, string? Artifact = null );
 
 	// Keep expectations independent of both the package manifests and the flags on the loaded profiles.
 	private static readonly Expected[] Catalog = [
-		new( Profiles.C, "C", "c-v1", Scalar | Capabilities.StrictPosixMatching | Capabilities.GnuMatching, "POSIX" ),
+		new( Profiles.C, "C", "c-v1", Matching, "POSIX" ),
 		new( Profiles.CUtf8, "C.UTF-8", "c-utf8-v1", Scalar | Capabilities.StrictPosixMatching, "C.utf8" ),
-		new( Profiles.EnUsUtf8, "en_US.UTF-8", "scalar-v1", Scalar, Artifact: "international.br" ),
-		new( Profiles.DeDeUtf8, "de_DE.UTF-8", "scalar-v1", Scalar, Artifact: "international.br" ),
-		new( Profiles.TrTrUtf8, "tr_TR.UTF-8", "scalar-v1", Scalar, Artifact: "turkish.br" ),
-		new( Profiles.CsCzUtf8, "cs_CZ.UTF-8", "scalar-v1", Scalar, Artifact: "czech.br" )
+		new( Profiles.EnUsUtf8, "en_US.UTF-8", "posix-gnu-v1", Matching, Artifact: "international.br" ),
+		new( Profiles.DeDeUtf8, "de_DE.UTF-8", "posix-gnu-v1", Matching, Artifact: "international.br" ),
+		new( Profiles.TrTrUtf8, "tr_TR.UTF-8", "posix-gnu-v1", Matching, Artifact: "turkish.br" ),
+		new( Profiles.CsCzUtf8, "cs_CZ.UTF-8", "posix-gnu-v1", Matching, Artifact: "czech.br" )
 	];
 
 	internal static async Task VerifyAsync() {
@@ -31,19 +33,23 @@ internal static class LocaleChecks {
 		inventory.Position = 0;
 		var revision = JsonSerializer.Deserialize<JsonElement>( inventory ).GetProperty( "revision" ).GetString();
 		Require( revision == SourceRevision, "Unexpected locale source revision." );
-		Dictionary<string, JsonElement> ReadManifest( string file ) {
+		JsonElement ReadManifest( string file ) {
 			var root = JsonSerializer.Deserialize<JsonElement>( File.ReadAllBytes( Path.Combine( directory, file ) ) );
 			Require( root.GetProperty( "schemaVersion" ).GetInt32() == 1 &&
 				root.GetProperty( "sourceRevision" ).GetString() == revision &&
 				root.GetProperty( "sourceInventorySha256" ).GetString() == digest, $"Incorrect provenance in {file}." );
-			return root.GetProperty( "entries" ).EnumerateArray().ToDictionary(
-				row => row.GetProperty( "name" ).GetString()!, StringComparer.Ordinal );
+			return root;
 		}
 
-		var characters = ReadManifest( "character-data.json" );
-		var collation = ReadManifest( "collation-data.json" );
+		static Dictionary<string, JsonElement> Entries( JsonElement root, string key = "entries" ) =>
+			root.GetProperty( key ).EnumerateArray().ToDictionary( row => row.GetProperty( "name" ).GetString()!, StringComparer.Ordinal );
+		var characterData = ReadManifest( "character-data.json" );
+		var characters = Entries( characterData );
+		var previous = Entries( characterData, "previousEntries" );
+		var collation = Entries( ReadManifest( "collation-data.json" ) );
 		Require( Profiles.All.Count == Catalog.Length && characters.Count == Catalog.Length &&
-			collation.Count == Catalog.Count( item => item.Artifact is not null ), "Unexpected locale catalog size." );
+			previous.Count == collation.Count && collation.Count == Catalog.Count( item => item.Artifact is not null ),
+			"Unexpected locale catalog size." );
 		var resources = typeof( Profile ).Assembly.GetManifestResourceNames()
 			.Where( name => name.StartsWith( "LocaleCollation.", StringComparison.Ordinal ) ).ToHashSet( StringComparer.Ordinal );
 		Require( resources.SetEquals( Catalog.Where( item => item.Artifact is not null )
@@ -51,20 +57,30 @@ internal static class LocaleChecks {
 
 		foreach ( var item in Catalog ) {
 			VerifyProfile( item, characters[item.Name] );
-			if ( item.Artifact is not null ) { VerifyCollation( item, collation[item.Name] ); }
-			await VerifyStrictAsync( item, Bre.Provider.Default );
-			await VerifyStrictAsync( item, Ere.Provider.Default );
-			await VerifyStrictAsync( item, Bre.PosixBreRegularExpressionProvider.Default );
-			await VerifyStrictAsync( item, Ere.PosixEreRegularExpressionProvider.Default );
-			VerifyGnu( item );
+			await VerifyProvidersAsync( item );
+			if ( item.Artifact is null ) { continue; }
+			VerifyCollation( item, collation[item.Name] );
+			var id = String.Concat( item.Name, "@", item.Profile.DataRevision, "+scalar-v1" );
+			var prior = new Expected( Profiles.GetById( id ), item.Name, "scalar-v1", Scalar );
+			VerifyProfile( prior, previous[item.Name] );
+			await VerifyProvidersAsync( prior );
 		}
+	}
+
+	private static async Task VerifyProvidersAsync( Expected item ) {
+		await VerifyStrictAsync( item, Bre.Provider.Default );
+		await VerifyStrictAsync( item, Ere.Provider.Default );
+		await VerifyStrictAsync( item, Bre.PosixBreRegularExpressionProvider.Default );
+		await VerifyStrictAsync( item, Ere.PosixEreRegularExpressionProvider.Default );
+		VerifyGnu( item );
 	}
 
 	private static void VerifyProfile( Expected item, JsonElement row ) {
 		var profile = item.Profile;
 		var aliases = row.GetProperty( "aliases" ).EnumerateArray().Select( alias => alias.GetString() );
-		Require( profile.Name == item.Name && Profiles.All.Contains( profile ) &&
-			ReferenceEquals( Profiles.Get( item.Name ), profile ) && ReferenceEquals( Profiles.GetById( profile.Id ), profile ) &&
+		var current = item.Policy != "scalar-v1";
+		Require( profile.Name == item.Name && Profiles.All.Contains( profile ) == current &&
+			ReferenceEquals( Profiles.Get( item.Name ), profile ) == current && ReferenceEquals( Profiles.GetById( profile.Id ), profile ) &&
 			aliases.SequenceEqual( item.Alias is null ? [] : new[] { item.Alias } ) &&
 			(item.Alias is null || ReferenceEquals( Profiles.Get( item.Alias ), profile )), $"Catalog mismatch for {item.Name}." );
 		Require( profile.Capabilities == item.Capabilities && row.GetProperty( "capabilities" ).GetInt32() == (int)item.Capabilities,
@@ -104,6 +120,14 @@ internal static class LocaleChecks {
 		var options = new PosixRegularExpressionOptions {
 			Locale = item.Name == "C.UTF-8" ? Locale.C : Locale.CUtf8, LocaleProfile = item.Profile
 		};
+		if ( item.Artifact is not null ) {
+			var basic = provider is Bre.Provider or Bre.PosixBreRegularExpressionProvider;
+			var pattern = basic ? @"\([[.L·.]]\)\1" : "([[.L·.]])[[.L·.]]";
+			VerifyElement( (await provider.CompileAsync( pattern, options )).Expression!, item.Name );
+			var folded = provider.Compile( "I", options with { IgnoreCase = true } ).Expression!;
+			Require( folded.Match( "i" ).IsMatch == (item.Name != "tr_TR.UTF-8"), $"Wrong I family for {item.Name}." );
+			return;
+		}
 		if ( (item.Capabilities & Capabilities.StrictPosixMatching) != 0 ) {
 			const string pattern = "^[[:alpha:]]$";
 			var text = provider.Compile( pattern, options ).Expression!;
@@ -135,8 +159,24 @@ internal static class LocaleChecks {
 			throw new InvalidOperationException( $"GNU accepted {item.Name}." );
 		}
 		var options = GnuRegexProfiles.PosixExtended with { IgnoreCase = true };
-		var expression = GnuRegularExpressionProvider.ForLocale( item.Profile ).Compile( @"^\q$", options ).Expression!;
+		var provider = GnuRegularExpressionProvider.ForLocale( item.Profile );
+		var expression = provider.Compile( @"^\q$", options ).Expression!;
 		Require( expression.Match( "Q" ).IsMatch && !expression.Match( "!" ).IsMatch, $"GNU folding failed for {item.Name}." );
+		if ( item.Artifact is not null ) {
+			VerifyElement( provider.Compile( @"\([[.L·.]]\)\1" ).Expression!, item.Name );
+			var czech = provider.Compile( "[[.ch.]]" );
+			Require( item.Name == "cs_CZ.UTF-8" ? czech.Expression?.Match( "ch" ).Match?.Length == 2
+				: czech.Diagnostic?.Code == RegularExpressionDiagnosticCode.UnsupportedCollatingElement,
+				$"Wrong GNU collation for {item.Name}." );
+		}
+	}
+
+	private static void VerifyElement( ICompiledRegularExpression expression, string name ) {
+		var text = expression.Match( "😀L·L·" ).Match;
+		var bytes = expression.Match( "😀L·L·"u8.ToArray() ).Match;
+		Require( text is { Index: 2, Length: 4 } && text.Captures.Single().Value == "L·" &&
+			bytes is { ByteIndex: 4, ByteLength: 6 } && bytes.Captures.Single().Value.Span.SequenceEqual( "L·"u8 ) &&
+			!expression.Match( "L·L" ).IsMatch, $"Wrong collating element or capture for {name}." );
 	}
 
 	private static string Hash( Stream data ) => Convert.ToHexString( SHA256.HashData( data ) ).ToLowerInvariant();

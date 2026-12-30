@@ -1,11 +1,10 @@
 # Pinned language collation and bracket parsing
 
 This is step 3 of the [locale support plan](LOCALE-SUPPORT-PLAN.md#delivery-order).
-It adds internal collation data and a strict BRE/ERE syntax representation,
-**not public language-profile regex execution**. The four language profiles retain
-their existing `scalar-v1` identities and public data-only capabilities.
-Public compilation still rejects them; the existing C, C.UTF-8 and custom
-scalar-provider paths are unchanged.
+The [matching profiles](LOCALE-PROFILES.md) bind character policy and
+collation to the same locale. Earlier `scalar-v1` identities have no
+collation binding. C, C.UTF-8 and custom scalar providers retain their own
+rules.
 
 ## Data authority and representation
 
@@ -77,19 +76,17 @@ The package includes the generated resources in its managed assemblies, the
 manifest, the existing source manifest, the [locale-data notice](../licenses/Locale-Data.txt)
 and the [Unicode notice](../licenses/Unicode-3.0.txt); no upstream executable,
 binary locale archive, generator or additional runtime package is required.
-The one-time managed allocation/initialization and cancellation cost must
-still be measured when matching is enabled.
+See [initialization and search measurements](LOCALE-QUALIFICATION.md)
+for costs on the reference host.
 
 ## Internal strict syntax rules
 
-The existing shared parser has a deliberately internal named-profile path
-for both BRE and ERE. It preserves ordinary members, character class terms,
+The shared parser takes its collation table from the selected character
+provider for both BRE and ERE. It preserves ordinary members, class terms,
 named symbols, equivalence representatives and original range endpoints as
 distinct syntax nodes. There is no implicit longest-element segmentation.
-A locale bracket is not the existing one-unit executable bracket node.
-At this checkpoint its execution was disabled rather than falling back to
-scalar matching. The subsequent [matching foundation](LOCALE-MATCHING.md)
-provides its internal execution path.
+The [language bracket matcher](LOCALE-MATCHING.md) can return more than
+one eligible width at a position.
 
 | Construct | Parsed representation |
 | --- | --- |
@@ -108,7 +105,7 @@ members. Missing names, including internal source identifiers, produce
 `UnsupportedCollatingElement` at the inner opener. Invalid range endpoints
 and reversed ranges use the offending endpoint or outer bracket position.
 All positions are in the original UTF-16 pattern; supplementary prefixes
-are not counted as single UTF-16 units. The internal entry also checks
+are not counted as single UTF-16 units. The strict parser also checks
 strict malformed UTF-16, embedded NUL and cancellation. No new public byte
 pattern interface or source-coordinate policy is introduced here.
 
@@ -155,13 +152,8 @@ Compare all four outputs with `src/Internal/Locales/Collation`. The wrapper
 revalidates the source/element inventory, compiles private locale categories,
 checks the native probe transcript for both grammars and rejects a corrupt
 compiled collation file. The C# generator's low-level input is the exact
-pinned localedef layout; it is neither a generalized locale-file loader nor
-a substitute for the wrapper. The existing source and character tables,
-profile IDs, public capabilities and package version are unchanged.
+pinned localedef layout. Use the wrapper for source validation. The
+manifest binds the generated tables to the `posix-gnu-v1` IDs.
 
-The subsequent [internal matching foundation](LOCALE-MATCHING.md) implements
-bounded variable-width bracket traversal and matching,
-including all alternative widths, case/equivalence membership, selection,
-backreferences and resource accounting. No language matching capability
-should be enabled until those gates and the separate native qualification
-are satisfied.
+The [strict matcher](LOCALE-MATCHING.md) and [GNU matcher](GNU-LOCALE-BRACKETS.md)
+use the same pinned data with distinct rules for case, symbols and ranges.

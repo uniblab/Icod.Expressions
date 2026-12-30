@@ -197,10 +197,10 @@ public sealed class GnuLocaleQuotedTests {
 		foreach ( var fold in new[] { false, true } ) {
 			var options = new Posix.PosixRegularExpressionOptions { LocaleProfile = Profiles.Get( name ), IgnoreCase = fold };
 			foreach ( var letter in Cases.Select( item => item.Letter ).Distinct() ) {
-				var result = Internal.Posix.Compiler.CompileLanguageForQualification( "😀\\" + letter, options, extended );
+				var result = LocaleDialect.Strict( extended ).Compile( "😀\\" + letter, options );
 				Assert.Equal( RegularExpressionDiagnosticCode.UnsupportedSyntax, result.Diagnostic?.Code );
 				Assert.Equal( 2, result.Diagnostic!.PatternIndex );
-				var literal = Internal.Posix.Compiler.CompileLanguageForQualification( letter, options, extended );
+				var literal = LocaleDialect.Strict( extended ).Compile( letter, options );
 				AssertSpans( [[0, letter.Length]], TextSpans( literal.Expression!.Match( letter ) ) );
 			}
 		}

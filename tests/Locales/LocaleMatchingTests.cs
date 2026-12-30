@@ -3,7 +3,6 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Internal.Locales.Collation;
 using Icod.Expressions.Internal.Matching;
-using Icod.Expressions.Internal.Posix;
 using Icod.Expressions.Internal.Text;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Posix;
@@ -16,10 +15,10 @@ public sealed class LocaleMatchingTests {
 
 	private static ICompiledRegularExpression Compile( string pattern, Profile? profile = null, bool extended = true,
 		bool fold = false, bool newline = false, bool minimal = false, int limit = int.MaxValue, bool suppress = false ) {
-		var result = Compiler.CompileLanguageForQualification( pattern, new() {
+		var result = LocaleDialect.Strict( extended ).Compile( pattern, new() {
 			LocaleProfile = profile ?? Profiles.CsCzUtf8, IgnoreCase = fold, NewLineSensitive = newline,
 			Minimal = minimal, MaximumMatchStates = limit, SuppressCaptures = suppress
-		}, extended );
+		} );
 		Assert.True( result.IsSuccess, result.Diagnostic?.Message );
 		return result.Expression!;
 	}
@@ -68,7 +67,7 @@ public sealed class LocaleMatchingTests {
 	public void AllWidthsSurviveWithoutDuplicateSuccessors( bool extended ) {
 		var classes = new LanguageCharacterClasses( Profiles.CsCzUtf8 );
 		var options = new RegularExpressionOptions { Syntax = extended ? GnuRegularExpressionSyntax.Extended : GnuRegularExpressionSyntax.Basic };
-		var parser = new Icod.Expressions.Internal.Parsing.Parser( "[c[.ch.]c[.ch.]]", options, classes, default, strictPosix: true, collationProfile: Profiles.CsCzUtf8 );
+		var parser = new Icod.Expressions.Internal.Parsing.Parser( "[c[.ch.]c[.ch.]]", options, classes, default, strictPosix: true );
 		var node = Assert.IsType<LocaleBracketNode>( parser.Parse().Expression );
 		var context = new RegexMatchContext( DecodedInput.Decode( "ch", default ), options, classes, false, false, default );
 		Assert.Equal( new[] { 1, 2 }, node.Match( context, new RegexMatchState( 0, 0 ) ).Select( state => state.Position ).ToArray() );
@@ -221,7 +220,7 @@ public sealed class LocaleMatchingTests {
 		var list = "[" + sequence[0] + "[." + sequence[..2] + ".][." + sequence + ".]]";
 		var classes = new LanguageCharacterClasses( Profiles.EnUsUtf8 );
 		var options = new RegularExpressionOptions();
-		var parsed = new Icod.Expressions.Internal.Parsing.Parser( list, options, classes, default, strictPosix: true, collationProfile: Profiles.EnUsUtf8 ).Parse();
+		var parsed = new Icod.Expressions.Internal.Parsing.Parser( list, options, classes, default, strictPosix: true ).Parse();
 		var node = Assert.IsType<LocaleBracketNode>( parsed.Expression );
 		var context = new RegexMatchContext( DecodedInput.Decode( sequence, default ), options, classes, false, false, default );
 		Assert.Equal( new[] { 1, 2, 3 }, node.Match( context, new RegexMatchState( 0, 0 ) ).Select( state => state.Position ).ToArray() );
@@ -239,6 +238,6 @@ public sealed class LocaleMatchingTests {
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 		Assert.Throws<OperationCanceledException>( () => adequate.Match( "ch", cancellationToken: cancellation.Token ) );
-		Assert.Throws<OperationCanceledException>( () => Compiler.CompileLanguageForQualification( "[[.ch.]]", new() { LocaleProfile = Profiles.CsCzUtf8 }, true, cancellation.Token ) );
+		Assert.Throws<OperationCanceledException>( () => Ere.Provider.Default.Compile( "[[.ch.]]", new() { LocaleProfile = Profiles.CsCzUtf8 }, cancellation.Token ) );
 	}
 }

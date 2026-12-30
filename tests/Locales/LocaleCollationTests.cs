@@ -17,7 +17,7 @@ public sealed class LocaleCollationTests {
 
 	private static ParseResult Parse( Profile profile, string pattern, bool extended = true, bool ignoreCase = false, CancellationToken cancellationToken = default ) =>
 		new Parser( pattern, new RegularExpressionOptions { Syntax = extended ? GnuRegularExpressionSyntax.Extended : GnuRegularExpressionSyntax.Basic, IgnoreCase = ignoreCase },
-			PosixCLocaleRegularExpressionCharacterClassProvider.Instance, cancellationToken, strictPosix: true, collationProfile: profile ).Parse();
+			new LanguageCharacterClasses( profile ), cancellationToken, strictPosix: true ).Parse();
 
 	private static LocaleBracketNode Bracket( Profile profile, string pattern, bool extended = true, bool ignoreCase = false ) {
 		var parsed = Parse( profile, pattern, extended, ignoreCase );
@@ -186,15 +186,11 @@ public sealed class LocaleCollationTests {
 	}
 
 	[Fact]
-	public void ParsingHonorsCancellationAndDoesNotEnablePublicMatching() {
+	public void ParsingHonorsCancellationAndRejectsMismatchedGrammarPolicies() {
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 		Assert.Throws<OperationCanceledException>( () => Parse( Profiles.CsCzUtf8, "[[.ch.]]", cancellationToken: cancellation.Token ) );
-		Assert.Throws<NotSupportedException>( () => new Parser( "[[.ch.]]", new RegularExpressionOptions(), PosixCLocaleRegularExpressionCharacterClassProvider.Instance, default, collationProfile: Profiles.CsCzUtf8 ) );
-		foreach ( var profile in new[] { Profiles.EnUsUtf8, Profiles.DeDeUtf8, Profiles.TrTrUtf8, Profiles.CsCzUtf8 } ) {
-			var options = new Icod.Expressions.Posix.PosixRegularExpressionOptions { LocaleProfile = profile };
-			Assert.Throws<NotSupportedException>( () => Bre.Provider.Default.Compile( "[[.ch.]]", options ) );
-			Assert.Throws<NotSupportedException>( () => Ere.Provider.Default.Compile( "[[.ch.]]", options ) );
-		}
+		Assert.Throws<NotSupportedException>( () => new Parser( "[[.ch.]]", new(), new LanguageCharacterClasses( Profiles.CsCzUtf8 ), default ) );
+		Assert.Throws<NotSupportedException>( () => new Parser( "[[.ch.]]", new(), new Internal.Gnu.LanguageCharacterClasses( Profiles.CsCzUtf8 ), default, strictPosix: true ) );
 	}
 }

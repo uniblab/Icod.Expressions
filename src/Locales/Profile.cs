@@ -90,13 +90,13 @@ public sealed class Profile {
 		}
 		if ( ReferenceEquals( this, Profiles.C ) ) { return PosixCLocaleRegularExpressionCharacterClassProvider.Instance; }
 		if ( ReferenceEquals( this, Profiles.CUtf8 ) ) { return Internal.Posix.CUtf8CharacterClasses.Instance; }
-		throw new NotSupportedException( "No strict compiler is registered for this locale profile." );
+		return new Internal.Locales.Collation.LanguageCharacterClasses( this );
 	}
 	internal IRegularExpressionCharacterClassProvider GnuProvider() {
 		if ( ( Capabilities & Capabilities.GnuMatching ) == 0 ) {
 			throw new NotSupportedException( String.Concat( "Locale profile '", Name, "' has no qualified GNU matching policy." ) );
 		}
 		if ( ReferenceEquals( this, Profiles.C ) ) { return PosixCLocaleRegularExpressionCharacterClassProvider.Instance; }
-		throw new NotSupportedException( "No GNU compiler is registered for this locale profile." );
+		return new Internal.Gnu.LanguageCharacterClasses( this );
 	}
 }

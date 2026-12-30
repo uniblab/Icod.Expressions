@@ -1,12 +1,10 @@
 # Locale support beyond C and C.UTF-8
 
-This is the intended design and delivery contract for the next locale phase.
-The original design record adds no implementation by itself. The linked
-inventory and scalar/profile work record the completed development checkpoints.
-The [completed C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) remains
-the shipped boundary. The initial goal is a small, explicit catalog of
-reproducible UTF-8 locale profiles for strict BRE/ERE and the GNU provider,
-including language-specific collation and multi-scalar collating elements.
+This plan records the design and qualification of four opt-in UTF-8
+locales. The [C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) describes
+the original baseline. Current development adds [public provider selection](LOCALE-PROFILES.md)
+with language-specific collation and multi-scalar elements for strict BRE,
+strict ERE and the first-class GNU provider. Release validation is separate.
 
 ## Decisions and compatibility
 
@@ -32,7 +30,7 @@ The [implemented foundation](LOCALE-PROFILES.md) uses `Locales.Profile` and
 `Locales.Profiles` for immutable descriptors and explicit catalog lookup,
 shared by strict and GNU selection. The descriptor identifies the canonical
 name, data revision, managed policy revision and qualified capabilities.
-The foundation documents the current API and its data-only capability gates.
+Names select the current policy. An exact ID selects one specific policy.
 
 Strict options provide an optional typed profile selector. When absent,
 the existing `Locale` enum selects C or C.UTF-8 exactly as today. When present,
@@ -56,12 +54,11 @@ locale, a portable data snapshot or evidence of native GNU locale parity.
 
 ## Initial catalog and data authority
 
-The first four targets are deliberately finite. **Scalar data is now available
-through immutable profiles; matching remains unsupported for all four.** Existing C and C.UTF-8 remain supported on their own
-contracts. A character-only development checkpoint is not a supported
-language locale: the corresponding collation work must also pass its gates.
+All four `posix-gnu-v1` profiles support strict and GNU matching. The
+earlier `scalar-v1` identities remain available for character queries only.
+C and C.UTF-8 retain their existing contracts.
 
-| Planned canonical name | Purpose of qualification | Pinned locale source |
+| Canonical name | Purpose of qualification | Pinned locale source |
 | --- | --- | --- |
 | `en_US.UTF-8` | Shared international character data and baseline language collation | [en_US](https://github.com/bminor/glibc/blob/74f59e9271cbb4071671e5a474e7d4f1622b186f/localedata/locales/en_US) |
 | `tr_TR.UTF-8` | Locale-specific dotted/dotless I case relationships and tailored ordering | [tr_TR](https://github.com/bminor/glibc/blob/74f59e9271cbb4071671e5a474e7d4f1622b186f/localedata/locales/tr_TR) |
@@ -117,7 +114,7 @@ Raw bytes still represent scalar values 0–255, rather than bytes in a new
 locale-specific code page. Native UTF-8 comparisons cover valid UTF-8, not
 that raw-byte interpretation. Malformed UTF-8 retains the existing
 [preserve/replace/throw contract](INPUT-DECODING.md) under all four
-[internally tested language profiles](LOCALE-INPUT.md). Preserved opaque units
+[language profiles](LOCALE-INPUT.md). Preserved opaque units
 cannot participate in named classes, case families or collation sequences;
 valid private-use characters remain distinct from them. Replacement is an
 ordinary U+FFFD scalar with the original source width. Keep existing handling
@@ -239,10 +236,10 @@ never invokes these tools at runtime.
 | Composition and operations | All thirteen canonical GNU configurations where syntax permits each construct; independent strict/native columns; no unclassified differences. Concurrent different profiles, sync/async cancellation, finite work limits, malformed bytes, LF/custom GNU separators and package-only use retain their contracts. |
 | Regressions and platform scope | Existing C/C.UTF-8, original API/source and frozen qualification gates pass. New tests and native observations have separate counted subsets and capability boundaries, exercised on the supported .NET/OS/architecture matrix. |
 
-The [package checks](LOCALE-PACKAGE.md) verify the six catalog entries,
-the embedded tables and the public provider restrictions on each target.
-Enabling matching requires a versioned policy and positive public-provider
-checks for each newly supported profile and grammar.
+The [provider tests](../tests/Locales/LocaleProviderTests.cs) check the four
+policy transitions and all 60 locale and syntax combinations. The
+[package checks](LOCALE-PACKAGE.md) verify six current entries, four older
+IDs, embedded tables, matches, captures and rejected selections on each target.
 
 The original 15,969 managed outcomes and 9,743,050 GNU native observations
 remain the [closed milestone's inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory).
@@ -257,11 +254,11 @@ agreement alone is insufficient.
 
 | Step | Deliverable and exit condition |
 | --- | --- |
-| 1. Reference inventory and provenance | [Recorded inventory](LOCALE-DATA-INVENTORY.md): four pinned-source UTF-8 locales, exact inputs/notices, scalar snapshots, declared/accepted element names and separate native capability observations. Strict/native classification rules remain independent. No public locale-support claim. |
-| 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
-| 3. Collation representation and parsing | The [collation foundation](LOCALE-COLLATION.md) supplies pinned order, equivalence and element data, internal strict BRE/ERE endpoints, an independent element inventory and original-coordinate diagnostics. |
-| 4. Matching and selection | [Internal strict matching foundation](LOCALE-MATCHING.md): variable-width bracket paths, case/equivalence membership, backreferences, capture selection, coordinate checks and bounded traversal. [Expanded selection and resource qualification](LOCALE-QUALIFICATION.md) covers independent partitions, compact scalar weights and measured nested searches. Public enablement remains gated. |
-| 5. GNU composition and release qualification | [Internal GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md), [execution flags and boundaries](GNU-LOCALE-EXECUTION.md) and [quoted letters](GNU-LOCALE-QUOTED.md) cover all 13 syntax compositions against glibc with separate included Gnulib evidence. [Managed input tests](LOCALE-INPUT.md) and [operation tests](LOCALE-OPERATIONS.md) cover malformed subjects, work limits, cancellation and concurrent reuse across strict and GNU grammars. [Package checks](LOCALE-PACKAGE.md) enforce the current capability boundary. |
+| 1. Reference inventory and provenance | The [inventory](LOCALE-DATA-INVENTORY.md) records pinned inputs, notices, scalar snapshots, element names and independent native observations. |
+| 2. Profile selection and scalar data | [Immutable profiles](LOCALE-PROFILES.md) bind versioned identities to capabilities and pinned tables. Scalar queries keep case closure separate from directed mappings. |
+| 3. Collation representation and parsing | [Collation data](LOCALE-COLLATION.md) supplies pinned order, equivalence, elements, range endpoints and original-coordinate diagnostics. |
+| 4. Matching and selection | [Strict matching](LOCALE-MATCHING.md) implements variable-width brackets, case and equivalence membership, backreferences and bounded traversal. [Selection and resource qualification](LOCALE-QUALIFICATION.md) covers independent partitions, compact scalar weights and nested searches. |
+| 5. GNU composition and release qualification | [GNU brackets](GNU-LOCALE-BRACKETS.md), [capture selection](GNU-LOCALE-SELECTION.md), [execution flags](GNU-LOCALE-EXECUTION.md) and [quoted letters](GNU-LOCALE-QUOTED.md) cover all 13 syntaxes with separate glibc and included Gnulib observations. [Input tests](LOCALE-INPUT.md), [operation tests](LOCALE-OPERATIONS.md) and [package checks](LOCALE-PACKAGE.md) exercise the public providers. |
 
 Steps may be split into reviewable PRs. A later catalog expansion requires
 the same gates for each additional profile; it is not enabled by finding a

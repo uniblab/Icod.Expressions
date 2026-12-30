@@ -1,11 +1,9 @@
 # Strict named-locale selection and resource qualification
 
-This is additive evidence for the internal path in
-[LOCALE-MATCHING.md](LOCALE-MATCHING.md). The four catalog entries remain
-data-only in public factories. The pinned data, original regex order,
-primary classes, native rule indexes, identifiers and public API are
-unchanged. These are managed strict-policy checks, not native GNU parity
-observations or a claim of portable POSIX selection in unspecified cases.
+The [strict matching policy](LOCALE-MATCHING.md) applies to all four
+[language profiles](LOCALE-PROFILES.md). These tests exercise the public
+BRE and ERE providers. They establish the managed selection policy.
+GNU comparisons and unspecified POSIX cases have separate expectations.
 
 ## Independent selection matrix
 
@@ -150,9 +148,10 @@ bounds. No release gate is inferred solely from these timings.
 The host was Linux x64 Debian 13, Intel Xeon Platinum 8573C, .NET SDK
 10.0.405/.NET runtime 10.0.16, two .NET logical processors and workstation
 GC. The benchmark disables concurrent GC and tiered compilation. The
-original C.UTF-8 benchmark mode and CSV remain unchanged. The new modes
-invoke the internal qualification compiler through the named benchmark
-friend assembly, not a public provider.
+original C.UTF-8 benchmark mode and CSV remain unchanged. The recorded
+language measurements used the original internal compiler. Replays now
+compile through `Ere.Provider`. The initialization probe still measures
+the underlying tables directly.
 
 ```sh
 export DOTNET_PROCESSOR_COUNT=2
@@ -174,6 +173,5 @@ The strict managed matrix is substantially broader; it is not exhaustive
 over all grammar/locale interactions, all source forms, or OS/runtime
 resource performance. The subsequent [GNU bracket qualification](GNU-LOCALE-BRACKETS.md)
 records glibc and included Gnulib results separately across all canonical
-syntax profiles. Broader native execution tests and public capability
-enablement remain separate work. The existing C and C.UTF-8 facilities and
-consumer contracts are unaffected.
+syntax profiles. See [native execution](GNU-LOCALE-EXECUTION.md) and
+[package checks](LOCALE-PACKAGE.md) for additional evidence.

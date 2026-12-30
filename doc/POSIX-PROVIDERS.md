@@ -48,8 +48,10 @@ The public options are `Locale`, `LocaleProfile`, `IgnoreCase`, `NewLineSensitiv
 for classes, case and collation. The setting belongs to the compiled pattern.
 Byte decoding remains a match-time choice. The line separator is LF.
 An explicit [immutable profile](LOCALE-PROFILES.md#provider-selection-and-compatibility)
-overrides the validated enum fallback. C/C.UTF-8 retain their existing rules;
-data-only language profiles throw `NotSupportedException` before parsing.
+overrides the validated enum fallback. C and C.UTF-8 retain their existing
+rules. The four current language profiles use pinned [locale collation](LOCALE-COLLATION.md)
+and [variable-width matching](LOCALE-MATCHING.md). Earlier `scalar-v1`
+IDs throw `NotSupportedException` before parsing.
 GNU presets, syntax selection, custom
 separators, permissive repetitions and reversed ranges are absent from these
 options. Both compile methods accept cancellation. Returned expressions retain

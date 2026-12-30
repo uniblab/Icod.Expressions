@@ -22,32 +22,22 @@ strict-provider and canonical GNU C-locale scope. It consolidates implemented
 features, accepted deviations, unsupported/deferred features and the bounds
 of the qualification. Release validation remains a separate gate.
 
-The next [locale-support phase](doc/LOCALE-SUPPORT-PLAN.md) defines an opt-in,
-versioned catalog for language-specific classes, case and collation. Its
-initial targets are `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`.
-These are planned profiles; the shipped strict API still offers C and C.UTF-8.
-Their [pinned data and native capability inventory](doc/LOCALE-DATA-INVENTORY.md)
-records the next phase's reference inputs and implementation boundaries.
+Current development after `0.1.0-alpha.4` adds opt-in matching for
+`en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`. Strict BRE,
+strict ERE and the first-class GNU provider use [immutable profiles](doc/LOCALE-PROFILES.md)
+with [pinned character and collation data](doc/LOCALE-DATA-INVENTORY.md).
+The [locale plan](doc/LOCALE-SUPPORT-PLAN.md) defines the scope.
 
-Current development adds [immutable locale profiles](doc/LOCALE-PROFILES.md)
-with pinned character-class/simple-case data and explicit capabilities. The
-four language profiles support scalar queries, and [pinned collation data and
-internal bracket parsing](doc/LOCALE-COLLATION.md) provide the next foundation.
-[Internal variable-width matching](doc/LOCALE-MATCHING.md) now has broader
-[strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
-The internal GNU tests cover [brackets](doc/GNU-LOCALE-BRACKETS.md),
+See [collation](doc/LOCALE-COLLATION.md), [variable-width matching](doc/LOCALE-MATCHING.md)
+and [strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
+All 13 canonical GNU syntax profiles have tests for [brackets](doc/GNU-LOCALE-BRACKETS.md),
 [capture selection and backreferences](doc/GNU-LOCALE-SELECTION.md),
 [execution flags and boundaries](doc/GNU-LOCALE-EXECUTION.md) and
-[quoted letters under case folding](doc/GNU-LOCALE-QUOTED.md) across
-all 13 canonical syntax profiles. They compare with pinned glibc
-and record included Gnulib results separately. Custom line separators
-have independent managed expectations. The [input checks](doc/LOCALE-INPUT.md)
-and [work limits, cancellation and concurrent reuse tests](doc/LOCALE-OPERATIONS.md)
-cover both strict grammars and the 13 GNU configurations.
-The [package checks](doc/LOCALE-PACKAGE.md) verify the catalog, embedded
-tables and public compilation limits on each supported runtime.
-Strict compilation accepts C and C.UTF-8. The GNU locale factory accepts C.
-The four language profiles currently expose character data only.
+[quoted letters under case folding](doc/GNU-LOCALE-QUOTED.md). The tests
+distinguish pinned glibc results, included Gnulib observations and managed
+expectations. The [input checks](doc/LOCALE-INPUT.md),
+[work limits, cancellation and concurrent reuse tests](doc/LOCALE-OPERATIONS.md)
+and [restored package checks](doc/LOCALE-PACKAGE.md) exercise the public API.
 
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
@@ -139,8 +129,21 @@ var word = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
 var match = word.Match( "123café!" ).Match!;  // "café" at index 3
 ```
 
-The locale option is available from `0.1.0-alpha.4`. The character tables
-ship in the managed assembly and work across all three target runtimes.
+The `Locale` option is available from `0.1.0-alpha.4`. For the four additional
+locales in current development, set `LocaleProfile` for strict matching or
+pass the same profile to the GNU factory. The tables ship in the assembly.
+
+```csharp
+var czech = Icod.Expressions.Locales.Profiles.CsCzUtf8;
+var options = new PosixRegularExpressionOptions { LocaleProfile = czech };
+var pair = Ere.Provider.Default.Compile( "([[.ch.]])", options ).Expression!;
+var match = pair.Match( "ach" ).Match!;  // One element captures "ch" at index 1.
+var gnu = Icod.Expressions.Gnu.GnuRegularExpressionProvider.ForLocale( czech );
+```
+
+`Profiles.Get` selects the current policy by name. Persist `Profile.Id` and
+use `Profiles.GetById` to pin a policy. Earlier `scalar-v1` IDs still support
+character queries only. C.UTF-8 remains a strict-only matching profile.
 
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
 `ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
@@ -374,7 +377,8 @@ controls include pattern-newline alternation and the [repetition-context policie
 The [canonical Gnulib profiles](doc/GNU-PREDEFINED-PROFILES.md) supply all thirteen
 pinned names through the first-class `Icod.Expressions.Gnu` API, with exact
 composition checks and bounded C-locale native qualification.
-Multi-scalar collating elements remain unsupported. The probed empty-anchor
+Named profiles support their catalogued multi-scalar elements in brackets.
+The probed empty-anchor
 captures agree with the included pinned Gnulib engine. The `tac` consumer's provider/options mismatch is tracked
 separately in [Icod.CoreUtils #190](https://github.com/uniblab/Icod.CoreUtils/issues/190).
 

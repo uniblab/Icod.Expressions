@@ -3,7 +3,6 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Internal.Locales.Collation;
 using Icod.Expressions.Internal.Matching;
-using Icod.Expressions.Internal.Posix;
 using Icod.Expressions.Internal.Text;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Posix;
@@ -25,10 +24,10 @@ public sealed class LocaleSelectionTests {
 
 	private static ICompiledRegularExpression Compile( string name, string pattern, bool extended = true,
 		bool minimal = false, bool suppress = false, bool newline = false, int limit = int.MaxValue, bool fold = false ) {
-		var result = Compiler.CompileLanguageForQualification( pattern, new PosixRegularExpressionOptions {
+		var result = LocaleDialect.Strict( extended ).Compile( pattern, new PosixRegularExpressionOptions {
 			LocaleProfile = Profiles.Get( name ), Minimal = minimal, SuppressCaptures = suppress,
 			NewLineSensitive = newline, MaximumMatchStates = limit, IgnoreCase = fold
-		}, extended );
+		} );
 		Assert.True( result.IsSuccess, result.Diagnostic?.Message );
 		return result.Expression!;
 	}

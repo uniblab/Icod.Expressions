@@ -1,9 +1,8 @@
 # GNU bracket qualification for language profiles
 
-The internal GNU compiler now parses and matches brackets for the four
-[pinned language profiles](LOCALE-PROFILES.md). The public factories still
-reject all four. This step leaves the public API, package version, C and
-C.UTF-8 behavior, strict matching policy and consumer projects unchanged.
+The GNU [locale factory](LOCALE-PROFILES.md) enables brackets for the
+four pinned language profiles. The comparisons below use the public
+provider and preserve the distinction between the two native builds.
 
 ## Which implementation defines the result?
 
@@ -166,6 +165,5 @@ boundaries](GNU-LOCALE-EXECUTION.md). Separate [managed input tests](LOCALE-INPU
 cover malformed bytes within and around collating elements. The
 [operation tests](LOCALE-OPERATIONS.md) include failed bracket probes
 and cancellation between two eligible widths. The [quoted-letter
-comparison](GNU-LOCALE-QUOTED.md) records the A10 decision. Complete the
-[platform and package gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-before enabling any public language-profile compiler.
+comparison](GNU-LOCALE-QUOTED.md) records the A10 decision. The
+[package checks](LOCALE-PACKAGE.md) verify public selection after restore.

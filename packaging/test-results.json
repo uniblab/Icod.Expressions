@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17332,
+  "minimumTests": 17396,
   "subsets": [
     {
       "name": "frozen",
@@ -969,7 +969,7 @@
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.CzechRangesPreserveOriginalSequenceEndpoints": 2,
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.DiagnosticsUseOriginalUtf16Positions": 11,
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.OrdinaryListMembersRemainSeparateFromNamedTerms": 2,
-        "Icod.Expressions.Tests.Locales.LocaleCollationTests.ParsingHonorsCancellationAndDoesNotEnablePublicMatching": 1
+        "Icod.Expressions.Tests.Locales.LocaleCollationTests.ParsingHonorsCancellationAndRejectsMismatchedGrammarPolicies": 1
       }
     },
     {
@@ -1082,6 +1082,15 @@
         "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.OriginalSpellingDeterminesOperatorsAndFoldedLiterals": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.PrefixRetriesAndReferencesKeepTheOriginalCapturedLetter": 52,
         "Icod.Expressions.Tests.Locales.GnuLocaleQuotedTests.StrictLettersRemainUnquoted": 8
+      }
+    },
+    {
+      "name": "locale-providers",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleProviderTests",
+      "expectedTests": 64,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleProviderTests.CurrentAndScalarOnlyIdsRemainDistinct": 4,
+        "Icod.Expressions.Tests.Locales.LocaleProviderTests.PublicCompilersRetainLocalePolicyAndSourceCoordinates": 60
       }
     }
   ]

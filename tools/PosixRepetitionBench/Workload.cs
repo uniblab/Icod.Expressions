@@ -2,7 +2,6 @@ using System.Text;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.Expressions.Ere;
 using Icod.Expressions.Posix;
-using Icod.Expressions.Internal.Posix;
 using Icod.Expressions.Locales;
 
 namespace PosixRepetitionBench;
@@ -36,9 +35,9 @@ internal sealed class Workload {
 		var outer = order == Repetitions.OuterShortest ? "?" : String.Empty;
 		var atom = String.Concat( "[", pair, "[=", pair, "=]]" );
 		var pattern = String.Concat( "^(", atom, "{1,2}", inner, "){2,7}", outer, "b$" );
-		var compiled = Compiler.CompileLanguageForQualification( pattern, new PosixRegularExpressionOptions {
+		var compiled = Provider.Default.Compile( pattern, new PosixRegularExpressionOptions {
 			LocaleProfile = profile, MaximumMatchStates = 20_000_000
-		}, true );
+		} );
 		expression = compiled.Expression ?? throw new InvalidOperationException( compiled.Diagnostic?.Message );
 		var text = String.Concat( String.Concat( Enumerable.Repeat( pair, length ) ), "b" );
 		subject = Encoding.UTF8.GetBytes( text );

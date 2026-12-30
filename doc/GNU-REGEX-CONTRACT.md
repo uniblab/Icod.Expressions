@@ -48,10 +48,9 @@ ordering. Groups continue to participate in references and matching when
 `SuppressCaptures` is true; only returned numbered captures are omitted.
 Whole-match values and compiled capture counts remain available.
 For [folded Turkish line searches](GNU-LOCALE-EXECUTION.md#turkish-leftmost-selection)
-the internal named-locale compiler preserves the earliest eligible match
+the named-locale provider preserves the earliest eligible match
 even where both native builds skip a position that succeeds exactly.
 Case projection never changes the returned source offsets or values.
-Public language-profile matching remains disabled.
 The [repeated-capture cases](GNU-BACKREFERENCE-CONTROL.md#backreferences-to-repeated-captures)
 show how GNU resolves a reference after a required interval, including the
 `RE_NO_SUB` difference for `\(a*\)\{2\}\1`.
@@ -71,7 +70,7 @@ The [word and boundary qualification](GNU-WORD-BOUNDARIES.md) covers GNU
 classes/assertions, disabled literal spellings and UTF-8 search coordinates.
 The original spelling and syntax options determine whether an escape is
 an operator. A quoted literal then uses the same case comparison as an
-unquoted literal. This also applies to the four [internal language
+unquoted literal. This also applies to the four [named language
 profiles](GNU-LOCALE-QUOTED.md). For example, folded `\ſ` (long s)
 remains a literal even when its uppercase mapping is the letter in `\S`.
 
@@ -86,15 +85,12 @@ an explicit `IRegularExpressionCharacterClassProvider`; broader Unicode/culture
 policies remain managed choices with their own qualification scope.
 
 The distinct [locale factory](LOCALE-PROFILES.md#provider-selection-and-compatibility)
-`ForLocale(Profiles.C)` preserves the C contract. It rejects current strict-only
-and data-only profiles rather than selecting a native or scalar-order fallback.
-
-The [locale-support plan](LOCALE-SUPPORT-PLAN.md) defines future language-profile
-matching and independent native GNU locale qualification. The C-only factory
-above provides the initial catalog-selection path. The plan
-preserves syntax compositions and existing custom-provider behavior. The plan
-distinguishes glibc collation from the included-Gnulib build; no language
-locale or broader native parity is added by that design record.
+`ForLocale(Profiles.C)` preserves the C contract. The four current language
+profiles select pinned case, class and [bracket policies](GNU-LOCALE-BRACKETS.md)
+without changing the syntax options. The factory rejects C.UTF-8 and
+earlier scalar-only IDs with `NotSupportedException`. The
+[locale plan](LOCALE-SUPPORT-PLAN.md) distinguishes glibc collation
+results from observations on the included Gnulib build.
 
 `NewlineAnchors` supplies additional boundaries at the selected separator.
 Dot and negated brackets retain independent flags. `LineSeparator` defaults to

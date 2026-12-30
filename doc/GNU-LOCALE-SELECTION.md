@@ -1,10 +1,8 @@
 # GNU capture selection in named UTF-8 locales
 
-The [internal GNU compiler](../src/Internal/Gnu/Compiler.cs) now has
-capture and backreference qualification for `en_US.UTF-8`, `de_DE.UTF-8`,
-`tr_TR.UTF-8` and `cs_CZ.UTF-8`. It uses the same four pinned profiles as
-the [bracket tests](GNU-LOCALE-BRACKETS.md). All public language-profile
-compilers remain disabled. This checkpoint changes no engine behavior.
+The capture and backreference tests use the [GNU locale factory](LOCALE-PROFILES.md)
+for `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
+These are the same four profiles as the [bracket tests](GNU-LOCALE-BRACKETS.md).
 
 ## What the comparisons establish
 

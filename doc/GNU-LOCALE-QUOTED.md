@@ -2,7 +2,7 @@
 
 ## Decision
 
-Apply [A10](POSIX-GNU-CONFORMANCE-MATRIX.md) to the internal GNU compilers
+Apply [A10](POSIX-GNU-CONFORMANCE-MATRIX.md) to the GNU locale provider
 for `en_US.UTF-8`, `de_DE.UTF-8`, `tr_TR.UTF-8` and `cs_CZ.UTF-8`.
 The syntax and original spelling determine whether a backslash introduces
 an operator. Once the parser has recognized a literal, the matcher applies
@@ -12,8 +12,7 @@ This preserves two useful properties. Quoting an ordinary letter cannot
 make it unmatchable, and enabling case folding cannot turn a literal into
 a character class. The existing [parser](../src/Internal/Parsing/Parser.cs)
 and [GNU case comparison](../src/Internal/Gnu/LanguageCharacterClasses.cs)
-already implement this rule. Public matching with these profiles remains
-disabled.
+implement this rule for all four [matching profiles](LOCALE-PROFILES.md).
 
 ## What the two native builds do
 

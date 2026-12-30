@@ -1,4 +1,4 @@
-# Immutable locale profiles and pinned scalar data
+# Immutable locale profiles and matching
 
 `Icod.Expressions.Locales.Profile` is an immutable, versioned descriptor with
 character-class queries, directed simple upper/lower mappings and managed
@@ -10,16 +10,15 @@ alpha package.
 | --- | --- | --- | --- |
 | `Profiles.C` | ASCII classes and case mappings | Existing invariant C policy | Existing invariant C policy |
 | `Profiles.CUtf8` | Pinned Unicode 16.0.0 classes and case mappings | Existing managed C.UTF-8 policy | Unavailable |
-| `Profiles.EnUsUtf8` | Pinned en_US.UTF-8 character data | Unavailable | Unavailable |
-| `Profiles.TrTrUtf8` | Pinned tr_TR.UTF-8 character data, including separate I families | Unavailable | Unavailable |
-| `Profiles.DeDeUtf8` | Pinned de_DE.UTF-8 character data | Unavailable | Unavailable |
-| `Profiles.CsCzUtf8` | Pinned cs_CZ.UTF-8 character data | Unavailable | Unavailable |
+| `Profiles.EnUsUtf8` | Pinned en_US.UTF-8 | Enabled | Enabled |
+| `Profiles.TrTrUtf8` | Pinned tr_TR.UTF-8 with separate I families | Enabled | Enabled |
+| `Profiles.DeDeUtf8` | Pinned de_DE.UTF-8 | Enabled | Enabled |
+| `Profiles.CsCzUtf8` | Pinned cs_CZ.UTF-8 with Czech collation | Enabled | Enabled |
 
-The four language profiles currently have only `CharacterClasses`,
-`SimpleCaseMappings` and `CaseClosure` capabilities. They are **data-only**:
-they do not enable language-specific ranges, equivalence classes, contractions
-or matching. Selection of one for compilation throws `NotSupportedException`
-before pattern parsing. No scalar-order or host-locale fallback is used.
+The four language profiles have `StrictPosixMatching` and `GnuMatching` in
+addition to `CharacterClasses`, `SimpleCaseMappings` and `CaseClosure`. They
+support [locale ranges, equivalence and multi-scalar elements](LOCALE-COLLATION.md).
+The syntax still comes from the selected provider and options.
 
 ## Catalog and identity
 
@@ -38,9 +37,16 @@ var alpha = profile.IsCharacterClass( new Rune( 'é' ), "alpha" ); // true
 Unicode version, raw-data/case-closure digests and capabilities are read-only.
 The canonical identity is `Name@DataRevision+PolicyRevision`. The data revision
 contains glibc 2.41 and the full source commit
-`74f59e9271cbb4071671e5a474e7d4f1622b186f`. Policies are `c-v1`, `c-utf8-v1`
-and `scalar-v1`. A published identity must retain its data and policy; an update
-needs a new identity and explicit catalog registration.
+`74f59e9271cbb4071671e5a474e7d4f1622b186f`. C and C.UTF-8 keep `c-v1` and
+`c-utf8-v1`. The four languages use `posix-gnu-v1` for matching.
+
+`Profiles.All`, the named properties and `Get(name)` expose one current profile
+per name. Store the complete ID and call `GetById(id)` to retain a policy
+across catalog updates. The four earlier `scalar-v1` IDs still resolve to
+their original data and three scalar capabilities. Selecting those IDs for
+strict compilation or the GNU factory throws `NotSupportedException` before
+parsing. The character manifest retains them in `previousEntries`. Only the
+current language IDs have a binding in the collation manifest.
 
 `Profiles.All` and every `CharacterClassNames` list are read-only collections.
 Profiles cannot be constructed or modified through the public API. Catalog
@@ -85,12 +91,18 @@ their existing contract. Selecting a profile does not select a byte encoding.
 ## Provider selection and compatibility
 
 ```csharp
+using Icod.Expressions.Gnu;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Posix;
 using Ere = Icod.Expressions.Ere;
 
-var options = new PosixRegularExpressionOptions { LocaleProfile = Profiles.CUtf8 };
-var expression = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
+var locale = Profiles.CsCzUtf8;
+var options = new PosixRegularExpressionOptions { LocaleProfile = locale };
+var strict = Ere.Provider.Default.Compile( "([[.ch.]])", options ).Expression!;
+var provider = GnuRegularExpressionProvider.ForLocale( locale );
+var gnu = provider.Compile( "([[.ch.]])", GnuRegexProfiles.PosixExtended ).Expression!;
+var captured = strict.Match( "ach" ).Match!.Captures[0].Value; // "ch"
+var length = gnu.Match( "ch" ).Match!.Length; // 2 UTF-16 code units
 ```
 
 `LocaleProfile` is optional. When null, the existing `Locale.C` / `Locale.CUtf8`
@@ -106,13 +118,18 @@ flags, numbered captures and original string/byte values are preserved.
 C/C.UTF-8 selection delegates to the existing singleton character providers;
 the original C.UTF-8 table is unchanged.
 
-`GnuRegularExpressionProvider.ForLocale(Profiles.C)` is the distinct named
-factory. Other current profiles throw `NotSupportedException` there; C.UTF-8
-is qualified for strict matching only. The existing constructor taking
-`IRegularExpressionCharacterClassProvider` remains source-compatible,
-including calls with null. No interface member or ambiguous constructor
-overload is added. Named selection and an unrelated custom provider cannot
-be supplied together. The thirteen GNU syntax compositions are unchanged.
+`GnuRegularExpressionProvider.ForLocale` accepts C and the four current
+language profiles. C.UTF-8 remains strict-only. The constructor taking
+`IRegularExpressionCharacterClassProvider` is unchanged. The thirteen GNU
+syntax compositions and custom character providers retain their defaults.
+
+In the example, `[[.ch.]]` consumes two scalars as a single bracket element.
+The other three language profiles diagnose `UnsupportedCollatingElement`
+for this name. Both grammars preserve the original captures and source
+offsets. With case ignored, strict literals use symmetric case closure and
+GNU literals use directed uppercase mapping. For example, `k` matches `K` in
+strict mode only. See the [GNU comparison rules](GNU-LOCALE-BRACKETS.md)
+and [documented deviations](POSIX-GNU-CONFORMANCE-MATRIX.md).
 
 ## Data generation, qualification and package contents
 
@@ -152,15 +169,12 @@ manifest and the [Unicode License V3 notice](../licenses/Unicode-3.0.txt).
 No generator, native executable, native locale binary or raw reference stream
 is shipped. The library's license expression and package version are unchanged.
 
-The new managed subset has **44 outcomes**. It checks independent exhaustive
-raw/component digests for all three datasets, every folded class over their
-nontrivial case components, handwritten class/case examples, immutable catalogs,
-manifest bindings, strict selection/precedence, fail-closed data profiles,
-source-byte capture widths, async cancellation and concurrent culture changes.
-Together with the existing 15,969 outcomes, this checkpoint requires
-**16,013 outcomes per target runtime**, across **46 subsets**.
-The [package checks](LOCALE-PACKAGE.md) exercise all six profiles without a
-library project reference. They also compare the embedded tables with the
-[collation manifest](../src/Internal/Locales/Collation/collation-data.json).
-The [internal matching tests](LOCALE-QUALIFICATION.md) exercise variable-width
-selection. Public compilation for the four language profiles remains disabled.
+The 44 scalar-profile outcomes check raw data, case families, catalog
+identity, manifest bindings, provider selection and culture independence.
+The 64 [provider outcomes](../tests/Locales/LocaleProviderTests.cs) check the
+four pairs of policy IDs and all 60 combinations of four languages, two
+strict grammars and thirteen GNU syntaxes. They cover character policies,
+element names, cancellation and original UTF-16 and UTF-8 capture spans.
+The [selection tests](LOCALE-QUALIFICATION.md) use the same compilation
+paths. The [package checks](LOCALE-PACKAGE.md) exercise all six current and
+four previous identities without a library project reference.

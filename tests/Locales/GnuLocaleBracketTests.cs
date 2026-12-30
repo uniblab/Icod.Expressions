@@ -38,7 +38,7 @@ public sealed class GnuLocaleBracketTests {
 		? Encoding.UTF8.GetString( Convert.FromHexString( field[4..] ) ) : field;
 
 	private static ICompiledRegularExpression Compile( string pattern, Profile? profile = null, GnuRegexOptions? options = null ) {
-		var result = Compiler.CompileLanguageForQualification( pattern, profile ?? Profiles.CsCzUtf8, options ?? GnuRegexProfiles.PosixBasic );
+		var result = GnuRegularExpressionProvider.ForLocale( profile ?? Profiles.CsCzUtf8 ).Compile( pattern, options );
 		Assert.True( result.IsSuccess, result.Diagnostic?.Message );
 		return result.Expression!;
 	}
@@ -87,7 +87,7 @@ public sealed class GnuLocaleBracketTests {
 			if ( !options.BareGroupParentheses ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
 			var subject = Decode( item[3] );
 			var expected = row[column];
-			var compiled = Compiler.CompileLanguageForQualification( pattern, profile, options );
+			var compiled = GnuRegularExpressionProvider.ForLocale( profile ).Compile( pattern, options );
 			if ( expected.StartsWith( "E:", StringComparison.Ordinal ) ) {
 				var code = expected switch {
 					"E:REG_ECOLLATE" => RegularExpressionDiagnosticCode.UnsupportedCollatingElement,
@@ -146,7 +146,6 @@ public sealed class GnuLocaleBracketTests {
 			count++;
 		}
 		Assert.Equal( profile == Profiles.CsCzUtf8 ? 872 : 868, count );
-		Assert.Throws<NotSupportedException>( () => GnuRegularExpressionProvider.ForLocale( profile ) );
 	}
 
 	[Theory]
@@ -170,7 +169,7 @@ public sealed class GnuLocaleBracketTests {
 	// Both managed policies accept this equivalence. The native BRE and GNU APIs disagree.
 	[InlineData( "^[[=ch=]]$", "CH", true, true )]
 	public void StrictAndGnuSelectionRemainIndependent( string pattern, string subject, bool strict, bool gnu ) {
-		var posix = Internal.Posix.Compiler.CompileLanguageForQualification( pattern, new() { LocaleProfile = Profiles.CsCzUtf8 }, true );
+		var posix = Ere.Provider.Default.Compile( pattern, new() { LocaleProfile = Profiles.CsCzUtf8 } );
 		Assert.Equal( strict, posix.Expression!.Match( subject ).IsMatch );
 		Assert.Equal( gnu, Compile( pattern ).Match( subject ).IsMatch );
 	}
@@ -183,7 +182,7 @@ public sealed class GnuLocaleBracketTests {
 	[InlineData( "😀[[.éééééééééééééééé.]]", RegularExpressionDiagnosticCode.UnterminatedBracketExpression, 3 )]
 	[InlineData( "😀[[.éééééééééééééééx.]]", RegularExpressionDiagnosticCode.UnsupportedCollatingElement, 3 )]
 	public void DiagnosticsKeepUtf16OffsetsAndNativeNameByteLimits( string pattern, RegularExpressionDiagnosticCode code, int index ) {
-		var result = Compiler.CompileLanguageForQualification( pattern, Profiles.EnUsUtf8, GnuRegexProfiles.PosixBasic );
+		var result = GnuRegularExpressionProvider.ForLocale( Profiles.EnUsUtf8 ).Compile( pattern, GnuRegexProfiles.PosixBasic );
 		Assert.Equal( code, result.Diagnostic!.Code );
 		Assert.Equal( index, result.Diagnostic.PatternIndex );
 	}
@@ -194,7 +193,7 @@ public sealed class GnuLocaleBracketTests {
 		var classes = new Internal.Gnu.LanguageCharacterClasses( profile );
 		var options = GnuRegexProfiles.PosixBasic.ToCompilationOptions();
 		int[] Positions( string pattern ) {
-			var parser = new Internal.Parsing.Parser( pattern, options, classes, default, collationProfile: profile );
+			var parser = new Internal.Parsing.Parser( pattern, options, classes, default );
 			var node = Assert.IsType<LanguageBracket>( parser.Parse().Expression );
 			var context = new RegexMatchContext( DecodedInput.Decode( "ch", default ), options, classes, false, false, default );
 			return node.Match( context, new RegexMatchState( 0, 0 ) ).Select( state => state.Position ).ToArray();
@@ -262,7 +261,7 @@ public sealed class GnuLocaleBracketTests {
 		using var source = new CancellationTokenSource();
 		source.Cancel();
 		Assert.Throws<OperationCanceledException>( () =>
-			Compiler.CompileLanguageForQualification( "[[.ch.]]", Profiles.CsCzUtf8, bounded, source.Token ) );
+			GnuRegularExpressionProvider.ForLocale( Profiles.CsCzUtf8 ).Compile( "[[.ch.]]", bounded, source.Token ) );
 		await Assert.ThrowsAnyAsync<OperationCanceledException>( async () =>
 			await expression.MatchAsync( prepared, cancellationToken: source.Token ) );
 		AssertSpans( [[0, 2]], ByteSpans( await expression.MatchAsync( prepared ) ) );
