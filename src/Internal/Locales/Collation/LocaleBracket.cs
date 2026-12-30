@@ -9,7 +9,7 @@ namespace Icod.Expressions.Internal.Locales.Collation;
 internal abstract class LocaleTerm : BracketExpressionTerm {
 	internal abstract int MaximumWidth { get; }
 	internal abstract bool MatchesSequence( RegexMatchContext context, ReadOnlySpan<Rune> values );
-	protected abstract bool Contains( CollatingElement candidate );
+	protected abstract bool Contains( CollationWeight candidate );
 
 	internal override bool Matches( RegexMatchContext context, Rune value ) {
 		Span<Rune> scalar = stackalloc Rune[1] { value };
@@ -20,7 +20,7 @@ internal abstract class LocaleTerm : BracketExpressionTerm {
 		var classes = (LanguageCharacterClasses)context.CharacterClassProvider;
 		if ( !context.Options.IgnoreCase ) {
 			context.RegisterState();
-			return classes.Data.Find( values ) is { } candidate && Contains( candidate );
+			return classes.Data.TryFindWeight( values, out var candidate ) && Contains( candidate );
 		}
 		Span<Rune> variant = stackalloc Rune[3];
 		return Visit( context, classes, values, variant[..values.Length], 0 );
@@ -30,7 +30,7 @@ internal abstract class LocaleTerm : BracketExpressionTerm {
 		// At most 4^3 complete variants, with every traversal step charged.
 		context.RegisterState();
 		if ( index == values.Length ) {
-			return classes.Data.Find( variant ) is { } candidate && Contains( candidate );
+			return classes.Data.TryFindWeight( variant, out var candidate ) && Contains( candidate );
 		}
 		var original = values[index];
 		var current = original;
@@ -48,7 +48,7 @@ internal sealed class LocaleElementTerm( CollatingElement element, bool equivale
 	internal CollatingElement Element { get; } = element;
 	internal bool IsEquivalence { get; } = equivalence;
 	internal override int MaximumWidth => IsEquivalence ? 3 : Element.Scalars.Length;
-	protected override bool Contains( CollatingElement candidate ) => candidate.PrimaryClass == Element.PrimaryClass;
+	protected override bool Contains( CollationWeight candidate ) => candidate.PrimaryClass == Element.PrimaryClass;
 
 	internal override bool MatchesSequence( RegexMatchContext context, ReadOnlySpan<Rune> values ) {
 		if ( IsEquivalence ) { return MatchesDeclared( context, values ); }
@@ -66,7 +66,7 @@ internal sealed class LocaleRangeTerm( CollatingElement start, CollatingElement 
 	internal CollatingElement Start { get; } = start;
 	internal CollatingElement End { get; } = end;
 	internal override int MaximumWidth => 3;
-	protected override bool Contains( CollatingElement candidate ) => candidate.Order >= Start.Order && candidate.Order <= End.Order;
+	protected override bool Contains( CollationWeight candidate ) => candidate.Order >= Start.Order && candidate.Order <= End.Order;
 	internal override bool MatchesSequence( RegexMatchContext context, ReadOnlySpan<Rune> values ) => MatchesDeclared( context, values );
 }
 

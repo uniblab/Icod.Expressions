@@ -33,7 +33,8 @@ Current development adds [immutable locale profiles](doc/LOCALE-PROFILES.md)
 with pinned character-class/simple-case data and explicit capabilities. The
 four language profiles support scalar queries, and [pinned collation data and
 internal bracket parsing](doc/LOCALE-COLLATION.md) provide the next foundation.
-[Internal variable-width matching](doc/LOCALE-MATCHING.md) is now under qualification.
+[Internal variable-width matching](doc/LOCALE-MATCHING.md) now has broader
+[strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
 Public strict regex compilation still requires C or C.UTF-8. Public language-specific matching
 remains disabled.
 
