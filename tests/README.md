@@ -16,7 +16,9 @@ pinned scalar data, case closure, manifest/identity binding, provider selection
 and fail-closed capability boundaries. The
 [collation and parsing subset](../doc/LOCALE-COLLATION.md) adds 30 outcomes
 for the pinned order/equivalence data and internal BRE/ERE representation.
-The current required total is 16,043 outcomes per runtime across 47 subsets.
+The [internal matching subset](../doc/LOCALE-MATCHING.md) adds 30 outcomes
+for variable-width matching and strict capture/backreference behavior. The
+current required total is 16,073 outcomes per runtime across 48 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

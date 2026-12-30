@@ -179,10 +179,10 @@ and advances one unit. Extending the current provider's `Compare(Rune, Rune)`
 cannot implement the design above.
 
 Step 3 adds internal element lookup and generalized strict range endpoints.
-Next add bounded sequence traversal and bracket transitions, and carry
-alternative consumed widths through the shared matcher and selectors. Keep
+Step 4 adds bounded sequence traversal and bracket transitions, carrying
+alternative consumed widths through the shared matcher and selectors. It keeps
 current C/C.UTF-8 and custom scalar
-providers on compatible paths. Audit literal-prefix/first-set optimizations,
+providers on compatible paths. Broader qualification must continue auditing literal-prefix/first-set optimizations,
 exact/nonzero search starts, backreferences and capture histories for invalid
 one-unit assumptions. Prepared text owns decoding/source maps independently
 of the compiled locale; do not cache locale segmentation into shared input.
@@ -252,7 +252,7 @@ agreement alone is insufficient.
 | 1. Reference inventory and provenance | [Recorded inventory](LOCALE-DATA-INVENTORY.md): four pinned-source UTF-8 locales, exact inputs/notices, scalar snapshots, declared/accepted element names and separate native capability observations. Strict/native classification rules remain independent. No public locale-support claim. |
 | 2. Profile selection and scalar data | [Implemented foundation](LOCALE-PROFILES.md): immutable versioned descriptors, capability gates, existing C/C.UTF-8 selection and pinned scalar tables. Language profiles expose data queries and reject compilation. Strict closure and raw native mappings remain separate. |
 | 3. Collation representation and parsing | [Implemented foundation](LOCALE-COLLATION.md): pinned order/equivalence/element data, internal strict BRE/ERE named and sequence endpoints, independent element inventory and original-coordinate diagnostics. Matching remains gated; GNU parsing and execution qualification are deferred. |
-| 4. Matching and selection | Implement variable-width bracket paths, case/equivalence membership, backreferences, optimizations and selectors with resource accounting; qualify contractions and ambiguous repetition/capture combinations. |
+| 4. Matching and selection | [Internal strict matching foundation](LOCALE-MATCHING.md): variable-width bracket paths, case/equivalence membership, backreferences, capture selection, coordinate checks and bounded traversal. Broader selection and resource qualification remain before public enablement. |
 | 5. GNU composition and release qualification | Complete both native comparison paths and all release gates for each catalog entry, document accepted deviations, update the conformance matrix/counts and package claims, then declare supported profiles. |
 
 Steps may be split into reviewable PRs. A later catalog expansion requires

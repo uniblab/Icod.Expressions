@@ -13,10 +13,12 @@ internal sealed class CollationData {
 	private static readonly Lazy<CollationData> Czech = new( () => Load( "czech", 872, 37433 ) );
 	private readonly FrozenDictionary<int, CollatingElement> scalars;
 	private readonly FrozenDictionary<string, CollatingElement> sequences;
+	private readonly FrozenDictionary<(int First, int Second, int Third), CollatingElement> sequenceKeys;
 
 	private CollationData( Dictionary<int, CollatingElement> scalars, Dictionary<string, CollatingElement> sequences ) {
 		this.scalars = scalars.ToFrozenDictionary();
 		this.sequences = sequences.ToFrozenDictionary( StringComparer.Ordinal );
+		sequenceKeys = sequences.Values.ToFrozenDictionary( element => SequenceKey( element.Scalars ) );
 	}
 
 	internal static CollationData ForProfile( Profile profile ) {
@@ -30,6 +32,14 @@ internal sealed class CollationData {
 	internal int SequenceCount => sequences.Count;
 	internal IEnumerable<CollatingElement> Elements => scalars.Values.Concat( sequences.Values );
 	internal CollatingElement? Find( Rune scalar ) => scalars.GetValueOrDefault( scalar.Value );
+	internal CollatingElement? Find( ReadOnlySpan<Rune> values ) => values.Length switch {
+		1 => Find( values[0] ),
+		2 or 3 => sequenceKeys.GetValueOrDefault( SequenceKey( values ) ),
+		_ => null
+	};
+
+	private static (int, int, int) SequenceKey( ReadOnlySpan<Rune> values ) =>
+		(values[0].Value, values[1].Value, values.Length == 3 ? values[2].Value : -1);
 
 	internal CollatingElement? Find( string name ) {
 		// All pinned names consist of at most 3 valid scalars (6 UTF-16 units).

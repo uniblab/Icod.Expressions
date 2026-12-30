@@ -51,7 +51,7 @@ internal sealed class Parser {
 		this.cancellationToken = cancellationToken;
 		this.strictPosix = strictPosix;
 		this.minimalRepetitions = strictPosix && options.Syntax == GnuRegularExpressionSyntax.Extended && minimalRepetitions;
-		// This is an internal syntax-only path until the language matching
+		// This is an internal qualification path until the language matching
 		// gates are qualified. Do not route public compilation through it.
 		if ( collationProfile is not null ) {
 			cancellationToken.ThrowIfCancellationRequested();
@@ -68,7 +68,7 @@ internal sealed class Parser {
 		cancellationToken.ThrowIfCancellationRequested();
 		if ( collation is not null ) {
 			// Match the strict compiler's pattern validation even at this
-			// internal syntax-only entry point.
+			// internal qualification entry point.
 			for ( var position = 0; position < pattern.Length; ) {
 				cancellationToken.ThrowIfCancellationRequested();
 				if ( Rune.DecodeFromUtf16( pattern.AsSpan( position ), out var scalar, out var consumed ) != OperationStatus.Done || scalar.Value == 0 ) {
