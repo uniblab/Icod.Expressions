@@ -178,8 +178,9 @@ dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \
 ```
 
 The [test contract](../packaging/test-results.json) requires 213 execution
-outcomes, including 52 additional leftmost-search tests. The total is
-16,496 per runtime across 52 subsets. Broader malformed
-input, resource limits, cancellation and concurrent use remain in the
+outcomes, including 52 additional leftmost-search tests. The separate
+[managed input tests](LOCALE-INPUT.md) check malformed bytes at word
+and line boundaries. Broader coverage of resource limits, cancellation
+and concurrent use remains in the
 [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
 along with platform and package validation.

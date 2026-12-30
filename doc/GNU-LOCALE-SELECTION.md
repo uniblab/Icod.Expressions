@@ -128,5 +128,7 @@ These are bounded comparisons. They do not establish parity for every
 pattern, length or locale. The [execution tests](GNU-LOCALE-EXECUTION.md)
 extend the comparison to line and word boundaries and execution flags.
 They also check custom logical separators against managed expectations.
-Broader malformed-input, resource, platform and package evidence and a
+The [managed input tests](LOCALE-INPUT.md) cover malformed subjects,
+capture values and references with unequal byte widths.
+Broader resource, platform and package evidence and a
 capability review remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).

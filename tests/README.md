@@ -30,7 +30,10 @@ The [GNU language execution subset](../doc/GNU-LOCALE-EXECUTION.md) adds
 the distinction between exact and forward searches on complete subjects.
 The [literal line model](Locales/GnuLocaleLinePattern.cs) checks folded
 Turkish selection independently of the engine and native results.
-The current required total is 16,496 outcomes per runtime across 52 subsets.
+The [language profile input subset](../doc/LOCALE-INPUT.md) adds 408
+outcomes covering malformed UTF-8 and UTF-16, raw bytes, collation,
+references, source values and diagnostics under strict and GNU syntax.
+The current required total is 16,904 outcomes per runtime across 53 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
