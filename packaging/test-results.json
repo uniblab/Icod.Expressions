@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16174,
+  "minimumTests": 16283,
   "subsets": [
     {
       "name": "frozen",
@@ -1018,6 +1018,19 @@
         "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.CustomSeparatorExclusionAppliesOnlyToNegatedLists": 1,
         "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.BothNativeColumnsCoverEveryCaseExactlyOnce": 1,
         "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.OpaqueUnitsStopLookaheadAndRawBytesKeepTheirOwnWidths": 1
+      }
+    },
+    {
+      "name": "gnu-locale-selection",
+      "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests",
+      "expectedTests": 109,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.EveryBoundaryReplaysOrdinaryAndSuppressedSearches": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.DirectedRegistersPreserveSourceValuesAndSuppression": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.ConcurrentFoldedReferencesKeepProfileAndSourceCoordinates": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.FailedAndCancelledSearchesLeaveNoPartialRegisters": 2,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.RawAndOpaqueBackreferencesKeepAuthoritativeBytes": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.NativeInventoryAccountsForEveryObservationAndPolicyDifference": 1
       }
     }
   ]
