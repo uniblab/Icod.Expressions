@@ -35,6 +35,9 @@ four language profiles support scalar queries, and [pinned collation data and
 internal bracket parsing](doc/LOCALE-COLLATION.md) provide the next foundation.
 [Internal variable-width matching](doc/LOCALE-MATCHING.md) now has broader
 [strict selection and resource qualification](doc/LOCALE-QUALIFICATION.md).
+The [internal GNU bracket tests](doc/GNU-LOCALE-BRACKETS.md) compare all
+13 canonical syntax profiles with pinned glibc and record included Gnulib
+results separately.
 Public strict regex compilation still requires C or C.UTF-8. Public language-specific matching
 remains disabled.
 

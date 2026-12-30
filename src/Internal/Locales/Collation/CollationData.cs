@@ -14,11 +14,18 @@ internal sealed class CollationData {
 	private readonly FrozenDictionary<int, CollationWeight> scalars;
 	private readonly FrozenDictionary<string, CollatingElement> sequences;
 	private readonly FrozenDictionary<(int First, int Second, int Third), CollatingElement> sequenceKeys;
+	private readonly byte[] asciiOrder = new byte[128];
 
 	private CollationData( Dictionary<int, CollationWeight> scalars, Dictionary<string, CollatingElement> sequences ) {
 		this.scalars = scalars.ToFrozenDictionary();
 		this.sequences = sequences.ToFrozenDictionary( StringComparer.Ordinal );
 		sequenceKeys = sequences.Values.ToFrozenDictionary( element => SequenceKey( element.Scalars ) );
+		// The pinned COLLSEQMB entries for single-byte named GNU endpoints
+		// are the ranks of the ASCII subset in wide collation order.
+		var rank = 0;
+		foreach ( var scalar in Enumerable.Range( 0, 128 ).OrderBy( value => scalars[value].Order ) ) {
+			asciiOrder[scalar] = (byte)rank++;
+		}
 	}
 
 	internal static CollationData ForProfile( Profile profile ) {
@@ -29,6 +36,7 @@ internal sealed class CollationData {
 	}
 
 	internal int ScalarCount => scalars.Count;
+	internal int SingleByteOrder( Rune scalar ) => asciiOrder[scalar.Value];
 	internal int SequenceCount => sequences.Count;
 	internal IEnumerable<CollatingElement> Elements => scalars.Select( pair => ScalarElement( pair.Key, pair.Value ) ).Concat( sequences.Values );
 	internal CollatingElement? Find( Rune scalar ) => scalars.TryGetValue( scalar.Value, out var weight ) ? ScalarElement( scalar.Value, weight ) : null;

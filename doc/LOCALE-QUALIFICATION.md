@@ -167,8 +167,8 @@ and label its revision base or compact.
 
 The strict managed matrix is substantially broader; it is not exhaustive
 over all grammar/locale interactions, all source forms, or OS/runtime
-resource performance. Native glibc language collation, included Gnulib
-capability differences, canonical GNU compositions, independent native
-qualification and explicit public capability enablement remain separate
-work. The existing C and C.UTF-8 facilities and consumer contracts are
-unaffected.
+resource performance. The subsequent [GNU bracket qualification](GNU-LOCALE-BRACKETS.md)
+records glibc and included Gnulib results separately across all canonical
+syntax profiles. Broader native execution tests and public capability
+enablement remain separate work. The existing C and C.UTF-8 facilities and
+consumer contracts are unaffected.

@@ -25,6 +25,9 @@
 		<EmbeddedResource Include="../src/Internal/Locales/character-data.json" LogicalName="LocaleCharacterData.json" />
 		<EmbeddedResource Include="../src/Internal/Locales/Collation/collation-data.json" LogicalName="LocaleCollationData.json" />
 		<EmbeddedResource Include="../tools/LocaleInventory/reference/elements.tsv" LogicalName="LocaleElementInventory.tsv" />
+		<EmbeddedResource Include="../tools/GnuLocaleBrackets/cases.tsv" LogicalName="GnuLocaleCases.tsv" />
+		<EmbeddedResource Include="../tools/GnuLocaleBrackets/results.tsv" LogicalName="GnuLocaleResults.tsv" />
+		<EmbeddedResource Include="../tools/GnuLocaleBrackets/ascii.tsv" LogicalName="GnuLocaleAscii.tsv" />
 		<EmbeddedResource Include="Gnu/canonical-profile-cases.jsonl" LogicalName="GnuCanonicalProfileCases.jsonl" />
 		<EmbeddedResource Include="Gnu/plus-question-mark.jsonl" LogicalName="GnuPlusQuestionCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/interval-braces.jsonl" LogicalName="GnuIntervalBraceCorpus.jsonl" />

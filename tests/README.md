@@ -18,8 +18,11 @@ and fail-closed capability boundaries. The
 for the pinned order/equivalence data and internal BRE/ERE representation.
 The [internal matching subset](../doc/LOCALE-MATCHING.md) adds 30 outcomes
 for variable-width matching and strict capture/backreference behavior. The
-[selection and resource subset](../doc/LOCALE-QUALIFICATION.md) adds 25 outcomes. The
-current required total is 16,098 outcomes per runtime across 49 subsets.
+[selection and resource subset](../doc/LOCALE-QUALIFICATION.md) adds 25 outcomes.
+The [GNU language bracket subset](../doc/GNU-LOCALE-BRACKETS.md) adds 76
+outcomes covering the pinned GNU API results, separate included Gnulib
+observations, endpoint orders, declared sequences and managed execution checks.
+The current required total is 16,174 outcomes per runtime across 50 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

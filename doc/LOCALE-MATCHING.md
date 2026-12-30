@@ -101,7 +101,7 @@ fixtures exercise:
 
 This checkpoint raised the historical inventory to 16,073 outcomes across 48
 subsets. The subsequent [selection and resource checkpoint](LOCALE-QUALIFICATION.md)
-raises the current inventory to 16,098 across 49 subsets. These
+raised that count to 16,098 across 49 subsets. These
 tests implement the documented strict managed choices, not a claim that
 all native GNU interfaces return the same result. The native observations
 from the earlier data/parser checkpoints retain their scope.
@@ -135,11 +135,7 @@ measurement remain release-gate work.
 
 ## Remaining qualification
 
-See the [subsequent strict selection and resource checkpoint](LOCALE-QUALIFICATION.md)
-for expanded evidence. Continue with broader resource measurements and
-GNU-specific collation parsing and matching policy,
-all thirteen canonical GNU compositions, and release gates from the plan.
-In particular the glibc wide/byte weight-rule distinction and included
-Gnulib's lack of multiscalar collation must not be silently treated as
-strict equality. Only after the remaining gates pass should a subsequent
-PR enable the corresponding public capabilities.
+See the [strict selection and resource checkpoint](LOCALE-QUALIFICATION.md)
+and [GNU bracket qualification](GNU-LOCALE-BRACKETS.md) for subsequent
+evidence. Broader selection and resource tests and the remaining release
+gates still apply before enabling the corresponding public capabilities.

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16098,
+  "minimumTests": 16174,
   "subsets": [
     {
       "name": "frozen",
@@ -1000,6 +1000,24 @@
         "Icod.Expressions.Tests.Locales.LocaleSelectionTests.MixedWidthPartitionsChooseCompleteSpansInBothGrammars": 4,
         "Icod.Expressions.Tests.Locales.LocaleSelectionTests.WeightLookupPreservesAllMetadataWithoutAllocatingOnProbes": 4,
         "Icod.Expressions.Tests.Locales.LocaleSelectionTests.ConcurrentProfilesSharePreparedInputWithoutSharingCasePolicy": 1
+      }
+    },
+    {
+      "name": "gnu-locale-brackets",
+      "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests",
+      "expectedTests": 76,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.CanonicalSyntaxReplaysGlibcDiagnosticsAndSourceSpans": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.StrictAndGnuSelectionRemainIndependent": 4,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.NamedAsciiEndpointsUseThePinnedSingleByteTable": 4,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.EachDistinctBranchProducesAtMostOneSuccessor": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.StartBoundariesAndFoldedCapturesKeepOriginalBytes": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.FailedProbesUseTheBudgetAndCancellationLeavesPreparedInputReusable": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.DiagnosticsKeepUtf16OffsetsAndNativeNameByteLimits": 6,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.EveryDeclaredSequenceReplaysThreeNativeForms": 4,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.CustomSeparatorExclusionAppliesOnlyToNegatedLists": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.BothNativeColumnsCoverEveryCaseExactlyOnce": 1,
+        "Icod.Expressions.Tests.Locales.GnuLocaleBracketTests.OpaqueUnitsStopLookaheadAndRawBytesKeepTheirOwnWidths": 1
       }
     }
   ]
