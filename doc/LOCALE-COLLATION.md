@@ -2,7 +2,7 @@
 
 This is step 3 of the [locale support plan](LOCALE-SUPPORT-PLAN.md#delivery-order).
 It adds internal collation data and a strict BRE/ERE syntax representation,
-**not language-profile regex execution**. The four language profiles retain
+**not public language-profile regex execution**. The four language profiles retain
 their existing `scalar-v1` identities and public data-only capabilities.
 Public compilation still rejects them; the existing C, C.UTF-8 and custom
 scalar-provider paths are unchanged.
@@ -86,8 +86,10 @@ The existing shared parser has a deliberately internal named-profile path
 for both BRE and ERE. It preserves ordinary members, character class terms,
 named symbols, equivalence representatives and original range endpoints as
 distinct syntax nodes. There is no implicit longest-element segmentation.
-A locale bracket is not the existing one-unit executable bracket node;
-attempting to execute it fails rather than silently producing a scalar match.
+A locale bracket is not the existing one-unit executable bracket node.
+At this checkpoint its execution was disabled rather than falling back to
+scalar matching. The subsequent [matching foundation](LOCALE-MATCHING.md)
+provides its internal execution path.
 
 | Construct | Parsed representation |
 | --- | --- |
@@ -106,7 +108,7 @@ members. Missing names, including internal source identifiers, produce
 `UnsupportedCollatingElement` at the inner opener. Invalid range endpoints
 and reversed ranges use the offending endpoint or outer bracket position.
 All positions are in the original UTF-16 pattern; supplementary prefixes
-are not counted as single UTF-16 units. The syntax-only entry also checks
+are not counted as single UTF-16 units. The internal entry also checks
 strict malformed UTF-16, embedded NUL and cancellation. No new public byte
 pattern interface or source-coordinate policy is introduced here.
 
@@ -138,7 +140,7 @@ Thirty managed outcomes check every declared spelling and representative in both
 grammars, reject source identifiers, validate semantic/resource digests,
 and exercise order, primary groups, missing names, mixed endpoints,
 negative lists and diagnostics. They do not claim runtime conformance
-for the new profiles. The required suite now contains 16,043 outcomes across 47 subsets.
+for the new profiles. This checkpoint required 16,043 outcomes across 47 subsets.
 
 ## Reproduction
 
@@ -157,7 +159,8 @@ pinned localedef layout; it is neither a generalized locale-file loader nor
 a substitute for the wrapper. The existing source and character tables,
 profile IDs, public capabilities and package version are unchanged.
 
-The next step is bounded variable-width bracket traversal and matching,
+The subsequent [internal matching foundation](LOCALE-MATCHING.md) implements
+bounded variable-width bracket traversal and matching,
 including all alternative widths, case/equivalence membership, selection,
 backreferences and resource accounting. No language matching capability
 should be enabled until those gates and the separate native qualification

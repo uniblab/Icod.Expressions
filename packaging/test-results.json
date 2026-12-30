@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16043,
+  "minimumTests": 16073,
   "subsets": [
     {
       "name": "frozen",
@@ -970,6 +970,24 @@
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.DiagnosticsUseOriginalUtf16Positions": 11,
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.OrdinaryListMembersRemainSeparateFromNamedTerms": 2,
         "Icod.Expressions.Tests.Locales.LocaleCollationTests.ParsingHonorsCancellationAndDoesNotEnablePublicMatching": 1
+      }
+    },
+    {
+      "name": "locale-matching",
+      "classPrefix": "Icod.Expressions.Tests.Locales.LocaleMatchingTests",
+      "expectedTests": 30,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.AllWidthsSurviveWithoutDuplicateSuccessors": 2,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.EveryDeclaredSequenceMatchesSymbolEquivalenceAndEqualRange": 8,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.FoldedLiteralsPrefixesClassesAndRangesUseSelectedProfile": 4,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.PreparedAndOrdinaryCoordinatesRetainOriginalSources": 1,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.ScalarRangeAndEquivalenceUseDifferentMembership": 8,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.CzechRangeAndNegationPreserveSequencePolicy": 2,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.RawBytesAndOpaqueUnitsNeverBecomeSyntheticElements": 1,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.CapturesAndShortestRepetitionCompareCompleteSpans": 1,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.BreBackreferencesCompareCapturedScalarsNotPrimaryWeights": 1,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.ThreeScalarElementsRetainAlternativeWidthsAndSourceLength": 1,
+        "Icod.Expressions.Tests.Locales.LocaleMatchingTests.ResourceLimitChargesFailedCandidateTraversalAndCancellation": 1
       }
     }
   ]

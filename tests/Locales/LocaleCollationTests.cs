@@ -151,7 +151,6 @@ public sealed class LocaleCollationTests {
 		Assert.False( Assert.IsType<LocaleElementTerm>( node.Terms[2] ).IsEquivalence );
 		Assert.True( Assert.IsType<LocaleElementTerm>( node.Terms[3] ).IsEquivalence );
 		Assert.IsType<BracketCharacterClassTerm>( node.Terms[4] );
-		Assert.Throws<NotSupportedException>( () => node.Match( null!, null! ) );
 		Assert.False( node.IsSingleSuccessorNonCapturing );
 	}
 
