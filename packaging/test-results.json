@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 16283,
+  "minimumTests": 16444,
   "subsets": [
     {
       "name": "frozen",
@@ -1031,6 +1031,18 @@
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.FailedAndCancelledSearchesLeaveNoPartialRegisters": 2,
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.RawAndOpaqueBackreferencesKeepAuthoritativeBytes": 1,
         "Icod.Expressions.Tests.Locales.GnuLocaleSelectionTests.NativeInventoryAccountsForEveryObservationAndPolicyDifference": 1
+      }
+    },
+    {
+      "name": "gnu-locale-execution",
+      "classPrefix": "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests",
+      "expectedTests": 161,
+      "methods": {
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomLineAnchorsFollowTheIndependentScalarModel": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.ExecutionFlagsKeepFullSubjectContextAndSourceSpans": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.CustomSeparatorsKeepWordContextDotBracketsAndPatternLfIndependent": 52,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.OpaqueInputCannotSupplyASeparatorOrWordCharacter": 4,
+        "Icod.Expressions.Tests.Locales.GnuLocaleExecutionTests.NativeInventorySeparatesSearchAndSuppressionDifferences": 1
       }
     }
   ]

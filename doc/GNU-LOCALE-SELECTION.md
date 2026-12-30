@@ -125,7 +125,8 @@ combines rows only when all four native columns agree.
 ## Remaining boundaries
 
 These are bounded comparisons. They do not establish parity for every
-pattern, length or locale. Next qualify execution flags, line and word
-boundaries and custom logical separators under the language profiles.
+pattern, length or locale. The [execution tests](GNU-LOCALE-EXECUTION.md)
+extend the comparison to line and word boundaries and execution flags.
+They also check custom logical separators against managed expectations.
 Broader malformed-input, resource, platform and package evidence and a
 capability review remain [release gates](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates).

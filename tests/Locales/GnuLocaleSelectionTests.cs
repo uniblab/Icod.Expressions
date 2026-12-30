@@ -5,25 +5,18 @@ using Icod.CommandFramework.Text;
 using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
-using Icod.Expressions.Internal.Gnu;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Tests.Conformance;
-using Icod.Expressions.Tests.Gnu;
 using Xunit;
 using static Icod.Expressions.Tests.Conformance.PosixMatchAssertions;
+using static Icod.Expressions.Tests.Locales.GnuLocaleCorpus;
 
 namespace Icod.Expressions.Tests.Locales;
 
 public sealed class GnuLocaleSelectionTests {
-	private const string Rejected = "E:REG_ECOLLATE";
-	private static readonly Encoding Utf8 = new UTF8Encoding( false, true );
-	private static readonly string[] Syntaxes = GnuCanonicalProfileTests.ProfileNames().Select( row => (string)row[0] ).ToArray();
-	private static readonly string[] Languages = ["en_US", "de_DE", "tr_TR", "cs_CZ"];
 	private static readonly string[][] Cases = Rows( "GnuSelectionCases.tsv" ).ToArray();
 	private static readonly string[][] Families = Rows( "GnuSelectionFamilies.tsv" ).ToArray();
-	private static readonly Dictionary<(string Id, string Syntax, string Language), Native> Results = ReadResults();
-
-	private sealed record Native( string Glibc, string GlibcNoSub, string Included, string IncludedNoSub );
+	private static readonly Dictionary<(string Id, string Syntax, string Language), Native> Results = ReadResults( "GnuSelectionResults.tsv" );
 
 	// Independent complete-span policy. Preserve the raw registers, including
 	// reversed offsets, and never derive a managed span by clamping them.
@@ -39,60 +32,6 @@ public sealed class GnuLocaleSelectionTests {
 
 	public static IEnumerable<object[]> Compositions() =>
 		from syntax in Syntaxes from language in Languages select new object[] { syntax, language };
-
-	private static IEnumerable<string[]> Rows( string name ) {
-		using var stream = typeof( GnuLocaleSelectionTests ).Assembly.GetManifestResourceStream( name )!;
-		using var reader = new StreamReader( stream, Utf8 );
-		reader.ReadLine();
-		while ( reader.ReadLine() is { } line ) { yield return line.Split( '\t' ); }
-	}
-
-	private static string[] Expand( string field, string[] names ) {
-		if ( field == "*" ) { return names; }
-		var except = field.StartsWith( '!' );
-		var list = (except ? field[1..] : field).Split( ',' );
-		if ( list.Except( names ).Any() ) { throw new InvalidDataException( field ); }
-		return except ? names.Except( list ).ToArray() : list;
-	}
-
-	private static Dictionary<(string, string, string), Native> ReadResults() {
-		var results = new Dictionary<(string, string, string), Native>();
-		foreach ( var row in Rows( "GnuSelectionResults.tsv" ) ) {
-			if ( row.Length != 7 ) { throw new InvalidDataException( row[0] ); }
-			var native = new Native( row[3], row[4], row[5], row[6] );
-			foreach ( var syntax in Expand( row[1], Syntaxes ) ) {
-				foreach ( var language in Expand( row[2], Languages ) ) {
-					results.Add( (row[0], syntax, language), native );
-				}
-			}
-		}
-		return results;
-	}
-
-	// Parentheses, braces and bars in the corpus denote operators. Under
-	// limited profiles the corresponding literal controls are intentional.
-	private static string Spell( string pattern, GnuRegexOptions options ) {
-		if ( !options.BareGroupParentheses ) { pattern = pattern.Replace( "(", @"\(" ).Replace( ")", @"\)" ); }
-		if ( options.RecognizeIntervals && !options.BareIntervalBraces ) { pattern = pattern.Replace( "{", @"\{" ).Replace( "}", @"\}" ); }
-		return options.BareAlternationBar ? pattern : pattern.Replace( "|", @"\|" );
-	}
-
-	private static ICompiledRegularExpression? Compile( string pattern, Profile profile, GnuRegexOptions options, bool rejected ) {
-		var result = Compiler.CompileLanguageForQualification( Spell( pattern, options ), profile, options );
-		if ( rejected ) {
-			Assert.Equal( RegularExpressionDiagnosticCode.UnsupportedCollatingElement, result.Diagnostic!.Code );
-			return null;
-		}
-		Assert.True( result.IsSuccess, $"{pattern} failed with {result.Diagnostic}." );
-		return result.Expression!;
-	}
-
-	private static int[][] Parse( string result ) {
-		if ( result == "N" ) { return []; }
-		Assert.StartsWith( "M:", result );
-		return result[2..].Split( ';' ).Select( span => span.Split( ',' )
-			.Select( value => int.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();
-	}
 
 	private static IEnumerable<string> Subjects( string[] family ) {
 		for ( var length = 0; length <= 4; length++ ) {

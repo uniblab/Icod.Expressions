@@ -31,6 +31,8 @@
 		<EmbeddedResource Include="../tools/GnuLocaleSelection/cases.tsv" LogicalName="GnuSelectionCases.tsv" />
 		<EmbeddedResource Include="../tools/GnuLocaleSelection/families.tsv" LogicalName="GnuSelectionFamilies.tsv" />
 		<EmbeddedResource Include="../tools/GnuLocaleSelection/results.tsv" LogicalName="GnuSelectionResults.tsv" />
+		<EmbeddedResource Include="../tools/GnuLocaleExecution/cases.tsv" LogicalName="GnuExecutionCases.tsv" />
+		<EmbeddedResource Include="../tools/GnuLocaleExecution/results.tsv" LogicalName="GnuExecutionResults.tsv" />
 		<EmbeddedResource Include="Gnu/canonical-profile-cases.jsonl" LogicalName="GnuCanonicalProfileCases.jsonl" />
 		<EmbeddedResource Include="Gnu/plus-question-mark.jsonl" LogicalName="GnuPlusQuestionCorpus.jsonl" />
 		<EmbeddedResource Include="Gnu/interval-braces.jsonl" LogicalName="GnuIntervalBraceCorpus.jsonl" />

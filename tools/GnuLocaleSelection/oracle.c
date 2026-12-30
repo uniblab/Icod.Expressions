@@ -14,12 +14,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int observe(const char *pattern, const char *subject, reg_syntax_t mask,
-                   regoff_t first, int exact, int suppressed) {
+static int observe(const char *pattern, size_t pattern_length, const char *subject, regoff_t length,
+                   reg_syntax_t mask, regoff_t first, int exact, int suppressed, int flags) {
     struct re_pattern_buffer compiled = {0};
     struct re_registers regs = {0};
     re_set_syntax(mask | (suppressed ? RE_NO_SUB : 0));
-    const char *error = re_compile_pattern(pattern, strlen(pattern), &compiled);
+    const char *error = re_compile_pattern(pattern, pattern_length, &compiled);
     if (error) {
         char message[256];
         regerror(REG_ECOLLATE, NULL, message, sizeof message);
@@ -28,8 +28,9 @@ static int observe(const char *pattern, const char *subject, reg_syntax_t mask,
         return 0;
     }
     if (!!compiled.no_sub != suppressed) { return 3; }
-    compiled.newline_anchor = 0;
-    regoff_t length = (regoff_t)strlen(subject);
+    compiled.not_bol = !!(flags & 1);
+    compiled.not_eol = !!(flags & 2);
+    compiled.newline_anchor = !!(flags & 4);
     regoff_t start = re_search(&compiled, subject, length, first, exact ? 0 : length - first,
                                suppressed ? NULL : &regs);
     if (start == -1) { fputs("N", stdout); }
@@ -52,8 +53,25 @@ static int observe(const char *pattern, const char *subject, reg_syntax_t mask,
 
 static int flag(const char *value) { return !strcmp(value, "0") || !strcmp(value, "1"); }
 
+/* Execution requests carry explicit lengths so LF and NUL can occur in
+   either field. Decode the lowercase hexadecimal bytes in place. */
+static int decode(char *field, size_t *length) {
+    const char *digits = "0123456789abcdef";
+    if (*length % 2) { return 0; }
+    *length /= 2;
+    for (size_t i = 0; i < *length; ++i) {
+        const char *high = strchr(digits, field[2 * i]);
+        const char *low = strchr(digits, field[2 * i + 1]);
+        if (!high || !low) { return 0; }
+        field[i] = (char)((high - digits) * 16 + (low - digits));
+    }
+    field[*length] = 0;
+    return 1;
+}
+
 int main(int argc, char **argv) {
-    if (argc != 2 || strcmp(gnu_get_libc_version(), "2.41") || !setlocale(LC_ALL, "C")
+    int execution = argc == 3 && !strcmp(argv[2], "--execution");
+    if ((argc != 2 && !execution) || strcmp(gnu_get_libc_version(), "2.41") || !setlocale(LC_ALL, "C")
         || !setlocale(LC_CTYPE, argv[1]) || !setlocale(LC_COLLATE, argv[1])
         || strcmp(nl_langinfo(CODESET), "UTF-8")) { return 2; }
     char *line = NULL;
@@ -67,19 +85,27 @@ int main(int argc, char **argv) {
             fields[i] = strsep(&rest, "\t");
             if (!fields[i]) { return 2; }
         }
-        if (rest || !flag(fields[2]) || !flag(fields[6])) { return 2; }
+        if (!flag(fields[2]) || !flag(fields[6])) { return 2; }
+        size_t pattern_length = strlen(fields[3]), subject_length = strlen(fields[4]);
+        int flags = 0;
+        if (execution) {
+            if (!rest || strlen(rest) != 1 || *rest < '0' || *rest > '7'
+                || !decode(fields[3], &pattern_length) || !decode(fields[4], &subject_length)) { return 2; }
+            flags = *rest - '0';
+        } else if (rest) { return 2; }
         char *end;
         errno = 0;
         unsigned long mask = strtoul(fields[1], &end, 16);
         if (errno || end == fields[1] || *end) { return 2; }
         unsigned long offset = strtoul(fields[5], &end, 10);
-        if (errno || end == fields[5] || *end || offset > strlen(fields[4])
+        if (errno || end == fields[5] || *end || offset > subject_length
             || ((unsigned char)fields[4][offset] & 0xc0) == 0x80) { return 2; }
         if (*fields[2] == '1') { mask |= RE_ICASE; }
         fputs(fields[0], stdout);
         for (int suppressed = 0; suppressed <= 1; ++suppressed) {
             putchar('\t');
-            int result = observe(fields[3], fields[4], mask, (regoff_t)offset, *fields[6] == '1', suppressed);
+            int result = observe(fields[3], pattern_length, fields[4], (regoff_t)subject_length,
+                                 mask, (regoff_t)offset, *fields[6] == '1', suppressed, flags);
             if (result) { fprintf(stderr, "Failed request %s\n", fields[0]); return result; }
         }
         putchar('\n');
