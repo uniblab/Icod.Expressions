@@ -109,7 +109,7 @@ limits, cancellation and concurrency. Four bounded language checks enumerate
 all 127 binary subjects through length six, checking both explicit modifiers
 and the equivalent `Minimal` option against independent length enumeration.
 Sixteen additional outcomes cover the mixed repetition checks above.
-The full suite requires 15,969 passing outcomes on each target framework.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 Fifty-seven fixtures are selected for independent native comparison. Both
 macOS architectures compile a C oracle against the system's actual `regex_t`

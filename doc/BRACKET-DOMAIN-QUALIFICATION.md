@@ -92,7 +92,7 @@ successful captures. Ordinary/prepared and sync/async routes are checked.
 The extension adds 1,877 managed outcomes: one inventory check, 1,612 GNU
 profile/language/folding cases, 248 strict dialect/locale/language cases,
 eight exhaustive strict raw-byte cases and eight malformed-input cases.
-The required suite total is **15,969 outcomes per runtime**.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \

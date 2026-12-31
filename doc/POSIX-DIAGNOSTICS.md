@@ -125,8 +125,8 @@ outcomes fail for explicit review rather than updating expectations.
 The subset requires 447 outcomes per runtime, comprising 378 strict/GNU fixture
 checks plus 69 flag, coordinate, source-validation, precedence, cancellation,
 coverage and reader checks. Successful fixtures exercise string, prepared
-string, raw byte, UTF-8 and prepared byte matching, including async APIs. CI
-requires the complete **15,969** suite outcomes on .NET 8, 9 and 10.
+string, raw byte, UTF-8 and prepared byte matching, including async APIs.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 Run the native comparison with `sh tools/PosixConformance/run.sh`; it includes
 the earlier corpora and capture-result checks. The original 35-source manifest,
@@ -135,6 +135,7 @@ reviewed source checks remain in place.
 
 The [generated C-locale checks](POSIX-C-LOCALE.md#grammar-and-diagnostic-boundaries)
 extend this matrix across ASCII escapes, group scopes, duplication pairs,
-interval fields, list truncations and endpoint kinds. General locale collation
-and multi-scalar collating elements remain unsupported. `RE_NO_POSIX_BACKTRACKING`
-remains deferred.
+interval fields, list truncations and endpoint kinds. Collating symbols depend
+on the [selected locale](LOCALE-PROFILES.md). For example, `[[.ch.]]` produces
+`UnsupportedCollatingElement` in C and C.UTF-8, but matches the Czech
+two-letter element in `cs_CZ.UTF-8`.

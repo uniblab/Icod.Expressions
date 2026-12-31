@@ -62,8 +62,9 @@ NUL independence from dot, original UTF-16/UTF-8 values and coordinates,
 other syntax/capture controls, cancellation, concurrency and diagnostics.
 Equivalent inherited/explicit policies are compared at every finite work
 budget from 1 through 64, requiring both failures and successes. Eighteen
-malformed-fixture mutations are rejected. The full suite requires 15,969 passes
-per runtime, with fresh package consumers on all three runtimes.
+malformed-fixture mutations are rejected.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+CI also runs the [package consumer](../samples/PackageSmoke/README.md) on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) appends an optional
 `-`, `0` or `1` argument after the dot override, meaning inherited, clear or

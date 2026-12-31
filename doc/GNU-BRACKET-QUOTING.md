@@ -65,8 +65,9 @@ option. Independent set enumeration checks all 127 non-NUL ASCII characters
 for both option modes in all three providers. Other cases cover option defaults,
 case/line composition, supplementary scalars, original values and coordinates,
 UTF-16 diagnostic positions, cancellation, finite work limits, concurrent reuse,
-strict-provider controls and 20 malformed-fixture checks. The complete suite
-requires 15,969 passes on each runtime. Fixtures remain outside the frozen tests.
+strict-provider controls and 20 malformed-fixture checks.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+Fixtures remain outside the frozen tests.
 
 The shared [native GNU harness](../tools/GnuNewlineConformance/oracle.c) now
 accepts an optional bracket-quoting switch. The existing five arguments retain

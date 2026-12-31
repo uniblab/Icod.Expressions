@@ -82,8 +82,8 @@ Further tests cover every profile's caller overrides, source values and UTF-16/
 UTF-8 coordinates, exact budgets from 1 through 64, nesting, cancellation,
 concurrency, culture independence, injected character policies, custom separators
 and invalid-input policies. Twenty manifest mutations and twenty-two case
-mutations reject malformed or unclassified evidence. The complete suite
-requires 15,969 passing outcomes per runtime.
+mutations reject malformed or unclassified evidence.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ## Independent native qualification
 
@@ -153,7 +153,10 @@ through quoting, nested constructs, folded ranges and profile-specific errors.
 The [collating-name matrix](COLLATING-NAME-QUALIFICATION.md) checks every non-NUL
 ASCII name as a symbol and equivalence class against all raw input bytes.
 
-This establishes exact canonical compositions and bounded native case coverage.
-It does not establish exhaustive language equivalence, general locale/collation
-or Unicode parity. Multi-scalar collation remains unsupported. First-success
-selection stays deferred; no canonical macro at this revision requires it.
+This establishes exact canonical compositions and bounded native case coverage
+in C. The [language profiles](LOCALE-PROFILES.md) support the multi-scalar
+elements declared in their pinned data. For example, `[[.ch.]]` consumes
+both letters in `cs_CZ.UTF-8`. See the [GNU bracket comparisons](GNU-LOCALE-BRACKETS.md)
+for the scope of that qualification. First-success selection
+(`RE_NO_POSIX_BACKTRACKING`) stays deferred because no canonical macro at
+this revision requires it.

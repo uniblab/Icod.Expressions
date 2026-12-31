@@ -36,8 +36,8 @@ done
 sh tools/verify-a05-candidate.sh
 ```
 
-The [result contract](../packaging/test-results.json) checks 17,807 outcomes
-in 62 subsets per runtime. The [test inventory](../tests/README.md) explains
+The [result contract](../packaging/test-results.json) sets the minimum
+outcomes and required subsets per runtime. The [test inventory](../tests/README.md#current-test-requirements) explains
 the separate corpora and counts. [CI validation](CI-VALIDATION.md) also
 checks runner identity, framework-specific results and native comparisons.
 The original [extraction](EXTRACTION-READINESS.md) preserves a frozen
@@ -61,7 +61,9 @@ pwsh -NoProfile -File samples/RunExamples.ps1 -ArtifactDirectory artifacts
 The [archive tests](LOCALE-PACKAGE.md) verify the original and reject copies
 with damaged metadata or files. The [API tool](../tools/RegularExpressionApiSnapshot/Program.cs)
 compares each packaged assembly with the [reviewed version and declarations](Icod.Expressions-Public-API.txt)
-and checks the original extraction independently. The [examples](../samples/README.md)
+and checks the original extraction independently. The script also passes
+`--verify-xml` to check IntelliSense summaries, parameter descriptions and
+return values against each assembly. The [examples](../samples/README.md)
 compile with a fresh cache on .NET 10. Their expected output is stored next
 to the source.
 

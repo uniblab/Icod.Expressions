@@ -64,7 +64,8 @@ coordinates, original capture values, cancellation, finite limits, concurrent
 reuse, strict-provider controls and twenty invalid fixture mutations. Independent
 enumeration checks all 127 binary subjects through length six for each of plus,
 question mark and bar at every search offset, both with and without
-`RequireMatchAtStart`. The full suite requires 15,969 passes per target runtime.
+`RequireMatchAtStart`.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 limited-operator switch after its bracket and anchor switches. All previous

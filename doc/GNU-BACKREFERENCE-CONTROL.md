@@ -440,7 +440,8 @@ providers, custom operator spellings, nested scopes, the ninth reference,
 large capture numbers, UTF-16 offsets and strict POSIX controls. Separately,
 the [canonical profiles](GNU-PREDEFINED-PROFILES.md) include 130 native
 cases for alternative scope. The previous parser accepted 43 of these that
-pinned Gnulib rejects. The full suite requires 15,969 passes per runtime.
+pinned Gnulib rejects.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 The existing [native harness](../tools/GnuNewlineConformance/oracle.c) accepts
 an optional backreference-disable switch after its limited-operator switch.

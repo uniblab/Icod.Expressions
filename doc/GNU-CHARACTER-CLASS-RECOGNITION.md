@@ -59,8 +59,9 @@ composition, original UTF-16/UTF-8 source values and coordinates, provider queri
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent explicit literal sets are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The full suite requires 15,969 passing outcomes per
-runtime, with fresh package consumers on all three runtimes.
+mutations are rejected.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+CI also runs the [package consumer](../samples/PackageSmoke/README.md) on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
 final `0`/`1` argument after the negated-bracket override to clear/set

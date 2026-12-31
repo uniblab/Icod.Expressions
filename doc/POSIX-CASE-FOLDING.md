@@ -48,7 +48,7 @@ Their expectations use independent string comparisons and alphabet membership.
 Other cases cover UTF-16 and UTF-8 coordinates after an emoji, Turkish current
 culture, independent concurrent calls, cancellation, reuse and finite budgets.
 These Unicode-coordinate and operational cases are managed-policy checks.
-The complete suite requires 15,969 passes on each runtime.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ## Independent native observations
 

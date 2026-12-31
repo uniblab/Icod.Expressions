@@ -93,8 +93,8 @@ does not add GNU operators to the strict grammars.
 
 The suite adds 1,453 managed outcomes: 1,300 byte/profile/folding cases,
 thirteen scalar cases, 78 search cases, 48 strict grammar cases, thirteen
-resource/cancellation/concurrent-reuse cases and one inventory check. The
-required suite total is 15,969 outcomes per runtime.
+resource/cancellation/concurrent-reuse cases and one inventory check.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \

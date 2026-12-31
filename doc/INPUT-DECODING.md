@@ -177,9 +177,9 @@ private-use characters on ordinary and prepared byte inputs, synchronously
 and asynchronously. They also cover inherited GNU options, mixed input,
 capture offsets, finite budgets, raw bytes and replacement decoding.
 
-The full suite requires 15,969 passes on each target runtime. The public API
-snapshots, original 35-source manifest, 214 frozen GNU tests and 44-case parity
-fixture remain pinned. The existing malformed-input tests check the exception
+See the [current test requirements](../tests/README.md#current-test-requirements).
+The public API snapshots, original 35-source manifest, 214 frozen GNU tests
+and 44-case parity fixture remain pinned. The existing malformed-input tests check the exception
 fields and message across five providers. The 13 canonical GNU profiles also
 check the exception fields. Another ten [direct tests](../tests/Text/DecodedInputTests.cs)
 exercise the shared text layer independently of either grammar.

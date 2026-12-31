@@ -56,8 +56,9 @@ composition, original UTF-16/UTF-8 source values and coordinates, nesting limits
 diagnostics, cancellation, concurrent copies and strict-provider controls.
 Equivalent literal patterns are compared at every finite work budget from
 1 through 64, requiring failures and successes. Twenty malformed-fixture
-mutations are rejected. The complete suite requires 15,969 passing outcomes per
-runtime, with fresh package consumers on all three runtimes.
+mutations are rejected.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+CI also runs the [package consumer](../samples/PackageSmoke/README.md) on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) adds an optional
 `0`/`1` interval argument after class recognition, clearing/setting

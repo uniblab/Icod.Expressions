@@ -68,8 +68,9 @@ and CI records the host version and rejects changed observations.
 The 285 managed outcomes include the 256 corpus results, four boundary
 regressions, default-value controls, GNU subject/word and custom-separator
 controls, nonzero and Unicode offsets, concurrency, cancellation, limits,
-diagnostics and malformed-fixture checks. The full suite requires 15,969 passes
-on each runtime. Fresh package consumers exercise boundary suppression and
+diagnostics and malformed-fixture checks.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+Fresh package consumers exercise boundary suppression and
 internal-line matching with both flags enabled.
 
 The current API snapshot adds four properties across the two option records.

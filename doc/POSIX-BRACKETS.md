@@ -76,9 +76,11 @@ accepted as empty sets. This library selects rejection for each of these cases.
 The [C-locale collation definition](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_02_06)
 excludes multi-character collating elements. Section 9.3.5 explicitly makes
 a symbol absent from the current locale invalid. Both strict providers
-therefore must reject `[[.ab.]]`. The particular managed diagnostic,
-`UnsupportedCollatingElement`, remains a library choice. Support for a valid
-multi-character element in another locale is a separate representation limit.
+therefore must reject `[[.ab.]]` in C. The particular managed diagnostic,
+`UnsupportedCollatingElement`, remains a library choice. With a
+[language profile](LOCALE-PROFILES.md), the declared elements of that
+profile apply. For example, `[[.ch.]]` matches both letters together in
+`cs_CZ.UTF-8`.
 
 BRE `\+`, `\?` and `\|` use `bre-literal-escape-choice` as their policy.
 All `undefined`, `unspecified` and `implementation-defined` rows require a
@@ -108,8 +110,9 @@ dialect, diagnostics, UTF-16/UTF-8 coordinates, work limits, cancellation,
 concurrency and fixture validation. The 39 additional outcomes check 13
 corrected classification families across both dialects and 26 malformed or
 inconsistent evidence cases. All 13 classification checks fail against the
-previous fixture metadata. The full suite requires 15,969 passing
-outcomes on each runtime. Package-only consumers exercise the range and quoting
+previous fixture metadata.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+Package-only consumers exercise the range and quoting
 fixes. The current API and original-member preservation gates remain required.
 
 The original 35-source manifest, 214 frozen GNU tests and 44-case fixture stay
