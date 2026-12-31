@@ -1,6 +1,6 @@
 # Locale qualification in the NuGet package
 
-The current package candidate exposes the following [profiles](LOCALE-PROFILES.md).
+The 1.0.0 package exposes the following [profiles](LOCALE-PROFILES.md).
 Each target DLL embeds the character and collation tables. Name lookup
 selects a current profile. Exact ID lookup also accepts the earlier identities.
 

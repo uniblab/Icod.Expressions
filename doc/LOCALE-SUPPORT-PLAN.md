@@ -2,7 +2,7 @@
 
 This plan records the design and qualification of four opt-in UTF-8
 locales. The [C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) describes
-the original baseline. Current development adds [public provider selection](LOCALE-PROFILES.md)
+the original baseline. Version 1.0.0 adds [public provider selection](LOCALE-PROFILES.md)
 with language-specific collation and multi-scalar elements for strict BRE,
 strict ERE and the first-class GNU provider. Release validation is separate.
 

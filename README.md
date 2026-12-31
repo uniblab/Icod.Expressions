@@ -9,17 +9,18 @@ and offsets that matched.
 
 ## Status and installation
 
-The published prerelease is [0.1.0-alpha.4](https://github.com/uniblab/Icod.Expressions/releases/tag/v0.1.0-alpha.4).
-From a .NET project, install it with
+These examples target [Icod.Expressions 1.0.0](doc/1.0.0-RELEASE.md).
+From a project directory with access to a feed containing this version, run
 
 ```sh
-dotnet add package Icod.Expressions --version 0.1.0-alpha.4
+dotnet add package Icod.Expressions --version 1.0.0
 ```
 
-This README describes the development branch. The examples below identify
-features that require a [local candidate](doc/BUILD-AND-TEST.md#test-the-package).
-The [upgrade guide](doc/COMPATIBILITY.md) describes the differences from
-alpha.4. The [1.0 review](doc/BRE-ERE-1.0-AUDIT.md) records the release work.
+To try this checkout before publication, [build and restore the package locally](doc/BUILD-AND-TEST.md#test-the-package).
+
+Upgrading from [0.1.0-alpha.4](https://github.com/uniblab/Icod.Expressions/releases/tag/v0.1.0-alpha.4)?
+The [upgrade guide](doc/COMPATIBILITY.md) explains the assembly version
+change and how to keep a saved locale policy.
 
 ## Quick start
 
@@ -114,15 +115,18 @@ and utility-specific diagnostics.
 Locale governs classes, case and collation. Choose the byte decoding mode
 separately when supplying input.
 
-| Profile | Strict BRE and ERE | Canonical GNU | Example behavior |
-| --- | --- | --- | --- |
-| C, alias POSIX | Default | Default | ASCII classes and case pairs |
-| C.UTF-8 | Available in alpha.4 | Development branch | `[[:alpha:]]` recognizes `é` |
-| en_US.UTF-8 and de_DE.UTF-8 | Development branch | Development branch | Pinned language collation and equivalence classes |
-| tr_TR.UTF-8 | Development branch | Development branch | Separate dotted and dotless I families |
-| cs_CZ.UTF-8 | Development branch | Development branch | One collating element can consume `ch` |
+All six profiles work with strict BRE, strict ERE and the canonical GNU
+provider. The default is C.
 
-For strict matching in alpha.4 or later, select C.UTF-8 at compile time.
+| Profile | Example behavior |
+| --- | --- |
+| C, alias POSIX | ASCII classes and case pairs |
+| C.UTF-8 | `[[:alpha:]]` recognizes `é` |
+| en_US.UTF-8 and de_DE.UTF-8 | Pinned language collation and equivalence classes |
+| tr_TR.UTF-8 | Separate dotted and dotless I families |
+| cs_CZ.UTF-8 | One collating element can consume `ch` |
+
+For strict matching, select C.UTF-8 at compile time.
 
 ```csharp
 using System;
@@ -134,8 +138,8 @@ var word = Ere.Provider.Default.Compile( "[[:alpha:]]+", options ).Expression!;
 Console.WriteLine( word.Match( "123café!" ).Match?.Value );  // café
 ```
 
-The development branch also supports selecting a language profile for
-either grammar family. Here a single Czech element spans two letters.
+Select the same language profile for either grammar family. Here a single
+Czech element spans two letters.
 
 ```csharp
 using System;

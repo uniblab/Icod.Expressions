@@ -7,7 +7,7 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 package_feed=$(CDPATH= cd -- "$1" && pwd -P)
-version=0.1.0-alpha.4
+version=1.0.0
 candidate="$package_feed/Icod.Expressions.$version.nupkg"
 test -f "$candidate"
 dotnet_command=${DOTNET_CMD:-dotnet}

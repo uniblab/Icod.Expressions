@@ -10,8 +10,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-if ($ExpectedVersion -cnotmatch '^\d+\.\d+\.\d+-alpha\.[1-9]\d*$') {
-    throw 'A reviewed alpha version is required.'
+if ($ExpectedVersion -cnotmatch '\A(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\z') {
+    throw 'A reviewed stable version in major.minor.patch form is required.'
 }
 if ($EventName -ceq 'push') {
     $tag = "v$ExpectedVersion"
@@ -38,6 +38,11 @@ catch { throw 'Release project XML could not be read.' }
 $versions = @($project.SelectNodes('/Project/PropertyGroup/Version'))
 if ($versions.Count -ne 1 -or $versions[0].InnerText -cne $ExpectedVersion) {
     throw "The project must select the reviewed version $ExpectedVersion exactly once."
+}
+$notes = "doc/$ExpectedVersion-RELEASE.md"
+if (-not (Test-Path -LiteralPath $notes -PathType Leaf) -or
+    [string]::IsNullOrWhiteSpace((Get-Content -LiteralPath $notes -Raw))) {
+    throw "Release notes are missing or empty at $notes."
 }
 [IO.File]::AppendAllText($OutputPath, "version=$ExpectedVersion`n", [Text.UTF8Encoding]::new($false))
 Write-Host "Validated $ExpectedVersion at $Commit ($EventName)."

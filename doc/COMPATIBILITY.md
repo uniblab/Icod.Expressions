@@ -1,9 +1,10 @@
 # Compatibility and upgrading from alpha.4
 
 This guide compares the [published alpha.4 source](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.4)
-with the development branch. Use the release tag's documentation when
-maintaining a deployed version. The [1.0 review](BRE-ERE-1.0-AUDIT.md)
-records the current package checks and remaining release steps.
+with [1.0.0](1.0.0-RELEASE.md). The assembly version changes from `0.1.0.0`
+to `1.0.0.0` on all three targets. Update any explicit version checks and
+review assembly-qualified names stored by your application. The
+[1.0 review](BRE-ERE-1.0-AUDIT.md) records the scope of the binary checks.
 
 ## What changes when you upgrade
 
@@ -11,7 +12,7 @@ The public declarations agree across the three target frameworks and the
 two reviewed builds. Some existing names select newer behavior. Check what
 your application stores alongside a pattern before upgrading.
 
-| Selection | Alpha.4 | Development branch |
+| Selection | Alpha.4 | 1.0.0 |
 | --- | --- | --- |
 | Default strict provider or canonical GNU provider | C | C |
 | `Profiles.C` or `Get("POSIX")` | `c-v1` | Same ID |
@@ -82,8 +83,9 @@ an application's references. PCRE development is in
    [repetition storage](REPETITION-STORAGE.md) change costs for some
    workloads. They provide no general linear-time guarantee.
 5. Restore the intended package in a fresh cache and run the same cases
-   on the target runtimes. The development build currently shares the
-   alpha.4 package version, so a cached restore can test the wrong binary.
+   on the target runtimes. Check the resolved version in `project.assets.json`.
+   Use an [isolated source](BUILD-AND-TEST.md#restore-a-fresh-consumer)
+   when testing a locally built package.
 
 ## What the repository enforces
 

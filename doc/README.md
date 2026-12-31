@@ -1,9 +1,10 @@
 # Icod.Expressions documentation
 
 Start with the [quick start](../README.md#quick-start) to see a single
-pattern search a string and a UTF-8 buffer. These guides describe the
-development branch. For deployed alpha.4 behavior, use the [release tag](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.4)
-and the [upgrade guide](COMPATIBILITY.md).
+pattern search a string and a UTF-8 buffer. These guides cover
+[Icod.Expressions 1.0.0](1.0.0-RELEASE.md). For changes since
+[alpha.4](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.4),
+see the [upgrade guide](COMPATIBILITY.md).
 
 ## Use the library
 
@@ -77,7 +78,7 @@ explain which expectation the managed engine follows.
 | Understand search and storage tradeoffs | [Literal prefixes](PREFIX-OPTIMIZATION-FIX.md) · [required literals](REQUIRED-LITERAL-SEARCH.md) · [repetition costs](POSIX-REPETITION-COSTS.md) · [storage measurements](REPETITION-STORAGE.md) |
 | Add a language or extend an existing policy | [Locale HOWTO](HOWTO-LOCALES.md) · [generator inputs](../tools/LocaleInventory/README.md) |
 | Run tests and verify a package | [Build and test](BUILD-AND-TEST.md) · [test inventory](../tests/README.md) · [CI matrix](CI-VALIDATION.md) · [NuGet guide](nuget/README.md) |
-| Review compatibility or a prospective release | [1.0 review](BRE-ERE-1.0-AUDIT.md) · [source ledger](Icod.Expressions-Source-Corrections.json) · [test result checks](CI-TEST-RESULTS-DESIGN.md) |
+| Prepare and verify a release | [1.0.0 publishing checklist](1.0.0-PUBLISH.md) · [1.0 review](BRE-ERE-1.0-AUDIT.md) · [source ledger](Icod.Expressions-Source-Corrections.json) · [test result checks](CI-TEST-RESULTS-DESIGN.md) |
 
 ## Historical records
 
