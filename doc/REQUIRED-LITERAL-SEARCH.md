@@ -10,9 +10,10 @@ bytes respectively. Prepared UTF-8 input takes 64 bytes in both cases.
 ## When a miss is conclusive
 
 The strict and GNU compilers analyze the parsed expression before any
-POSIX capture decoration. [RequiredLiteral](../src/Internal/Matching/RequiredLiteral.cs)
-leaves leading literals to the existing prefix optimization. After the first
-nonliteral, it retains the longest consecutive run it can prove necessary.
+POSIX capture decoration. The [analysis](../src/Internal/Matching/RequiredLiteral.cs)
+usually leaves leading literals to the prefix optimization. After the first
+nonliteral, it tracks the longest consecutive run it can prove necessary.
+An [anchor](#anchored-searches) can also fix where a run must occur.
 
 | Strict ERE | Required run | Reason |
 | --- | --- | --- |
@@ -47,6 +48,80 @@ retain every charge. Custom character providers keep their comparison order
 and need no transitivity guarantee. The [77 regression cases](../tests/Regression/RequiredLiteralSearchTests.cs)
 cover strict BRE, strict ERE and all 13 named GNU profiles. They check
 allocations and results without wall-clock thresholds.
+
+## Anchored searches
+
+By default, `.*ERROR$` requires `ERROR` in the final five decoded units.
+On `ERRORx` an earlier occurrence used to trigger a full search from
+every position. Comparing the last five units with `ERROR` now rules
+out the entire search. On `xERROR`, the comparison succeeds and the
+matcher still returns the entire string.
+
+| Pattern | What the matcher can prove |
+| --- | --- |
+| `^[[:digit:]]+$` | Only position zero can start a match. A later search offset cannot create a new beginning. |
+| `(ERROR)$` | The entire body is literal. Only the start five units before the end can work. The matcher still records group 1. |
+| `.*(ER)(ROR)$` | The groups are mandatory and adjacent. A suffix hit leaves the original start and both captures to the matcher. |
+| `.*MISSING.*R$` | A final `R` is necessary. A separate scan can still reject the subject if `MISSING` is absent. |
+| `.*(ERROR)?$` | The group can be skipped. No fixed literal suffix follows from this pattern. |
+| `^a\|ok$` | Each branch can bypass the other branch's anchor. Neither boundary applies to the whole pattern. |
+
+The compiler follows the first and last children of sequences and
+mandatory groups. It stops at alternatives and repetitions. It uses
+parsed assertions, so escaped literals and context-dependent BRE anchors
+retain their grammar's meaning. A fixed suffix uses the same scalar
+comparison as a literal prefix, including locale-specific case folding
+and the distinction between opaque bytes and private-use characters.
+
+With strict `NewLineSensitive` or GNU `NewlineAnchors`, an internal line
+boundary may satisfy `^` or `$`. These assertions then stay on the ordinary
+path. GNU whole-input assertions still refer to the subject boundaries.
+The [execution flags](POSIX-EXECUTION.md) can suppress outer line
+boundaries without suppressing GNU whole-input assertions.
+
+The [60 anchored search cases](../tests/Regression/AnchoredSearchTests.cs)
+exercise both strict grammars and all 13 GNU profiles. They include
+exact starts, finite budgets, malformed input and captures. An end test
+cannot rule out expensive backtracking when a suffix is present.
+
+## Anchored search measurements
+
+The [recorded medians](ANCHORED-SEARCH.csv) compare [main after #512](https://github.com/uniblab/Icod.Expressions/commit/9e9c9fb555ab88747158a9a1f31ac04f67300d89)
+with this change. These are cumulative managed bytes per strict ERE
+search. The allocation counts below were identical on .NET 8.0.34,
+9.0.23 and 10.0.0.
+
+| Subject | Units | Input | Before | After |
+| --- | ---: | --- | ---: | ---: |
+| Misplaced `ERROR` | 256 | String | 11,037,760 | 4,680 |
+| Misplaced `ERROR` | 512 | String | 43,216,240 | 9,032 |
+| Misplaced `ERROR` | 512 | Prepared UTF-8 | 43,207,272 | 64 |
+| Final `ERROR` | 512 | String | 194,320 | 194,320 |
+| Letters against the digit pattern | 8,192 | String | 3,876,376 | 140,824 |
+| Letters against the digit pattern | 8,192 | Prepared string | 3,736,848 | 1,296 |
+| Digits against the digit pattern | 8,192 | String | 3,085,560 | 3,085,560 |
+
+The [benchmark](../tools/PosixRepetitionBench/RequiredLiteralSearch.cs)
+uses `.*ERROR$` with `ERROR` at the beginning or end of an otherwise
+all-`x` subject, and `^[[:digit:]]+$` with all `x` or all `7`. It checks
+each result and excludes compilation, input construction, preparation
+and a warm-up trial. Each median covers five trials. A trial measures
+one miss, 64 suffix hits or 16 digit hits and reports the per-call cost.
+Successful searches kept the same allocation. Their elapsed times
+varied in both directions across runtimes.
+
+To reproduce on Debian 13 x64 with SDK 10.0.100, run the following at
+both revisions. For the baseline, copy the current `Program.cs` and
+`RequiredLiteralSearch.cs` into its `tools/PosixRepetitionBench` directory.
+
+```sh
+export DOTNET_PROCESSOR_COUNT=2
+dotnet build tools/PosixRepetitionBench -c Release -m:1
+for tfm in net8.0 net9.0 net10.0
+do
+    dotnet "tools/PosixRepetitionBench/bin/Release/$tfm/PosixRepetitionBench.dll" --anchored-search
+done
+```
 
 ## Measurements
 

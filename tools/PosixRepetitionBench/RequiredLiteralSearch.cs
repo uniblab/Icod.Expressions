@@ -29,6 +29,30 @@ internal static class RequiredLiteralSearch {
 		}
 	}
 
+	internal static void RunAnchored() {
+		var suffix = Provider.Default.Compile( ".*ERROR$" ).Expression!;
+		var digits = Provider.Default.Compile( "^[[:digit:]]+$" ).Expression!;
+		Console.WriteLine( "runtime,subject,units,input,trial,elapsed_us,allocated_bytes" );
+		foreach ( var length in new[] { 128, 256, 512 } ) {
+			var padding = new string( 'x', length - 5 );
+			var misplaced = String.Concat( "ERROR", padding );
+			var hit = String.Concat( padding, "ERROR" );
+			Measure( "suffix-miss", length, "string", () => suffix.Match( misplaced ) is { IsSuccess: true, IsMatch: false } );
+			Measure( "suffix-hit", length, "string", () => suffix.Match( hit ).Match is { Index: 0 } match && match.Length == length, 64 );
+		}
+
+		var utf8 = RegularExpressionPreparedByteInput.Prepare( Encoding.UTF8.GetBytes( String.Concat( "ERROR", new string( 'x', 507 ) ) ) );
+		Measure( "suffix-miss", 512, "prepared-utf8", () => suffix.Match( utf8 ) is { IsSuccess: true, IsMatch: false } );
+		foreach ( var length in new[] { 512, 8192 } ) {
+			var letters = new string( 'x', length );
+			var prepared = RegularExpressionPreparedStringInput.Prepare( letters );
+			var number = new string( '7', length );
+			Measure( "start-miss", length, "string", () => digits.Match( letters ) is { IsSuccess: true, IsMatch: false } );
+			Measure( "start-miss", length, "prepared-string", () => digits.Match( prepared ) is { IsSuccess: true, IsMatch: false } );
+			Measure( "start-hit", length, "string", () => digits.Match( number ).Match is { Index: 0 } match && match.Length == length, 16 );
+		}
+	}
+
 	private static void Measure( string subject, int length, string input, Func<bool> search, int searchesPerTrial = 1 ) {
 		// Compile, construct inputs, prepare bytes and warm up outside the recorded calls.
 		for ( var trial = 0; trial <= 5; trial++ ) {

@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17807,
+  "minimumTests": 17867,
   "subsets": [
     {
       "name": "frozen",
@@ -1161,6 +1161,24 @@
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.OverlappingOccurrencesPreserveTheFirstStartAndLongestMatch": 15,
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.RequiredRunsSurviveGroupsRepetitionAndEscaping": 9,
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.UnboundedSearchAgreesWithUnfilteredSearchAtEveryStart": 16
+      }
+    },
+    {
+      "name": "anchored-search",
+      "classPrefix": "Icod.Expressions.Tests.Regression.AnchoredSearchTests",
+      "expectedTests": 60,
+      "methods": {
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.BoundedSearchStillChargesEveryAttemptAndTransition": 6,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.CompleteLiteralSuffixTriesOnlyItsFinalPosition": 1,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.FailedLeadingAnchorStopsAfterTheOnlyPossibleStart": 15,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.FoldedSuffixUsesDecodedUnitsAndOriginalCaptureOffsets": 1,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.LineBoundariesRespectExecutionFlagsAndCustomSeparators": 1,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.MisplacedSuffixRejectsEarlierOccurrencesAndPreservesCapturesOnHit": 15,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.OptionalPathsAndCapturesAgreeWithUnfilteredSearch": 12,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.RejectsImpossibleSearchesBeforeBuildingStateHistories": 6,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.ShortSuffixKeepsLongerRequiredRun": 1,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.SuffixHitStillRequiresTheBodyAndRespectsExactStartAndCancellation": 1,
+        "Icod.Expressions.Tests.Regression.AnchoredSearchTests.ValidationAndOpaqueByteHandlingPrecedeRejection": 1
       }
     },
     {

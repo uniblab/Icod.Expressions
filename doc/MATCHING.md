@@ -169,8 +169,8 @@ and GNU finds `z`. See [how the budget is spent](LOCALE-OPERATIONS.md#how-the-bu
 for exact starts and bracket expressions.
 
 The work counter does not measure elapsed milliseconds or cap the memory
-needed to decode the input. Finite budgets bypass the prefix and required
-literal shortcuts to keep accounting consistent. For externally supplied
+needed to decode the input. Finite budgets bypass prefix, anchor and
+required literal shortcuts to keep accounting consistent. For externally supplied
 patterns, bound both subject and pattern sizes, choose a work limit using
 representative cases, and pass a cancellation token.
 

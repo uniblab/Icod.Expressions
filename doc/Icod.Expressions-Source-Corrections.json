@@ -39,7 +39,7 @@
     "replacements": [
       {
         "path": "src/Internal/Matching/CompiledExpression.cs",
-        "blob": "743f82f22d01881035a66fd9db0f6f84037831f2"
+        "blob": "ebafd520d8688533813a7b3e03950366f5c5a6b2"
       },
       {
         "path": "src/Internal/Matching/MatchState.cs",
@@ -51,10 +51,10 @@
       },
       {
         "path": "src/Internal/Matching/RequiredLiteral.cs",
-        "blob": "bd756999499494979c10605236f4f37108b661ba"
+        "blob": "ba005cc104e40d0cfc23d5f8fec39cd8e4b1f005"
       }
     ],
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans. End a GNU search at the first complete variable-interval match whose registers cannot be reconstructed. Charge the same work budget when checking that start. Preserve the GNU reported registers independently of the capture spans available to later backreferences. Check for a required literal after input validation and before trying candidate starts. See REQUIRED-LITERAL-SEARCH.md. Preserve per-candidate work charges when settling shortest occurrences in bulk. See REPETITION-STORAGE.md. Track empty references from rejected fixed copies before retrying a later GNU start. Resolve selected GNU registers within the same match budget with or without suppression."
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans. End a GNU search at the first complete variable-interval match whose registers cannot be reconstructed. Charge the same work budget when checking that start. Preserve the GNU reported registers independently of the capture spans available to later backreferences. Check for a required literal after input validation and before trying candidate starts. See REQUIRED-LITERAL-SEARCH.md. Preserve per-candidate work charges when settling shortest occurrences in bulk. See REPETITION-STORAGE.md. Track empty references from rejected fixed copies before retrying a later GNU start. Resolve selected GNU registers within the same match budget with or without suppression. Restrict retries to mandatory starting boundaries and check fixed literal suffixes in decoded units before exhaustive matching. See REQUIRED-LITERAL-SEARCH.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
@@ -66,7 +66,7 @@
       },
       {
         "path": "src/Internal/Matching/Nodes.cs",
-        "blob": "1c066b4dee6a93e467955adf3c0e2424c97753f1"
+        "blob": "973384a2f1a3c4d9b9842d5f81022f664139e67c"
       },
       {
         "path": "src/Internal/Gnu/IntervalCaptureCloses.cs",
@@ -89,7 +89,7 @@
         "blob": "73639775090101d95d744f1e36e9a9653f1c05b0"
       }
     ],
-    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md. Allow a rejected empty interval reference to advance at the initial position when testing whether a GNU search can retry. Preserve the availability of each referenced group for subsequent backreferences. Share first interval closes across prefix exits and replay viable unbounded tail exits in GNU order when later references constrain the whole match. See GNU-BACKREFERENCE-CONTROL.md. Resolve open-group retries using the reference starts that can reach each selected end. See GNU-BACKREFERENCE-CONTROL.md. Select the reported capture for a single GNU interval backreference by pruning the register walk to its viable starts at each branch end. Prune single-reference register selection by all reference starts that admit the complete noncapturing variable suffix. Prune register selection across later references using suffix transitions shared at each node and input position, while matching each reported register path with its own captures. Reconstruct consuming register paths after pruning required-prefix entries against accepted captures, and retain the reusable entry positions of a leading unbounded suffix loop. Reconstruct GNU registers for alternation paths whose closed empty cycle precedes the structural reference, and preserve the preceding nonempty register image across empty required copies. Select later capture participation against the complete match end while retaining structural capture spans for backreferences. Document the managed complete-span boundary for enclosing GNU captures separately from raw native registers. See GNU-CAPTURE-RESULTS.md. Expose the parsed scalar for required literal analysis. See REQUIRED-LITERAL-SEARCH.md. Stream distinct POSIX histories through sequences and avoid redundant repetition sets while preserving empty-cycle checks and GNU interval ordering. See REPETITION-STORAGE.md. Qualify GNU required and optional closes, nested registers and structural empty tails. See GNU-PROFILE-CAPTURES.md. Restore optional GNU captures and replay nested registers independently of the spans used for references. See GNU-PROFILE-CAPTURES.md."
+    "reason": "Add opt-in POSIX grammar and shortest repetition metadata while preserving default GNU behavior. See POSIX-PROVIDERS.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Distinguish preserved malformed UTF-8 bytes from real line separators in dot, negated brackets and line anchors. See INPUT-DECODING.md. Keep the parser result separate from the executable nodes. Resolve competing closes of an interval-duplicated GNU register at each decoded offset. See GNU-BACKREFERENCE-CONTROL.md. Intersect closing-copy spans and reconstruct GNU registers for a viable empty reference in an unbounded interval tail. See GNU-BACKREFERENCE-CONTROL.md. Allow a rejected empty interval reference to advance at the initial position when testing whether a GNU search can retry. Preserve the availability of each referenced group for subsequent backreferences. Share first interval closes across prefix exits and replay viable unbounded tail exits in GNU order when later references constrain the whole match. See GNU-BACKREFERENCE-CONTROL.md. Resolve open-group retries using the reference starts that can reach each selected end. See GNU-BACKREFERENCE-CONTROL.md. Select the reported capture for a single GNU interval backreference by pruning the register walk to its viable starts at each branch end. Prune single-reference register selection by all reference starts that admit the complete noncapturing variable suffix. Prune register selection across later references using suffix transitions shared at each node and input position, while matching each reported register path with its own captures. Reconstruct consuming register paths after pruning required-prefix entries against accepted captures, and retain the reusable entry positions of a leading unbounded suffix loop. Reconstruct GNU registers for alternation paths whose closed empty cycle precedes the structural reference, and preserve the preceding nonempty register image across empty required copies. Select later capture participation against the complete match end while retaining structural capture spans for backreferences. Document the managed complete-span boundary for enclosing GNU captures separately from raw native registers. See GNU-CAPTURE-RESULTS.md. Expose the parsed scalar for required literal analysis. See REQUIRED-LITERAL-SEARCH.md. Stream distinct POSIX histories through sequences and avoid redundant repetition sets while preserving empty-cycle checks and GNU interval ordering. See REPETITION-STORAGE.md. Qualify GNU required and optional closes, nested registers and structural empty tails. See GNU-PROFILE-CAPTURES.md. Restore optional GNU captures and replay nested registers independently of the spans used for references. See GNU-PROFILE-CAPTURES.md. Expose parsed assertion kinds for the shared anchor analysis."
   },
   {
     "path": "src/RegularExpressions/PreparedCompiledRegularExpression.cs",
@@ -120,10 +120,10 @@
     "replacements": [
       {
         "path": "src/Internal/Matching/LiteralPrefix.cs",
-        "blob": "65bb0c6338c0a43fadcf249233f164f244849740"
+        "blob": "b478475b20b325ae58ef30a90f4dc8284718d6bf"
       }
     ],
-    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Share prefix detection and candidate selection across ordinary and prepared searches."
+    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Share prefix detection and candidate selection across ordinary and prepared searches. Use the same scalar, case and opaque-byte comparisons at fixed suffix positions."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
@@ -163,10 +163,10 @@
       },
       {
         "path": "src/Internal/Gnu/Compiler.cs",
-        "blob": "17f9508d9c57b6afa7892c4851d27688b8505c68"
+        "blob": "a566b68ab83ff446a2371083823e17e1045b36e6"
       }
     ],
-    "reason": "Route all three GNU dialects through one compiler after selecting their options. Route named locales through the public GNU provider and remove the separate qualification compiler. See LOCALE-PROFILES.md. Use the same required literal analysis for all GNU profiles. See REQUIRED-LITERAL-SEARCH.md. Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
+    "reason": "Route all three GNU dialects through one compiler after selecting their options. Route named locales through the public GNU provider and remove the separate qualification compiler. See LOCALE-PROFILES.md. Use the same required literal analysis for all GNU profiles. See REQUIRED-LITERAL-SEARCH.md. Supply self-contained method, parameter and return descriptions for packaged IntelliSense. Pass the parsed search constraints to the shared matcher."
   },
   {
     "path": "src/RegularExpressions/GnuEmacsRegularExpressionProvider.cs",

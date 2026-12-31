@@ -3,7 +3,7 @@
 ## Current test requirements
 
 The [test contract](../packaging/test-results.json) requires at least
-**17,807 outcomes per runtime across 62 required subsets**. Each of .NET 8,
+**17,867 outcomes per runtime across 63 required subsets**. Each of .NET 8,
 9 and 10 must pass with no skipped tests. The [build checks](Build/TestResults.Tests.ps1)
 compare this line with the contract. Native observations, package checks
 and combinations exercised inside one test are counted separately.
@@ -90,11 +90,12 @@ on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE
 The counts below describe each qualification milestone. For the combined
 suite, use the [current test requirements](#current-test-requirements).
 
-The `Regression/` directory contains 32 prefix-search cases and 77
-[required literal search cases](Regression/RequiredLiteralSearchTests.cs).
-The latter check allocations on misses, match selection on hits, optional
-paths, case folding, input boundaries and execution limits. See the
-[measurements](../doc/REQUIRED-LITERAL-SEARCH.md) for the separate timing run.
+The `Regression/` directory contains 32 prefix-search cases, 77
+[required literal cases](Regression/RequiredLiteralSearchTests.cs) and 60
+[anchored search cases](Regression/AnchoredSearchTests.cs). They check
+allocation bounds, capture selection, optional paths, case folding, input
+boundaries and execution limits. The [anchored search measurements](../doc/REQUIRED-LITERAL-SEARCH.md#anchored-search-measurements)
+include both hits and misses. Timing is separate from the test suite.
 CI requires these identities as well as the original 214 cases on each runtime.
 
 The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked against both providers, plus

@@ -14,6 +14,10 @@ if ( args is ["--required-literal"] ) {
 	RequiredLiteralSearch.Run();
 	return;
 }
+if ( args is ["--anchored-search"] ) {
+	RequiredLiteralSearch.RunAnchored();
+	return;
+}
 if ( args is ["--successive-matches"] ) {
 	SuccessiveMatches.Run();
 	return;
