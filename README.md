@@ -16,6 +16,10 @@ From a project directory with access to a feed containing this version, run
 dotnet add package Icod.Expressions --version 1.0.0
 ```
 
+The package includes XML documentation for IntelliSense on all three
+frameworks. For example, hover over `StartIndex` or `StartByteOffset`
+to check which input coordinates a search expects.
+
 To try this checkout before publication, [build and restore the package locally](doc/BUILD-AND-TEST.md#test-the-package).
 
 Upgrading from [0.1.0-alpha.4](https://github.com/uniblab/Icod.Expressions/releases/tag/v0.1.0-alpha.4)?

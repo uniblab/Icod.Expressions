@@ -134,7 +134,8 @@ public sealed record RegularExpressionOptions {
 	public int MaximumNestingDepth { get; init; } = 256;
 
 	/// <summary>
-	/// Gets or initializes the maximum number of internal match states that one search may create.
+	/// Gets or initializes the positive GNU work budget shared across one search.
+	/// Failed literal comparisons incur no separate charge for the attempted start.
 	/// A value of <see cref="int.MaxValue"/> disables the practical limit.
 	/// </summary>
 	public int MaximumMatchStates { get; init; } = int.MaxValue;

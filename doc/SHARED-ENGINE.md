@@ -89,8 +89,8 @@ and prepared APIs across the five grammars.
 
 The [original manifest](Icod.Expressions-A05-Source-Blobs.txt) still identifies
 all 35 extracted files. The [correction ledger](Icod.Expressions-Source-Corrections.json)
-records 28 changed entries, including documentation-only changes to the
-shared public types and their README. Seven original files remain byte-identical.
+records 29 changed entries, including documentation-only changes to the
+shared public types and their README. Six original files remain byte-identical.
 An in-place correction records a single hash. A move or split lists each
 destination and its hash, including any portion retained at the original path.
 The [verifier](../tools/VerifySourceManifest.ps1) checks 46 current files and

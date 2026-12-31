@@ -13,7 +13,7 @@ dotnet build "$project" -c "$configuration"
 for framework in net8.0 net9.0 net10.0; do
     echo "Checking the packaged $framework public API"
     dotnet run --project "$project" -c "$configuration" --no-build --no-restore -- \
-        --package "$1" "$framework" > "$work/$framework.txt"
+        --package "$1" "$framework" --verify-xml > "$work/$framework.txt"
     # The reviewed snapshot includes the assembly version used by compiled clients.
     diff -u doc/Icod.Expressions-Public-API.txt "$work/$framework.txt"
     pwsh -NoProfile -File packaging/VerifyPublicApi.ps1 -SnapshotPath "$work/$framework.txt"

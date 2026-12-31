@@ -2,8 +2,8 @@
   {
     "path": "src/RegularExpressions/README.md",
     "originalBlob": "c35ecc2b96260caea97eb1e54f82c87f7def7f2e",
-    "correctedBlob": "2a9444daecbe1f5ee6e0d465386765f5604b1ad4",
-    "reason": "Document the prepared string API and distinguish immutable string ownership from private byte snapshots."
+    "correctedBlob": "5d1195fc33d6991f15b74faa2aac07e441ce181e",
+    "reason": "Document prepared string ownership and byte snapshots, and distinguish the injected class providers from the pinned GNU language profiles."
   },
   {
     "path": "src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs",
@@ -128,8 +128,8 @@
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",
     "originalBlob": "d2eb21c84eae1b7fce2079c8b76a238cbfe146ae",
-    "correctedBlob": "85c61fc4c0db8f579160738c45332ec4914ba41c",
-    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Add independently selectable GNU named-character-class recognition while preserving defaults and strict POSIX classes. See GNU-CHARACTER-CLASS-RECOGNITION.md. Add independently selectable GNU interval recognition while preserving defaults, ordinary brace grammar and strict POSIX intervals. See GNU-INTERVAL-RECOGNITION.md. Add independently selectable GNU plus/question-mark spelling while preserving inherited defaults, limited-operator precedence and strict POSIX grammar. See GNU-PLUS-QUESTION-MARK.md. Add independently selectable GNU interval-brace spelling while preserving inherited defaults, interval-recognition precedence, profile fallback and strict POSIX grammar. See GNU-INTERVAL-BRACES.md. Add independently selectable GNU group-parenthesis spelling while preserving inherited defaults, capture/reference scopes, unmatched-parenthesis policies and strict POSIX grammar. See GNU-GROUP-PARENTHESES.md. Add independently selectable GNU alternation-bar spelling while preserving inherited defaults, limited/LF precedence, branch contexts and strict POSIX grammar. See GNU-ALTERNATION-BARS.md. Add independently selectable GNU unmatched-right-parenthesis handling while preserving inherited defaults, matched group boundaries, capture/reference scopes and strict POSIX grammar. See GNU-UNMATCHED-PARENTHESES.md. Add an independent nullable GNU malformed-interval policy while preserving inherited fallbacks, permanent bound errors, token rollback, repetition contexts and strict POSIX grammar. See GNU-INVALID-INTERVALS.md. Add independent nullable GNU repetition-context controls for unattached tokens, leading rejection and invalid duplicates while preserving null defaults, strict POSIX grammar, operator binding, original positions and bounded parsing. See GNU-REPETITION-CONTEXTS.md."
+    "correctedBlob": "235b4f73cfc29016a0d6375ecb0c88f9e0b7c1f9",
+    "reason": "Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Add opt-in GNU bracket backslash quoting. See GNU-BRACKET-QUOTING.md. Add opt-in GNU context-independent anchors. See GNU-CONTEXT-INDEPENDENT-ANCHORS.md. Add opt-in GNU limited operators. See GNU-LIMITED-OPERATORS.md. Add opt-in GNU numeric-backreference disabling. See GNU-BACKREFERENCE-CONTROL.md. Add opt-in GNU operator disabling. See GNU-OPERATOR-CONTROL.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Add an independent nullable GNU dot/newline override while preserving inherited defaults, NUL policy, anchors and brackets. See GNU-DOT-NEWLINE.md. Add an independent nullable GNU negated-bracket newline override while preserving inherited defaults and explicit membership. See GNU-NEGATED-BRACKET-NEWLINE.md. Add independently selectable GNU named-character-class recognition while preserving defaults and strict POSIX classes. See GNU-CHARACTER-CLASS-RECOGNITION.md. Add independently selectable GNU interval recognition while preserving defaults, ordinary brace grammar and strict POSIX intervals. See GNU-INTERVAL-RECOGNITION.md. Add independently selectable GNU plus/question-mark spelling while preserving inherited defaults, limited-operator precedence and strict POSIX grammar. See GNU-PLUS-QUESTION-MARK.md. Add independently selectable GNU interval-brace spelling while preserving inherited defaults, interval-recognition precedence, profile fallback and strict POSIX grammar. See GNU-INTERVAL-BRACES.md. Add independently selectable GNU group-parenthesis spelling while preserving inherited defaults, capture/reference scopes, unmatched-parenthesis policies and strict POSIX grammar. See GNU-GROUP-PARENTHESES.md. Add independently selectable GNU alternation-bar spelling while preserving inherited defaults, limited/LF precedence, branch contexts and strict POSIX grammar. See GNU-ALTERNATION-BARS.md. Add independently selectable GNU unmatched-right-parenthesis handling while preserving inherited defaults, matched group boundaries, capture/reference scopes and strict POSIX grammar. See GNU-UNMATCHED-PARENTHESES.md. Add an independent nullable GNU malformed-interval policy while preserving inherited fallbacks, permanent bound errors, token rollback, repetition contexts and strict POSIX grammar. See GNU-INVALID-INTERVALS.md. Add independent nullable GNU repetition-context controls for unattached tokens, leading rejection and invalid duplicates while preserving null defaults, strict POSIX grammar, operator binding, original positions and bounded parsing. See GNU-REPETITION-CONTEXTS.md. Clarify GNU search budget accounting in the packaged XML documentation."
   },
   {
     "path": "src/RegularExpressions/IPreparedCompiledRegularExpression.cs",
@@ -159,26 +159,26 @@
     "replacements": [
       {
         "path": "src/RegularExpressions/GnuBasicRegularExpressionProvider.cs",
-        "blob": "8260a1e67646a9618f9d0b39b63a587b81be77d8"
+        "blob": "2df2ef3d0ddab333717e5b12fb128b3b3f1f34e0"
       },
       {
         "path": "src/Internal/Gnu/Compiler.cs",
         "blob": "17f9508d9c57b6afa7892c4851d27688b8505c68"
       }
     ],
-    "reason": "Route all three GNU dialects through one compiler after selecting their options. Route named locales through the public GNU provider and remove the separate qualification compiler. See LOCALE-PROFILES.md. Use the same required literal analysis for all GNU profiles. See REQUIRED-LITERAL-SEARCH.md."
+    "reason": "Route all three GNU dialects through one compiler after selecting their options. Route named locales through the public GNU provider and remove the separate qualification compiler. See LOCALE-PROFILES.md. Use the same required literal analysis for all GNU profiles. See REQUIRED-LITERAL-SEARCH.md. Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
   },
   {
     "path": "src/RegularExpressions/GnuEmacsRegularExpressionProvider.cs",
     "originalBlob": "e33f564fc115f0e9670d8e515dc9216f507ebc83",
-    "correctedBlob": "556c8d772f728196d826611b15e3813b3d347e16",
-    "reason": "Use the shared GNU compiler after applying Emacs defaults."
+    "correctedBlob": "f911e38e0bd19b73a08fb9887d551f75bd66cf2a",
+    "reason": "Use the shared GNU compiler after applying Emacs defaults. Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
   },
   {
     "path": "src/RegularExpressions/GnuExtendedRegularExpressionProvider.cs",
     "originalBlob": "6f554ed901d4be3cdc64da4638368466d6ba3a3b",
-    "correctedBlob": "d25cb559877e0a624e51253a0f0bdc3d01301ed2",
-    "reason": "Use the shared GNU compiler after selecting extended syntax."
+    "correctedBlob": "e33c68fd00560051859bea8448ae9af0b54a7ca1",
+    "reason": "Use the shared GNU compiler after selecting extended syntax. Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
   },
   {
     "path": "src/RegularExpressions/CompiledRegularExpressionPreparedInputExtensions.cs",
@@ -198,14 +198,14 @@
     "replacements": [
       {
         "path": "src/RegularExpressions/PosixCLocaleRegularExpressionCharacterClassProvider.cs",
-        "blob": "27a96d26ea9d7b68168876cd35afda4ac8d7032d"
+        "blob": "98ff31734d18a47776eb1f941a34ffe820823068"
       },
       {
         "path": "src/Internal/Text/AsciiCharacter.cs",
         "blob": "f8baf748ec7eba79d5736d3bb69766c138570143"
       }
     ],
-    "reason": "Share ASCII classification and case mapping with the strict range policy."
+    "reason": "Share ASCII classification and case mapping with the strict range policy. Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
   },
   {
     "path": "src/RegularExpressions/ICompiledRegularExpression.cs",
@@ -260,5 +260,11 @@
     "originalBlob": "bbbdf44db37a971ee80ccdd59781e450928ffe92",
     "correctedBlob": "57144389d40b93c73d5462753c7309909aebc4aa",
     "reason": "Document complete bounds, exact source values and empty versus nonparticipating engine-produced captures, including GNU enclosing-span normalization. See GNU-CAPTURE-RESULTS.md."
+  },
+  {
+    "path": "src/RegularExpressions/UnicodeRegularExpressionCharacterClassProvider.cs",
+    "originalBlob": "f797a5b7790ef1bf33287d8a4f74ae87bfd2a407",
+    "correctedBlob": "7c916a4d302fdc04841497bfa1ddab7e76e66622",
+    "reason": "Supply self-contained method, parameter and return descriptions for packaged IntelliSense."
   }
 ]

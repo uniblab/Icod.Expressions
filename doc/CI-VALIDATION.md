@@ -15,8 +15,9 @@ SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
 verify six current profiles, five earlier IDs and three collation tables on each
-runtime. Linux x64 also tests 51 damaged package copies covering nuspec
-metadata, repository identity, dependency groups, bundled files and extra assemblies.
+runtime. Linux x64 also tests 69 damaged package copies covering nuspec
+metadata, repository identity, dependency groups, XML documentation,
+bundled files and extra assemblies.
 On that host the [example runner](../samples/RunExamples.ps1) also compiles
 each program from the [examples guide](../samples/README.md) against the
 local package on .NET 10 and compares the actual output with the adjacent
@@ -35,6 +36,8 @@ before restoring the candidate. This includes the separate release package
 job. The .NET 10 inspection tool loads each target DLL from the archive in
 isolation, checks its assembly name and target framework, then compares the
 assembly version and all exported types against the [reviewed snapshot](Icod.Expressions-Public-API.txt).
+It also checks the packaged [XML documentation](LOCALE-PACKAGE.md#before-restoration)
+against the public members of that assembly.
 A second check requires the [original types and members](Icod.Expressions-A00-Compiled-API.txt)
 to remain present even if the current snapshot changes. See the [1.0 review](BRE-ERE-1.0-AUDIT.md)
 for the limits of these checks and local commands.

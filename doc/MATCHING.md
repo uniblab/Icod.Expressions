@@ -154,9 +154,15 @@ incomplete native register pairs to complete source spans according to
 
 The strict and canonical GNU compile options default to a nesting depth
 of 256 and `MaximumMatchStates = Int32.MaxValue`. Both values must be
-positive. A finite work budget below that maximum applies per search
-and includes attempted starts. One search consumes a shared budget across
-retries. The next call starts with a fresh budget.
+positive. Each search gets a fresh budget, including searches on prepared
+input. All retries within one search draw from that same budget.
+
+Strict POSIX charges for each attempted start. For example, searching
+for `z` in `ééz` takes four units, three starts and one successful transition.
+GNU charges one unit for the successful transition in this example. With
+`MaximumMatchStates = 1`, strict matching returns `MatchResourceLimitExceeded`
+and GNU finds `z`. See [how the budget is spent](LOCALE-OPERATIONS.md#how-the-budget-is-spent)
+for exact starts and bracket expressions.
 
 The work counter does not measure elapsed milliseconds or cap the memory
 needed to decode the input. Finite budgets bypass the prefix and required

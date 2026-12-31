@@ -94,7 +94,7 @@ exclude surrounding bytes from source positions and returned values.
 The extension adds 157 managed outcomes: one inventory check, 104 GNU cases,
 32 strict scalar-name cases, eight diagnostic cases, four range cases and eight
 malformed-input cases. Each outcome checks the described generated combinations.
-The required suite total is **15,969 outcomes per runtime**.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Release -f net10.0 \

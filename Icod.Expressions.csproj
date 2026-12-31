@@ -17,6 +17,7 @@
 		<RepositoryUrl>https://github.com/uniblab/Icod.Expressions</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<IsPackable>true</IsPackable>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<Deterministic>true</Deterministic>
 		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 		<SignAssembly>false</SignAssembly>

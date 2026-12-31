@@ -1,4 +1,12 @@
-# Frozen extraction tests
+# Tests and qualification
+
+## Current test requirements
+
+The [test contract](../packaging/test-results.json) requires at least
+**17,807 outcomes per runtime across 62 required subsets**. Each of .NET 8,
+9 and 10 must pass with no skipped tests. The [build checks](Build/TestResults.Tests.ps1)
+compare this line with the contract. Native observations, package checks
+and combinations exercised inside one test are counted separately.
 
 The [consolidated conformance matrix](../doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
 summarizes the current language targets, accepted deviations and qualification
@@ -9,6 +17,8 @@ The [locale-support plan](../doc/LOCALE-SUPPORT-PLAN.md#independent-qualificatio
 defines data, strict-policy and native GNU gates beyond C/C.UTF-8.
 The separate [locale data/capability inventory](../doc/LOCALE-DATA-INVENTORY.md)
 records reference-only observations and their own reproduction procedure.
+
+## Locale and release qualification
 
 The [immutable profile subset](../doc/LOCALE-PROFILES.md) adds 44 outcomes for
 pinned scalar data, case closure, manifest/identity binding, provider selection
@@ -52,9 +62,9 @@ separate native and managed capture expectations. The
 [prepared string subset](InputDecoding/PreparedStringInputTests.cs) adds
 11 outcomes for UTF-16 coordinates, invalid starts, unpaired surrogates,
 concurrent reuse, cancellation, external implementations and allocation
-growth. The current required total is 17,807 outcomes per runtime across
-62 subsets.
-Earlier counts below retain their qualification-era scope.
+growth.
+
+## Frozen extraction tests
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
 focused corpus frozen by `Icod.CommandFramework` A05. The adjacent historical
@@ -74,6 +84,11 @@ The directory also includes two separately identified additive files:
 five consumer-shaped cases and 16 A02 syntax-option cases. Local and CI builds run all 214 cases
 on each of .NET 8, 9 and 10. The original 193-case corpus is unchanged. The PCRE tests now live in
 [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
+
+## Regression and conformance suites
+
+The counts below describe each qualification milestone. For the combined
+suite, use the [current test requirements](#current-test-requirements).
 
 The `Regression/` directory contains 32 prefix-search cases and 77
 [required literal search cases](Regression/RequiredLiteralSearchTests.cs).
@@ -239,4 +254,3 @@ values. Its pinned matrix adds 776,192 byte observations and 192 compile errors.
 The [collating-name suite](../doc/COLLATING-NAME-QUALIFICATION.md) adds 157
 outcomes for named bracket terms, source widths, delimiters and malformed bytes.
 Its native extension checks all 127 non-NUL ASCII names in 6,762,496 observations.
-The full suite requires 15,969 passing outcomes on every target framework.

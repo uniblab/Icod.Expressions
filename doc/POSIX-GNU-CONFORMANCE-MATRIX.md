@@ -136,8 +136,8 @@ The [GNU repeated-group subsets](GNU-PROFILE-CAPTURES.md#repeated-group-searches
 add 40 whole-match and 32 register outcomes, with 192,841 pinned comparisons.
 The [prepared string subset](../tests/InputDecoding/PreparedStringInputTests.cs)
 adds 11 managed outcomes for repeated searches, source coordinates and
-public API behavior. The current suite requires 17,807 outcomes over 62
-subsets per runtime.
+public API behavior. See the [current test inventory](../tests/README.md#current-test-requirements)
+for the required outcomes and subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 
@@ -162,7 +162,7 @@ after case projection.
 
 | Evidence | Original milestone extent | Interpretation and limits |
 | --- | --- | --- |
-| Managed suite | 15,969 outcomes per .NET 8/9/10 runtime across 45 required subsets | [Result contract](../packaging/test-results.json); generated combinations inside outcomes are not additional xUnit outcomes. [CI policy](CI-VALIDATION.md) configures Windows/Linux/macOS on x64/ARM64. This is an inventory, not live job status. |
+| Original managed suite | 15,969 outcomes per .NET 8/9/10 runtime across 45 subsets at that milestone | Generated combinations inside outcomes count once. See the [current requirements](../tests/README.md#current-test-requirements) and [CI policy](CI-VALIDATION.md). |
 | GNU configuration identity | Thirteen exact macro compositions; 23 required semantic controls | Includes aliases. Composition identity alone does not prove arbitrary expression equivalence. [Inventory](GNU-PREDEFINED-PROFILES.md), [bit matrix](GNU-SYNTAX-BIT-MATRIX.md). |
 | GNU native observations | 9,743,050 observations over nineteen fixture corpora and supplemental matrices; thirteen macro checks counted separately | Included regex at the pinned revision, C locale, LF for native line boundaries, explicit byte lengths. Includes compile errors, no-match results and classified deviations. |
 | Strict POSIX native comparisons | Classified C-locale corpora and host-versioned glibc observations; 57 selected shortest cases on supported macOS interfaces | Strict and native columns remain independent. Linux without `REG_MINIMAL` cannot supply that shortest oracle. [Native corpus guide](POSIX-CONFORMANCE.md), [shortest scope](POSIX-SHORTEST.md#corpus-and-scope). |

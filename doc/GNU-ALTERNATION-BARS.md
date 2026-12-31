@@ -55,8 +55,9 @@ references, branch-anchor contexts, original UTF-16/UTF-8 values and coordinates
 empty branches, group nesting limits, cancellation and concurrent option copies.
 Equivalent spellings are compared at every work budget from 1 through 64,
 requiring both failures and successes. Twenty malformed-fixture mutations are
-rejected. The complete suite requires 15,969 passing outcomes per runtime,
-with fresh isolated-feed package consumers on all three runtimes.
+rejected.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+CI also runs the [package consumer](../samples/PackageSmoke/README.md) on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 `-`/`0`/`1` bar argument after group-parenthesis spelling. It preserves,

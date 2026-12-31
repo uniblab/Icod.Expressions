@@ -56,8 +56,9 @@ separators; original UTF-16/UTF-8 values and coordinates; unchanged anchor and
 bracket boundaries; other syntax/capture controls; cancellation; concurrency;
 diagnostics; and eighteen malformed-fixture mutations. Equivalent inherited
 and explicit policies are compared at every finite work budget from 1 through
-64, requiring both failure and success. The full suite requires 15,969 passes
-per runtime. Fresh package consumers exercise the option on all three runtimes.
+64, requiring both failure and success.
+See the [current test requirements](../tests/README.md#current-test-requirements).
+Fresh package consumers exercise the option on all three runtimes.
 
 The [native harness](../tools/GnuNewlineConformance/oracle.c) accepts an optional
 final `-`, `0` or `1` argument after suppression, meaning inherited, clear or

@@ -88,7 +88,7 @@ The extension adds 469 managed outcomes: one inventory check, 338 canonical
 profile/pattern/line-mode cases, 104 strict dialect/locale/pattern/line-mode
 cases and 26 profile/custom-separator cases. Folding, suppression, flags,
 subjects, starts and API routes are verified inside these outcomes.
-The required suite total is **15,969 outcomes per runtime**.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \

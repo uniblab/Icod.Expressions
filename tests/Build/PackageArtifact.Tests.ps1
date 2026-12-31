@@ -91,6 +91,19 @@ function Assert-Rejected([string]$Path, [string]$Change, [string]$ExpectedError 
             throw "Missing original $Path."
         } elseif ($Path -eq 'Icod.Expressions.nuspec') {
             Edit-Nuspec $entry $Change
+        } elseif ($Change -in 'wrong-assembly', 'empty-members') {
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { [xml]$documentation = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            if ($Change -eq 'wrong-assembly') {
+                $documentation.doc.assembly.name = 'Other.Library'
+            } else {
+                $documentation.doc.members.RemoveAll()
+            }
+            $stream = $entry.Open()
+            try {
+                $stream.SetLength(0)
+                $documentation.Save($stream)
+            } finally { $stream.Dispose() }
         } elseif ($Change -eq 'remove') {
             $entry.Delete()
         } elseif ($Change -eq 'replace') {
@@ -125,6 +138,11 @@ New-Item -ItemType Directory -Path $temporary | Out-Null
 try {
     Copy-Item -LiteralPath $candidate.FullName -Destination $copy
     & $verify @verification
+    foreach ($framework in 'net8.0', 'net9.0', 'net10.0') {
+        foreach ($change in 'remove', 'replace', 'duplicate', 'case', 'wrong-assembly', 'empty-members') {
+            Assert-Rejected "lib/$framework/Icod.Expressions.xml" $change
+        }
+    }
     foreach ($field in 'authors', 'description', 'tags', 'license', 'releaseNotes') {
         Assert-Rejected 'Icod.Expressions.nuspec' $field $field
     }

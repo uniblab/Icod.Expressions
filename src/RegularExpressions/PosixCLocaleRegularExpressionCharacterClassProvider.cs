@@ -29,13 +29,19 @@ public sealed class PosixCLocaleRegularExpressionCharacterClassProvider : IRegul
 	/// <summary>Gets the reusable C-locale provider.</summary>
 	public static PosixCLocaleRegularExpressionCharacterClassProvider Instance { get; } = new();
 
-	/// <inheritdoc/>
+	/// <summary>Checks a class name using an ordinal, case-sensitive comparison.</summary>
+	/// <param name="className">The invariant lower-case class name.</param>
+	/// <returns><see langword="true"/> when the class is supported.</returns>
 	public bool IsSupportedClass( string className ) {
 		ArgumentNullException.ThrowIfNull( className );
 		return SupportedClasses.Contains( className );
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Tests an ASCII character class in the C locale.</summary>
+	/// <param name="value">The Unicode scalar.</param>
+	/// <param name="className">The invariant lower-case class name.</param>
+	/// <param name="ignoreCase">Whether case distinctions are ignored.</param>
+	/// <returns><see langword="true"/> when the scalar belongs to the class.</returns>
 	public bool IsCharacterClass( Rune value, string className, bool ignoreCase ) {
 		ArgumentNullException.ThrowIfNull( className );
 		var scalar = value.Value;
@@ -58,21 +64,35 @@ public sealed class PosixCLocaleRegularExpressionCharacterClassProvider : IRegul
 		};
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Tests for an ASCII letter, digit or underscore.</summary>
+	/// <param name="value">The Unicode scalar.</param>
+	/// <returns><see langword="true"/> for alphanumeric scalars and underscore.</returns>
 	public bool IsWordCharacter( Rune value ) => value.Value is '_'
 		|| AsciiCharacter.IsLetter( value.Value )
 		|| AsciiCharacter.IsDigit( value.Value );
 
-	/// <inheritdoc/>
+	/// <summary>Orders scalar values numerically, optionally folding ASCII letters to uppercase.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns>A negative value if left sorts first, zero for a tie, or a positive value if right sorts first.</returns>
 	public int Compare( Rune left, Rune right, bool ignoreCase ) {
 		var leftValue = ignoreCase ? AsciiCharacter.ToUpper( left.Value ) : left.Value;
 		var rightValue = ignoreCase ? AsciiCharacter.ToUpper( right.Value ) : right.Value;
 		return leftValue.CompareTo( rightValue );
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Tests scalar equality with optional ASCII case folding.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns><see langword="true"/> when the characters are equal.</returns>
 	public bool AreCharactersEqual( Rune left, Rune right, bool ignoreCase ) => 0 == Compare( left, right, ignoreCase );
 
-	/// <inheritdoc/>
+	/// <summary>Tests C-locale equivalence, which uses the same comparison as literal equality.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns><see langword="true"/> when the collating elements are equivalent.</returns>
 	public bool AreCollatingElementsEquivalent( Rune left, Rune right, bool ignoreCase ) => 0 == Compare( left, right, ignoreCase );
 }

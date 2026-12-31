@@ -31,7 +31,11 @@ public static class Profiles {
 		new( CsCzUtf8.Name, DataKind.International, "scalar-v1", Capabilities.None )
 	];
 
-	/// <summary>Resolves an exact canonical name. POSIX aliases C and C.utf8 aliases C.UTF-8. Other spellings are rejected.</summary>
+	/// <summary>Looks up the current profile by an exact, case-sensitive name.</summary>
+	/// <param name="name">A canonical name or the alias <c>POSIX</c> for C or <c>C.utf8</c> for C.UTF-8.</param>
+	/// <returns>The current profile. Use <see cref="GetById"/> to select a saved version.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="name"/> is null.</exception>
+	/// <exception cref="ArgumentException">The catalog does not recognize the spelling.</exception>
 	public static Profile Get( string name ) {
 		ArgumentNullException.ThrowIfNull( name );
 		if ( name == "POSIX" ) { return C; }
@@ -41,7 +45,11 @@ public static class Profiles {
 		}
 		throw new ArgumentException( "Unknown locale name or unsupported codeset/modifier.", nameof( name ) );
 	}
-	/// <summary>Resolves an exact versioned identity, including previous strict-only and scalar-only IDs. Unknown versions are rejected.</summary>
+	/// <summary>Looks up a specific version of a locale profile.</summary>
+	/// <param name="id">The complete, case-sensitive <see cref="Profile.Id"/> saved with a pattern.</param>
+	/// <returns>The requested profile, including its original <see cref="Profile.Capabilities"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="id"/> is null.</exception>
+	/// <exception cref="ArgumentException">The catalog does not recognize this name and version.</exception>
 	public static Profile GetById( string id ) {
 		ArgumentNullException.ThrowIfNull( id );
 		foreach ( var profile in All ) {

@@ -87,8 +87,8 @@ claim.
 
 The suite adds 879 outcomes: 854 GNU profile/pattern/folding combinations,
 one inventory check, eight strict source-coordinate cases, four BRE reference
-cases, eight malformed-pair cases and four exception cases. The required
-managed total is **15,969 outcomes per runtime**.
+cases, eight malformed-pair cases and four exception cases.
+See the [current test requirements](../tests/README.md#current-test-requirements).
 
 ```sh
 dotnet test tests/Icod.Expressions.Tests.csproj -c Staging -f net10.0 \

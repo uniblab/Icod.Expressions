@@ -4,7 +4,9 @@ Dependency-free, managed GNU and POSIX regular expressions for .NET 8, 9 and 10.
 Compile a basic (BRE) or extended (ERE) expression once and search strings or
 byte buffers. Byte matches and captures retain offsets into the original input.
 The package includes its character and collation tables and runs without a
-native regex library or an installed system locale.
+native regex library or an installed system locale. XML documentation
+ships alongside each target assembly for IntelliSense, including search
+options, capture coordinates and locale selection.
 
 ## Match a string and a UTF-8 buffer
 
