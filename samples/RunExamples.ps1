@@ -4,14 +4,26 @@ param([string]$ArtifactDirectory = 'artifacts')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# Execute the same complete programs and check the output printed in the guide.
-$guide = (Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'README.md')).Replace("`r`n", "`n")
-$examples = [regex]::Matches($guide, '(?ms)^```csharp\n(?<source>.*?)^```\n\n```text\n(?<expected>.*?)^```$')
-if ($examples.Count -eq 0 -or $examples.Count -ne [regex]::Matches($guide, '(?m)^```csharp$').Count) {
-    throw 'Each C# example needs a matching expected output block.'
+# Stop at the next fence so an unpaired program cannot borrow another example's output.
+$pattern = '(?m)^```csharp\n(?<source>(?:(?!```)[^\n]*\n)+)```\n\n```text\n(?<expected>(?:(?!```)[^\n]*\n)+)```$'
+$root = Split-Path -Parent $PSScriptRoot
+$examples = foreach ($file in 'samples/README.md', 'doc/HOWTO-RECORDS.md') {
+    $guide = (Get-Content -Raw -LiteralPath (Join-Path $root $file)).Replace("`r`n", "`n")
+    $pairs = [regex]::Matches($guide, $pattern)
+    if ($pairs.Count -eq 0 -or $pairs.Count -ne [regex]::Matches($guide, '(?m)^```csharp$').Count -or
+        $pairs.Count -ne [regex]::Matches($guide, '(?m)^```text$').Count) {
+        throw "Each C# example in $file needs a matching expected output block."
+    }
+    foreach ($pair in $pairs) {
+        [pscustomobject]@{
+            Location = "$file line " + $guide.Substring(0, $pair.Index).Split("`n").Length
+            Source = $pair.Groups['source'].Value
+            Expected = $pair.Groups['expected'].Value
+        }
+    }
 }
 
-Import-Module (Join-Path $PSScriptRoot '../packaging/RepositoryTools.psm1') -Force
+Import-Module (Join-Path $root 'packaging/RepositoryTools.psm1') -Force
 $packages = @(Get-ChildItem -File -LiteralPath $ArtifactDirectory -Filter '*.nupkg')
 if ($packages.Count -ne 1) { throw 'Expected a directory with one Icod.Expressions package.' }
 $package = $packages[0]
@@ -46,21 +58,19 @@ try {
     dotnet restore $project --source $feed --packages $cache --no-http-cache
     if ($LASTEXITCODE -ne 0) { throw 'Local example restore failed.' }
 
-    $number = 0
     foreach ($example in $examples) {
-        $number++
-        Set-Content -LiteralPath $program -Value $example.Groups['source'].Value -Encoding utf8 -NoNewline
+        Write-Host "Checking $($example.Location)"
+        Set-Content -LiteralPath $program -Value $example.Source -Encoding utf8 -NoNewline
         dotnet build $project -c Release --no-restore -v:q
-        if ($LASTEXITCODE -ne 0) { throw "Example $number failed to compile." }
+        if ($LASTEXITCODE -ne 0) { throw "Example at $($example.Location) failed to compile." }
         $lines = @(dotnet (Join-Path $work 'bin/Release/net10.0/Example.dll'))
-        if ($LASTEXITCODE -ne 0) { throw "Example $number failed to run." }
+        if ($LASTEXITCODE -ne 0) { throw "Example at $($example.Location) failed to run." }
         $actual = ($lines -join "`n") + "`n"
-        $expected = $example.Groups['expected'].Value
-        if ($actual -cne $expected) {
-            throw "Example $number output differs.`nExpected`n$expected`nActual`n$actual"
+        if (!$actual.Equals($example.Expected, [StringComparison]::Ordinal)) {
+            throw "Output differs at $($example.Location).`nExpected`n$($example.Expected)`nActual`n$actual"
         }
     }
-    Write-Host "Verified $number examples against Icod.Expressions $version."
+    Write-Host "Verified $($examples.Count) examples against Icod.Expressions $version."
 } finally {
     Remove-Item -LiteralPath $work -Recurse -Force
 }

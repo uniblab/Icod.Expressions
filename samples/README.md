@@ -2,10 +2,12 @@
 
 Each example below is a complete `Program.cs`. Use a .NET 8, 9 or 10
 console project with the [package installed](../README.md#status-and-installation).
-The examples use fixed, valid patterns. The last one shows how to handle
-a caller-supplied pattern and a failed search.
+The examples use fixed inputs and known outcomes. For patterns supplied
+by a caller, start with [report failures](#report-failures). Follow
+[search and edit records](../doc/HOWTO-RECORDS.md) to filter partial lines,
+reject gaps between fields and replace captured bytes.
 
-To run every example against a local package, [pack the candidate](../doc/BUILD-AND-TEST.md#test-the-package)
+To run both guides against a local package, [pack the candidate](../doc/BUILD-AND-TEST.md#test-the-package)
 and run the following from the repository root with the .NET 10 SDK and PowerShell 7.
 
 ```sh
@@ -17,12 +19,90 @@ assembly, profiles, manifests and compatibility cases on all three runtimes.
 
 | Task | Example |
 | --- | --- |
+| Choose the first or last eligible closing delimiter | [Shortest repetitions](#choose-the-end-of-a-field) |
+| Reuse Turkish case rules for a saved expression | [Save a locale](#keep-a-locale-with-a-saved-rule) |
 | Choose between strict and GNU capture priority | [Compare capture selection](#compare-capture-selection) |
+| Filter by a repeated group without returning its value | [Suppress captures](#use-a-backreference-without-returning-groups) |
 | Tell a missing field from a present, empty one | [Inspect optional groups](#inspect-optional-groups) |
 | Scan past a zero-length match without splitting an emoji | [Find successive matches](#find-successive-matches) |
 | Reuse decoded bytes and keep source offsets | [Prepare a byte buffer](#prepare-a-byte-buffer) |
 | Decide how to treat a damaged byte | [Choose a decoding policy](#choose-a-decoding-policy) |
 | Distinguish an invalid expression, a miss and a work limit | [Report failures](#report-failures) |
+| Cancel a request and keep its compiled expression | [Cancellation](#cancel-one-search-and-reuse-the-expression) |
+
+## Choose the end of a field
+
+A log uses angle brackets around adjacent labels. Strict ERE `.+` can
+consume intervening delimiters. Appending `?` selects the shortest
+eligible repetition. Setting `Minimal` reverses the two defaults.
+
+```csharp
+using System;
+using Icod.Expressions.Posix;
+using Ere = Icod.Expressions.Ere;
+
+foreach ( var minimal in new[] { false, true } ) {
+    var options = new PosixRegularExpressionOptions { Minimal = minimal };
+    foreach ( var pattern in new[] { "<.+>", "<.+?>" } ) {
+        var expression = Ere.Provider.Default.Compile( pattern, options ).Expression!;
+        var match = expression.Match( "log <red><blue>" ).Match!;
+        Console.WriteLine( $"Minimal={minimal} {pattern} at {match.Index} {match.Value}" );
+    }
+}
+```
+
+```text
+Minimal=False <.+> at 4 <red><blue>
+Minimal=False <.+?> at 4 <red>
+Minimal=True <.+> at 4 <red>
+Minimal=True <.+?> at 4 <red><blue>
+```
+
+All four searches start at the first opening bracket. If a field must
+exclude `>`, express that constraint directly with `<[^>]+>`. The GNU
+profiles with `Minimal` in their names select [different syntax](../doc/DIALECTS.md#4-choose-a-gnu-configuration).
+
+## Keep a locale with a saved rule
+
+An application compares an `id` header without regard to case. Under C,
+lowercase `i` pairs with `I`. Turkish pairs it with `İ`. Save the profile
+ID alongside the dialect, pattern and options if reloading a rule must
+retain the same locale policy.
+
+```csharp
+using System;
+using Icod.Expressions.Locales;
+using Icod.Expressions.Posix;
+using Ere = Icod.Expressions.Ere;
+
+foreach ( var savedId in new[] { Profiles.C.Id, Profiles.TrTrUtf8.Id } ) {
+    var profile = Profiles.GetById( savedId );
+    var options = new PosixRegularExpressionOptions {
+        IgnoreCase = true,
+        LocaleProfile = profile
+    };
+    var header = Ere.Provider.Default.Compile( "^id$", options ).Expression!;
+    foreach ( var input in new[] { "ID", "İD" } ) {
+        var result = header.Match( input );
+        if ( !result.IsSuccess ) {
+            throw new InvalidOperationException( result.Diagnostic?.Message );
+        }
+        Console.WriteLine( $"{profile.Name} [{input}] {result.IsMatch}" );
+    }
+}
+```
+
+```text
+C [ID] True
+C [İD] False
+tr_TR.UTF-8 [ID] False
+tr_TR.UTF-8 [İD] True
+```
+
+To follow the current policy by name, use `Profiles.Get( "tr_TR.UTF-8" )`.
+For GNU, bind the profile with `GnuRegularExpressionProvider.ForLocale`.
+Check [earlier profile capabilities](../doc/LOCALE-PROFILES.md#catalog-and-identity)
+when reading a rule saved by an older release.
 
 ## Compare capture selection
 
@@ -52,6 +132,46 @@ foreach ( var expression in new[] { strict, gnu } ) {
 aaa -> [aa] [a]
 aaa -> [a] [aa]
 ```
+
+## Use a backreference without returning groups
+
+The first two letters form a code. The letter after the hyphen must
+repeat the second letter. In this GNU ERE the quantified group captures
+one letter on each iteration. The reference uses its final value.
+
+```csharp
+using System;
+using Icod.Expressions.Gnu;
+
+const string pattern = @"^([[:alpha:]]){2}-\1$";
+foreach ( var suppress in new[] { false, true } ) {
+    var options = GnuRegexProfiles.PosixExtended with { SuppressCaptures = suppress };
+    var code = GnuRegularExpressionProvider.Default.Compile( pattern, options ).Expression!;
+    var match = code.Match( "ab-b" ).Match!;
+    Console.WriteLine( $"{match.Value} defined={code.CaptureCount} returned={match.Captures.Count}" );
+    if ( match.Captures.Count > 0 ) {
+        Console.WriteLine( $"Group 1 [{match.Captures[0].Value}]" );
+    }
+    var other = code.Match( "ab-a" );
+    if ( !other.IsSuccess ) {
+        throw new InvalidOperationException( other.Diagnostic?.Message );
+    }
+    Console.WriteLine( $"ab-a matched={other.IsMatch}" );
+}
+```
+
+```text
+ab-b defined=1 returned=1
+Group 1 [b]
+ab-a matched=False
+ab-b defined=1 returned=0
+ab-a matched=False
+```
+
+`CaptureCount` describes the compiled pattern. `Captures.Count` describes
+one result. A filter that only needs the whole match can suppress groups
+and still enforce the reference. See [GNU repeated captures](../doc/GNU-PROFILE-CAPTURES.md)
+for examples where different iteration lengths compete.
 
 ## Inspect optional groups
 
@@ -233,3 +353,39 @@ MatchResourceLimitExceeded
 
 See [matching and diagnostics](../doc/MATCHING.md) for exception,
 cancellation, offset and budget behavior.
+
+## Cancel one search and reuse the expression
+
+A caller can cancel a search without invalidating the compiled expression.
+The example cancels before the call so the result is deterministic. In a
+service, pass the request's cancellation token instead.
+
+```csharp
+using System;
+using System.Threading;
+using Ere = Icod.Expressions.Ere;
+
+var compiled = await Ere.Provider.Default.CompileAsync( "id=([[:digit:]]+)" );
+var expression = compiled.Expression!;
+using var stop = new CancellationTokenSource();
+stop.Cancel();
+
+try {
+    await expression.MatchAsync( "id=17", cancellationToken: stop.Token );
+} catch ( OperationCanceledException ) when ( stop.IsCancellationRequested ) {
+    Console.WriteLine( "Search cancelled" );
+}
+
+var next = await expression.MatchAsync( "id=23" );
+Console.WriteLine( $"Next ID {next.Match!.Captures[0].Value}" );
+```
+
+```text
+Search cancelled
+Next ID 23
+```
+
+Keep the call and `await` inside the same `try`. The engine can perform
+the work and throw before it returns a `ValueTask`. Pass the token to
+each operation that should observe it, including preparation. A work
+limit produces a diagnostic as shown in [report failures](#report-failures).
