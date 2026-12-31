@@ -47,14 +47,14 @@
       },
       {
         "path": "src/Internal/Text/DecodedInput.cs",
-        "blob": "ece81fbf27289fab559c376a4dcdcd2b5f264264"
+        "blob": "f6dec87c63b04435c63052cc5ae87481552aae7b"
       },
       {
         "path": "src/Internal/Matching/RequiredLiteral.cs",
         "blob": "058d134b45393cb0d6366d1fe668b915cb51ad5f"
       }
     ],
-    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans. End a GNU search at the first complete variable-interval match whose registers cannot be reconstructed. Charge the same work budget when checking that start. Preserve the GNU reported registers independently of the capture spans available to later backreferences. Check for a required literal after input validation and before trying candidate starts. See REQUIRED-LITERAL-SEARCH.md. Preserve per-candidate work charges when settling shortest occurrences in bulk. See REPETITION-STORAGE.md. Track empty references from rejected fixed copies before retrying a later GNU start. Resolve selected GNU registers within the same match budget with or without suppression. Restrict retries to mandatory starting boundaries and check fixed literal suffixes in decoded units before exhaustive matching. Skip starts that cannot consume a required leading scalar bracket. See REQUIRED-LITERAL-SEARCH.md."
+    "reason": "Select POSIX captures and qualify shortest repetitions across all completed alternatives. GNU providers keep frozen ordering. See POSIX-CAPTURES.md and POSIX-SHORTEST.md. Thread opt-in execution boundary flags through ordinary and prepared searches. See POSIX-EXECUTION.md. Add internal decoded-input searches so prefix retries reuse the same subject. See INPUT-DECODING.md. Add opt-in GNU capture-result suppression while retaining whole matches, capture metadata and internal matching state. See GNU-CAPTURE-RESULTS.md. Populate DecoderFallbackException.Index and BytesUnknown with the first malformed UTF-8 byte's offset and value. See INPUT-DECODING.md. Separate the shared matcher, match state and text decoder. Both ordinary and prepared searches use the same decoded coordinates. Preserve GNU backreference availability separately from reported capture spans. End a GNU search at the first complete variable-interval match whose registers cannot be reconstructed. Charge the same work budget when checking that start. Preserve the GNU reported registers independently of the capture spans available to later backreferences. Check for a required literal after input validation and before trying candidate starts. See REQUIRED-LITERAL-SEARCH.md. Preserve per-candidate work charges when settling shortest occurrences in bulk. See REPETITION-STORAGE.md. Track empty references from rejected fixed copies before retrying a later GNU start. Resolve selected GNU registers within the same match budget with or without suppression. Restrict retries to mandatory starting boundaries and check fixed literal suffixes in decoded units before exhaustive matching. Skip starts that cannot consume a required leading scalar bracket. See REQUIRED-LITERAL-SEARCH.md. Store source boundaries from the first wide unit and allocate opaque flags only for preserved malformed bytes. See INPUT-DECODING.md."
   },
   {
     "path": "src/RegularExpressions/GnuBasicRegularExpressionSyntax.cs",
@@ -120,10 +120,10 @@
     "replacements": [
       {
         "path": "src/Internal/Matching/LiteralPrefix.cs",
-        "blob": "b478475b20b325ae58ef30a90f4dc8284718d6bf"
+        "blob": "983e24795d0283705bf69d1d8e4ea4d61b87c1ca"
       }
     ],
-    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Share prefix detection and candidate selection across ordinary and prepared searches. Use the same scalar, case and opaque-byte comparisons at fixed suffix positions."
+    "reason": "Reuse already-decoded input for ordinary prefix retries while preserving source slices, matching options and finite-budget behavior. See INPUT-DECODING.md. Add opt-in GNU pattern LF alternation and preserve all alternatives across ordinary/prepared prefix optimizations. See GNU-NEWLINE-ALTERNATION.md. Share prefix detection and candidate selection across ordinary and prepared searches. Use the same scalar, case and opaque-byte comparisons at fixed suffix positions. Check the first prefix unit before entering the remaining comparisons and keep the same opaque-byte and provider rules."
   },
   {
     "path": "src/RegularExpressions/RegularExpressionOptions.cs",

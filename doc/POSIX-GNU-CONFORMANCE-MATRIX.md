@@ -4,7 +4,7 @@ This is the [1.0.0](1.0.0-RELEASE.md) contract for strict POSIX basic and
 extended regular expressions and the canonical GNU configurations. It
 covers six built-in locale profiles on .NET 8, 9 and 10. The current
 [test contract](../packaging/test-results.json) requires at least
-**17,931 outcomes per runtime across 64 required subsets**.
+**17,967 outcomes per runtime across 65 required subsets**.
 
 Start with the [feature matrix](#implemented-feature-matrix) to choose a
 grammar. Check the [locale rules](#locale-and-collation-rules) before
@@ -154,7 +154,7 @@ describes the individual suites.
 | [GNU syntax and selection](GNU-REGEX-CONTRACT.md) | 22 | 8,157 | The `gnu-` subsets apart from the locale rows below, including [repeated captures](GNU-PROFILE-CAPTURES.md) |
 | [Locale profiles](LOCALE-PROFILES.md) | 12 | 1,642 | `locale-`, `gnu-locale-` and `gnu-c-utf8`, including [input](LOCALE-INPUT.md), [operations](LOCALE-OPERATIONS.md) and [provider combinations](../tests/Locales/LocaleProviderTests.cs) |
 | Generated input and syntax comparisons | 5 | 4,835 | [Bytes](BYTE-DOMAIN-QUALIFICATION.md), [words](GNU-WORD-BOUNDARIES.md), [anchors](ANCHOR-SEARCH-QUALIFICATION.md), [brackets](BRACKET-DOMAIN-QUALIFICATION.md) and [collating names](COLLATING-NAME-QUALIFICATION.md) |
-| Shared engine and regressions | 10 | 493 | Prefixes, [required literals and anchors](REQUIRED-LITERAL-SEARCH.md), [leading brackets](LEADING-BRACKET-SEARCH.md), decoding, [prepared strings](../tests/InputDecoding/PreparedStringInputTests.cs), decoded units, capture history, complete spans and [repetition storage](REPETITION-STORAGE.md) |
+| Shared engine and regressions | 11 | 529 | Prefixes, [required literals and anchors](REQUIRED-LITERAL-SEARCH.md), [leading brackets](LEADING-BRACKET-SEARCH.md), [decoding](INPUT-DECODING.md), [prepared strings](../tests/InputDecoding/PreparedStringInputTests.cs), decoded units, capture history, complete spans and [repetition storage](REPETITION-STORAGE.md) |
 
 The [original C/C.UTF-8 milestone](https://github.com/uniblab/Icod.Expressions/blob/29ab10fcc9e95bbc3ab72fe3bc580910dca4648e/packaging/test-results.json)
 had 15,969 outcomes in 45 subsets. The 17 additions through [#511](https://github.com/uniblab/Icod.Expressions/blob/fbc2e29669153ec336b59a155f905dd4ac23827f/packaging/test-results.json) account
@@ -166,7 +166,9 @@ suffix conditions](REQUIRED-LITERAL-SEARCH.md#anchored-searches) against
 captures, execution flags, source offsets and work limits. A further 64
 [leading bracket cases](../tests/Regression/LeadingBracketSearchTests.cs)
 check skipped starts, alternative and optional paths, repeated groups,
-opaque bytes and locale-specific membership.
+opaque bytes and locale-specific membership. The 36
+[compact decoding cases](../tests/InputDecoding/CompactDecodingTests.cs)
+cover source offsets, first wide units, capture spans and allocation bounds.
 
 ### Strict POSIX comparisons
 
