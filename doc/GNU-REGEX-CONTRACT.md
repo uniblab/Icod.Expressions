@@ -145,5 +145,8 @@ existing [bracket](POSIX-BRACKETS.md), [capture](POSIX-CAPTURES.md) and
 qualify [malformed syntax](POSIX-DIAGNOSTICS.md) and
 [mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions). Qualification
 of raw bytes and managed UTF-8/scalar behavior has its own generated evidence
-in the [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md). General native
-GNU Unicode-locale and language-specific collation parity remain unqualified.
+in the [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md). The
+[GNU UTF-8 comparisons](POSIX-GNU-CONFORMANCE-MATRIX.md#gnu-utf-8-comparisons)
+cover C.UTF-8 and the four pinned language profiles. They keep glibc
+and included Gnulib observations separate. Their results are specific to
+the tested patterns, inputs and locale data.

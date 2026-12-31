@@ -7,8 +7,9 @@ provider and preserve the distinction between the two native builds.
 ## Which implementation defines the result?
 
 The [locale plan](LOCALE-SUPPORT-PLAN.md#independent-qualification-and-release-gates)
-selects glibc 2.41's GNU API for named-locale collation. We apply the
-[13 pinned syntax masks](../tests/Gnu/canonical-profiles.json) to both
+selects glibc 2.41's GNU API for named-locale collation, recorded as
+[policy A15](POSIX-GNU-CONFORMANCE-MATRIX.md#accepted-policies-and-deviations).
+We apply all [13 profile names](../tests/Gnu/canonical-profiles.json) to both
 native builds, compile with `re_compile_pattern` and collect the original
 byte spans from `re_search`. The included Gnulib build has a separate
 column for every case. [Managed strict POSIX policy](LOCALE-MATCHING.md)
@@ -68,19 +69,20 @@ and [byte-weight lookup](https://github.com/bminor/glibc/blob/74f59e9271cbb40716
 ## Evidence and counts
 
 [The test subset](../tests/Locales/GnuLocaleBracketTests.cs) adds 76
-xUnit outcomes to the [test contract](../packaging/test-results.json),
-bringing it to 16,174 per runtime over 50 subsets. Native observations,
-inner-loop comparisons and input execution paths have their own counts.
+xUnit outcomes to the [test contract](../packaging/test-results.json).
+See the [current inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#managed-tests).
+Native observations, inner-loop comparisons and input execution paths
+have their own counts.
 
 | Sweep | Per native build | Result |
 | --- | ---: | --- |
-| 136 cases × 13 syntax masks × 4 profiles | 7,072 | Managed GNU matches every glibc diagnostic, miss, whole span and returned register in this matrix. Included Gnulib differs from glibc on 2,276. |
-| 3,476 declared sequences × 3 forms under `PosixBasic` | 10,428 | Each explicit symbol, equivalence representative and equal-endpoint range matches its entire source in glibc and managed GNU. Included Gnulib rejects each with `REG_ECOLLATE`. |
+| 136 cases × 13 syntax names × 4 locales | 7,072 | Managed GNU matches every glibc diagnostic, miss, whole span and returned register in this matrix. Included Gnulib differs from glibc on 2,276. |
+| 3,476 element occurrences across four locales × 3 forms under `PosixBasic` | 10,428 | Each explicit symbol, equivalence representative and equal-endpoint range matches its entire source in glibc and managed GNU. Included Gnulib rejects each with `REG_ECOLLATE`. |
 
 The two builds yielded 35,000 observations. The first 22 cases replay
-the [earlier inventory](LOCALE-DATA-INVENTORY.md) under every GNU mask.
-Counts include those replays and aliases. Keep these numbers separate
-from the closed C/C.UTF-8 milestone. The 7,072 glibc outcomes include
+the [earlier inventory](LOCALE-DATA-INVENTORY.md) under every GNU name.
+Counts include those replays and aliases. The [UTF-8 inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#gnu-utf-8-comparisons)
+separates the two locale groups. The 7,072 glibc outcomes include
 2,899 matches, 1,769 misses and 2,404 compilation errors.
 
 | Difference in the 136-case matrix | Count |
@@ -158,7 +160,7 @@ The output directory retains the raw observations and executable hashes.
 Build paths can affect the included binary's hash. No native tool or
 system locale is required for managed tests or package execution.
 
-## Remaining release work
+## Related qualification
 
 The subsequent [GNU selection tests](GNU-LOCALE-SELECTION.md) cover
 ambiguous repeated and nested captures, backreferences, suppression and

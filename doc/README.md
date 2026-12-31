@@ -26,10 +26,11 @@ The examples show how to [handle partial lines](HOWTO-RECORDS.md#filter-complete
 
 ## Understand the contracts
 
-The [conformance matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) identifies the
-supported features, deliberate policies, deferred items and limits of the
-evidence. A native observation describes a specific build. The links below
-explain which expectation the managed engine follows.
+Use the [conformance matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) to compare
+[BRE, ERE and GNU syntax](POSIX-GNU-CONFORMANCE-MATRIX.md#implemented-feature-matrix)
+and [locale rules](POSIX-GNU-CONFORMANCE-MATRIX.md#locale-and-collation-rules).
+If a native result differs, check the [accepted policies](POSIX-GNU-CONFORMANCE-MATRIX.md#accepted-policies-and-deviations)
+and the [scope of the comparison](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory).
 
 ### Strict POSIX
 
