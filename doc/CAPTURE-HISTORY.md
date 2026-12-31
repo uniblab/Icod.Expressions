@@ -26,7 +26,9 @@ parents and the empty-cycle comparer are unchanged.
 Compilation also records whether children can contain shortest repetitions.
 The shortest-occurrence pass skips child traversal when none can contribute.
 It still visits and charges every applicable occurrence in its original order.
-Candidate buffering and the shortest-selection policy are unchanged.
+The subsequent [repetition storage optimization](REPETITION-STORAGE.md)
+combines each trace link and its value, streams traced sequences and reduces
+buffering while preserving the shortest-selection policy.
 
 ## Allocation evidence
 
@@ -51,8 +53,8 @@ Representative .NET 10 ordinary string results for 2,048 characters follow.
 Raw-byte and UTF-8 inputs show the same improvement. The measured allocation
 growth is approximately proportional to subject length for these patterns.
 General matching can still require exponential work on ambiguous expressions.
-Shortest matching still buffers candidates and nested shortest occurrences can
-require substantial work. Existing state limits and cancellation remain the
+Expressions with several shortest operators still buffer candidates.
+Nested shortest occurrences can require substantial work. Existing state limits and cancellation remain the
 controls for those cases.
 
 ## Regression evidence
@@ -81,7 +83,7 @@ checks to the existing standards and GNU compatibility corpora.
 - Six additional cases cover nonzero UTF-16 and source-byte coordinates,
   cancellation followed by reuse, and concurrent calls.
 
-The full suite requires 15,969 passes on each runtime. The public API snapshots,
+The [test inventory](../tests/README.md) tracks current runtime totals. The public API snapshots,
 original 35-source manifest, 214 frozen GNU tests and 44-case extraction
 fixture remain pinned. [Capture selection](../src/Internal/Posix/CaptureSelection.cs)
 uses parse histories for strict POSIX matching. GNU providers keep their

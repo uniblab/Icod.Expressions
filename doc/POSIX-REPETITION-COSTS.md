@@ -1,5 +1,9 @@
 # Resource costs of nested ERE repetitions
 
+This record predates streaming of POSIX capture histories. The
+[updated comparison](REPETITION-STORAGE.md) runs the same workloads
+against the merge of #501 and the streaming implementation.
+
 At 15 repeated characters, the inner-shortest cases used 1.84–1.87 MiB of
 additional live managed memory at their median sampled peaks. The outer-shortest
 cases used 1.49–1.51 MiB. At 19 characters, all three repetition orders had

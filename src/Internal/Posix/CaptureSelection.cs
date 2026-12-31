@@ -3,22 +3,31 @@ using Icod.Expressions.Internal.Matching;
 namespace Icod.Expressions.Internal.Posix;
 
 // Parse ranks are internal and are created only for the POSIX providers.
-internal sealed class CaptureTrace( CaptureTrace? previous, CaptureValue value ) {
-	internal CaptureTrace? Previous { get; } = previous;
-	internal CaptureValue Value { get; } = value;
-	internal int Depth { get; } = ( previous?.Depth ?? 0 ) + 1;
+internal sealed class CaptureTrace(
+	int id, int start, int end, CaptureChildren children, bool minimal, int minimalOperators
+) {
+	internal CaptureTrace? Previous => Children.Prefix;
+	internal int Depth { get; } = ( children.Prefix?.Depth ?? 0 ) + 1;
+	internal int Id { get; } = id;
+	internal int Start { get; } = start;
+	internal int Length { get; } = end - start;
+	internal CaptureChildren Children { get; } = children;
+	internal bool Minimal { get; } = minimal;
+	// Count syntax nodes once at compile time, independent of runtime participation.
+	internal int MinimalOperators { get; } = minimalOperators;
+	internal bool HasMinimalChildren => MinimalOperators > ( Minimal ? 1 : 0 );
 }
 
 // A view keeps the existing trace segment alive without copying each repetition prefix.
 internal readonly struct CaptureChildren {
 	private readonly CaptureTrace? end;
-	private readonly CaptureTrace? start;
+	internal CaptureTrace? Prefix { get; }
 	private readonly int[]? alternatives;
 	internal int Count { get; }
 
 	internal CaptureChildren( CaptureTrace? end, CaptureTrace? start, int[]? alternatives ) {
 		this.end = end;
-		this.start = start;
+		Prefix = start;
 		this.alternatives = alternatives;
 		var count = ( end?.Depth ?? 0 ) - ( start?.Depth ?? 0 );
 		if ( count < 0 || ( alternatives is not null && count != 1 ) ) {
@@ -27,19 +36,19 @@ internal readonly struct CaptureChildren {
 		Count = alternatives?.Length ?? count;
 	}
 
-	internal ReverseEnumerator Reverse() => new( end, start, alternatives );
+	internal ReverseEnumerator Reverse() => new( end, Prefix, alternatives );
 
 	internal struct ReverseEnumerator {
 		private readonly CaptureTrace? start;
-		private readonly CaptureValue? selected;
+		private readonly CaptureTrace? selected;
 		private readonly int[]? alternatives;
 		private CaptureTrace? next;
 		private int index;
-		internal CaptureValue? Current { get; private set; }
+		internal CaptureTrace? Current { get; private set; }
 		internal ReverseEnumerator( CaptureTrace? end, CaptureTrace? start, int[]? alternatives ) {
 			this.start = start;
 			this.alternatives = alternatives;
-			selected = end?.Value;
+			selected = end;
 			next = end;
 			index = ( alternatives?.Length ?? 0 ) - 1;
 		}
@@ -51,53 +60,57 @@ internal readonly struct CaptureChildren {
 			}
 			if ( ReferenceEquals( next, start ) ) { return false; }
 			if ( next is null ) { throw new InvalidOperationException( "POSIX parse trace lost its parent." ); }
-			Current = next.Value;
+			Current = next;
 			next = next.Previous;
 			return true;
 		}
 	}
 }
 
-internal sealed class CaptureValue(
-	int id, int start, int end, CaptureChildren children, bool minimal, bool hasMinimal, bool hasMinimalChildren
-) {
-	internal int Id { get; } = id;
-	internal int Start { get; } = start;
-	internal int Length { get; } = end - start;
-	internal CaptureChildren Children { get; } = children;
-	internal bool Minimal { get; } = minimal;
-	internal bool HasMinimal { get; } = hasMinimal;
-	internal bool HasMinimalChildren { get; } = hasMinimalChildren;
-}
-
 internal static class CaptureSelection {
 	internal static RegexNode Decorate( RegexNode expression, CancellationToken cancellationToken ) {
 		var nextId = 0;
 		var decorated = Build( expression, ref nextId, cancellationToken );
-		return decorated.HasMinimal || decorated.LastCapture > 0 ? decorated : expression;
+		return decorated.MinimalOperators != 0 || decorated.LastCapture > 0 ? decorated : expression;
 	}
 
 	internal static RegexMatchState? Select( IEnumerable<RegexMatchState> candidates, RegexMatchContext context ) {
 		RegexMatchState? best = null;
+		var order = new CaptureOrder( context.CancellationToken );
+		SingleShortest? single = null;
 		List<ShortestCandidate>? shortest = null;
-		var keys = new SortedSet<(int Id, int Occurrence)>();
+		SortedSet<(int Id, int Occurrence)>? keys = null;
+		Stack<CaptureTrace>? pending = null;
+		List<CaptureTrace>? occurrences = null;
 		foreach ( var candidate in candidates ) {
 			context.CancellationToken.ThrowIfCancellationRequested();
-			if ( candidate.PosixTrace?.Value.HasMinimal == true ) {
+			if ( candidate.PosixTrace is not { MinimalOperators: > 0 } root ) {
+				if ( order.Prefer( candidate, best ) ) { best = candidate; }
+				continue;
+			}
+			pending ??= [];
+			occurrences ??= [];
+			ReadMinimalOccurrences( root, context, pending, occurrences );
+			if ( root.MinimalOperators == 1 ) {
+				single ??= new( context.CancellationToken );
+				single.Add( candidate, occurrences, ref order );
+			} else {
+				// With several operators a path may omit an earlier key and
+				// rejoin at a later one. Keep the general qualification passes.
 				shortest ??= [];
-				var occurrences = ReadMinimalOccurrences( candidate.PosixTrace.Value, context );
-				foreach ( var key in occurrences.Keys ) { keys.Add( key ); }
-				shortest.Add( new( candidate, occurrences ) );
-			} else if ( Prefer( candidate, best, context.CancellationToken ) ) {
-				best = candidate;
+				keys ??= [];
+				var indexed = new ShortestCandidate( candidate, occurrences, context.CancellationToken );
+				foreach ( var key in indexed.Occurrences.Keys ) { keys.Add( key ); }
+				shortest.Add( indexed );
 			}
 		}
-		if ( shortest is null ) { return best; }
+		if ( single is not null ) { return single.Finish( context, ref order ); }
+		if ( shortest is null || keys is null ) { return best; }
 		// Eliminate longer uses of each shortest repetition before comparing whole spans.
 		// An alternative that does not use that repetition remains eligible. A streaming
 		// pairwise comparison would let an absent branch hide an earlier shorter use.
 		foreach ( var key in keys ) {
-			CaptureValue? minimum = null;
+			CaptureTrace? minimum = null;
 			foreach ( var candidate in shortest ) {
 				context.RegisterState();
 				if ( candidate.Rejected || !candidate.Occurrences.TryGetValue( key, out var value ) ) { continue; }
@@ -113,70 +126,122 @@ internal static class CaptureSelection {
 		}
 		foreach ( var candidate in shortest ) {
 			context.CancellationToken.ThrowIfCancellationRequested();
-			if ( !candidate.Rejected && Prefer( candidate.State, best, context.CancellationToken ) ) { best = candidate.State; }
+			if ( !candidate.Rejected && order.Prefer( candidate.State, best ) ) { best = candidate.State; }
 		}
 		return best;
 	}
 
-	private static Dictionary<(int Id, int Occurrence), CaptureValue> ReadMinimalOccurrences(
-		CaptureValue root, RegexMatchContext context
-	) {
-		var values = new Dictionary<(int Id, int Occurrence), CaptureValue>();
-		var counts = new Dictionary<int, int>();
-		var pending = new Stack<CaptureValue>();
+	private static void ReadMinimalOccurrences( CaptureTrace root, RegexMatchContext context,
+		Stack<CaptureTrace> pending, List<CaptureTrace> occurrences ) {
+		occurrences.Clear();
 		pending.Push( root );
 		while ( pending.TryPop( out var value ) ) {
 			context.RegisterState();
-			if ( !value.HasMinimal ) { continue; }
-			if ( value.Minimal ) {
-				counts.TryGetValue( value.Id, out var count );
-				values.Add( ( value.Id, count ), value );
-				counts[value.Id] = count + 1;
-			}
+			if ( value.Minimal ) { occurrences.Add( value ); }
 			if ( !value.HasMinimalChildren ) { continue; }
 			var children = value.Children.Reverse();
 			while ( children.MoveNext() ) {
-				if ( children.Current is { HasMinimal: true } child ) { pending.Push( child ); }
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( children.Current is { MinimalOperators: > 0 } child ) { pending.Push( child ); }
 			}
 		}
-		return values;
 	}
 
-	private sealed class ShortestCandidate(
-		RegexMatchState state, Dictionary<(int Id, int Occurrence), CaptureValue> occurrences
-	) {
-		internal RegexMatchState State { get; } = state;
-		internal Dictionary<(int Id, int Occurrence), CaptureValue> Occurrences { get; } = occurrences;
+	private sealed class ShortestCandidate {
+		internal RegexMatchState State { get; }
+		internal Dictionary<(int Id, int Occurrence), CaptureTrace> Occurrences { get; } = [];
 		internal bool Rejected { get; set; }
-	}
 
-	internal static bool Prefer( RegexMatchState candidate, RegexMatchState? best, CancellationToken cancellationToken ) {
-		if ( best is null || candidate.Position > best.Position ) { return true; }
-		if ( candidate.Position < best.Position || candidate.PosixTrace is null || best.PosixTrace is null ) { return false; }
-		// Compare parse trees, including noncapturing components and earlier iterations.
-		// Ranking only the reported final captures would misorder a*(a*) and (a|aa)*.
-		var pending = new Stack<(CaptureValue? Left, CaptureValue? Right)>();
-		pending.Push( ( candidate.PosixTrace.Value, best.PosixTrace.Value ) );
-		while ( pending.TryPop( out var pair ) ) {
-			cancellationToken.ThrowIfCancellationRequested();
-			var left = pair.Left;
-			var right = pair.Right;
-			if ( ReferenceEquals( left, right ) ) { continue; }
-			if ( left is null ) { return false; }
-			if ( right is null ) { return true; }
-			if ( left.Length != right.Length ) { return left.Length > right.Length; }
-			if ( left.Start != right.Start ) { return left.Start < right.Start; }
-			var leftChildren = left.Children.Reverse();
-			var rightChildren = right.Children.Reverse();
-			for ( var index = Math.Max( left.Children.Count, right.Children.Count ) - 1; index >= 0; index-- ) {
-				CaptureValue? leftChild = null;
-				CaptureValue? rightChild = null;
-				if ( index < left.Children.Count && leftChildren.MoveNext() ) { leftChild = leftChildren.Current; }
-				if ( index < right.Children.Count && rightChildren.MoveNext() ) { rightChild = rightChildren.Current; }
-				pending.Push( ( leftChild, rightChild ) );
+		internal ShortestCandidate( RegexMatchState state, List<CaptureTrace> occurrences, CancellationToken token ) {
+			State = state;
+			var counts = new Dictionary<int, int>();
+			foreach ( var value in occurrences ) {
+				token.ThrowIfCancellationRequested();
+				counts.TryGetValue( value.Id, out var count );
+				Occurrences.Add( ( value.Id, count ), value );
+				counts[value.Id] = count + 1;
 			}
 		}
-		return false;
+	}
+
+	// For one shortest operator the keys of every path are exactly 0..n-1.
+	// A missing occurrence ends that path's constraints. Keep its best whole
+	// match at that depth while longer paths compete on the next occurrence.
+	private sealed class SingleShortest( CancellationToken token ) {
+		private readonly List<(int Start, int Length, RegexMatchState? Best)> prefixes = [default];
+		private int longest;
+		private long candidates;
+
+		internal void Add( RegexMatchState candidate, List<CaptureTrace> occurrences, ref CaptureOrder order ) {
+			candidates++;
+			longest = Math.Max( longest, occurrences.Count );
+			for ( var i = 0; i < occurrences.Count; i++ ) {
+				token.ThrowIfCancellationRequested();
+				var value = occurrences[i];
+				var depth = i + 1;
+				if ( depth < prefixes.Count ) {
+					var previous = prefixes[depth];
+					if ( value.Start == previous.Start && value.Length == previous.Length ) { continue; }
+					if ( value.Start > previous.Start ||
+						( value.Start == previous.Start && value.Length > previous.Length ) ) { return; }
+					// This occurrence improved. Discard only paths that used it.
+					prefixes.RemoveRange( depth, prefixes.Count - depth );
+				}
+				prefixes.Add( ( value.Start, value.Length, null ) );
+			}
+			var slot = prefixes[occurrences.Count];
+			if ( order.Prefer( candidate, slot.Best ) ) {
+				prefixes[occurrences.Count] = ( slot.Start, slot.Length, candidate );
+			}
+		}
+
+		internal RegexMatchState? Finish( RegexMatchContext context, ref CaptureOrder order ) {
+			// Preserve the two original passes. Every observed key scanned all
+			// candidates once. Only keys on the winning prefix had a minimum
+			// and charged a second scan, including previously rejected paths.
+			context.RegisterStates( candidates * ( longest + (long)prefixes.Count - 1 ) );
+			RegexMatchState? best = null;
+			foreach ( var slot in prefixes ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( slot.Best is { } state && order.Prefer( state, best ) ) { best = state; }
+			}
+			return best;
+		}
+	}
+
+	private struct CaptureOrder( CancellationToken cancellationToken ) {
+		private Stack<(CaptureTrace? Left, CaptureTrace? Right)>? pending;
+
+		internal bool Prefer( RegexMatchState candidate, RegexMatchState? best ) {
+			if ( best is null || candidate.Position > best.Position ) { return true; }
+			if ( candidate.Position < best.Position || candidate.PosixTrace is null || best.PosixTrace is null ) { return false; }
+			// Compare parse trees, including noncapturing components and earlier iterations.
+			// Ranking only the reported final captures would misorder a*(a*) and (a|aa)*.
+			pending ??= [];
+			pending.Clear();
+			pending.Push( ( candidate.PosixTrace, best.PosixTrace ) );
+			while ( pending.TryPop( out var pair ) ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				var left = pair.Left;
+				var right = pair.Right;
+				if ( ReferenceEquals( left, right ) ) { continue; }
+				if ( left is null ) { return false; }
+				if ( right is null ) { return true; }
+				if ( left.Length != right.Length ) { return left.Length > right.Length; }
+				if ( left.Start != right.Start ) { return left.Start < right.Start; }
+				var leftChildren = left.Children.Reverse();
+				var rightChildren = right.Children.Reverse();
+				for ( var index = Math.Max( left.Children.Count, right.Children.Count ) - 1; index >= 0; index-- ) {
+					cancellationToken.ThrowIfCancellationRequested();
+					CaptureTrace? leftChild = null;
+					CaptureTrace? rightChild = null;
+					if ( index < left.Children.Count && leftChildren.MoveNext() ) { leftChild = leftChildren.Current; }
+					if ( index < right.Children.Count && rightChildren.MoveNext() ) { rightChild = rightChildren.Current; }
+					pending.Push( ( leftChild, rightChild ) );
+				}
+			}
+			return false;
+		}
 	}
 
 	private static CaptureNode Build( RegexNode source, ref int nextId, CancellationToken cancellationToken ) {
@@ -208,18 +273,18 @@ internal static class CaptureSelection {
 		}
 		var lastCapture = Math.Max( capture, children.Count == 0 ? 0 : children.Max( child => child.LastCapture ) );
 		var minimal = source is RepeatRegexNode { Minimal: true };
-		var hasMinimalChildren = children.Any( child => child.HasMinimal );
-		var hasMinimal = minimal || hasMinimalChildren;
-		return new CaptureNode( node, id, capture, lastCapture, minimal, hasMinimal, hasMinimalChildren,
+		var minimalOperators = ( minimal ? 1 : 0 ) + children.Sum( child => child.MinimalOperators );
+		return new CaptureNode( node, id, capture, lastCapture, minimal, minimalOperators,
 			source is AlternationRegexNode ? children.Select( child => child.Id ).ToArray() : null );
 	}
 
 	private sealed class CaptureNode(
-		RegexNode inner, int id, int capture, int lastCapture, bool minimal, bool hasMinimal, bool hasMinimalChildren, int[]? alternatives
+		RegexNode inner, int id, int capture, int lastCapture, bool minimal, int minimalOperators, int[]? alternatives
 	) : RegexNode {
+		internal override bool AppendsTrace => true;
 		internal int Id => id;
 		internal int LastCapture => lastCapture;
-		internal bool HasMinimal => hasMinimal;
+		internal int MinimalOperators => minimalOperators;
 
 		internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 			context.RegisterState();
@@ -230,8 +295,7 @@ internal static class CaptureSelection {
 			foreach ( var result in inner.Match( context, state ) ) {
 				context.RegisterState();
 				var children = new CaptureChildren( result.PosixTrace, prefix, alternatives );
-				var value = new CaptureValue( id, start, result.Position, children, minimal, hasMinimal, hasMinimalChildren );
-				yield return result.WithPosixTrace( new CaptureTrace( prefix, value ) );
+				yield return result.WithPosixTrace( new CaptureTrace( id, start, result.Position, children, minimal, minimalOperators ) );
 			}
 		}
 	}

@@ -13,6 +13,9 @@ internal abstract class RegexNode {
 	/// </summary>
 	internal abstract IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state );
 
+	// A fresh POSIX trace makes every emitted state distinct under the full comparer.
+	internal virtual bool AppendsTrace => false;
+
 	internal bool IsSingleSuccessorNonCapturing => this is EmptyRegexNode or LiteralRegexNode or DotRegexNode
 		or AssertionRegexNode or CharacterClassRegexNode or BracketRegexNode;
 
@@ -323,6 +326,7 @@ internal sealed class BracketRegexNode(
 internal sealed class SequenceRegexNode : RegexNode {
 	internal IReadOnlyList<RegexNode> Nodes => nodes;
 	private readonly bool isSingleSuccessorNonCapturing;
+	private readonly bool traced;
 	private readonly IReadOnlyList<RegexNode> nodes;
 
 	/// <summary>
@@ -332,6 +336,7 @@ internal sealed class SequenceRegexNode : RegexNode {
 		ArgumentNullException.ThrowIfNull( nodes );
 		this.nodes = nodes;
 		this.isSingleSuccessorNonCapturing = nodes.All( node => node.IsSingleSuccessorNonCapturing );
+		traced = nodes.Count > 0 && nodes.All( node => node.AppendsTrace );
 	}
 
 	/// <inheritdoc/>
@@ -342,7 +347,30 @@ internal sealed class SequenceRegexNode : RegexNode {
 		) {
 			return MatchDeterministic( context, state );
 		}
-		return MatchGeneral( context, state );
+		return traced ? MatchTraced( context, state ) : MatchGeneral( context, state );
+	}
+
+	// Every child produces a fresh trace. Follow each prefix through the suffix
+	// immediately, in the same result order, without retaining sibling histories.
+	// GNU interval references still receive the entire prefix in MatchGeneral.
+	private IEnumerable<RegexMatchState> MatchTraced( RegexMatchContext context, RegexMatchState state ) {
+		var path = new Stack<IEnumerator<RegexMatchState>>();
+		path.Push( nodes[0].Match( context, state ).GetEnumerator() );
+		try {
+			while ( path.TryPeek( out var matches ) ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				if ( !matches.MoveNext() ) {
+					path.Pop().Dispose();
+				} else if ( path.Count == nodes.Count ) {
+					context.RegisterState();
+					yield return matches.Current;
+				} else {
+					path.Push( nodes[path.Count].Match( context, matches.Current ).GetEnumerator() );
+				}
+			}
+		} finally {
+			while ( path.TryPop( out var matches ) ) { matches.Dispose(); }
+		}
 	}
 
 	private IEnumerable<RegexMatchState> MatchDeterministic(
@@ -407,21 +435,23 @@ internal sealed class SequenceRegexNode : RegexNode {
 internal sealed class AlternationRegexNode : RegexNode {
 	internal IReadOnlyList<RegexNode> Alternatives => alternatives;
 	private readonly IReadOnlyList<RegexNode> alternatives;
+	private readonly bool traced;
 
 	/// <summary>
 	/// Initializes a new instance of the AlternationRegexNode class.
 	/// </summary>
 	internal AlternationRegexNode( IReadOnlyList<RegexNode> alternatives ) {
 		this.alternatives = alternatives;
+		traced = alternatives.All( node => node.AppendsTrace );
 	}
 
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		var results = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+		var results = traced ? null : new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
 		foreach ( var alternative in alternatives ) {
 			context.CancellationToken.ThrowIfCancellationRequested();
 			foreach ( var result in alternative.Match( context, state ) ) {
-				if ( results.Add( result ) ) {
+				if ( results is null || results.Add( result ) ) {
 					yield return result;
 				}
 			}
@@ -440,10 +470,10 @@ internal sealed class GroupRegexNode( int captureNumber, RegexNode expression ) 
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		var start = state.Position;
-		var results = new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
+		var results = expression.AppendsTrace ? null : new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance );
 		foreach ( var result in expression.Match( context, state ) ) {
 			var captured = result.WithCapture( captureNumber, new RegexCaptureSpan( start, result.Position ), enclosing: state.IntervalRegisters is null );
-			if ( results.Add( captured ) ) {
+			if ( results is null || results.Add( captured ) ) {
 				context.RegisterState();
 				yield return captured;
 			}
@@ -540,11 +570,13 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 	internal IEnumerable<RegexMatchState> MatchInterval( RegexMatchContext context, RegexMatchState state, IntervalBackReference.Selection? variable ) {
 		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups, variable );
-		var yielded = closes is null ? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance ) : null;
-		// Parse histories distinguish candidates but must not make empty cycles distinct.
-		var pathStates = new HashSet<RegexMatchState>( RegexMatchStateComparer.CapturesOnly ) { state };
+		// A single-successor atom has only one path. A traced child gives every
+		// iteration its own identity. Other branches can converge on the same exit.
+		var yielded = closes is null && !expression.AppendsTrace && !expression.IsSingleSuccessorNonCapturing
+			? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance )
+			: null;
 		var stack = new Stack<RepeatTraversalFrame>();
-		stack.Push( new( state, 0, true ) );
+		stack.Push( new( state, 0 ) );
 		try {
 			while ( 0 < stack.Count ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
@@ -571,12 +603,15 @@ internal sealed class RepeatRegexNode : RegexNode {
 							closes?.ObserveEmptyTail( child.Position );
 							continue;
 						}
-						var addedToPath = pathStates.Add( child );
-						if ( !addedToPath && childCount > minimum ) {
+						// Consuming steps cannot revisit a position. Required empty
+						// copies are allowed, and the guard above stops empty tails.
+						// Only the first optional empty step can still close a cycle.
+						if ( frame.Count == 0 && minimum == 0 && child.Position == state.Position &&
+							RegexMatchStateComparer.CapturesOnly.Equals( state, child ) ) {
 							continue;
 						}
 						var registers = childCount <= minimum ? variable?.Tail?.RequiredRegisters( child, frame.Registers ) : null;
-						stack.Push( new( child, childCount, addedToPath, registers ) );
+						stack.Push( new( child, childCount, registers ) );
 						descended = true;
 						break;
 					}
@@ -587,12 +622,9 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 				frame.Children?.Dispose();
 				stack.Pop();
-				if ( frame.AddedToPath ) {
-					pathStates.Remove( frame.State );
-				}
 				if ( closes is not null ) {
 					closes.Observe( frame.State, frame.Count, context, frame.Registers );
-				} else if ( frame.Count >= minimum && yielded!.Add( frame.State ) ) {
+				} else if ( frame.Count >= minimum && ( yielded is null || yielded.Add( frame.State ) ) ) {
 					context.RegisterState();
 					yield return frame.State;
 				}
@@ -612,7 +644,6 @@ internal sealed class RepeatRegexNode : RegexNode {
 	private sealed class RepeatTraversalFrame(
 		RegexMatchState state,
 		int count,
-		bool addedToPath,
 		RegexMatchState? registers = null
 	) {
 		/// <summary>
@@ -625,11 +656,6 @@ internal sealed class RepeatRegexNode : RegexNode {
 		/// Gets the count value.
 		/// </summary>
 		internal int Count { get; } = count;
-
-		/// <summary>
-		/// Gets the added to path value.
-		/// </summary>
-		internal bool AddedToPath { get; } = addedToPath;
 
 		/// <summary>
 		/// Gets or sets the is initialized value.

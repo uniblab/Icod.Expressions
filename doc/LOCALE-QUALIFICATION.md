@@ -96,6 +96,10 @@ compressed collation resource set remains 61,108 bytes.
 
 ## Nested repetition observations
 
+The [repetition storage comparison](REPETITION-STORAGE.md) repeats these
+workloads on .NET 10 after the capture-history changes. The measurements
+below describe the original qualification run.
+
 The [raw search CSV](LOCALE-REPETITION-COSTS.csv) contains 72 recorded
 trials. Two profiles/subjects, two lengths, three repetition orders and
 ordinary/prepared UTF-8 make 24 cases, each with one warm-up round
