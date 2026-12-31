@@ -37,7 +37,9 @@ Compiled expressions keep no subject cache. Each candidate retains a fresh
 match context and the existing selection, flags and cancellation behavior.
 Concurrent searches remain independent.
 
-- String results keep original UTF-16 positions and source substrings.
+- Ordinary and [prepared strings](MATCHING.md#repeated-searches) keep
+  original UTF-16 positions and source substrings. String preparation
+  retains the immutable source and its decoded representation.
 - Ordinary byte results and captures retain slices of the caller's original
   memory, including when the supplied input is a slice of a larger buffer.
 - Public prepared byte input continues to own its snapshot and return copies
@@ -84,6 +86,40 @@ The second row contains the actual UTF-8 encoding of U+F00FF. Its four bytes
 form one character. The first row preserves the original byte `FF`, including
 in capture values. With `Replace`, a replacement character can act as a
 U+FFFD separator. In raw byte mode, `FF` can act as a U+00FF separator.
+
+## Successive string searches
+
+One call can retry several starts with a single decode. A loop that calls
+`Match(string, ...)` for each successive hit decodes the string again on
+each call. [Preparing the string](../samples/README.md#find-successive-matches)
+lets the built-in matcher reuse the decoded units and their boundaries
+throughout the loop.
+
+The table gives cumulative managed allocations in bytes for a complete
+scan of a string of `a` characters with the strict ERE literal `a`.
+The string counts were identical on .NET 8.0.34, 9.0.23 and 10.0.0
+on Linux x64, Debian 13, Release.
+
+| Matches | Ordinary string | Prepare once | All prepared searches | Prepared total |
+| ---: | ---: | ---: | ---: | ---: |
+| 500 | 4,448,000 | 8,816 | 64,000 | 72,816 |
+| 1,000 | 17,392,000 | 17,312 | 128,000 | 145,312 |
+| 2,000 | 68,784,000 | 34,312 | 256,000 | 290,312 |
+| 4,000 | 273,568,000 | 68,312 | 512,000 | 580,312 |
+
+The [benchmark](../tools/PosixRepetitionBench/SuccessiveMatches.cs)
+warms each path on 32 characters. It measures preparation separately,
+then creates search options and checks one match at each successive
+UTF-16 index. It excludes compilation and input construction. The same
+run records prepared UTF-8 for comparison. These counts describe
+allocations for this workload. Elapsed time, peak memory and the cost of
+evaluating other patterns can vary independently.
+
+Run from the repository root, selecting the desired target framework.
+
+```sh
+dotnet run --project tools/PosixRepetitionBench -c Release -f net10.0 -- --successive-matches
+```
 
 ## Allocation evidence
 

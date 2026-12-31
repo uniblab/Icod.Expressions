@@ -8,9 +8,13 @@ review assembly-qualified names stored by your application. The
 
 ## What changes when you upgrade
 
-The public declarations agree across the three target frameworks and the
-two reviewed builds. Some existing names select newer behavior. Check what
-your application stores alongside a pattern before upgrading.
+All three target frameworks retain the alpha.4 public declarations.
+Version 1.0 adds [prepared strings](MATCHING.md#repeated-searches) and
+their `Match` and `MatchAsync` extension methods. Existing implementations
+of `ICompiledRegularExpression` need no new members.
+
+Some existing names select newer behavior. Check what your application
+stores alongside a pattern before upgrading.
 
 | Selection | Alpha.4 | 1.0.0 |
 | --- | --- | --- |

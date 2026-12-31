@@ -28,6 +28,7 @@ For a complete example see [report failures](../samples/README.md#report-failure
 | Input to `Match` | Matching units | Start option | Reported position | Matched value |
 | --- | --- | --- | --- | --- |
 | `string` | Decoded scalars | `StartIndex` | `Index`, `Length` in UTF-16 code units | Original text |
+| `RegularExpressionPreparedStringInput` | Scalars decoded once | `StartIndex` | UTF-16 code units | Original text |
 | `ReadOnlyMemory<byte>` with default UTF-8 | Decoded scalars and preserved malformed units | `StartByteOffset` | `ByteIndex`, `ByteLength` | Slice of supplied memory |
 | Byte memory with `TextDecodingMode.Bytes` | One unit per byte, U+0000 through U+00FF | `StartByteOffset` | Source bytes | Slice of supplied memory |
 | `RegularExpressionPreparedByteInput` | Chosen at preparation | `StartByteOffset` | Source bytes | Copy from the snapshot |
@@ -52,6 +53,26 @@ ordinary byte results, including captures. Copy the needed slices before
 returning a rented buffer to its pool.
 
 ### Repeated searches
+
+For a single lookup, pass the string directly. When scanning a string
+repeatedly or applying several patterns to it, call
+`RegularExpressionPreparedStringInput.Prepare(text, cancellationToken)`
+once. Pass the result to `expression.Match` or `expression.MatchAsync`
+with the same `RegularExpressionMatchOptions` as an ordinary string.
+The [successive matches example](../samples/README.md#find-successive-matches)
+shows how to move `StartIndex` past empty matches.
+
+The prepared object retains the original string, decoded units and the
+map back to UTF-16 while it is reachable. Its `Length` equals `text.Length`.
+Both the text and the map can serve concurrent searches with different
+patterns and locales. Each call has its own start position, cancellation
+token and work budget. A token used during preparation applies only to
+that step. Pass a token to each search you want to cancel.
+
+Both prepared types use extension methods in
+`Icod.CommandFramework.RegularExpressions`. Built-in expressions use the
+stored units. An external `ICompiledRegularExpression` receives the original
+string or a copy of the stored bytes through its ordinary methods.
 
 `RegularExpressionPreparedByteInput.Prepare` copies and decodes the source
 once. It retains `InputOptions` and the original byte `Length`. Search it

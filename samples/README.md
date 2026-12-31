@@ -75,7 +75,8 @@ True index=0 length=0
 
 ## Find successive matches
 
-This loop chooses non-overlapping matches. A positive-length match advances
+Prepare the complete string once so each call can reuse the decoded text.
+The loop chooses non-overlapping matches. A positive-length match advances
 to its end. An empty match at the end is emitted once. Any other empty
 match advances one scalar **from the returned position**. Keeping the
 complete input preserves the meaning of anchors and word boundaries.
@@ -86,11 +87,12 @@ using Icod.CommandFramework.RegularExpressions;
 using Ere = Icod.Expressions.Ere;
 
 const string input = "a😀bb";
+var prepared = RegularExpressionPreparedStringInput.Prepare( input );
 var expression = Ere.Provider.Default.Compile( "[a-z]*" ).Expression!;
 var start = 0;
 while ( true ) {
     var options = new RegularExpressionMatchOptions { StartIndex = start };
-    var result = expression.Match( input, options );
+    var result = expression.Match( prepared, options );
     if ( !result.IsSuccess ) {
         throw new InvalidOperationException( result.Diagnostic?.Message );
     }
@@ -114,6 +116,10 @@ while ( true ) {
 3 [bb]
 5 []
 ```
+
+The empty match at index 1 advances past both UTF-16 code units of the
+emoji. A second expression can search the same `prepared` input with
+its own options. See [when to prepare an input](../doc/MATCHING.md#repeated-searches).
 
 A byte scan needs its own advancement rule. In raw mode each byte is a
 unit. In UTF-8 mode advance to the next decoded boundary using the same

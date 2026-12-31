@@ -3,8 +3,6 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Gnu.Conformance;
-using Icod.Expressions.Internal.Matching;
-using Icod.Expressions.Internal.Text;
 using Icod.Expressions.Locales;
 using Icod.Expressions.Tests.Gnu;
 using Xunit;
@@ -49,7 +47,9 @@ public sealed class RequiredLiteralSearchTests {
 		var bytes = Encoding.UTF8.GetBytes( text );
 		var raw = new RegularExpressionInputOptions { DecodingMode = TextDecodingMode.Bytes };
 		var prepared = RegularExpressionPreparedByteInput.Prepare( bytes );
+		var preparedText = RegularExpressionPreparedStringInput.Prepare( text );
 		AssertCheapMiss( () => expression.Match( text ) is { IsSuccess: true, IsMatch: false }, 64 * 1024 );
+		AssertCheapMiss( () => expression.Match( preparedText ) is { IsSuccess: true, IsMatch: false }, 4096 );
 		AssertCheapMiss( () => expression.Match( bytes ) is { IsSuccess: true, IsMatch: false }, 64 * 1024 );
 		AssertCheapMiss( () => expression.Match( bytes, raw ) is { IsSuccess: true, IsMatch: false }, 64 * 1024 );
 		AssertCheapMiss( () => expression.Match( prepared ) is { IsSuccess: true, IsMatch: false }, 4096 );
@@ -60,6 +60,8 @@ public sealed class RequiredLiteralSearchTests {
 	public void FiniteBudgetsStillChargeFailedAttempts( string syntax ) {
 		var expression = Compile( syntax, ".*ERROR", 2 );
 		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, expression.Match( "xxxxx" ).Diagnostic?.Code );
+		var text = RegularExpressionPreparedStringInput.Prepare( "xxxxx" );
+		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, expression.Match( text ).Diagnostic?.Code );
 		var prepared = RegularExpressionPreparedByteInput.Prepare( "xxxxx"u8.ToArray() );
 		Assert.Equal( RegularExpressionDiagnosticCode.MatchResourceLimitExceeded, expression.Match( prepared ).Diagnostic?.Code );
 	}
@@ -76,9 +78,8 @@ public sealed class RequiredLiteralSearchTests {
 	[InlineData( @".*ER\.OR" )]
 	public void RequiredRunsSurviveGroupsRepetitionAndEscaping( string pattern ) {
 		var expression = Compile( "ERE", pattern );
-		var input = PreparedInput.Prepare( new string( 'x', 256 ) );
-		var matcher = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		AssertCheapMiss( () => matcher.MatchPrepared( input, new RegularExpressionMatchOptions() ) is { IsSuccess: true, IsMatch: false }, 4096 );
+		var input = RegularExpressionPreparedStringInput.Prepare( new string( 'x', 256 ) );
+		AssertCheapMiss( () => expression.Match( input ) is { IsSuccess: true, IsMatch: false }, 4096 );
 	}
 
 	[Theory]

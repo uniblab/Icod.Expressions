@@ -102,13 +102,14 @@ public sealed class AnchorSearchTests {
 		byte[] buffer = [10, ..input, 10]; return buffer.AsMemory( 1, input.Length );
 	}
 	private static async Task AssertText( ICompiledRegularExpression expression, string input, int[] offsets, Func<int, bool, int, int[][]> expected ) {
-		var prepared = PreparedRegexInput.Prepare( input ); var matcher = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
+		var prepared = RegularExpressionPreparedStringInput.Prepare( input );
 		for ( var flags = 0; flags < 4; flags++ ) {
 			for ( var start = -1; start <= input.Length + 1; start++ ) {
 				foreach ( var exact in new[] { false, true } ) {
 					var options = new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = exact, NotBeginningOfLine = ( flags & 1 ) != 0, NotEndOfLine = ( flags & 2 ) != 0 };
 					var position = Array.IndexOf( offsets, start );
-					foreach ( var result in new[] { expression.Match( input, options ), await expression.MatchAsync( input, options ), matcher.MatchPrepared( prepared, options ) } ) {
+					foreach ( var result in new[] { expression.Match( input, options ), await expression.MatchAsync( input, options ),
+						expression.Match( prepared, options ), await expression.MatchAsync( prepared, options ) } ) {
 						if ( position < 0 ) { Assert.False( result.IsSuccess ); Assert.Equal( RegularExpressionDiagnosticCode.InvalidStartIndex, result.Diagnostic?.Code ); continue; }
 						AssertSpans( AnchorSearchCases.Project( expected( position, exact, flags ), offsets ), TextSpans( result ) );
 						if ( result.Match is not { } match ) { continue; }

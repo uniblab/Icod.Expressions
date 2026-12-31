@@ -134,7 +134,10 @@ The [repetition storage subset](REPETITION-STORAGE.md) adds 36 checks for
 allocation, capture selection and exact work limits across POSIX and GNU.
 The [GNU repeated-group subsets](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
 add 40 whole-match and 32 register outcomes, with 192,841 pinned comparisons.
-The current suite requires 17,796 outcomes over 61 subsets per runtime.
+The [prepared string subset](../tests/InputDecoding/PreparedStringInputTests.cs)
+adds 11 managed outcomes for repeated searches, source coordinates and
+public API behavior. The current suite requires 17,807 outcomes over 62
+subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 

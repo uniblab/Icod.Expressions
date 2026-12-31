@@ -97,7 +97,11 @@ enums in `Icod.CommandFramework.Text`, all in this package.
 
 ## Search safely and reuse inputs
 
-- Ordinary results retain slices of the supplied byte memory. Copy what
+- For repeated searches of one string, call `RegularExpressionPreparedStringInput.Prepare(text)`
+  once and pass the result to `Match` or `MatchAsync`. Import
+  `Icod.CommandFramework.RegularExpressions` for the extension methods.
+  Match and capture positions stay in UTF-16 code units.
+- Ordinary byte results retain slices of the supplied byte memory. Copy what
   you need before reusing the underlying buffer. For repeated searches
   `RegularExpressionPreparedByteInput.Prepare` copies and decodes it once.
 - `StartIndex` and `StartByteOffset` must land on decoded boundaries.

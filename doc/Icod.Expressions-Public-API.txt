@@ -1,10 +1,13 @@
 # Icod.Expressions 1.0.0.0 compiled regex API
 # Public declared members, including compiler-generated record members; inherited framework members excluded.
-# Top-level regex types: 38
+# Top-level regex types: 40
 # Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy
 static class Icod.CommandFramework.RegularExpressions.CompiledRegularExpressionPreparedInputExtensions
   method static Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchResult Match(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? matchOptions = null, System.Threading.CancellationToken cancellationToken = default)
   method static System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchResult> MatchAsync(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionByteMatchOptions? matchOptions = null, System.Threading.CancellationToken cancellationToken = default)
+static class Icod.CommandFramework.RegularExpressions.CompiledRegularExpressionPreparedStringInputExtensions
+  method static Icod.CommandFramework.RegularExpressions.RegularExpressionMatchResult Match(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedStringInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
+  method static System.Threading.Tasks.ValueTask<Icod.CommandFramework.RegularExpressions.RegularExpressionMatchResult> MatchAsync(Icod.CommandFramework.RegularExpressions.ICompiledRegularExpression expression, Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedStringInput input, Icod.CommandFramework.RegularExpressions.RegularExpressionMatchOptions? options = null, System.Threading.CancellationToken cancellationToken = default)
 sealed class Icod.CommandFramework.RegularExpressions.GnuBasicRegularExpressionProvider : Icod.CommandFramework.RegularExpressions.IRegularExpressionProvider
   ctor()
   ctor(Icod.CommandFramework.RegularExpressions.IRegularExpressionCharacterClassProvider characterClassProvider)
@@ -222,6 +225,9 @@ sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionOptions :
 sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput
   method static Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedByteInput Prepare(System.ReadOnlyMemory<byte> source, Icod.CommandFramework.RegularExpressions.RegularExpressionInputOptions? inputOptions = null, System.Threading.CancellationToken cancellationToken = default)
   property Icod.CommandFramework.RegularExpressions.RegularExpressionInputOptions InputOptions { get; }
+  property int Length { get; }
+sealed class Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedStringInput
+  method static Icod.CommandFramework.RegularExpressions.RegularExpressionPreparedStringInput Prepare(string source, System.Threading.CancellationToken cancellationToken = default)
   property int Length { get; }
 sealed class Icod.CommandFramework.RegularExpressions.UnicodeRegularExpressionCharacterClassProvider : Icod.CommandFramework.RegularExpressions.IRegularExpressionCharacterClassProvider
   ctor(System.Globalization.CultureInfo culture)

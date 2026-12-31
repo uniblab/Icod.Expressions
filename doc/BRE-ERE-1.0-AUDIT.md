@@ -2,15 +2,16 @@
 
 The [engine after #502](https://github.com/uniblab/Icod.Expressions/tree/1c3e36d2c6ed618e1451b6b7122df766d44ef616)
 meets the declared [POSIX and GNU scope](POSIX-GNU-CONFORMANCE-MATRIX.md)
-within the tested limits. This review found no need for another public type,
-renaming or grammar change before preparing 1.0. The [release notes](1.0.0-RELEASE.md)
+within the tested limits. The original review covered the engine and API
+at that revision. The subsequent repeated-search review added prepared
+strings. The [release notes](1.0.0-RELEASE.md)
 summarize the changes since alpha.4. The [publishing checklist](1.0.0-PUBLISH.md)
 covers validation of the merged commit.
 
 ## Public surface
 
 The three Release assemblies built from the [alpha.4 tag](https://github.com/uniblab/Icod.Expressions/tree/bf39e551e19b8823419d04c340494fbac20d5c39)
-and the three candidate assemblies produced identical declarations with
+and the three original candidate assemblies produced identical declarations with
 the same inspection tool. These were local builds from source. Each has
 **40 exported types and 337 declared entries**, including compiler-generated
 record members and enum values. The [original extraction](Icod.Expressions-A00-Compiled-API.txt)
@@ -38,10 +39,26 @@ UTF-8 input, and the IDs, capabilities and character data hashes saved for
 all six tagged profiles.
 
 These clients also passed without recompilation with the DLLs extracted from
-`Icod.Expressions.1.0.0.nupkg` on .NET 8, 9 and 10. The [API snapshot](Icod.Expressions-Public-API.txt)
-changed only in the assembly version header, from `0.1.0.0` to `1.0.0.0`.
+the initial `Icod.Expressions.1.0.0.nupkg` on .NET 8, 9 and 10. The assembly
+version changed from `0.1.0.0` to `1.0.0.0`.
 These checks cover selected calls on Linux x64. Applications that compare
 assembly versions explicitly should [review their own bindings](COMPATIBILITY.md).
+
+### Prepared string addition
+
+The [current API snapshot](Icod.Expressions-Public-API.txt) contains **42
+exported types and 341 declared entries**. The two additional types in
+`Icod.CommandFramework.RegularExpressions` are `RegularExpressionPreparedStringInput`
+and `CompiledRegularExpressionPreparedStringInputExtensions`. They add
+`Length`, `Prepare`, `Match` and `MatchAsync`. The existing compiled-expression
+interface and prepared-byte methods are unchanged.
+
+On Linux x64, the current snapshot tool confirmed that every alpha.4 member
+is present on all three targets. A client built against each alpha.4 assembly
+ran its string and prepared-byte searches with the corresponding new package
+DLL without recompilation. See [successive string searches](INPUT-DECODING.md#successive-string-searches)
+for allocation measurements and [the current test inventory](../tests/README.md)
+for coverage added since the original review.
 
 ## What callers should rely on
 
@@ -57,7 +74,8 @@ assembly versions explicitly should [review their own bindings](COMPATIBILITY.md
   policies. [C remains unchanged](LOCALE-PROFILES.md).
 - **Offsets refer to the supplied input.** Strings use UTF-16 code units.
   Raw and decoded bytes use source-byte offsets. Ordinary byte results
-  reference caller memory. [Prepared input](INPUT-DECODING.md) owns a snapshot.
+  reference caller memory. [Prepared inputs](MATCHING.md#repeated-searches)
+  retain the immutable string or own a byte snapshot.
 - **Work remains input-dependent.** [Required literals](REQUIRED-LITERAL-SEARCH.md)
   can rule out a failed search early. [Streaming capture histories](REPETITION-STORAGE.md)
   reduces live storage. Ambiguous repetitions and backreferences can still
@@ -66,7 +84,7 @@ assembly versions explicitly should [review their own bindings](COMPATIBILITY.md
   remains deferred. Arbitrary system locales, normalization, grapheme matching
   and full case expansion are outside the [supported feature set](POSIX-GNU-CONFORMANCE-MATRIX.md#unsupported-and-deferred-features).
 
-## Verification
+## Original verification
 
 On Linux x64, .NET 8, 9 and 10 each passed all 17,724 Staging tests across
 59 required subsets with no skips, the 44-case extraction baseline and the
@@ -87,7 +105,7 @@ pwsh -NoProfile -File tests/Build/PackageArtifact.Tests.ps1 -Configuration Relea
 BUILD_CONFIGURATION=Release sh tools/RegularExpressionApiSnapshot/verify-package.sh artifacts/*.nupkg
 ```
 
-## Versioned candidate
+## Initial versioned candidate
 
 The local 1.0.0 Release build passed all 17,724 tests and 59 required
 subsets per target on Linux x64, the 44-case baseline and the full C-locale

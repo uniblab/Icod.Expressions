@@ -49,8 +49,9 @@ public sealed class CompleteSpanCaptureTests {
 
 	internal static async Task AssertResults( ICompiledRegularExpression expression, string input, int[][] expected, int textStart, int byteStart, bool atStart, int[][]? byteExpected = null ) {
 		var textOptions = new RegularExpressionMatchOptions { StartIndex = textStart, RequireMatchAtStart = atStart };
-		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		foreach ( var result in new[] { expression.Match( input, textOptions ), await expression.MatchAsync( input, textOptions ), prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), textOptions ) } ) {
+		var prepared = RegularExpressionPreparedStringInput.Prepare( input );
+		foreach ( var result in new[] { expression.Match( input, textOptions ), await expression.MatchAsync( input, textOptions ),
+			expression.Match( prepared, textOptions ), await expression.MatchAsync( prepared, textOptions ) } ) {
 			AssertSpans( expected, TextSpans( result ) );
 			if ( result.Match is not { } match ) { continue; }
 			Assert.Equal( input.Substring( match.Index, match.Length ), match.Value );

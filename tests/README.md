@@ -48,8 +48,12 @@ and syntax. The [GNU repeated-group subset](Gnu/GnuRepeatedSpanTests.cs)
 adds 40 outcomes for acceptance, whole spans, reference profiles and input
 surfaces. The [repeated-register subset](Gnu/GnuRepeatedRegisterTests.cs)
 adds 32 outcomes covering optional iterations, references and the 542
-separate native and managed capture expectations. The current required
-total is 17,796 outcomes per runtime across 61 subsets.
+separate native and managed capture expectations. The
+[prepared string subset](InputDecoding/PreparedStringInputTests.cs) adds
+11 outcomes for UTF-16 coordinates, invalid starts, unpaired surrogates,
+concurrent reuse, cancellation, external implementations and allocation
+growth. The current required total is 17,807 outcomes per runtime across
+62 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

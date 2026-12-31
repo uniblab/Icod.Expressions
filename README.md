@@ -171,9 +171,12 @@ walks maintainers through a capability upgrade and a new-language trial.
 - **Selection.** The earliest eligible start wins. Greedy whole-match length,
   shortest modifiers and capture priorities depend on the dialect.
   [POSIX and GNU can agree on the whole match and return different captures](samples/README.md#compare-capture-selection).
-- **Input ownership.** Ordinary byte results refer to the supplied memory.
-  Prepared input owns a snapshot for repeated searches. UTF-8 defaults to
-  preserving malformed bytes. Raw byte mode consumes one byte per unit.
+- **Repeated searches.** [Prepare a string once](samples/README.md#find-successive-matches)
+  with `RegularExpressionPreparedStringInput.Prepare` to reuse its decoded
+  text and UTF-16 offsets across searches.
+- **Byte ownership.** Ordinary byte results refer to the supplied memory.
+  Prepared byte input owns a snapshot. UTF-8 defaults to preserving
+  malformed bytes. Raw byte mode consumes one byte per unit.
 - **Work limits.** Use `MaximumNestingDepth`, `MaximumMatchStates` and
   cancellation for expensive workloads. Async methods can complete inline.
   [Ambiguous repetitions](doc/REPETITION-STORAGE.md) can require exponential work.
