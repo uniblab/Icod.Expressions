@@ -11,20 +11,49 @@ $verify = Join-Path $root 'packaging/VerifyPackageArtifact.ps1'
 $packages = @(Get-ChildItem -LiteralPath $ArtifactDirectory -File -Filter '*.nupkg')
 if ($packages.Count -ne 1) { throw 'Expected one candidate package.' }
 $candidate = $packages[0]
-$version = (Get-PackageMetadata -PackagePath $candidate.FullName).Version
+$original = Get-PackageMetadata -PackagePath $candidate.FullName
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('artifact-' + [guid]::NewGuid().ToString('N'))
 $copy = Join-Path $temporary $candidate.Name
-
-function Test-CandidateCopy {
-    & $verify -ArtifactDirectory $temporary -Configuration $Configuration -ExpectedVersion $version -ExpectedId Icod.Expressions -ExpectedPackageCount 1
+$rejected = 0
+$verification = @{
+    ArtifactDirectory = $temporary
+    Configuration = $Configuration
+    ExpectedId = 'Icod.Expressions'
+    ExpectedVersion = $original.Version
+    ExpectedPackageCount = 1
 }
+# Source archives can be built locally without Git metadata. CI always knows the checkout SHA.
+$commit = $env:GITHUB_SHA
+if (-not $commit) { $commit = $original.NuspecMetadata.repository.GetAttribute('commit') }
+if ($commit) { $verification.ExpectedCommit = $commit }
 
 function Edit-Nuspec($Entry, [string]$Change) {
     $reader = [IO.StreamReader]::new($Entry.Open())
     try { [xml]$spec = $reader.ReadToEnd() } finally { $reader.Dispose() }
     $metadata = $spec.package.metadata
     $readme = $metadata.SelectSingleNode("*[local-name()='readme']")
-    switch ($Change) {
+    switch -Wildcard ($Change) {
+        'authors'     { $metadata.authors = 'Unknown' }
+        'description' { $metadata.description = 'Old package description' }
+        'tags'        { $metadata.tags = 'regex' }
+        'license'     { $metadata.license.InnerText = 'MIT' }
+        'license-type' { $metadata.license.SetAttribute('type', 'file') }
+        'releaseNotes' { $metadata.releaseNotes = $metadata.releaseNotes.Replace("/blob/v$($original.Version)/", '/blob/main/') }
+        'repository-url' { $metadata.repository.SetAttribute('url', 'https://example.invalid/') }
+        'repository-type' { $metadata.repository.SetAttribute('type', 'other') }
+        'missing-commit' { $metadata.repository.RemoveAttribute('commit') }
+        'wrong-commit' { $metadata.repository.SetAttribute('commit', ('0' * 40)) }
+        'repeat-*' {
+            $name = $Change.Substring('repeat-'.Length)
+            $field = $spec.SelectSingleNode("//*[local-name()='$name']")
+            $null = $field.ParentNode.AppendChild($field.CloneNode($true))
+        }
+        'missing-notes' { $null = $metadata.RemoveChild($metadata.SelectSingleNode("*[local-name()='releaseNotes']")) }
+        'missing-dependencies' { $null = $metadata.RemoveChild($metadata.dependencies) }
+        'missing-group' { $null = $metadata.dependencies.RemoveChild($metadata.dependencies.group[0]) }
+        'duplicate-group' { $metadata.dependencies.group[0].targetFramework = $metadata.dependencies.group[1].targetFramework }
+        'wrong-group' { $metadata.dependencies.group[0].targetFramework = 'net7.0' }
+        'nonempty-group' { $metadata.dependencies.group[0].InnerText = 'unexpected' }
         'undeclared' { $null = $metadata.RemoveChild($readme) }
         'redirected' { $readme.InnerText = 'licenses/Locale-Data.txt' }
         'repeated'   { $null = $metadata.AppendChild($readme.CloneNode($true)) }
@@ -35,6 +64,7 @@ function Edit-Nuspec($Entry, [string]$Change) {
             $dependency.SetAttribute('version', '1.0.0')
             $null = $group.AppendChild($dependency)
         }
+        default { throw "Unknown nuspec change '$Change'." }
     }
     $stream = $Entry.Open()
     try {
@@ -82,9 +112,10 @@ function Assert-Rejected([string]$Path, [string]$Change, [string]$ExpectedError 
         $archive.Dispose()
     }
     try {
-        Test-CandidateCopy 6>$null
+        & $verify @verification 6>$null
     } catch {
         if (-not $_.Exception.Message.Contains($ExpectedError)) { throw }
+        $script:rejected++
         return
     }
     throw "Accepted $Change of $Path."
@@ -93,7 +124,24 @@ function Assert-Rejected([string]$Path, [string]$Change, [string]$ExpectedError 
 New-Item -ItemType Directory -Path $temporary | Out-Null
 try {
     Copy-Item -LiteralPath $candidate.FullName -Destination $copy
-    Test-CandidateCopy
+    & $verify @verification
+    foreach ($field in 'authors', 'description', 'tags', 'license', 'releaseNotes') {
+        Assert-Rejected 'Icod.Expressions.nuspec' $field $field
+    }
+    Assert-Rejected 'Icod.Expressions.nuspec' 'license-type' 'license'
+    Assert-Rejected 'Icod.Expressions.nuspec' 'repository-url' 'repository'
+    Assert-Rejected 'Icod.Expressions.nuspec' 'repository-type' 'repository'
+    if ($commit) {
+        Assert-Rejected 'Icod.Expressions.nuspec' 'missing-commit' 'repository commit'
+        Assert-Rejected 'Icod.Expressions.nuspec' 'wrong-commit' 'repository commit'
+    }
+    foreach ($field in 'metadata', 'id', 'version', 'releaseNotes', 'dependencies') {
+        Assert-Rejected 'Icod.Expressions.nuspec' "repeat-$field" $field
+    }
+    Assert-Rejected 'Icod.Expressions.nuspec' 'missing-notes' 'releaseNotes'
+    foreach ($change in 'missing-dependencies', 'missing-group', 'duplicate-group', 'wrong-group', 'nonempty-group') {
+        Assert-Rejected 'Icod.Expressions.nuspec' $change 'dependencies'
+    }
     foreach ($change in 'undeclared', 'redirected', 'repeated') {
         Assert-Rejected 'Icod.Expressions.nuspec' $change 'README.md'
     }
@@ -109,6 +157,7 @@ try {
             Assert-Rejected $path $change
         }
     }
+    Write-Host "Verified the original and rejected $rejected damaged package copies."
 } finally {
     Remove-Item -LiteralPath $temporary -Recurse -Force
 }

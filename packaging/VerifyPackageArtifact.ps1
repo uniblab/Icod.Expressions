@@ -13,7 +13,10 @@ param(
 
     [switch]$AllowNoPackages,
 
-    [string]$GitHubOutputPath = ''
+    [string]$GitHubOutputPath = '',
+
+    [ValidatePattern('\A[0-9a-f]{40}\z')]
+    [string]$ExpectedCommit
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,6 +24,61 @@ Set-StrictMode -Version Latest
 
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Import-Module (Join-Path $PSScriptRoot 'RepositoryTools.psm1') -Force
+
+function Get-NuspecField([Xml.XmlElement]$Metadata, [string]$Name) {
+    $fields = $Metadata.SelectNodes("*[local-name()='$Name']")
+    if ($fields.Count -ne 1 -or $fields[0].NamespaceURI -cne $Metadata.NamespaceURI) {
+        throw "Expected exactly one nuspec '$Name' field."
+    }
+    return $fields[0]
+}
+
+function Assert-ExpressionsMetadata([Xml.XmlElement]$Metadata) {
+    [xml]$project = Get-Content -LiteralPath (Join-Path $repositoryRoot 'Icod.Expressions.csproj') -Raw
+    $properties = $project.SelectSingleNode('/Project/PropertyGroup[Version]')
+    # NuGet writes space-separated tags. The project interpolates Version in both parts of the notes URL.
+    $expected = @{
+        id = $properties.AssemblyName
+        version = $properties.Version
+        authors = $properties.Authors
+        description = $properties.Description
+        license = $properties.PackageLicenseExpression
+        readme = $properties.PackageReadmeFile
+        tags = $properties.PackageTags.Replace(';', ' ')
+        releaseNotes = $properties.PackageReleaseNotes.Replace('$(Version)', $properties.Version)
+    }
+    foreach ($name in $expected.Keys) {
+        $field = Get-NuspecField $Metadata $name
+        if ($field.InnerText -cne $expected[$name] -or $field.SelectNodes('*').Count -ne 0) {
+            throw "The nuspec '$name' differs from Icod.Expressions.csproj."
+        }
+    }
+    if ((Get-NuspecField $Metadata 'license').GetAttribute('type') -cne 'expression') {
+        throw 'The nuspec license must be an expression.'
+    }
+    $repository = Get-NuspecField $Metadata 'repository'
+    if ($repository.GetAttribute('type') -cne $properties.RepositoryType -or
+        $repository.GetAttribute('url') -cne $properties.RepositoryUrl) {
+        throw 'The nuspec repository differs from Icod.Expressions.csproj.'
+    }
+    if ($ExpectedCommit -and $repository.GetAttribute('commit') -cne $ExpectedCommit) {
+        throw "The nuspec repository commit must be $ExpectedCommit."
+    }
+
+    $dependencies = Get-NuspecField $Metadata 'dependencies'
+    $targets = $properties.TargetFrameworks.Split(';')
+    $groups = foreach ($group in $dependencies.SelectNodes('*')) {
+        if ($group.LocalName -cne 'group' -or $group.NamespaceURI -cne $Metadata.NamespaceURI -or
+            $group.SelectNodes('*').Count -ne 0) {
+            throw 'The nuspec dependencies must contain only empty groups.'
+        }
+        $group.GetAttribute('targetFramework')
+    }
+    if (-not [string]::IsNullOrWhiteSpace($dependencies.InnerText) -or
+        @($groups).Count -ne $targets.Count -or (Compare-Object $targets $groups -CaseSensitive)) {
+        throw 'The nuspec dependencies must contain one empty group per target framework.'
+    }
+}
 
 if (-not [System.IO.Path]::IsPathRooted($ArtifactDirectory)) {
     $ArtifactDirectory = Join-Path $repositoryRoot $ArtifactDirectory
@@ -71,6 +129,7 @@ foreach ($package in $packages) {
             if ($metadata.DependencyCount -ne 0) {
                 throw "Package '$($package.Name)' must have no NuGet dependencies."
             }
+            Assert-ExpressionsMetadata $metadata.NuspecMetadata
         } elseif (-not [string]::IsNullOrWhiteSpace($metadata.Readme)) {
             $readmeEntry = $archive.Entries |
                 Where-Object { $_.FullName -eq $metadata.Readme } |
