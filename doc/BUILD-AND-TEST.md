@@ -36,8 +36,8 @@ done
 sh tools/verify-a05-candidate.sh
 ```
 
-The [result contract](../packaging/test-results.json) checks 17,764 outcomes
-in 60 subsets per runtime. The [test inventory](../tests/README.md) explains
+The [result contract](../packaging/test-results.json) checks 17,796 outcomes
+in 61 subsets per runtime. The [test inventory](../tests/README.md) explains
 the separate corpora and counts. [CI validation](CI-VALIDATION.md) also
 checks runner identity, framework-specific results and native comparisons.
 The original [extraction](EXTRACTION-READINESS.md) preserves a frozen

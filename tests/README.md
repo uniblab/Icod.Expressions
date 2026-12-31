@@ -46,8 +46,10 @@ The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
 outcomes for four pairs of policy IDs and 60 combinations of locale
 and syntax. The [GNU repeated-group subset](Gnu/GnuRepeatedSpanTests.cs)
 adds 40 outcomes for acceptance, whole spans, reference profiles and input
-surfaces. The current required total is 17,764 outcomes per runtime across
-60 subsets.
+surfaces. The [repeated-register subset](Gnu/GnuRepeatedRegisterTests.cs)
+adds 32 outcomes covering optional iterations, references and the 542
+separate native and managed capture expectations. The current required
+total is 17,796 outcomes per runtime across 61 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

@@ -101,8 +101,9 @@ its earlier value.
 | `(a?){2}\1` | `baaa` | No match from offset zero. Starting at offset one finds `[1,4)`. |
 
 The [repeated-group matrices](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
-check acceptance and both whole-match boundaries independently of
-numbered register reporting.
+check acceptance, both whole-match boundaries and all numbered registers.
+The [iteration examples](GNU-PROFILE-CAPTURES.md#which-iteration-supplies-the-capture)
+show how changing an upper bound can change the reported capture.
 
 An unbounded tail can revisit its own closing node without consuming another
 character. For an eligible empty reference, the matcher traces viable

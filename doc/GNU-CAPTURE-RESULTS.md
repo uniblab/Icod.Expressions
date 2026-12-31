@@ -77,6 +77,15 @@ kept outside the native-equals-managed parity corpora. Qualification is bounded
 to the listed cases and pinned revision, rather than a claim of exhaustive
 capture equivalence.
 
+The [repeated-group searches](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
+also expose incomplete registers in nested loops. For `(a*)*\1` on `aaa`,
+both engines match `[0,3)`. Pinned Gnulib reports `(0,-1)` for group 1.
+The managed path captures the second `a` at `[1,2)` and uses it to match the
+third. For `((a?)(b?))*\1` on `ab`, the managed path reports three
+participating empty captures at zero. The native second group lacks an end.
+The [fixtures](../tests/Gnu/GnuIncompleteRegisterCases.cs) keep both arrays
+for every affected input, including inner groups whose participation differs.
+
 The managed API returns match objects, so it preserves whole-match data and
 suppresses only numbered submatch results. Native POSIX `regexec` with no-sub
 set ignores its entire match-register array, including register zero. These
