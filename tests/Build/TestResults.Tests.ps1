@@ -191,9 +191,11 @@ try {
     }
     $current = Get-Content -LiteralPath (Join-Path $root 'packaging/test-results.json') -Raw | ConvertFrom-Json
     $total = $current.minimumTests.ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
-    $inventory = Get-Content -LiteralPath (Join-Path $root 'tests/README.md') -Raw
     $expected = "$total outcomes per runtime across $($current.subsets.Count) required subsets"
-    Assert-True ($inventory.Contains($expected)) "Update the current test requirements in tests/README.md to reflect $expected."
-    $script:checks++
+    foreach ($document in 'tests/README.md', 'doc/POSIX-GNU-CONFORMANCE-MATRIX.md') {
+        $inventory = Get-Content -LiteralPath (Join-Path $root $document) -Raw
+        Assert-True ($inventory.Contains($expected)) "Update the current test requirements in $document to reflect $expected."
+        $script:checks++
+    }
     Write-Host "PASS: $script:checks result and runner checks"
 } finally { Remove-Item $temporary -Recurse -Force }
