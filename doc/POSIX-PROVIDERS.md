@@ -136,13 +136,14 @@ release runner covering all non-NUL ASCII range endpoints and 1,152 pairs of
 two-group patterns. The listed cases define the extent of this qualification.
 Non-ASCII matching uses the existing managed scalar and byte policies.
 The separate [C.UTF-8 qualification](POSIX-C-UTF8.md) has 156 managed outcomes
-and compares 100 whole-match and 26 numbered-capture cases with glibc. Language-specific locales and
-multi-scalar collating elements remain outside these two profiles.
+and compares 100 whole-match and 26 numbered-capture cases with glibc.
+C and C.UTF-8 both retain single-scalar collating names.
 
-The [next locale phase](LOCALE-SUPPORT-PLAN.md) defines a versioned catalog,
-selection precedence, language-specific collation and separate strict/GNU
-qualification gates. Those targets are planned; the options and supported
-locales listed above describe the current API.
+The four [language profiles](LOCALE-PROFILES.md) add [multi-scalar
+collating elements](LOCALE-MATCHING.md). Their [selection tests](LOCALE-QUALIFICATION.md)
+independently check overlapping elements, captures, backreferences and
+work limits. The [package checks](LOCALE-PACKAGE.md) cover all six current
+profiles and the earlier identifiers.
 
 The [case-folding corpus](POSIX-CASE-FOLDING.md) adds 98 paired C-locale
 fixtures and 279 outcomes for literals, captures and BRE references. It checks

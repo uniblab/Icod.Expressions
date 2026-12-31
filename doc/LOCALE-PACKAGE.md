@@ -17,19 +17,24 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 
 ## Before restoration
 
-The [package verifier](../packaging/VerifyPackageArtifact.ps1) compares
-these five files with the checkout byte for byte using SHA-256.
+The [package verifier](../packaging/VerifyPackageArtifact.ps1) requires one
+`README.md` declaration, no NuGet dependencies and exactly the three target
+DLLs. It compares six files with the checkout byte for byte using SHA-256.
 
+- [Package README](nuget/README.md) at the archive root
 - [Character data](../src/Internal/Locales/character-data.json), [collation data](../src/Internal/Locales/Collation/collation-data.json) and [source inventory](../tools/LocaleInventory/reference/source-inventory.json) in `locale-data/`
 - [Locale notice](../licenses/Locale-Data.txt) and [Unicode notice](../licenses/Unicode-3.0.txt) in `licenses/`
 
 Each path must occur exactly once with its canonical spelling. Case variants
 and duplicate entries can otherwise collide during extraction. Linux x64
-[checks temporary copies](../tests/Build/PackageLocales.Tests.ps1) of the
-verified candidate. For each of the five paths it independently removes
+[checks temporary copies](../tests/Build/PackageArtifact.Tests.ps1) of the
+verified candidate. For each of the six paths it independently removes
 the entry, changes a byte without changing the length, adds a duplicate
-and adds a case variant. The unmodified copy must pass and each of the
-20 altered packages must fail on the affected path.
+and adds a case variant. Six more cases remove, redirect or duplicate the
+README declaration, add a dependency, or introduce an assembly under `ref/`
+or `runtimes/`. The original must pass and all 30 copies must fail for
+the expected reason. The [API comparison](CI-VALIDATION.md) separately
+checks each packaged DLL before restoration on Linux x64.
 
 ## After restoration
 
@@ -62,7 +67,7 @@ its manifest resources and those files.
 These checks run outside the counted xUnit suite on all
 [18 platform and runtime combinations](CI-VALIDATION.md).
 To reproduce the archive checks after a local build, run
-`./tests/Build/PackageLocales.Tests.ps1 -ArtifactDirectory artifacts`
+`./tests/Build/PackageArtifact.Tests.ps1 -ArtifactDirectory artifacts`
 in PowerShell from the repository root. Follow the
 [sample instructions](../samples/PackageSmoke/README.md) for a fresh restore.
 

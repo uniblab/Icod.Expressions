@@ -155,11 +155,12 @@ function Get-PackageMetadata {
             throw "Package '$PackagePath' does not declare package ID and version."
         }
 
-        $readmeNode = $metadata.SelectSingleNode("*[local-name()='readme']")
+        $readmes = $metadata.SelectNodes("*[local-name()='readme']")
         return [pscustomobject]@{
             Id = $idNode.InnerText.Trim()
             Version = $versionNode.InnerText.Trim()
-            Readme = if ($null -eq $readmeNode) { '' } else { $readmeNode.InnerText.Trim().Replace('\\', '/') }
+            Readme = if ($readmes.Count -eq 1) { $readmes[0].InnerText.Trim() } else { '' }
+            DependencyCount = $metadata.SelectNodes("*[local-name()='dependencies']//*[local-name()='dependency']").Count
         }
     } finally {
         $archive.Dispose()

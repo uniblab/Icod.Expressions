@@ -16,11 +16,11 @@ and reports the first malformed UTF-8 byte and its source offset when decoding
 throws. See the [alpha.4 release notes](https://github.com/uniblab/Icod.Expressions/blob/main/doc/ALPHA-4-RELEASE.md)
 and [publication procedure](doc/ALPHA-4-PUBLISH.md).
 
+For the current development branch, start with the [package guide](doc/nuget/README.md)
+and the [1.0 API and conformance review](doc/BRE-ERE-1.0-AUDIT.md).
 The [POSIX/GNU conformance matrix](doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
-records the completed implementation milestone for the declared C/C.UTF-8
-strict-provider and canonical GNU C-locale scope. It consolidates implemented
-features, accepted deviations, unsupported/deferred features and the bounds
-of the qualification. Release validation remains a separate gate.
+records the supported grammars, six locale profiles, accepted deviations
+and limits of the qualification. Release validation remains a separate gate.
 
 Current development after `0.1.0-alpha.4` adds opt-in matching for
 `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`. Strict BRE,
@@ -84,7 +84,25 @@ remain available. See the [strict provider guide](doc/POSIX-PROVIDERS.md).
 
 ### GNU Extended
 
+Use a canonical profile for GNU syntax. The named GNU `PosixExtended`
+configuration supports backreferences. For strict ERE use `Ere.Provider`.
+
 ```csharp
+using Icod.Expressions.Gnu;
+
+var provider = GnuRegularExpressionProvider.Default;
+var compiled = provider.Compile( @"(ab)\1", GnuRegexProfiles.PosixExtended );
+var result = compiled.Expression!.Match( "zabab" ).Match!;  // "abab" at index 1
+```
+
+### Original GNU compatibility providers
+
+The original providers take `RegularExpressionOptions` and use the current
+.NET culture by default. Pass the C character provider explicitly for invariant
+matching with their historical syntax.
+
+```csharp
+using System;
 using Icod.CommandFramework.RegularExpressions;
 
 var provider = new GnuExtendedRegularExpressionProvider(
@@ -138,6 +156,9 @@ locales in current development, set `LocaleProfile` for strict matching or
 pass the same profile to the GNU factory. The tables ship in the assembly.
 
 ```csharp
+using Icod.Expressions.Posix;
+using Ere = Icod.Expressions.Ere;
+
 var czech = Icod.Expressions.Locales.Profiles.CsCzUtf8;
 var options = new PosixRegularExpressionOptions { LocaleProfile = czech };
 var pair = Ere.Provider.Default.Compile( "([[.ch.]])", options ).Expression!;
@@ -160,15 +181,17 @@ var pair = provider.Compile( @"^\(i\)\1$", options ).Expression!;
 var match = pair.Match( "ıi"u8.ToArray() ).Match!;  // 3 bytes, first capture 2 bytes
 ```
 
-GNU uses directed uppercase mappings. For example, `k` and `K` compare
+GNU C.UTF-8 uses directed uppercase mappings. For example, `k` and `K` compare
 differently with case ignored. Multibyte literals such as `[é]` work.
-GNU range endpoints and collating names must be ASCII after case projection.
+In this profile, range endpoints must fit in one ASCII byte after case
+projection. Collating names also exclude NUL. The [four language profiles](doc/GNU-LOCALE-BRACKETS.md)
+use their own collation tables.
 
 `ICompiledRegularExpression.Match(string)` returns UTF-16 positions. Its
-`ReadOnlyMemory<byte>` overload accepts byte-valued input or explicitly
-decoded UTF-8 and returns authoritative source-byte positions. Set
-`RegularExpressionInputOptions.DecodingMode` and `InvalidEncodingPolicy` to
-choose decoding and malformed-input behavior. Prepared byte input supports
+`ReadOnlyMemory<byte>` overload defaults to UTF-8 with
+`InvalidEncodingPolicy.PreserveBytes` and returns authoritative source-byte
+positions. For one unit per byte, set `RegularExpressionInputOptions.DecodingMode`
+to `TextDecodingMode.Bytes`. Prepared byte input supports
 repeated searches without changing the source-byte coordinate contract.
 
 The GNU providers accept a character-class and collation policy. Use
@@ -399,12 +422,13 @@ baseline was accepted on 2026-10-23 with its classified limits; this does not
 establish strict standards conformance or an ownership change.
 The inherited GNU defaults preserve extraction compatibility, including
 Extended middle-anchor behavior. Separately selected [strict BRE/ERE providers](doc/POSIX-PROVIDERS.md)
-implement the qualified C-locale standards contracts. Independent GNU syntax
+implement the qualified POSIX contracts. Independent GNU syntax
 controls include pattern-newline alternation and the [repetition-context policies](doc/GNU-REPETITION-CONTEXTS.md).
 The [canonical Gnulib profiles](doc/GNU-PREDEFINED-PROFILES.md) supply all thirteen
 pinned names through the first-class `Icod.Expressions.Gnu` API, with exact
-composition checks and bounded C-locale native qualification.
-Named profiles support their catalogued multi-scalar elements in brackets.
+composition checks and bounded native qualification for the documented
+profiles. The four language profiles support their catalogued multi-scalar
+elements in brackets.
 The probed empty-anchor
 captures agree with the included pinned Gnulib engine. The `tac` consumer's provider/options mismatch is tracked
 separately in [Icod.CoreUtils #190](https://github.com/uniblab/Icod.CoreUtils/issues/190).

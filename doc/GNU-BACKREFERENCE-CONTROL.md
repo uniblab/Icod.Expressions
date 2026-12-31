@@ -52,9 +52,10 @@ captures preserves validation. Disabling references makes the digits literal.
 ## Backreferences to repeated captures
 
 In the C locale, pinned Gnulib returns no match for the PosixBasic pattern
-`\(a*\)\{2\}\1` on `aaa` when capture registers are requested. Alpha.4 matched
-all three characters with group 1 at `[3,3)`. The GNU providers now return
-no match. Strict BRE continues to return the whole match and that empty capture.
+`\(a*\)\{2\}\1` on `aaa` when capture registers are requested. The
+[alpha.4 tag](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.4)
+and current GNU providers both return no match. Strict BRE returns all
+three characters with group 1 at `[3,3)`.
 
 Gnulib expands an interval into separate copies of the group. When several
 copies can close the same register at the same input offset, its backreference

@@ -298,7 +298,7 @@ sealed class Icod.Expressions.Gnu.GnuRegexOptions : System.IEquatable<Icod.Expre
   property int MaximumMatchStates { get; init; }
   property int MaximumNestingDepth { get; init; }
 static class Icod.Expressions.Gnu.GnuRegexProfiles
-  field static string GnulibRevision
+  field const string GnulibRevision = "fb7312fa8d3df29f0ca0678f669b9a5b88a078ec"
   property static Icod.Expressions.Gnu.GnuRegexOptions Awk { get; }
   property static Icod.Expressions.Gnu.GnuRegexOptions Ed { get; }
   property static Icod.Expressions.Gnu.GnuRegexOptions Egrep { get; }

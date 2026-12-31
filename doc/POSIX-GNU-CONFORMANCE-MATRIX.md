@@ -1,13 +1,12 @@
 # POSIX/GNU BRE/ERE conformance matrix
 
-This record closes the original feature-development phase for the declared
-scope: strict POSIX BRE/ERE with `Locale.C` and the managed `Locale.CUtf8`
-profile, and the thirteen canonical GNU configurations under their qualified
-C-locale contract. The features below are implemented with the accepted
-policies and limits recorded here. Qualification remains bounded; this is not
-certification of every expression, locale or native implementation.
+This matrix covers strict POSIX BRE and ERE and the thirteen canonical GNU
+configurations. Each supports C, C.UTF-8 and four pinned language profiles.
+The [1.0 review](BRE-ERE-1.0-AUDIT.md) connects these contracts to the
+public API and the packaged assemblies. The evidence is bounded by the
+specific syntax, inputs, locale policies and native revisions tested.
 
-The baseline is merged [PR #483](https://github.com/uniblab/Icod.Expressions/pull/483),
+The original C/C.UTF-8 milestone used [PR #483](https://github.com/uniblab/Icod.Expressions/pull/483),
 source [29ab10f](https://github.com/uniblab/Icod.Expressions/tree/29ab10fcc9e95bbc3ab72fe3bc580910dca4648e).
 The named-locale section records later development beyond alpha.4.
 Detailed contracts and fixtures remain the authority
@@ -33,6 +32,7 @@ and this record together.
 | Both strict providers, `Locale.CUtf8` | POSIX grammar with fixed glibc 2.41 character data, symmetric single-scalar case families and scalar-order collation | [C.UTF-8](POSIX-C-UTF8.md) |
 | `GnuRegularExpressionProvider` and `GnuRegexProfiles` | All thirteen pinned names, including aliases, and all 23 required independent semantic controls | [GNU contract](GNU-REGEX-CONTRACT.md), [profile inventory](GNU-PREDEFINED-PROFILES.md), [syntax-bit disposition](GNU-SYNTAX-BIT-MATRIX.md) |
 | `GnuRegularExpressionProvider.ForLocale(Profiles.CUtf8)` | All thirteen syntax profiles, directed uppercase matching, standard classes and single-byte collation for names and endpoints | [GNU C.UTF-8](GNU-C-UTF8.md) |
+| Strict `LocaleProfile` and GNU `ForLocale` | en_US.UTF-8, de_DE.UTF-8, tr_TR.UTF-8 and cs_CZ.UTF-8 with pinned character and collation data | [Profile IDs](LOCALE-PROFILES.md), [strict qualification](LOCALE-QUALIFICATION.md), [GNU brackets](GNU-LOCALE-BRACKETS.md) |
 | Original GNU providers and compatibility presets | Preserved historical defaults and extraction behavior; distinct from the canonical configurations and strict contracts | [GNU contract](GNU-REGEX-CONTRACT.md), [extraction record](EXTRACTION-READINESS.md) |
 
 The strict language target is POSIX.1-2024 Issue 8. Required behavior, expressly
@@ -59,9 +59,9 @@ The accepted policies and qualification boundaries below also apply.
 | Numeric backreferences | BRE references 1–9, opening-order numbering, required closed-group validation; strict ERE rejects numeric references | References or literal digits according to the profile; branch-local availability and groups completed before a later reference | [Grammar](POSIX-GRAMMAR.md), [GNU references](GNU-BACKREFERENCE-CONTROL.md) |
 | Whole and subexpression selection | Earliest start, longest eligible whole span, POSIX greedy history/subpattern priority and final-parent capture scope | Earliest start and longest whole span, then GNU capture/register-path ordering | [POSIX captures](POSIX-CAPTURES.md), [GNU profile captures](GNU-PROFILE-CAPTURES.md) |
 | Shortest repetitions | ERE `*?`, `+?`, `??` and interval modifiers; ERE-only `Minimal` inversion; BRE ignores `Minimal` | Retains each GNU profile's operator meanings | [Shortest and mixed repetitions](POSIX-SHORTEST.md) |
-| Brackets, classes and ranges | Lists/negation, twelve standard classes, original ordinal ranges and case closure; C.UTF-8 adds two locale class names | Named-class recognition, bracket quoting, folded endpoint order and empty-range policy are configurable | [Brackets](POSIX-BRACKETS.md), [byte-domain sets](BRACKET-DOMAIN-QUALIFICATION.md), [C.UTF-8](POSIX-C-UTF8.md) |
-| Collating symbols and equivalence classes | One scalar per name; scalar-order ranges; exact equivalence before case closure | Qualified C-locale singleton meanings for all 127 non-NUL ASCII names | [Collating names](COLLATING-NAME-QUALIFICATION.md) |
-| Case comparison and original values | ASCII in C; fixed symmetric case families in C.UTF-8; BRE references participate | Selected character-provider policy; default invariant C | [Case folding](POSIX-CASE-FOLDING.md), [C.UTF-8](POSIX-C-UTF8.md), [GNU contract](GNU-REGEX-CONTRACT.md) |
+| Brackets, classes and ranges | Lists, negation, standard classes and case closure. C and C.UTF-8 use ordinal ranges. Language profiles use pinned collation | Named-class recognition, bracket quoting, folded endpoint order and empty-range policy are configurable | [Brackets](POSIX-BRACKETS.md), [byte-domain sets](BRACKET-DOMAIN-QUALIFICATION.md), [locale data](LOCALE-COLLATION.md) |
+| Collating symbols and equivalence classes | Single-scalar names in C and C.UTF-8. Language profiles include multi-scalar elements | All 127 non-NUL ASCII names in C. C.UTF-8 requires single-byte names after case projection. Language profiles use their own tables | [Collating names](COLLATING-NAME-QUALIFICATION.md), [strict matching](LOCALE-MATCHING.md), [GNU brackets](GNU-LOCALE-BRACKETS.md) |
+| Case comparison and original values | ASCII in C and symmetric case families in the UTF-8 profiles. BRE references participate | Invariant C by default. The UTF-8 factory profiles use directed uppercase mappings | [Case folding](POSIX-CASE-FOLDING.md), [C.UTF-8](POSIX-C-UTF8.md), [GNU contract](GNU-REGEX-CONTRACT.md) |
 | Line anchors and execution flags | BRE contextual anchors, ERE context-independent anchors, LF-sensitive mode, `NotBeginningOfLine` and `NotEndOfLine` | Context policy, newline anchors, dot and negated-list separator policies compose independently | [Execution](POSIX-EXECUTION.md), [anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
 | GNU assertions and classes | Rejected as extensions by strict providers | Word/space classes, word boundaries/edges, whole-subject assertions, or literal spellings when disabled | [GNU word and boundary qualification](GNU-WORD-BOUNDARIES.md) |
 | Captures and suppression | Numbered captures, participating empty versus absent groups; suppression retains whole data and compiled group count | Same managed result-shape guarantees, with GNU selection and complete-span policy | [POSIX results](POSIX-CAPTURE-RESULTS.md), [GNU results](GNU-CAPTURE-RESULTS.md) |
@@ -194,11 +194,10 @@ Accepted policies remain part of the contract. The unsupported/deferred rows
 identify scope expansions rather than silently pending fixes to that milestone.
 
 Further work should be driven by a specific defect, uncovered requirement,
-changed upstream reference or measured workload. Broader locale support and
-multi-scalar collation need their own design/qualification decisions. Regression
-maintenance, source/API preservation and release validation continue under the
-existing [CI and release gates](CI-VALIDATION.md); this record does not grant
-release approval or change package versions, tags or consumer responsibilities.
+changed upstream reference or measured workload. Additional locales would
+need pinned data and independent qualification. Regression maintenance,
+source and API preservation and release validation continue under the
+[CI and release gates](CI-VALIDATION.md).
 
 For reproduction, the [managed result contract](../packaging/test-results.json)
 is enforced by `packaging/Invoke-Tests.ps1`. Run

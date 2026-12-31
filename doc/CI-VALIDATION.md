@@ -15,8 +15,8 @@ SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
 verify six current profiles, five earlier IDs and three collation tables on each
-runtime. Linux x64 also verifies that changing, removing or duplicating
-any locale manifest or data notice causes package validation to fail.
+runtime. Linux x64 also tests 30 damaged package copies covering the README,
+locale files, dependency declarations and extra assemblies.
 
 | Trigger | Configuration | Additional checks |
 |---|---|---|
@@ -25,8 +25,18 @@ any locale manifest or data notice causes package validation to fail.
 | Manual release validation | Release | Qualify the exact main commit, validate one release artifact and skip all publishing jobs |
 | Reviewed version tag | Release | Qualify the same commit and publish the verified artifact after all six native jobs pass |
 
-Linux x64 also checks the A05 identities, glibc comparisons and compiled
-public API. Both macOS jobs independently check the bounded Issue 8 shortest
+Linux x64 checks the A05 identities and glibc comparisons. The shared
+package consumer step on Linux x64 runs the [public API comparison](../tools/RegularExpressionApiSnapshot/verify-package.sh)
+before restoring the candidate. This includes the separate release package
+job. The .NET 10 inspection tool loads each target DLL from the archive in
+isolation, checks its assembly name and target framework, then compares all
+exported types against the [current declarations](Icod.Expressions-Public-API.txt).
+Only the assembly version header is skipped. A second check requires the
+[original types and members](Icod.Expressions-A00-Compiled-API.txt) to remain
+present even if the current snapshot changes. See the [1.0 review](BRE-ERE-1.0-AUDIT.md)
+for the limits of these checks and local commands.
+
+Both macOS jobs independently check the bounded Issue 8 shortest
 corpus with their system regex implementation. Linux x64 and both macOS jobs
 also run the portable [POSIX capture-result oracle](POSIX-CAPTURE-RESULTS.md),
 including actual `REG_NOSUB` calls and sentinel-register checks.

@@ -6,7 +6,9 @@ omitted while whole-match data, compiled group counts and POSIX selection remain
 available, including shortest and `Minimal` repetition behavior.
 
 `Icod.Expressions.Ere.Provider` implements the strict ERE grammar with C as
-the default and [C.UTF-8](POSIX-C-UTF8.md) as an opt-in locale. The [provider guide](POSIX-PROVIDERS.md) describes its
+the default. Select [C.UTF-8](POSIX-C-UTF8.md) or one of the four
+[language profiles](LOCALE-PROFILES.md) at compile time.
+The [provider guide](POSIX-PROVIDERS.md) describes its
 API, rejection policies and qualification boundaries. The existing GNU Extended
 provider retains its behavior. This contract remains the standards target.
 The [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) records current
@@ -28,11 +30,10 @@ to GNU configuration and does not select this strict interface.
 | Invalid syntax | Distinguish required errors from undefined or unspecified constructs. Record any additional rejection policy separately. |
 
 The strict surface uses a 32,767 interval bound, compile-time locale selection
-and the greedy capture ordering documented in [POSIX-CAPTURES.md]. Full locale
-conformance requires representable multi-character collating elements or a
-clearly scoped limitation. Issue 8 shortest quantifiers and the ERE-only
+and the greedy capture ordering documented in [POSIX-CAPTURES.md](POSIX-CAPTURES.md).
+Issue 8 shortest quantifiers and the ERE-only
 `Minimal` option are implemented with the bounded qualification and explicit
-mixed-nesting policy documented in [POSIX-SHORTEST.md].
+mixed-nesting policy documented in [POSIX-SHORTEST.md](POSIX-SHORTEST.md).
 
 ## Context-independent anchors
 
@@ -87,8 +88,10 @@ separately from the required case-counterpart behavior.
 The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
-expectations. Language-specific collation, normalization and multi-character
-case expansions are outside the two supported locale contracts.
+expectations. C and C.UTF-8 retain scalar-order collation. The four language
+profiles support [multi-scalar collating elements](LOCALE-MATCHING.md) and
+[separate selection tests](LOCALE-QUALIFICATION.md). None of these profiles
+performs normalization or multi-character case expansion.
 
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed

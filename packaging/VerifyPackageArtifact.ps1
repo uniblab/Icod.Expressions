@@ -64,7 +64,14 @@ foreach ($package in $packages) {
             throw "Package '$($package.FullName)' is empty."
         }
 
-        if (-not [string]::IsNullOrWhiteSpace($metadata.Readme)) {
+        if ($metadata.Id -ceq 'Icod.Expressions') {
+            if ($metadata.Readme -cne 'README.md') {
+                throw "Package '$($package.Name)' must declare README.md exactly once."
+            }
+            if ($metadata.DependencyCount -ne 0) {
+                throw "Package '$($package.Name)' must have no NuGet dependencies."
+            }
+        } elseif (-not [string]::IsNullOrWhiteSpace($metadata.Readme)) {
             $readmeEntry = $archive.Entries |
                 Where-Object { $_.FullName -eq $metadata.Readme } |
                 Select-Object -First 1
@@ -74,9 +81,10 @@ foreach ($package in $packages) {
         }
 
         if (-not [string]::IsNullOrWhiteSpace($ExpectedId)) {
+            # A ref/ or runtimes/ asset could take precedence over a verified lib/ assembly.
             $actualDlls = @(
                 $archive.Entries |
-                    Where-Object { $_.FullName -like 'lib/*.dll' } |
+                    Where-Object { $_.FullName -like '*.dll' } |
                     ForEach-Object { $_.FullName } |
                     Sort-Object
             )
@@ -91,14 +99,15 @@ foreach ($package in $packages) {
         }
 
         if ($metadata.Id -ceq 'Icod.Expressions') {
-            $localeFiles = @{
+            $requiredFiles = @{
+                'README.md' = 'doc/nuget/README.md'
                 'locale-data/character-data.json' = 'src/Internal/Locales/character-data.json'
                 'locale-data/collation-data.json' = 'src/Internal/Locales/Collation/collation-data.json'
                 'locale-data/source-inventory.json' = 'tools/LocaleInventory/reference/source-inventory.json'
                 'licenses/Locale-Data.txt' = 'licenses/Locale-Data.txt'
                 'licenses/Unicode-3.0.txt' = 'licenses/Unicode-3.0.txt'
             }
-            foreach ($path in $localeFiles.Keys) {
+            foreach ($path in $requiredFiles.Keys) {
                 # NuGet can extract on a case-insensitive file system.
                 $entries = @($archive.Entries | Where-Object {
                     $_.FullName.Replace('\', '/').Equals($path, [StringComparison]::OrdinalIgnoreCase)
@@ -106,7 +115,7 @@ foreach ($package in $packages) {
                 if ($entries.Count -ne 1 -or $entries[0].FullName -cne $path) {
                     throw "Package '$($package.Name)' must contain exactly one '$path' with that spelling."
                 }
-                $source = Join-Path $repositoryRoot $localeFiles[$path]
+                $source = Join-Path $repositoryRoot $requiredFiles[$path]
                 $expected = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
                 $stream = $entries[0].Open()
                 try {

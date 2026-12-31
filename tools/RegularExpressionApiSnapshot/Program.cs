@@ -1,27 +1,51 @@
+using System.IO.Compression;
 using System.Reflection;
+using System.Runtime.Loader;
+using System.Runtime.Versioning;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 
-// List public GNU/POSIX declarations for comparison with the frozen extraction.
-var all = args.SequenceEqual( new[] { "--all" } );
+// No arguments retain the historical extraction scope. Audit every export otherwise.
+var all = args is [ "--all" ] or [ "--package", _, "net8.0" or "net9.0" or "net10.0" ];
 if ( args.Length != 0 && !all ) {
-	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot [--all]" );
+	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot [--all | --package <file.nupkg> <tfm>]" );
 	Environment.ExitCode = 2;
 	return;
 }
-var assembly = typeof( IRegularExpressionProvider ).Assembly;
+
+Assembly assembly;
+if ( args is [ "--package", var path, var framework ] ) {
+	var entryName = $"lib/{framework}/Icod.Expressions.dll";
+	using var archive = ZipFile.OpenRead( path );
+	var entry = archive.Entries.Single( candidate => candidate.FullName == entryName );
+	using var compressed = entry.Open();
+	using var image = new MemoryStream();
+	compressed.CopyTo( image );
+	image.Position = 0;
+	// Keep the packaged assembly separate from the tool's own project reference.
+	assembly = new AssemblyLoadContext( entryName ).LoadFromStream( image );
+	if ( assembly.GetName().Name != "Icod.Expressions" ||
+		assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName != $".NETCoreApp,Version=v{framework[3..]}" ) {
+		Console.Error.WriteLine( $"Unexpected assembly name or target framework in {entryName}." );
+		Environment.ExitCode = 1;
+		return;
+	}
+} else {
+	assembly = typeof( IRegularExpressionProvider ).Assembly;
+}
+
+static bool IsTextEnum( Type type ) =>
+	type.FullName == typeof( TextDecodingMode ).FullName || type.FullName == typeof( InvalidEncodingPolicy ).FullName;
+
 var nullable = new NullabilityInfoContext();
 var included = assembly.GetExportedTypes()
-	.Where( type => type.Namespace == "Icod.CommandFramework.RegularExpressions"
-		|| ( all && type.Namespace is { } ns && ns.StartsWith( "Icod.Expressions.", StringComparison.Ordinal ) )
-		|| type == typeof( TextDecodingMode )
-		|| type == typeof( InvalidEncodingPolicy ) )
+	.Where( type => all || type.Namespace == "Icod.CommandFramework.RegularExpressions" || IsTextEnum( type ) )
 	.OrderBy( type => type.FullName, StringComparer.Ordinal )
 	.ToArray();
 
 Console.WriteLine( $"# {assembly.GetName().Name} {assembly.GetName().Version} compiled regex API" );
 Console.WriteLine( "# Public declared members, including compiler-generated record members; inherited framework members excluded." );
-Console.WriteLine( $"# Top-level regex types: {included.Count( type => !type.IsNested && type != typeof( TextDecodingMode ) && type != typeof( InvalidEncodingPolicy ) )}" );
+Console.WriteLine( $"# Top-level regex types: {included.Count( type => !type.IsNested && !IsTextEnum( type ) )}" );
 Console.WriteLine( "# Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy" );
 
 foreach ( var type in included ) {
@@ -56,7 +80,14 @@ foreach ( var type in included ) {
 		entries.Add( $"property {storage}{Format( property.PropertyType, nullable.Create( property ) )} {name} {{ {getter}{setter}}}" );
 	}
 	foreach ( var field in type.GetFields( BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly ) ) {
-		entries.Add( $"field {( field.IsStatic ? "static " : string.Empty )}{Format( field.FieldType, nullable.Create( field ) )} {field.Name}" );
+		var storage = field.IsLiteral ? "const " : field.IsStatic ? "static " : string.Empty;
+		var readOnly = field.IsInitOnly ? "readonly " : string.Empty;
+		var value = field.IsLiteral ? $" = {System.Text.Json.JsonSerializer.Serialize( field.GetRawConstantValue() )}" : string.Empty;
+		entries.Add( $"field {storage}{readOnly}{Format( field.FieldType, nullable.Create( field ) )} {field.Name}{value}" );
+	}
+	foreach ( var declaredEvent in type.GetEvents( BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly ) ) {
+		var storage = declaredEvent.AddMethod?.IsStatic == true ? "static " : string.Empty;
+		entries.Add( $"event {storage}{Format( declaredEvent.EventHandlerType!, nullable.Create( declaredEvent ) )} {declaredEvent.Name}" );
 	}
 	foreach ( var method in type.GetMethods( BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly ) ) {
 		if ( method.IsSpecialName && ( method.Name.StartsWith( "get_", StringComparison.Ordinal ) || method.Name.StartsWith( "set_", StringComparison.Ordinal ) || method.Name.StartsWith( "add_", StringComparison.Ordinal ) || method.Name.StartsWith( "remove_", StringComparison.Ordinal ) ) ) continue;

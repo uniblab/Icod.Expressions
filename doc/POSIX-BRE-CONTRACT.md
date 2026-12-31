@@ -6,7 +6,9 @@ omitted while whole-match data, compiled group counts and BRE references remain
 available. Internal group tracking and POSIX selection are preserved.
 
 `Icod.Expressions.Bre.Provider` implements the strict BRE grammar with C as
-the default and [C.UTF-8](POSIX-C-UTF8.md) as an opt-in locale. See the [provider guide](POSIX-PROVIDERS.md) for the
+the default. Select [C.UTF-8](POSIX-C-UTF8.md) or one of the four
+[language profiles](LOCALE-PROFILES.md) at compile time.
+See the [provider guide](POSIX-PROVIDERS.md) for the
 public API, rejection policies and qualification boundaries. The GNU providers
 retain their separate profiles. This contract remains the standards target.
 The [consolidated matrix](POSIX-GNU-CONFORMANCE-MATRIX.md) records current
@@ -83,8 +85,10 @@ alongside new tests.
 The [case-folding qualification](POSIX-CASE-FOLDING.md) checks paired sensitive
 and insensitive C-locale cases, preserving original source text and coordinates.
 BRE references and ERE capture priority have separate strict, GNU and native
-expectations. Language-specific collation, normalization and multi-character
-case expansions are outside the two supported locale contracts.
+expectations. C and C.UTF-8 retain scalar-order collation. The four language
+profiles support [multi-scalar collating elements](LOCALE-MATCHING.md) and
+[separate selection tests](LOCALE-QUALIFICATION.md). None of these profiles
+performs normalization or multi-character case expansion.
 
 The [malformed-pattern and diagnostic matrix](POSIX-DIAGNOSTICS.md) expands
 error qualification with required-invalid, undefined, unspecified and managed
