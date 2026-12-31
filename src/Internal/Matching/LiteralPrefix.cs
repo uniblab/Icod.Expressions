@@ -36,9 +36,14 @@ internal sealed class LiteralPrefix(
 		if ( requireMatchAtStart ) {
 			lastStart = Math.Min( firstStart, lastStart );
 		}
+		// A first-unit mismatch needs no inner loop. Both checks must reject
+		// preserved bytes before asking the provider to compare scalars.
+		var first = values[0];
+		var rest = values.AsSpan( 1 );
 		for ( var start = firstStart; start <= lastStart; start++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
-			if ( MatchesAt( input, start, values, classes, ignoreCase, cancellationToken ) ) {
+			if ( !MatchesUnit( input, start, first, classes, ignoreCase ) ) { continue; }
+			if ( MatchesAt( input, start + 1, rest, classes, ignoreCase, cancellationToken ) ) {
 				return start;
 			}
 		}
@@ -46,18 +51,21 @@ internal sealed class LiteralPrefix(
 	}
 
 	internal static bool MatchesAt(
-		DecodedInput input, int start, Rune[] values, IRegularExpressionCharacterClassProvider classes,
+		DecodedInput input, int start, ReadOnlySpan<Rune> values, IRegularExpressionCharacterClassProvider classes,
 		bool ignoreCase, CancellationToken cancellationToken
 	) {
 		for ( var offset = 0; offset < values.Length; offset++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
-			var position = start + offset;
-			if ( input.IsOpaque( position ) || !classes.AreCharactersEqual( values[ offset ], input[ position ], ignoreCase ) ) {
+			if ( !MatchesUnit( input, start + offset, values[offset], classes, ignoreCase ) ) {
 				return false;
 			}
 		}
 		return true;
 	}
+
+	private static bool MatchesUnit( DecodedInput input, int position, Rune expected,
+		IRegularExpressionCharacterClassProvider classes, bool ignoreCase ) =>
+		!input.IsOpaque( position ) && classes.AreCharactersEqual( expected, input[position], ignoreCase );
 
 	private static Rune[] TryGetPlainLiteral( string pattern ) {
 		var values = new List<Rune>( pattern.Length );

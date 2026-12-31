@@ -43,7 +43,7 @@ for both strict grammars and all 13 named GNU profiles.
 
 The [per-runtime medians](LEADING-BRACKET-SEARCH.csv) compare the
 [merge of #513](https://github.com/uniblab/Icod.Expressions/commit/948a27a4ffb5a543b4457fa59050a2297a54800e)
-with this change on Linux x64. The table shows cumulative managed bytes
+with [#514](https://github.com/uniblab/Icod.Expressions/pull/514) on Linux x64. The table shows cumulative managed bytes
 per search for strict ERE `[[:digit:]]+`. The counts agreed on .NET 8.0.34,
 9.0.23 and 10.0.0.
 
@@ -63,12 +63,15 @@ start tests membership again during matching. Elapsed times improved for
 misses and late hits in these runs. Immediate and all-digit matches varied
 across runtimes. No test depends on a timing threshold.
 
+With the subsequent [compact decoder](INPUT-DECODING.md#compact-decoding-measurements),
+the 8,192-letter string miss allocates 32,984 bytes. The two prepared
+misses still allocate 128 bytes each.
+
 ## Reproduce
 
-Use SDK 10.0.100 and the three runtimes above. For the baseline, copy
-`Program.cs` and `RequiredLiteralSearch.cs` from the updated
-[benchmark](../tools/PosixRepetitionBench/RequiredLiteralSearch.cs)
-into the same directory in the #513 checkout. Run at each revision.
+Use SDK 10.0.100 and the three runtimes above. Copy `Program.cs` and
+`RequiredLiteralSearch.cs` from the [#514 benchmark](https://github.com/uniblab/Icod.Expressions/tree/ad9eafaed889a969c6976f53153aeb76242713d4/tools/PosixRepetitionBench)
+into the same directory in the #513 checkout. Run at both revisions.
 
 ```sh
 export DOTNET_PROCESSOR_COUNT=2

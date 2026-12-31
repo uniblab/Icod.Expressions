@@ -4,8 +4,9 @@ An unanchored search for `.*ERROR` used to explore the remaining input
 again at each possible start. Doubling an all-`x` string from 512 to 1,024
 characters raised cumulative allocation from 58,393,664 to 229,211,216 bytes
 on .NET 10. The matcher now scans the decoded input once for `ERROR`.
-When that scan fails, the same two searches allocate 9,032 and 17,736
-bytes respectively. Prepared UTF-8 input takes 64 bytes in both cases.
+With [compact decoding](INPUT-DECODING.md#compact-decoding-measurements),
+the same two misses allocate 2,200 and 4,248 bytes respectively on
+.NET 10.0.0. Prepared UTF-8 input takes 64 bytes in both cases.
 
 ## When a miss is conclusive
 
@@ -87,8 +88,8 @@ cannot rule out expensive backtracking when a suffix is present.
 ## Anchored search measurements
 
 The [recorded medians](ANCHORED-SEARCH.csv) compare [main after #512](https://github.com/uniblab/Icod.Expressions/commit/9e9c9fb555ab88747158a9a1f31ac04f67300d89)
-with this change. These are cumulative managed bytes per strict ERE
-search. The allocation counts below were identical on .NET 8.0.34,
+with [#513](https://github.com/uniblab/Icod.Expressions/pull/513).
+These are cumulative managed bytes per strict ERE search. The allocation counts below were identical on .NET 8.0.34,
 9.0.23 and 10.0.0.
 
 | Subject | Units | Input | Before | After |
@@ -111,8 +112,9 @@ Successful searches kept the same allocation. Their elapsed times
 varied in both directions across runtimes.
 
 To reproduce on Debian 13 x64 with SDK 10.0.100, run the following at
-both revisions. For the baseline, copy the current `Program.cs` and
-`RequiredLiteralSearch.cs` into its `tools/PosixRepetitionBench` directory.
+both revisions. Copy `Program.cs` and `RequiredLiteralSearch.cs` from
+the [#513 benchmark](https://github.com/uniblab/Icod.Expressions/tree/948a27a4ffb5a543b4457fa59050a2297a54800e/tools/PosixRepetitionBench)
+into the same directory in the #512 checkout.
 
 ```sh
 export DOTNET_PROCESSOR_COUNT=2
@@ -126,7 +128,8 @@ done
 ## Measurements
 
 The [per-runtime medians](REQUIRED-LITERAL-SEARCH.csv) compare the merge of
-[#500](https://github.com/uniblab/Icod.Expressions/pull/500) with this change.
+[#500](https://github.com/uniblab/Icod.Expressions/pull/500) with
+[#501](https://github.com/uniblab/Icod.Expressions/pull/501).
 These rows show strict ERE `.*ERROR` on 1,024 ASCII characters under .NET 10.0.16.
 
 | Subject and input | Before (µs) | After (µs) | Before (bytes) | After (bytes) |
@@ -153,8 +156,9 @@ is a separate [measurement](POSIX-REPETITION-COSTS.md). Timings depend on the ho
 
 ## Reproduce
 
-Use .NET SDK 10.0.405 with runtimes 8.0.34, 9.0.23 and 10.0.16. The reference
-host ran Debian 13.7 x64 with three logical processors visible to .NET.
+Run these commands at #501 using SDK 10.0.405 with runtimes 8.0.34,
+9.0.23 and 10.0.16. The reference host ran Debian 13.7 x64 with three
+logical processors visible to .NET.
 The project disables tiered compilation and uses nonconcurrent workstation GC.
 
 ```sh
@@ -168,5 +172,5 @@ done
 
 For the baseline, check out `160170c2f1559cc0517ca3b6b045f1fd30397e69`
 in a separate worktree. Copy only `Program.cs` and `RequiredLiteralSearch.cs`
-from the updated benchmark into its `tools/PosixRepetitionBench` directory
-and run the same commands there.
+from the [#501 benchmark](https://github.com/uniblab/Icod.Expressions/tree/d041a20f63bce0039cd7dc0a5aec8f47f9632e24/tools/PosixRepetitionBench)
+into the same directory in that worktree and run the commands there.

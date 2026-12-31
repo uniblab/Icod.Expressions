@@ -88,7 +88,9 @@ locale brackets keep their full set of possible widths.
 participating captures back to the original source. Unmatched groups retain
 their nonparticipating state. Ordinary byte results refer to the supplied
 memory. Prepared byte results copy each returned value to protect the snapshot.
-See [decoding and error policies](INPUT-DECODING.md).
+The [decoder](INPUT-DECODING.md#compact-source-mapping) uses unit indices
+directly up to the first surrogate pair or multibyte UTF-8 character.
+From that point it stores the original source boundaries.
 
 ## Verification
 

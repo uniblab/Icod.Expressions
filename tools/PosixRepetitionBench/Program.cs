@@ -22,6 +22,10 @@ if ( args is ["--leading-bracket"] ) {
 	RequiredLiteralSearch.RunLeadingBracket();
 	return;
 }
+if ( args is ["--input-decoding"] ) {
+	InputDecoding.Run();
+	return;
+}
 if ( args is ["--successive-matches"] ) {
 	SuccessiveMatches.Run();
 	return;

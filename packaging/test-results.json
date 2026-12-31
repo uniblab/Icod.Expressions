@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17931,
+  "minimumTests": 17967,
   "subsets": [
     {
       "name": "frozen",
@@ -298,6 +298,20 @@
         "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.CancellationDoesNotInvalidateThePreparedSubject": 1,
         "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.NullArgumentsFailAtThePublicBoundary": 1,
         "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.ExternalImplementationsReceiveTheOriginalStringOptionsAndToken": 1
+      }
+    },
+    {
+      "name": "compact-decoding",
+      "classPrefix": "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests",
+      "expectedTests": 36,
+      "methods": {
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.CapturesCrossTheFirstWideUnitOnEverySurface": 15,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.FirstWideUnitKeepsBoundariesBeforeAndAfterIt": 6,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.LateFirstWideUnitDoesNotAllocateAPrefixMap": 1,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.MalformedBytesOnBothSidesOfWideScalarsRetainTheirIdentity": 2,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.OneToOneBoundariesRejectInvalidOffsetsWithoutWrapping": 1,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.OneToOneSourcesAvoidRedundantStorage": 7,
+        "Icod.Expressions.Tests.InputDecoding.CompactDecodingTests.PreservedBytesNeverSupplyTheFirstOrLaterLiteralUnits": 4
       }
     },
     {

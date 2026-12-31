@@ -1,8 +1,8 @@
-# Reuse decoded input during prefix searches
+# Input decoding and source offsets
 
-Ordinary string and byte searches now decode their subject once and reuse that
-representation across literal-prefix retries. The change applies to strict BRE
-and ERE and the GNU Basic, Extended and Emacs providers.
+POSIX and GNU BRE/ERE searches decode their subject once per
+ordinary call and reuse that representation across literal-prefix retries.
+Prepared inputs retain it across calls.
 
 A search for ERE `a(b)` in a long string of `a` characters tries many candidate
 starts before returning no match. Previously, the prefix wrapper decoded the
@@ -53,6 +53,34 @@ Concurrent searches remain independent.
   optimizations. Each search retains the same work accounting and
   resource-limit diagnostics.
 
+## Compact source mapping
+
+The [decoder](../src/Internal/Text/DecodedInput.cs) writes scalars directly
+into an array. While each scalar consumes one source position, its index
+is also its source offset. A string without surrogate pairs, raw bytes
+and ASCII in UTF-8 need no offset table. A lone UTF-16 surrogate still
+consumes one position and yields a replacement character.
+
+The first scalar that consumes multiple positions starts the offset
+table. For example, `ab😀z` has four matching units and five boundaries.
+
+| Representation | All source offsets | Stored offsets |
+| --- | --- | --- |
+| UTF-16 string | 0, 1, 2, 4, 5 | 2, 4, 5 |
+| UTF-8 bytes | 0, 1, 2, 6, 7 | 2, 6, 7 |
+
+The first stored offset is also the index of that unit. Later captures
+use the stored offsets, including the end of input. A search starting
+at offset 3 would split the emoji in either representation and receives
+the existing invalid-boundary diagnostic.
+
+Only a malformed byte under `PreserveBytes` requires the decoder to
+allocate flags for opaque units. Both the first and subsequent characters
+of a literal reject those units, even if the pattern contains the same
+private-use value. The decoder trims excess scalar and flag storage after
+decoding a mixed-width subject. Prepared byte input still owns a separate
+copy of the source.
+
 ## UTF-8 exception details
 
 With `InvalidEncodingPolicy.Throw`, a malformed UTF-8 sequence raises
@@ -89,6 +117,63 @@ form one character. The first row preserves the original byte `FF`, including
 in capture values. With `Replace`, a replacement character can act as a
 U+FFFD separator. In raw byte mode, `FF` can act as a U+00FF separator.
 
+## Compact decoding measurements
+
+The [results for all three runtimes](COMPACT-DECODING.csv) compare
+[main after #514](https://github.com/uniblab/Icod.Expressions/commit/ad9eafaed889a969c6976f53153aeb76242713d4)
+with compact decoding. Each row below shows the median managed bytes
+allocated per call on .NET 10.0.0 for 8,192 UTF-16 positions or bytes.
+The strict ERE literal `x` matches at the start, so these searches
+include decoding the whole input and returning one match.
+
+| Operation | Input | Before | After |
+| --- | --- | ---: | ---: |
+| Match `x` | ASCII string | 139,656 | 32,984 |
+| Match `x` | String starting with `x`, followed by `界` characters | 139,656 | 32,984 |
+| Match `x` | String of `x` ending in one `😀` | 139,648 | 65,872 |
+| Match `x` | ASCII as UTF-8 | 147,912 | 32,992 |
+| Match `x` | Raw bytes | 73,984 | 32,968 |
+| Prepare | ASCII string | 139,576 | 32,904 |
+| Prepare | ASCII as UTF-8 | 156,110 | 41,160 |
+| Prepare | String of `😀` | 102,712 | 98,552 |
+| Prepare | Repeated `FF` bytes, preserve | 156,110 | 49,376 |
+| Prepare | Repeated `FF` bytes, replace | 156,086 | 41,136 |
+| Miss with `ERROR` | Already prepared ASCII string or UTF-8 | 64 | 64 |
+
+The largest savings occur when every source position is a boundary.
+The prepared miss reuses decoded units in both versions. Elapsed times
+for ordinary matches at the start of long ASCII strings and UTF-8 inputs
+improved on all three runtimes.
+Some short, raw-byte, supplementary-character and prepared searches took
+longer. The [36 regression cases](../tests/InputDecoding/CompactDecodingTests.cs)
+check allocation bounds and behavior independently of timing.
+
+### Reproduce compact decoding measurements
+
+Use SDK 10.0.100 and runtimes 8.0.34, 9.0.23 and 10.0.0. Copy
+`Program.cs` and [InputDecoding.cs](../tools/PosixRepetitionBench/InputDecoding.cs)
+from this revision into `tools/PosixRepetitionBench` in a separate #514
+checkout. Run the same commands at both revisions.
+
+```sh
+export DOTNET_PROCESSOR_COUNT=2
+dotnet build tools/PosixRepetitionBench -c Release -m:1
+for tfm in net8.0 net9.0 net10.0
+do
+    dotnet "tools/PosixRepetitionBench/bin/Release/$tfm/PosixRepetitionBench.dll" --input-decoding
+done
+```
+
+The benchmark checks every result. It excludes compilation, source
+construction and one warm-up trial. Only the preparation workloads time
+preparation. Each measured trial averages 256 calls for inputs up to
+256 source positions and 16 calls for longer inputs. The CSV gives
+medians of 40 trial averages, five from each of eight runs. The baseline
+ran first in runs 1, 4, 5 and 8. The host ran Debian 13 x64 with tiered
+compilation disabled and nonconcurrent workstation GC. Wall-clock times
+include concurrent verification work. Allocation counts measure cumulative
+bytes on the calling thread. Peak live memory is a separate measure.
+
 ## Successive string searches
 
 One call can retry several starts with a single decode. A loop that calls
@@ -104,10 +189,14 @@ on Linux x64, Debian 13, Release.
 
 | Matches | Ordinary string | Prepare once | All prepared searches | Prepared total |
 | ---: | ---: | ---: | ---: | ---: |
-| 500 | 4,448,000 | 8,816 | 64,000 | 72,816 |
-| 1,000 | 17,392,000 | 17,312 | 128,000 | 145,312 |
-| 2,000 | 68,784,000 | 34,312 | 256,000 | 290,312 |
-| 4,000 | 273,568,000 | 68,312 | 512,000 | 580,312 |
+| 500 | 1,108,000 | 2,136 | 64,000 | 66,136 |
+| 1,000 | 4,216,000 | 4,136 | 128,000 | 132,136 |
+| 2,000 | 16,432,000 | 8,136 | 256,000 | 264,136 |
+| 4,000 | 64,864,000 | 16,136 | 512,000 | 528,136 |
+
+Doubling the subject here doubles the number of calls and the amount
+decoded by each ordinary call. Preparing once keeps the total decoding
+work proportional to the length of the subject.
 
 The [benchmark](../tools/PosixRepetitionBench/SuccessiveMatches.cs)
 warms each path on 32 characters. It measures preparation separately,
@@ -126,7 +215,9 @@ dotnet run --project tools/PosixRepetitionBench -c Release -f net10.0 -- --succe
 ## Allocation evidence
 
 The [recorded measurements](INPUT-DECODING-ALLOCATIONS.csv) compare merged
-`de34d7e` with this correction on Linux x64, Debian 13, Release, C# 13 and
+`de34d7e` with the [original prefix retry correction](https://github.com/uniblab/Icod.Expressions/commit/bb1a4fd18442a14a899348878a80864f2be5180a)
+before compact decoding. Those measurements used Linux x64, Debian 13,
+Release, C# 13 and
 .NET 8.0.34, 9.0.23 and 10.0.16. Both strict providers were tested with
 `a[bc]` and their respective grouped `a(b)` spellings. Each subject consists
 entirely of ASCII `a` characters and every search returns no match.

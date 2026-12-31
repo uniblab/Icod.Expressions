@@ -3,7 +3,7 @@
 ## Current test requirements
 
 The [test contract](../packaging/test-results.json) requires at least
-**17,931 outcomes per runtime across 64 required subsets**. Each of .NET 8,
+**17,967 outcomes per runtime across 65 required subsets**. Each of .NET 8,
 9 and 10 must pass with no skipped tests. The [build checks](Build/TestResults.Tests.ps1)
 compare this line with the contract. Native observations, package checks
 and combinations exercised inside one test are counted separately.
@@ -121,6 +121,10 @@ The [execution suite](../doc/POSIX-EXECUTION.md) adds 285 outcomes for the
 The [input-decoding suite](../doc/INPUT-DECODING.md) adds 77 outcomes for prefix
 retry allocation growth, source coordinates, boundary flags, custom separators, malformed input,
 cancellation, concurrency, finite budgets and byte-result ownership.
+The 36 [compact decoding cases](InputDecoding/CompactDecodingTests.cs)
+check allocation limits for ordinary and prepared input, invalid offsets,
+mixed-width boundaries and captures across both strict grammars and the
+13 GNU profiles. See the [decoding measurements](../doc/INPUT-DECODING.md#compact-decoding-measurements).
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
 cancellation and concurrent reuse of immutable history views.
