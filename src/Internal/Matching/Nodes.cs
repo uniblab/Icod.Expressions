@@ -292,30 +292,24 @@ internal sealed class BracketRegexNode(
 	IReadOnlyList<BracketExpressionTerm> terms,
 	bool isNegated
 ) : RegexNode {
-	/// <inheritdoc/>
-	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
+	// Test one decoded unit without creating a match state or a term enumerator.
+	internal bool MatchesAt( RegexMatchContext context, int position ) {
 		context.CancellationToken.ThrowIfCancellationRequested();
-		if ( context.Input.Length <= state.Position ) {
-			yield break;
-		}
-		var value = context.Input[ state.Position ];
-		var any = false;
-		if ( !context.Input.IsOpaque( state.Position ) ) {
-			foreach ( var term in terms ) {
+		if ( position >= context.Input.Length ) { return false; }
+		if ( !context.Input.IsOpaque( position ) ) {
+			var value = context.Input[ position ];
+			for ( var i = 0; i < terms.Count; i++ ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
-				if ( term.Matches( context, value ) ) {
-					any = true;
-					break;
-				}
+				if ( terms[i].Matches( context, value ) ) { return !isNegated; }
 			}
 		}
-		var matches = isNegated ? !any : any;
-		if ( isNegated
-			&& ( context.Options.NegatedBracketExcludesNewline ?? context.Options.NewLineSensitive )
-			&& IsLineSeparator( context, state.Position ) ) {
-			matches = false;
-		}
-		if ( matches ) {
+		return isNegated && ( !( context.Options.NegatedBracketExcludesNewline ?? context.Options.NewLineSensitive )
+			|| !IsLineSeparator( context, position ) );
+	}
+
+	/// <inheritdoc/>
+	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
+		if ( MatchesAt( context, state.Position ) ) {
 			context.RegisterState();
 			yield return state.WithPosition( state.Position + 1 );
 		}

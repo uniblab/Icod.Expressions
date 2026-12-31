@@ -48,9 +48,10 @@ Concurrent searches remain independent.
   across the full supplied input before searching, preserving the selected
   preserve, replace or throw policy and its error ordering. Malformed UTF-16
   subjects retain the existing replacement-unit and original-source behavior.
-- Finite `MaximumMatchStates` bypasses prefix, [anchor](REQUIRED-LITERAL-SEARCH.md#anchored-searches)
-  and required literal optimizations. Per-search
-  work accounting and resource-limit diagnostics are unchanged.
+- Finite `MaximumMatchStates` bypasses prefix, [anchor](REQUIRED-LITERAL-SEARCH.md#anchored-searches),
+  required literal and [leading bracket](LEADING-BRACKET-SEARCH.md)
+  optimizations. Each search retains the same work accounting and
+  resource-limit diagnostics.
 
 ## UTF-8 exception details
 

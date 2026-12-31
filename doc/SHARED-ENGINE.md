@@ -79,6 +79,11 @@ decoded subject. For `(ERROR)$` the entire body has a known position.
 For `.*ERROR$` a suffix hit leaves the start to the matcher. Both
 use the ordinary capture and selection rules.
 
+For a [required leading bracket](LEADING-BRACKET-SEARCH.md), the search
+checks scalar membership before allocating an initial match state.
+A candidate that passes still goes through the matcher. Multi-scalar
+locale brackets keep their full set of possible widths.
+
 [SearchResult](../src/Internal/Matching/SearchResult.cs) maps matches and
 participating captures back to the original source. Unmatched groups retain
 their nonparticipating state. Ordinary byte results refer to the supplied

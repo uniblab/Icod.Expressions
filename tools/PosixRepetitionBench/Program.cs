@@ -18,6 +18,10 @@ if ( args is ["--anchored-search"] ) {
 	RequiredLiteralSearch.RunAnchored();
 	return;
 }
+if ( args is ["--leading-bracket"] ) {
+	RequiredLiteralSearch.RunLeadingBracket();
+	return;
+}
 if ( args is ["--successive-matches"] ) {
 	SuccessiveMatches.Run();
 	return;

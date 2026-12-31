@@ -6,12 +6,13 @@ namespace Icod.Expressions.Internal.Matching;
 
 /// <summary>Necessary conditions for a match, derived before POSIX capture decoration.</summary>
 internal readonly record struct SearchConstraints(
-	RegexAssertionKind? Start, RegexAssertionKind? End, Rune[]? Suffix, bool SuffixIsWhole, RequiredLiteral? Literal
+	RegexAssertionKind? Start, RegexAssertionKind? End, Rune[]? Suffix, bool SuffixIsWhole, RequiredLiteral? Literal,
+	BracketRegexNode? LeadingBracket
 ) {
 	internal static SearchConstraints Create( RegexNode expression, RegularExpressionOptions options,
 		IRegularExpressionCharacterClassProvider classes, CancellationToken token ) {
 		// Finite budgets charge attempted starts. Custom providers need not support
-		// speculative comparisons between pattern scalars during compilation.
+		// speculative comparisons during compilation or search.
 		if ( options.MaximumMatchStates != int.MaxValue ||
 			classes is not (PosixCLocaleRegularExpressionCharacterClassProvider or UnicodeRegularExpressionCharacterClassProvider
 				or Posix.CUtf8CharacterClasses or Locales.Collation.LanguageCharacterClasses or Gnu.Utf8CharacterClasses) ) {
@@ -20,8 +21,17 @@ internal readonly record struct SearchConstraints(
 
 		// Only mandatory groups and sequences expose their outer edges. In
 		// particular, an anchor in one alternative cannot constrain a sibling.
-		var start = Boundary( expression, 0, options.NewLineSensitive, token );
-		var end = Boundary( expression, ^1, options.NewLineSensitive, token );
+		var first = Edge( expression, 0, token );
+		var start = first switch {
+			AssertionRegexNode { Kind: RegexAssertionKind.BeginInput } anchor => anchor,
+			AssertionRegexNode { Kind: RegexAssertionKind.BeginLine } anchor when !options.NewLineSensitive => anchor,
+			_ => null
+		};
+		var end = Edge( expression, ^1, token ) switch {
+			AssertionRegexNode { Kind: RegexAssertionKind.EndInput } anchor => anchor,
+			AssertionRegexNode { Kind: RegexAssertionKind.EndLine } anchor when !options.NewLineSensitive => anchor,
+			_ => null
+		};
 		var pastPrefix = false;
 		List<Rune>? run = null;
 		List<Rune>? longest = null;
@@ -30,14 +40,19 @@ internal readonly record struct SearchConstraints(
 		// different required run so a suffix hit cannot hide its absence.
 		if ( end is not null && !pastPrefix ) {
 			// This includes a bare end assertion, whose only match has width zero.
-			return new( start?.Kind, end.Kind, run?.ToArray() ?? [], true, null );
+			return new( start?.Kind, end.Kind, run?.ToArray() ?? [], true, null, null );
 		}
 		var suffix = end is null ? null : run;
 		var literal = longest is null || longest == suffix
 			? null
 			: new RequiredLiteral( longest.ToArray(), classes, options.IgnoreCase, token )
 		;
-		return new( start?.Kind, end?.Kind, suffix?.ToArray(), false, literal );
+		// The first iteration must consume the bracket at the candidate start.
+		// Stop at optional bodies, alternatives and variable-width locale nodes.
+		while ( first is RepeatRegexNode { Minimum: > 0 } repeat ) {
+			first = Edge( repeat.Expression, 0, token );
+		}
+		return new( start?.Kind, end?.Kind, suffix?.ToArray(), false, literal, first as BracketRegexNode );
 
 		void Visit( RegexNode node ) {
 			token.ThrowIfCancellationRequested();
@@ -75,7 +90,7 @@ internal readonly record struct SearchConstraints(
 		}
 	}
 
-	private static AssertionRegexNode? Boundary( RegexNode node, Index index, bool newline, CancellationToken token ) {
+	private static RegexNode Edge( RegexNode node, Index index, CancellationToken token ) {
 		while ( true ) {
 			token.ThrowIfCancellationRequested();
 			switch ( node ) {
@@ -85,16 +100,8 @@ internal readonly record struct SearchConstraints(
 				case GroupRegexNode group:
 					node = group.Expression;
 					break;
-				case AssertionRegexNode assertion:
-					return assertion.Kind switch {
-						RegexAssertionKind.BeginInput when !index.IsFromEnd => assertion,
-						RegexAssertionKind.EndInput when index.IsFromEnd => assertion,
-						RegexAssertionKind.BeginLine when !newline && !index.IsFromEnd => assertion,
-						RegexAssertionKind.EndLine when !newline && index.IsFromEnd => assertion,
-						_ => null
-					};
 				default:
-					return null;
+					return node;
 			}
 		}
 	}

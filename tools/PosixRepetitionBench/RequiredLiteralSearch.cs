@@ -53,6 +53,27 @@ internal static class RequiredLiteralSearch {
 		}
 	}
 
+	internal static void RunLeadingBracket() {
+		var digits = Provider.Default.Compile( "[[:digit:]]+" ).Expression!;
+		Console.WriteLine( "runtime,subject,units,input,trial,elapsed_us,allocated_bytes" );
+		foreach ( var length in new[] { 512, 8192 } ) {
+			var letters = new string( 'x', length );
+			var text = RegularExpressionPreparedStringInput.Prepare( letters );
+			var utf8 = RegularExpressionPreparedByteInput.Prepare( Encoding.UTF8.GetBytes( letters ) );
+			var late = String.Concat( letters, "123" );
+			var prepared = RegularExpressionPreparedStringInput.Prepare( late );
+			var immediate = RegularExpressionPreparedStringInput.Prepare( String.Concat( "123", letters ) );
+			var number = new string( '7', length );
+			Measure( "bracket-miss", length, "string", () => digits.Match( letters ) is { IsSuccess: true, IsMatch: false }, 8 );
+			Measure( "bracket-miss", length, "prepared-string", () => digits.Match( text ) is { IsSuccess: true, IsMatch: false }, 8 );
+			Measure( "bracket-miss", length, "prepared-utf8", () => digits.Match( utf8 ) is { IsSuccess: true, IsMatch: false }, 8 );
+			Measure( "bracket-late", late.Length, "string", () => digits.Match( late ).Match is { Length: 3 } hit && hit.Index == length, 8 );
+			Measure( "bracket-late", late.Length, "prepared-string", () => digits.Match( prepared ).Match is { Length: 3 } hit && hit.Index == length, 8 );
+			Measure( "bracket-early", late.Length, "prepared-string", () => digits.Match( immediate ).Match is { Index: 0, Length: 3 }, 1024 );
+			Measure( "bracket-full", length, "string", () => digits.Match( number ).Match is { Index: 0 } hit && hit.Length == length, 8 );
+		}
+	}
+
 	private static void Measure( string subject, int length, string input, Func<bool> search, int searchesPerTrial = 1 ) {
 		// Compile, construct inputs, prepare bytes and warm up outside the recorded calls.
 		for ( var trial = 0; trial <= 5; trial++ ) {
