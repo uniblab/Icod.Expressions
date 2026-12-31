@@ -56,7 +56,7 @@ runs:
             dotnet run --project $project -c $env:BUILD_CONFIGURATION -f $framework --no-build -- --verify doc/Icod.Expressions-A04-Parity-Baseline.jsonl
             if ($LASTEXITCODE -ne 0) { throw "Parity check failed on $framework." }
         }
-    - name: Verify frozen baseline, POSIX conformance and public API
+    - name: Verify frozen baseline and POSIX conformance
       if: runner.os == 'Linux' && runner.arch == 'X64'
       shell: bash
       env:
@@ -66,9 +66,6 @@ runs:
         sh tools/verify-a05-candidate.sh
         sh tools/PosixConformance/run.sh
         dotnet run --project tools/PosixRegexDifferential -c "$BUILD_CONFIGURATION"
-        dotnet run --project tools/RegularExpressionApiSnapshot -c "$BUILD_CONFIGURATION" -- --all > "$RUNNER_TEMP/expressions-api.txt"
-        diff <(tail -n +2 doc/Icod.Expressions-Public-API.txt) <(tail -n +2 "$RUNNER_TEMP/expressions-api.txt")
-        pwsh -NoProfile -File packaging/VerifyPublicApi.ps1 -SnapshotPath "$RUNNER_TEMP/expressions-api.txt"
     - name: Verify Issue 8 shortest matches with system regex
       if: runner.os == 'macOS'
       shell: bash
@@ -80,10 +77,10 @@ runs:
       run: |
         ./packaging/Invoke-Build.ps1 -Section pack -Configuration ${{ inputs.configuration }}
         ./packaging/Invoke-Build.ps1 -Section validate -Configuration ${{ inputs.configuration }}
-    - name: Reject missing, changed and duplicate locale files in package copies
+    - name: Reject incorrect metadata, README and locale files in package copies
       if: runner.os == 'Linux' && runner.arch == 'X64'
       shell: pwsh
-      run: ./tests/Build/PackageLocales.Tests.ps1 -ArtifactDirectory artifacts -Configuration ${{ inputs.configuration }}
+      run: ./tests/Build/PackageArtifact.Tests.ps1 -ArtifactDirectory artifacts -Configuration ${{ inputs.configuration }}
     - uses: ./.github/actions/package-consumer
       with:
         configuration: ${{ inputs.configuration }}

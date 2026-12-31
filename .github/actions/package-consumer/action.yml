@@ -10,6 +10,13 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Verify the public API in all three packaged assemblies
+      if: runner.os == 'Linux' && runner.arch == 'X64'
+      shell: bash
+      env:
+        PACKAGE_DIRECTORY: ${{ inputs.package-directory }}
+        BUILD_CONFIGURATION: ${{ inputs.configuration }}
+      run: sh tools/RegularExpressionApiSnapshot/verify-package.sh "$PACKAGE_DIRECTORY"/*.nupkg
     - name: Test the exact package on .NET 8, 9 and 10
       shell: pwsh
       env:
