@@ -193,6 +193,7 @@ walks maintainers through a capability upgrade and a new-language trial.
 
 | Task | Start here |
 | --- | --- |
+| Filter complete lines, validate fields or replace captured bytes | [Search and edit records](doc/HOWTO-RECORDS.md) |
 | Interpret a pattern from a utility or a configuration file | [Dialect and flag reference](doc/DIALECTS.md) |
 | Read matches, scan from offsets, handle malformed data or diagnose a failure | [Matching guide](doc/MATCHING.md) · [Runnable examples](samples/README.md) |
 | Upgrade from alpha.4 or recognize original provider names | [Compatibility](doc/COMPATIBILITY.md) |

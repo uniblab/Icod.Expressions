@@ -63,9 +63,12 @@ with damaged metadata or files. The [API tool](../tools/RegularExpressionApiSnap
 compares each packaged assembly with the [reviewed version and declarations](Icod.Expressions-Public-API.txt)
 and checks the original extraction independently. The script also passes
 `--verify-xml` to check IntelliSense summaries, parameter descriptions and
-return values against each assembly. The [examples](../samples/README.md)
-compile with a fresh cache on .NET 10. Their expected output is stored next
-to the source.
+return values against each assembly. The runner compiles the
+[standalone examples](../samples/README.md) and [record processing programs](HOWTO-RECORDS.md)
+on .NET 10 with a fresh package cache. In both guides, follow each
+`csharp` block with a blank line and a `text` block showing its exact
+output. The runner reports the source file and opening line for each
+program. It compares output after normalizing line endings.
 
 ### Restore a fresh consumer
 

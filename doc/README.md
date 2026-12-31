@@ -8,14 +8,20 @@ see the [upgrade guide](COMPATIBILITY.md).
 
 ## Use the library
 
+To build a log reader, start with [Search and edit records](HOWTO-RECORDS.md).
+The examples show how to [handle partial lines](HOWTO-RECORDS.md#filter-complete-lines),
+[reject a gap](HOWTO-RECORDS.md#stop-at-the-first-invalid-field) and
+[replace captured bytes](HOWTO-RECORDS.md#replace-only-the-captured-bytes).
+
 | Question | Guide | Try it |
 | --- | --- | --- |
-| Which spelling of groups, anchors and intervals should I use? | [Dialects and flags](DIALECTS.md) | [Strict and GNU captures](../samples/README.md#compare-capture-selection) |
+| Which spelling of groups, anchors and intervals should I use? | [Dialects and flags](DIALECTS.md) | [Repeated words](HOWTO-RECORDS.md#check-a-repeated-word) · [shortest repetitions](../samples/README.md#choose-the-end-of-a-field) |
+| Which capture will I get? | [Selection rules](DIALECTS.md#3-predict-selection-and-capture-results) | [Strict and GNU captures](../samples/README.md#compare-capture-selection) · [suppression](../samples/README.md#use-a-backreference-without-returning-groups) |
 | How do groups, offsets and execution flags work? | [Matching](MATCHING.md) | [Optional groups](../samples/README.md#inspect-optional-groups) · [successive matches](../samples/README.md#find-successive-matches) |
 | How can I reuse decoded text? | [Prepared inputs](MATCHING.md#repeated-searches) · [allocation measurements](INPUT-DECODING.md#successive-string-searches) | [Scan a string](../samples/README.md#find-successive-matches) |
 | How do I keep the original bytes? | [Decoding and ownership](MATCHING.md#2-choose-units-and-ownership) | [Prepared bytes](../samples/README.md#prepare-a-byte-buffer) · [malformed bytes](../samples/README.md#choose-a-decoding-policy) |
-| Why did a search fail? | [Diagnostics](MATCHING.md#7-diagnose-a-failure) · [work accounting](POSIX-WORK-LIMITS.md) | [Bound a search](../samples/README.md#report-failures) |
-| Which locale implements a class or collation rule? | [Profiles and IDs](LOCALE-PROFILES.md) | [Czech example](../README.md#select-a-locale) |
+| Why did a search fail? | [Diagnostics](MATCHING.md#7-diagnose-a-failure) · [work accounting](POSIX-WORK-LIMITS.md) | [Bound a search](../samples/README.md#report-failures) · [cancel a search](../samples/README.md#cancel-one-search-and-reuse-the-expression) |
+| Which locale implements a class or collation rule? | [Profiles and IDs](LOCALE-PROFILES.md) | [Turkish case rules](../samples/README.md#keep-a-locale-with-a-saved-rule) · [Czech collation](../README.md#select-a-locale) |
 | What changes when upgrading? | [Compatibility](COMPATIBILITY.md) · [public declarations](Icod.Expressions-Public-API.txt) | [Package consumer](../samples/PackageSmoke/README.md) |
 
 ## Understand the contracts
