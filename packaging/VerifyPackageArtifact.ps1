@@ -33,6 +33,36 @@ function Get-NuspecField([Xml.XmlElement]$Metadata, [string]$Name) {
     return $fields[0]
 }
 
+function Get-RequiredEntry($Archive, [string]$Path) {
+    # NuGet can extract on a case-insensitive file system.
+    $entries = @($Archive.Entries | Where-Object {
+        $_.FullName.Replace('\', '/').Equals($Path, [StringComparison]::OrdinalIgnoreCase)
+    })
+    if ($entries.Count -ne 1 -or $entries[0].FullName -cne $Path) {
+        throw "Package must contain exactly one '$Path' with that spelling."
+    }
+    return $entries[0]
+}
+
+function Assert-Documentation($Archive, [string]$Path) {
+    $entry = Get-RequiredEntry $Archive $Path
+    $stream = $entry.Open()
+    try {
+        $reader = [Xml.XmlReader]::Create($stream)
+        try {
+            $doc = [Xml.XmlDocument]::new()
+            $doc.Load($reader)
+        } finally { $reader.Dispose() }
+        if ($doc.SelectNodes('/doc/assembly/name').Count -ne 1 -or
+            $doc.SelectSingleNode('/doc/assembly/name').InnerText -cne 'Icod.Expressions' -or
+            $doc.SelectNodes('/doc/members/member[@name]/summary').Count -eq 0) {
+            throw 'Expected Icod.Expressions assembly identity and documented members.'
+        }
+    } catch {
+        throw "Invalid XML documentation in '$Path'. $($_.Exception.Message)"
+    } finally { $stream.Dispose() }
+}
+
 function Assert-ExpressionsMetadata([Xml.XmlElement]$Metadata) {
     [xml]$project = Get-Content -LiteralPath (Join-Path $repositoryRoot 'Icod.Expressions.csproj') -Raw
     $properties = $project.SelectSingleNode('/Project/PropertyGroup[Version]')
@@ -130,6 +160,9 @@ foreach ($package in $packages) {
                 throw "Package '$($package.Name)' must have no NuGet dependencies."
             }
             Assert-ExpressionsMetadata $metadata.NuspecMetadata
+            foreach ($target in 'net8.0', 'net9.0', 'net10.0') {
+                Assert-Documentation $archive "lib/$target/Icod.Expressions.xml"
+            }
         } elseif (-not [string]::IsNullOrWhiteSpace($metadata.Readme)) {
             $readmeEntry = $archive.Entries |
                 Where-Object { $_.FullName -eq $metadata.Readme } |
@@ -167,16 +200,10 @@ foreach ($package in $packages) {
                 'licenses/Unicode-3.0.txt' = 'licenses/Unicode-3.0.txt'
             }
             foreach ($path in $requiredFiles.Keys) {
-                # NuGet can extract on a case-insensitive file system.
-                $entries = @($archive.Entries | Where-Object {
-                    $_.FullName.Replace('\', '/').Equals($path, [StringComparison]::OrdinalIgnoreCase)
-                })
-                if ($entries.Count -ne 1 -or $entries[0].FullName -cne $path) {
-                    throw "Package '$($package.Name)' must contain exactly one '$path' with that spelling."
-                }
+                $entry = Get-RequiredEntry $archive $path
                 $source = Join-Path $repositoryRoot $requiredFiles[$path]
                 $expected = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-                $stream = $entries[0].Open()
+                $stream = $entry.Open()
                 try {
                     $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
                 } finally {

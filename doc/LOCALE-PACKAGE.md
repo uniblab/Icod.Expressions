@@ -20,10 +20,15 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 The [package verifier](../packaging/VerifyPackageArtifact.ps1) checks the
 package ID, version, authors, description, license expression, tags,
 release notes and repository against the [library project](../Icod.Expressions.csproj).
-Each target framework must have one empty dependency group and one library
-DLL. The release job passes `-ExpectedCommit` to check the repository commit
+Each target framework must have one empty dependency group, one library
+DLL and a matching XML file. The release job passes `-ExpectedCommit` to check the repository commit
 in the nuspec. The [API comparison](CI-VALIDATION.md) checks the assembly
 version and declarations in each packaged DLL on Linux x64.
+
+Each `lib/<tfm>/Icod.Expressions.xml` must occur exactly once, name the
+assembly and contain member entries. The [API tool](../tools/RegularExpressionApiSnapshot/PublicDocumentation.cs)
+uses `--verify-xml` to look up summaries by public type and member signature.
+It checks parameter descriptions and return values for each overload.
 
 The nuspec must name `README.md` exactly once. The verifier compares six
 files with the checkout byte for byte using SHA-256.
@@ -37,9 +42,11 @@ and duplicate entries can otherwise collide during extraction. Linux x64
 [checks temporary copies](../tests/Build/PackageArtifact.Tests.ps1) of the
 verified candidate. For each of the six paths it independently removes
 the entry, changes a byte without changing the length, adds a duplicate
-and adds a case variant. Other copies change or duplicate metadata, remove
+and adds a case variant. The three XML files get those four checks plus
+two more each for an incorrect assembly name and an empty member list.
+Other copies change or duplicate metadata, remove
 the notes, redirect the README, change dependency groups, or add DLLs under
-`ref/` or `runtimes/`. In CI, the original must pass and all 51 copies must
+`ref/` or `runtimes/`. In CI, the original must pass and all 69 copies must
 fail for the expected reason. A local build from a source archive can lack
 Git metadata. In that case the two repository commit cases are omitted.
 

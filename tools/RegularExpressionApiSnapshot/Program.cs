@@ -6,9 +6,11 @@ using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
 
 // No arguments retain the historical extraction scope. Audit every export otherwise.
+var verifyXml = args is [ "--package", _, _, "--verify-xml" ];
+if ( verifyXml ) { args = args[..^1]; }
 var all = args is [ "--all" ] or [ "--package", _, "net8.0" or "net9.0" or "net10.0" ];
 if ( args.Length != 0 && !all ) {
-	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot [--all | --package <file.nupkg> <tfm>]" );
+	Console.Error.WriteLine( "Usage: RegularExpressionApiSnapshot [--all | --package <file.nupkg> <tfm> [--verify-xml]]" );
 	Environment.ExitCode = 2;
 	return;
 }
@@ -29,6 +31,18 @@ if ( args is [ "--package", var path, var framework ] ) {
 		Console.Error.WriteLine( $"Unexpected assembly name or target framework in {entryName}." );
 		Environment.ExitCode = 1;
 		return;
+	}
+	if ( verifyXml ) {
+		var xmlName = $"lib/{framework}/Icod.Expressions.xml";
+		try {
+			var xml = archive.GetEntry( xmlName ) ?? throw new InvalidDataException( "Missing documentation file." );
+			using var stream = xml.Open();
+			PublicDocumentation.Verify( assembly, stream );
+		} catch ( Exception exception ) when ( exception is InvalidDataException or System.Xml.XmlException ) {
+			Console.Error.WriteLine( $"{xmlName}: {exception.Message}" );
+			Environment.ExitCode = 1;
+			return;
+		}
 	}
 } else {
 	assembly = typeof( IRegularExpressionProvider ).Assembly;
