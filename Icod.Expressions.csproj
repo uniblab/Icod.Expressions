@@ -11,7 +11,7 @@
 		<Authors>Timothy J. Bruce</Authors>
 		<Description>Dependency-free, managed GNU and POSIX (BRE/ERE) regular expression engine for .NET strings and authoritative byte input. Captures report UTF-16 offsets for strings and source-byte offsets for raw or UTF-8 input.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageReleaseNotes>First stable release of POSIX and GNU BRE/ERE for .NET 8, 9 and 10. GNU now supports C.UTF-8. Strict POSIX and GNU matching add English, German, Turkish and Czech profiles. Searches can fail early when a required literal is absent. Repeated captures can use less memory. https://github.com/uniblab/Icod.Expressions/blob/v$(Version)/doc/$(Version)-RELEASE.md</PackageReleaseNotes>
+		<PackageReleaseNotes>First stable release of POSIX and GNU BRE/ERE for .NET 8, 9 and 10. GNU now supports C.UTF-8. Strict POSIX and GNU matching add English, German, Turkish and Czech profiles. Prepare strings once for repeated searches. Searches can fail early when a required literal is absent. Repeated captures can use less memory. https://github.com/uniblab/Icod.Expressions/blob/v$(Version)/doc/$(Version)-RELEASE.md</PackageReleaseNotes>
 		<PackageTags>bre;byte-matching;dependency-free;dependency-free-regex;dependency-free-regular-expressions;ere;gnu;gnu-regular-expressions;icod;icod.expressions;posix;posix-regular-expressions;regex;regexp;regular-expressions;string;text</PackageTags>
 		<PackageLicenseExpression>LGPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryUrl>https://github.com/uniblab/Icod.Expressions</RepositoryUrl>

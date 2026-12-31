@@ -30,6 +30,8 @@ ERE is parsed directly. Escaped ERE metacharacters are literals, unmatched openi
 
 - `IRegularExpressionProvider` compiles patterns through synchronous and TAP-shaped asynchronous methods.
 - `ICompiledRegularExpression` performs reusable string and byte-preserving searches.
+- `RegularExpressionPreparedStringInput.Prepare(...)` retains the original string, decoded units and UTF-16 boundaries for [successive searches](../../samples/README.md#find-successive-matches).
+- `CompiledRegularExpressionPreparedStringInputExtensions.Match(...)` and `MatchAsync(...)` accept that prepared string and ordinary `RegularExpressionMatchOptions`.
 - `RegularExpressionPreparedByteInput` owns an immutable snapshot of authoritative byte input prepared once for repeated matching.
 - `RegularExpressionPreparedByteInput.Prepare(...)` performs the one-time snapshot/decode step under an explicit `RegularExpressionInputOptions` policy.
 - `CompiledRegularExpressionPreparedInputExtensions.Match(...)` and `MatchAsync(...)` reuse a prepared byte input through the public compiled-expression surface without exposing mutable matcher state.
@@ -42,7 +44,7 @@ ERE is parsed directly. Escaped ERE metacharacters are literals, unmatched openi
 - `RegularExpressionInputOptions` selects byte-valued or UTF-8 decoding and an explicit malformed-input policy.
 - `RegularExpressionByteMatchOptions` addresses authoritative byte input by source-byte offset.
 
-A prepared input owns its byte snapshot. Caller mutation after `Prepare(...)` cannot alter subsequent matches. Matching allocates fresh per-call match context/state, so one prepared input and one compiled expression may be reused concurrently. Returned byte values do not expose the prepared object's private source snapshot for mutation.
+Both prepared input types can serve concurrent searches. Each call has independent match state. A prepared string reuses its immutable source. A prepared byte input owns a private snapshot, so editing the caller's buffer or a returned byte value cannot alter subsequent matches.
 
 The CPU-bound asynchronous members do not call `Task.Run`. They preserve a consistent TAP-facing command API, honor cancellation throughout parsing and matching, and normally return an already-completed `ValueTask`.
 

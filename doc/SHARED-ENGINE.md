@@ -29,6 +29,10 @@ The expression can retain literal search information and capture metadata.
 It does not retain the caller's subject. Start offsets, execution flags,
 work counters, cancellation and capture histories belong to individual
 searches. Prepared input can outlive a search and serve several expressions.
+The [prepared string extensions](../src/RegularExpressions/CompiledRegularExpressionPreparedStringInputExtensions.cs)
+pass the stored input to the same built-in matcher used for prepared bytes.
+The input retains the string and its boundary map. Applying a second locale
+changes the comparison rules while the decoded units stay the same.
 
 ### A Czech bracket from pattern to result
 
@@ -85,8 +89,8 @@ and prepared APIs across the five grammars.
 
 The [original manifest](Icod.Expressions-A05-Source-Blobs.txt) still identifies
 all 35 extracted files. The [correction ledger](Icod.Expressions-Source-Corrections.json)
-records 27 changed entries, including documentation-only changes to the
-shared public types. Eight original files remain byte-identical.
+records 28 changed entries, including documentation-only changes to the
+shared public types and their README. Seven original files remain byte-identical.
 An in-place correction records a single hash. A move or split lists each
 destination and its hash, including any portion retained at the original path.
 The [verifier](../tools/VerifySourceManifest.ps1) checks 46 current files and

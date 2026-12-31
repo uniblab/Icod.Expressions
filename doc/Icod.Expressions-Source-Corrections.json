@@ -1,5 +1,11 @@
 [
   {
+    "path": "src/RegularExpressions/README.md",
+    "originalBlob": "c35ecc2b96260caea97eb1e54f82c87f7def7f2e",
+    "correctedBlob": "2a9444daecbe1f5ee6e0d465386765f5604b1ad4",
+    "reason": "Document the prepared string API and distinguish immutable string ownership from private byte snapshots."
+  },
+  {
     "path": "src/RegularExpressions/RequiredLiteralPrefixAnalyzer.cs",
     "originalBlob": "e517d9abb49d329c9470095d2dfbb3aabdeff762",
     "replacements": [

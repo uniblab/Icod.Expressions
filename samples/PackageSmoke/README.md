@@ -4,8 +4,9 @@ For small, runnable programs see [the examples](../README.md). For a
 full three-runtime restore see [build and test](../../doc/BUILD-AND-TEST.md#restore-a-fresh-consumer).
 
 The consumer restores `Icod.Expressions` from an isolated local feed. It checks
-the assembly identity, leftmost-longest matching on strings and source-byte
-offsets on byte input. [Locale checks](LocaleChecks.cs) exercise the
+the assembly identity, leftmost-longest matching, reuse of a prepared string
+across GNU and strict POSIX expressions, UTF-16 boundaries and source-byte
+offsets. [Locale checks](LocaleChecks.cs) exercise the
 public providers and compare the catalog and embedded collation resources
 to the manifests from the restored package. The [qualification guide](../../doc/LOCALE-PACKAGE.md)
 lists matching capabilities and checks for earlier scalar-only IDs.
