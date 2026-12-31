@@ -67,7 +67,7 @@ clears or sets `RE_NO_BK_PARENS`. Earlier argument forms retain their meanings,
 including actual capture suppression. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--group-parentheses-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all nineteen GNU corpora, totaling 9,743,050 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 9,935,891 observations.
 Local qualification uses glibc; CI checks included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, including source revision and
 link-symbol verification. Changed native observations fail for review.

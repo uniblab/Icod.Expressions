@@ -106,7 +106,7 @@ dotnet run --project tools/GnuNewlineConformance -c Staging -- \
 The full `--profiles-oracle` path includes this extension. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) runs it against
 included Gnulib at `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`. The nineteen
-GNU corpora and supplemental matrices now total 9,743,050 native observations
+GNU corpora and supplemental matrices now total 9,935,891 native observations
 plus thirteen macro checks. Native comparison is bounded to the C-locale raw
 byte matrix; the managed UTF-8 tests make no claim of general native locale,
 collation or Unicode word-class parity.

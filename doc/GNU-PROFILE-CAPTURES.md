@@ -54,7 +54,7 @@ for complete bounds, exact original source values and distinct empty/absent
 participation. Eleven further tests check supplementary-scalar UTF-16 and
 UTF-8 offsets. Eleven check work limits, cancellation and concurrent reuse.
 An inventory test accounts for all thirteen named profiles and their feature
-boundaries. The required suite total is 15,969 outcomes per runtime.
+boundaries.
 
 The [native runner](../tools/GnuNewlineConformance/Program.cs) verifies 498 raw
 observations against the literal fixtures and their independent managed
@@ -70,8 +70,37 @@ cases use the separate literal fixtures instead of this parity matrix.
 includes it after the existing canonical-profile qualification, so the
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) executes it in CI
 against included Gnulib at `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`.
-The nineteen GNU corpora and their supplemental comparisons now total 9,743,050
-native observations, plus thirteen macro-composition checks.
+
+## Repeated-group searches
+
+The [additional tests](../tests/Gnu/GnuRepeatedSpanTests.cs) contribute 40
+managed outcomes. Five shared cases run in each of the eleven profiles with
+numeric references. The 55 native comparisons check the whole match and every
+register. The managed tests also check suppression, prepared inputs, original
+source offsets, cancellation and finite state limits.
+
+The same runner generates two C-locale matrices for GNU `PosixExtended`.
+Each uses 21 group bodies and seven suffixes, including no suffix, literals,
+repetitions, direct references, a literal before or after a reference and a
+reference to the inner group. Bodies without group 2 omit the last form.
+Each valid pattern searches all 127 strings over `a` and `b` of length zero
+through six, starting at offset zero with captures enabled.
+
+| Repetitions | Patterns | Searches | Acceptance or whole-span differences | Separate raw register differences |
+| --- | ---: | ---: | ---: | ---: |
+| `*`, `+`, `?`, `{2}`, `{1,2}`, `{2,3}`, `{2,}` | 966 | 122,682 | 0 | 4,248 |
+| `{0,2}`, `{0,3}`, `{1,3}`, `{2,4}` | 552 | 70,104 | 0 | 4,290 |
+
+The runner fails on a missing result, a change in acceptance or either
+whole-match boundary. It counts differences in numbered registers separately
+for review. These counts include raw native pairs that may be incomplete.
+They do not establish that every difference is intentional or that all
+registers agree. The independent register checks above still require their
+specified results.
+
+The [original inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory)
+covered 9,743,050 native observations. The new 192,841 comparisons bring the
+C-locale total to 9,935,891 plus thirteen macro-composition checks.
 
 ## Bounds
 

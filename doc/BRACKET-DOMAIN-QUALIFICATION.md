@@ -103,7 +103,7 @@ dotnet run --project tools/GnuNewlineConformance -c Release -- \
 
 The complete `--profiles-oracle` path and
 [pinned runner](../tools/GnuNewlineConformance/run-pinned.sh) include the extension.
-The nineteen GNU corpora and supplemental matrices now total 9,743,050 native
+The nineteen GNU corpora and supplemental matrices now total 9,935,891 native
 observations, plus thirteen macro checks. Existing classified differences in
 other corpora remain separate. This bounded matrix does not establish arbitrary
 bracket grammars, language-specific collation, multi-scalar elements or general

@@ -389,8 +389,15 @@ static async Task VerifyRepetitionContexts( string executable ) {
 static async Task VerifyProfileCaptures( string executable ) {
 	var observations = 0;
 	var searches = 0;
+	var repeated = 0;
 	foreach ( var name in GnuProfileCaptureCases.ReferenceProfiles ) {
 		var profile = GnuProfileCaptureCases.Profile( name );
+		foreach ( var (pattern, input, expected) in GnuProfileCaptureCases.RepeatedSpans( profile ) ) {
+			var native = await Invoke( executable, [name, "0", "0", "0", Hex( pattern ), Hex( input )] );
+			Check( $"{name}/{pattern} on '{input}' native", Read( native ), expected );
+			Check( $"{name}/{pattern} on '{input}' managed", Spans( Compile( pattern, profile ), input ), expected );
+			repeated++;
+		}
 		var cases = profile.LimitedOperators ? GnuProfileCaptureCases.All : GnuProfileCaptureCases.All.Concat( GnuProfileCaptureCases.Alternatives );
 		foreach ( var item in cases ) {
 			foreach ( var suppress in new[] { false, true } ) {
@@ -434,6 +441,50 @@ static async Task VerifyProfileCaptures( string executable ) {
 	}
 	Console.WriteLine( $"{observations}/{observations} cross-profile raw GNU capture observations verified against separate managed expectations, including literal-syntax controls." );
 	Console.WriteLine( $"{searches}/{searches} GNU interval/backreference searches verified across eleven reference-enabled profiles at every offset through binary subject length five." );
+	Console.WriteLine( $"{repeated}/{repeated} repeated-group span and register checks verified across eleven reference-enabled profiles." );
+
+	// Keep register reporting enabled. RE_NO_SUB changes native acceptance for some
+	// empty references. Qualify group zero separately from subexpression selection.
+	var subjects = BinarySubjects( 6 ).ToArray();
+	var encoded = String.Join( ",", subjects.Select( Hex ) );
+	await CheckRepeatedSpans( "audit", ["*", "+", "?", "{2}", "{1,2}", "{2,3}", "{2,}"], 122_682 );
+	await CheckRepeatedSpans( "wider intervals", ["{0,2}", "{0,3}", "{1,3}", "{2,4}"], 70_104 );
+
+	async Task CheckRepeatedSpans( string name, string[] repetitions, int expected ) {
+		var comparisons = 0;
+		var captureDifferences = 0;
+		foreach ( var pattern in RepeatedPatterns( repetitions ) ) {
+			var expression = Compile( pattern, GnuRegexProfiles.PosixExtended );
+			var output = await Invoke( executable, ["PosixExtended", "0", "0", "0", Hex( pattern ), encoded, "--subjects"] );
+			var lines = output.Split( '\n', StringSplitOptions.TrimEntries );
+			if ( lines.Length != subjects.Length ) { throw new InvalidDataException( $"Missing GNU repeated-group results for {pattern}." ); }
+			for ( var i = 0; i < subjects.Length; i++ ) {
+				var managed = Spans( expression, subjects[i] );
+				var native = Read( lines[i] );
+				Check( $"PosixExtended/{pattern} on '{subjects[i]}'", managed.Take( 1 ).ToArray(), native.Take( 1 ).ToArray() );
+				if ( !PosixAnchorCorpus.SameSpans( native, managed ) ) { captureDifferences++; }
+				comparisons++;
+			}
+		}
+		if ( comparisons != expected ) { throw new InvalidDataException( $"Expected {expected} GNU {name} searches, observed {comparisons}." ); }
+		Console.WriteLine( $"{comparisons}/{expected} GNU PosixExtended {name} acceptance and whole spans verified. Separate raw register differences: {captureDifferences}." );
+	}
+
+	static IEnumerable<string> RepeatedPatterns( string[] repetitions ) {
+		string[] bodies = [
+			"a", "a*", "a?", "a+", "a|b", "a|aa", "aa|a", "a|ab", "a(b)?", "(a)?b", "(a*)b",
+			"(a|b)", "a(b*)", "(ab|a)", "(a|aa)", "(a|b)*", "(a)(b)", "(a|ab)b?", "(a*)", "(a?)(b?)", "a*b?"
+		];
+		string[] suffixes = ["", "b", "a*", @"\1", @"b\1", @"\1b", @"\2"];
+		foreach ( var body in bodies ) {
+			foreach ( var repetition in repetitions ) {
+				foreach ( var suffix in suffixes ) {
+					if ( suffix == @"\2" && !body.Contains( '(' ) ) { continue; }
+					yield return $"({body}){repetition}{suffix}";
+				}
+			}
+		}
+	}
 
 	static string Hex( string value ) => Convert.ToHexStringLower( Encoding.ASCII.GetBytes( value ) );
 	static int[][] Read( string output ) => output == "no-match" ? [] : output.Split( ';' ).Select( pair => pair.Split( ',' ).Select( value => Int32.Parse( value, CultureInfo.InvariantCulture ) ).ToArray() ).ToArray();

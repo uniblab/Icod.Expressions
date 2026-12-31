@@ -44,8 +44,10 @@ and strict grammar controls. Its 146,432 four-language and 36,608 C.UTF-8 native
 from the C word-domain and named-locale execution inventories.
 The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
 outcomes for four pairs of policy IDs and 60 combinations of locale
-and syntax. The current required total is 17,724 outcomes per runtime
-across 59 subsets.
+and syntax. The [GNU repeated-group subset](Gnu/GnuRepeatedSpanTests.cs)
+adds 40 outcomes for acceptance, whole spans, reference profiles and input
+surfaces. The current required total is 17,764 outcomes per runtime across
+60 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the

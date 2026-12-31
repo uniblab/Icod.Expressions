@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17724,
+  "minimumTests": 17764,
   "subsets": [
     {
       "name": "frozen",
@@ -874,6 +874,17 @@
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.DisabledSyntaxKeepsItsLiteralMeaning": 9,
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.NormalizedCapturesRetainUtf16AndUtf8SourceValues": 11,
         "Icod.Expressions.Tests.Gnu.GnuProfileCaptureTests.ProfileRegistersRespectLimitsCancellationAndConcurrentReuse": 11
+      }
+    },
+    {
+      "name": "gnu-repeated-spans",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests",
+      "expectedTests": 40,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedReferencesPreserveSpansAcrossInputSurfaces": 11,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedReferencePreservesOriginalOffsetsAfterFolding": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedReferenceChecksStateBudgetAndCancellation": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedGroupsSelectTheNativeWholeSpan": 27
       }
     },
     {
