@@ -1,4 +1,4 @@
-# Icod.Expressions 0.1.0.0 compiled regex API
+# Icod.Expressions 1.0.0.0 compiled regex API
 # Public declared members, including compiler-generated record members; inherited framework members excluded.
 # Top-level regex types: 38
 # Referenced external text enums: TextDecodingMode, InvalidEncodingPolicy

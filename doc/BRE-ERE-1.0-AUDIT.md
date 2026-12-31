@@ -3,8 +3,9 @@
 The [engine after #502](https://github.com/uniblab/Icod.Expressions/tree/1c3e36d2c6ed618e1451b6b7122df766d44ef616)
 meets the declared [POSIX and GNU scope](POSIX-GNU-CONFORMANCE-MATRIX.md)
 within the tested limits. This review found no need for another public type,
-renaming or grammar change before preparing 1.0. The remaining release work
-is listed below. The development package still uses `0.1.0-alpha.4`.
+renaming or grammar change before preparing 1.0. The [release notes](1.0.0-RELEASE.md)
+summarize the changes since alpha.4. The [publishing checklist](1.0.0-PUBLISH.md)
+covers validation of the merged commit.
 
 ## Public surface
 
@@ -25,17 +26,22 @@ accounts for 26 types and 188 entries, all retained.
 | `Expressions.Locales` | 3 | Immutable profiles, catalog and capability flags |
 
 The [package comparison](../tools/RegularExpressionApiSnapshot/verify-package.sh)
-reads every target DLL from the archive. The [snapshot](Icod.Expressions-Public-API.txt)
-now records the value of the existing `GnulibRevision` constant. That change
-is in the inspection format only. Reflection comparisons cover declarations,
-not every attribute, option initializer, binary binding or behavioral outcome.
+reads every target DLL from the archive. The inspection tool includes the
+value of the existing `GnulibRevision` constant. Reflection comparisons
+cover declarations. They cannot establish every attribute, option
+initializer, binary binding or behavioral outcome.
 
 On Linux x64, a client compiled against each rebuilt alpha.4 target ran
 unchanged with its corresponding candidate DLL. It exercised both long and
 short strict provider names, original and canonical GNU calls, prepared
 UTF-8 input, and the IDs, capabilities and character data hashes saved for
-all six tagged profiles. This checks selected calls with the development
-assembly version. Repeat compatibility checks after changing the version.
+all six tagged profiles.
+
+These clients also passed without recompilation with the DLLs extracted from
+`Icod.Expressions.1.0.0.nupkg` on .NET 8, 9 and 10. The [API snapshot](Icod.Expressions-Public-API.txt)
+changed only in the assembly version header, from `0.1.0.0` to `1.0.0.0`.
+These checks cover selected calls on Linux x64. Applications that compare
+assembly versions explicitly should [review their own bindings](COMPATIBILITY.md).
 
 ## What callers should rely on
 
@@ -81,16 +87,16 @@ pwsh -NoProfile -File tests/Build/PackageArtifact.Tests.ps1 -Configuration Relea
 BUILD_CONFIGURATION=Release sh tools/RegularExpressionApiSnapshot/verify-package.sh artifacts/*.nupkg
 ```
 
-## Before publishing 1.0.0
+## Versioned candidate
 
-1. Update the [project](../Icod.Expressions.csproj), NuGet release notes,
-   [package sample](../samples/PackageSmoke/PackageSmoke.csproj) and candidate
-   version pins in [forwarding](../tools/ForwardingSmoke/) and [bridge probes](../tools/ConsumerBridgeProbe/).
-   Keep the historical comparison versions pinned.
-2. The [version validator](../.github/scripts/Validate-ReleaseMetadata.ps1)
-   currently requires an alpha suffix. Update its [tests](../tests/Build/ReleaseMetadata.Tests.ps1)
-   and the [release workflow](../.github/workflows/release.yaml) together.
-   Select the exact stable version, stable release notes and GitHub release
-   flags. Retain the tag, commit, ancestry and job checks.
-3. After merge, verify the [required jobs](CI-VALIDATION.md) and run the
-   non-publishing release workflow on the exact release commit before tagging.
+The local 1.0.0 Release build passed all 17,724 tests and 59 required
+subsets per target on Linux x64, the 44-case baseline and the full C-locale
+enumeration. Both Staging and Release packages passed archive, API and
+consumer checks. The [six runnable examples](../samples/README.md) passed
+against both packages on .NET 10.
+
+The [metadata validator](../.github/scripts/Validate-ReleaseMetadata.ps1)
+requires a stable version, an exact match with the project, nonempty notes
+and a commit on `main`. The [workflow](../.github/workflows/release.yaml)
+selects `1.0.0` and checks the prerequisite jobs. Complete the
+[merged-commit checks](1.0.0-PUBLISH.md) before creating `v1.0.0`.

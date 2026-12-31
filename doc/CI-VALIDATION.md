@@ -47,7 +47,8 @@ including actual `REG_NOSUB` calls and sentinel-register checks.
 The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
 Ubuntu 24.04 because its frozen source requires `S_TYPEISTMO`. The release
 workflow requires all seven main jobs and the three compatibility jobs to
-succeed at the release commit.
+succeed at the release commit. The [1.0.0 publishing checklist](1.0.0-PUBLISH.md)
+explains how to verify the non-publishing run before tagging.
 
 All six jobs run the compact [C-locale checks](POSIX-C-LOCALE.md).
 On manual release validation and reviewed tags, the Linux package job also

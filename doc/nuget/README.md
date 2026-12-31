@@ -113,9 +113,11 @@ enums in `Icod.CommandFramework.Text`, all in this package.
 
 ## Further reading
 
-[Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/main/samples/README.md)
-· [Dialect guide](https://github.com/uniblab/Icod.Expressions/blob/main/doc/DIALECTS.md)
-· [Matching and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/main/doc/MATCHING.md)
-· [Locale HOWTO](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md)
-· [Conformance and limitations](https://github.com/uniblab/Icod.Expressions/blob/main/doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
-· [LGPL-3.0-or-later](https://github.com/uniblab/Icod.Expressions/blob/main/LICENSE)
+[1.0.0 release notes](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/1.0.0-RELEASE.md)
+· [Upgrading from alpha.4](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/COMPATIBILITY.md)
+· [Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md)
+· [Dialect guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/DIALECTS.md)
+· [Matching and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/MATCHING.md)
+· [Locale HOWTO](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/HOWTO-LOCALES.md)
+· [Conformance and limitations](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
+· [LGPL-3.0-or-later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/LICENSE)

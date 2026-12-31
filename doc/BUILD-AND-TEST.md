@@ -67,11 +67,10 @@ to the source.
 
 ### Restore a fresh consumer
 
-The development package can have the same version as an existing public
-package. Use a fresh cache and an isolated source to ensure the consumer
-loads the file you just built. The following PowerShell commands use a
-temporary cache for this invocation. They assume all framework and apphost
-packs are installed locally. The [CI consumer](../.github/actions/package-consumer/action.yml)
+The package smoke project requires exactly `[1.0.0]`. Use a fresh cache and
+an isolated source to ensure the consumer loads the file you just built.
+The following PowerShell commands use a temporary cache. They assume all
+framework and apphost packs are installed locally. The [CI consumer](../.github/actions/package-consumer/action.yml)
 first restores SDK packs separately when required.
 
 ```powershell

@@ -8,7 +8,7 @@ specific syntax, inputs, locale policies and native revisions tested.
 
 The original C/C.UTF-8 milestone used [PR #483](https://github.com/uniblab/Icod.Expressions/pull/483),
 source [29ab10f](https://github.com/uniblab/Icod.Expressions/tree/29ab10fcc9e95bbc3ab72fe3bc580910dca4648e).
-The named-locale section records later development beyond alpha.4.
+The named-locale section covers the additional profiles in [1.0.0](1.0.0-RELEASE.md).
 Detailed contracts and fixtures remain the authority
 for individual outcomes. Future semantic changes must update their evidence
 and this record together.
@@ -100,7 +100,7 @@ native result equals a managed result.
 
 ## Named UTF-8 profiles after the C/C.UTF-8 milestone
 
-Current development adds opt-in strict BRE, ERE and GNU matching for
+Version 1.0.0 adds opt-in strict BRE, ERE and GNU matching for
 `en_US.UTF-8`, `tr_TR.UTF-8`, `de_DE.UTF-8` and `cs_CZ.UTF-8`. The
 [immutable profile subset](LOCALE-PROFILES.md) adds 44 outcomes for scalar
 data and catalog selection. The [collation and parsing subset](LOCALE-COLLATION.md)
