@@ -86,6 +86,8 @@ jobs:
   package:
     needs: [metadata, validate]
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.consumer.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -115,13 +117,16 @@ jobs:
           done
       - name: Pack the single library project
         run: dotnet pack Icod.Expressions.csproj -c ${{ env.CONFIGURATION }} --no-build --no-restore -o artifacts
-      - name: Verify exact single package and nuspec version
+      - name: Verify the package metadata and release commit
         shell: pwsh
         env:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
         run: |
-          ./packaging/VerifyPackageArtifact.ps1 -ArtifactDirectory artifacts -Configuration Release -ExpectedVersion $env:PACKAGE_VERSION -ExpectedId Icod.Expressions -ExpectedPackageCount 1
-      - uses: ./.github/actions/package-consumer
+          ./packaging/VerifyPackageArtifact.ps1 -ArtifactDirectory artifacts -Configuration Release `
+            -ExpectedVersion $env:PACKAGE_VERSION -ExpectedId Icod.Expressions -ExpectedPackageCount 1 `
+            -ExpectedCommit $env:GITHUB_SHA
+      - id: consumer
+        uses: ./.github/actions/package-consumer
         with:
           configuration: ${{ env.CONFIGURATION }}
           package-directory: artifacts
@@ -156,12 +161,13 @@ jobs:
       - name: Publish exact package to NuGet.org
         env:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
+          PACKAGE_SHA256: ${{ needs.package.outputs.sha256 }}
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
           package="artifacts/package/Icod.Expressions.${PACKAGE_VERSION}.nupkg"
-          test -f "$package"
+          printf '%s  %s\n' "$PACKAGE_SHA256" "$package" | sha256sum --check --strict -
           dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   publish-github-packages:
@@ -182,12 +188,13 @@ jobs:
       - name: Publish exact package to GitHub Packages
         env:
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
+          PACKAGE_SHA256: ${{ needs.package.outputs.sha256 }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           package="artifacts/package/Icod.Expressions.${PACKAGE_VERSION}.nupkg"
-          test -f "$package"
+          printf '%s  %s\n' "$PACKAGE_SHA256" "$package" | sha256sum --check --strict -
           dotnet nuget push "$package" --api-key "$GITHUB_TOKEN" --source "https://nuget.pkg.github.com/${GITHUB_REPOSITORY_OWNER}/index.json" --skip-duplicate
 
   github-release:
@@ -208,12 +215,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PACKAGE_VERSION: ${{ needs.metadata.outputs.version }}
+          PACKAGE_SHA256: ${{ needs.package.outputs.sha256 }}
         run: |
           set -euo pipefail
           cd artifacts/release
           package="Icod.Expressions.${PACKAGE_VERSION}.nupkg"
-          test -f "$package"
-          sha256sum "$package" > SHA256SUMS.txt
+          printf '%s  %s\n' "$PACKAGE_SHA256" "$package" > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" "$package" SHA256SUMS.txt \
             --verify-tag --title "Icod.Expressions $PACKAGE_VERSION" \
             --notes-file "$GITHUB_WORKSPACE/doc/${PACKAGE_VERSION}-RELEASE.md" --latest

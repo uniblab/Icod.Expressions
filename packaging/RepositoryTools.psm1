@@ -144,21 +144,23 @@ function Get-PackageMetadata {
             $reader.Dispose()
         }
 
-        $metadata = $nuspec.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
-        if ($null -eq $metadata) {
-            throw "Package '$PackagePath' does not contain nuspec metadata."
+        $sections = $nuspec.SelectNodes("/*[local-name()='package']/*[local-name()='metadata']")
+        if ($sections.Count -ne 1) {
+            throw "Package '$PackagePath' must contain exactly one nuspec metadata section."
         }
 
-        $idNode = $metadata.SelectSingleNode("*[local-name()='id']")
-        $versionNode = $metadata.SelectSingleNode("*[local-name()='version']")
-        if ($null -eq $idNode -or $null -eq $versionNode) {
-            throw "Package '$PackagePath' does not declare package ID and version."
+        $metadata = $sections[0]
+        $ids = $metadata.SelectNodes("*[local-name()='id']")
+        $versions = $metadata.SelectNodes("*[local-name()='version']")
+        if ($ids.Count -ne 1 -or $versions.Count -ne 1) {
+            throw "Package '$PackagePath' must declare id and version exactly once."
         }
 
         $readmes = $metadata.SelectNodes("*[local-name()='readme']")
         return [pscustomobject]@{
-            Id = $idNode.InnerText.Trim()
-            Version = $versionNode.InnerText.Trim()
+            Id = $ids[0].InnerText.Trim()
+            Version = $versions[0].InnerText.Trim()
+            NuspecMetadata = $metadata
             Readme = if ($readmes.Count -eq 1) { $readmes[0].InnerText.Trim() } else { '' }
             DependencyCount = $metadata.SelectNodes("*[local-name()='dependencies']//*[local-name()='dependency']").Count
         }

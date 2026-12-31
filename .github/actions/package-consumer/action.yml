@@ -7,6 +7,10 @@ inputs:
   package-directory:
     required: true
     description: Directory containing the single verified candidate
+outputs:
+  sha256:
+    description: SHA-256 of the package restored by the isolated consumer
+    value: ${{ steps.smoke.outputs.sha256 }}
 runs:
   using: composite
   steps:
@@ -18,6 +22,7 @@ runs:
         BUILD_CONFIGURATION: ${{ inputs.configuration }}
       run: sh tools/RegularExpressionApiSnapshot/verify-package.sh "$PACKAGE_DIRECTORY"/*.nupkg
     - name: Test the exact package on .NET 8, 9 and 10
+      id: smoke
       shell: pwsh
       env:
         SMOKE_PACKAGE_DIRECTORY: ${{ inputs.package-directory }}
@@ -60,3 +65,4 @@ runs:
             $passed = @($smokeOutput | Where-Object { $_ -like "Icod.Expressions package smoke passed on .NET $version.*" })
             if ($passed.Count -ne 1) { throw "Missing package consumer result for $framework." }
         }
+        "sha256=$($hash.ToLowerInvariant())" >> $env:GITHUB_OUTPUT

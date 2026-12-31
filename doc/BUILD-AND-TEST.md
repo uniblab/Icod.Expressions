@@ -58,9 +58,9 @@ BUILD_CONFIGURATION=Staging sh tools/RegularExpressionApiSnapshot/verify-package
 pwsh -NoProfile -File samples/RunExamples.ps1 -ArtifactDirectory artifacts
 ```
 
-The [archive tests](LOCALE-PACKAGE.md) verify the original and reject 30
-damaged copies. The [API tool](../tools/RegularExpressionApiSnapshot/Program.cs)
-compares each packaged assembly with the [current declarations](Icod.Expressions-Public-API.txt)
+The [archive tests](LOCALE-PACKAGE.md) verify the original and reject copies
+with damaged metadata or files. The [API tool](../tools/RegularExpressionApiSnapshot/Program.cs)
+compares each packaged assembly with the [reviewed version and declarations](Icod.Expressions-Public-API.txt)
 and checks the original extraction independently. The [examples](../samples/README.md)
 compile with a fresh cache on .NET 10. Their expected output is stored next
 to the source.

@@ -15,8 +15,8 @@ SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
 verify six current profiles, five earlier IDs and three collation tables on each
-runtime. Linux x64 also tests 30 damaged package copies covering the README,
-locale files, dependency declarations and extra assemblies.
+runtime. Linux x64 also tests 51 damaged package copies covering nuspec
+metadata, repository identity, dependency groups, bundled files and extra assemblies.
 On that host the [example runner](../samples/RunExamples.ps1) also compiles
 each program from the [examples guide](../samples/README.md) against the
 local package on .NET 10 and compares the actual output with the adjacent
@@ -33,11 +33,10 @@ Linux x64 checks the A05 identities and glibc comparisons. The shared
 package consumer step on Linux x64 runs the [public API comparison](../tools/RegularExpressionApiSnapshot/verify-package.sh)
 before restoring the candidate. This includes the separate release package
 job. The .NET 10 inspection tool loads each target DLL from the archive in
-isolation, checks its assembly name and target framework, then compares all
-exported types against the [current declarations](Icod.Expressions-Public-API.txt).
-Only the assembly version header is skipped. A second check requires the
-[original types and members](Icod.Expressions-A00-Compiled-API.txt) to remain
-present even if the current snapshot changes. See the [1.0 review](BRE-ERE-1.0-AUDIT.md)
+isolation, checks its assembly name and target framework, then compares the
+assembly version and all exported types against the [reviewed snapshot](Icod.Expressions-Public-API.txt).
+A second check requires the [original types and members](Icod.Expressions-A00-Compiled-API.txt)
+to remain present even if the current snapshot changes. See the [1.0 review](BRE-ERE-1.0-AUDIT.md)
 for the limits of these checks and local commands.
 
 Both macOS jobs independently check the bounded Issue 8 shortest
@@ -53,7 +52,10 @@ explains how to verify the non-publishing run before tagging.
 All six jobs run the compact [C-locale checks](POSIX-C-LOCALE.md).
 On manual release validation and reviewed tags, the Linux package job also
 runs the full ASCII range and capture enumeration on .NET 8, 9 and 10
-before packing the artifact.
+before packing the artifact. The package job checks the nuspec repository
+commit against the workflow SHA. On tag runs, all three publication jobs
+verify their downloads against the SHA-256 of the package tested by the
+isolated consumer in that run.
 
 On Windows 10 x64, install the x64 SDKs and run `build.cmd` from the
 repository root. The local Debug build tests all three frameworks and

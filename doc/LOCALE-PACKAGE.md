@@ -17,9 +17,16 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 
 ## Before restoration
 
-The [package verifier](../packaging/VerifyPackageArtifact.ps1) requires one
-`README.md` declaration, no NuGet dependencies and exactly the three target
-DLLs. It compares six files with the checkout byte for byte using SHA-256.
+The [package verifier](../packaging/VerifyPackageArtifact.ps1) checks the
+package ID, version, authors, description, license expression, tags,
+release notes and repository against the [library project](../Icod.Expressions.csproj).
+Each target framework must have one empty dependency group and one library
+DLL. The release job passes `-ExpectedCommit` to check the repository commit
+in the nuspec. The [API comparison](CI-VALIDATION.md) checks the assembly
+version and declarations in each packaged DLL on Linux x64.
+
+The nuspec must name `README.md` exactly once. The verifier compares six
+files with the checkout byte for byte using SHA-256.
 
 - [Package README](nuget/README.md) at the archive root
 - [Character data](../src/Internal/Locales/character-data.json), [collation data](../src/Internal/Locales/Collation/collation-data.json) and [source inventory](../tools/LocaleInventory/reference/source-inventory.json) in `locale-data/`
@@ -30,11 +37,11 @@ and duplicate entries can otherwise collide during extraction. Linux x64
 [checks temporary copies](../tests/Build/PackageArtifact.Tests.ps1) of the
 verified candidate. For each of the six paths it independently removes
 the entry, changes a byte without changing the length, adds a duplicate
-and adds a case variant. Six more cases remove, redirect or duplicate the
-README declaration, add a dependency, or introduce an assembly under `ref/`
-or `runtimes/`. The original must pass and all 30 copies must fail for
-the expected reason. The [API comparison](CI-VALIDATION.md) separately
-checks each packaged DLL before restoration on Linux x64.
+and adds a case variant. Other copies change or duplicate metadata, remove
+the notes, redirect the README, change dependency groups, or add DLLs under
+`ref/` or `runtimes/`. In CI, the original must pass and all 51 copies must
+fail for the expected reason. A local build from a source archive can lack
+Git metadata. In that case the two repository commit cases are omitted.
 
 ## After restoration
 
