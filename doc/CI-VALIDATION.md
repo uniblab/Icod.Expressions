@@ -19,9 +19,10 @@ runtime. Linux x64 also tests 69 damaged package copies covering nuspec
 metadata, repository identity, dependency groups, XML documentation,
 bundled files and extra assemblies.
 On that host the [example runner](../samples/RunExamples.ps1) also compiles
-each program from the [examples guide](../samples/README.md) against the
-local package on .NET 10 and compares the actual output with the adjacent
-text block. These checks are separate from the xUnit inventory.
+each program from the [examples guide](../samples/README.md) and the
+[record processing guide](HOWTO-RECORDS.md) against the local package on
+.NET 10 and compares the actual output with the adjacent text block.
+These checks are separate from the xUnit inventory.
 
 | Trigger | Configuration | Additional checks |
 |---|---|---|

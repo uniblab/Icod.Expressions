@@ -122,6 +122,7 @@ enums in `Icod.CommandFramework.Text`, all in this package.
 [1.0.0 release notes](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/1.0.0-RELEASE.md)
 · [Upgrading from alpha.4](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/COMPATIBILITY.md)
 · [Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md)
+· [Search and edit records](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/HOWTO-RECORDS.md)
 · [Dialect guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/DIALECTS.md)
 · [Matching and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/MATCHING.md)
 · [Locale HOWTO](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/HOWTO-LOCALES.md)

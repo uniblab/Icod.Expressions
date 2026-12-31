@@ -38,6 +38,9 @@ eight characters to the BRE parser.
 | Shortest positive repetition | No shortest modifier | `a+?` |
 | Decimal digit under C | `[[:digit:]]` | `[[:digit:]]` |
 
+The [repeated word example](HOWTO-RECORDS.md#check-a-repeated-word) shows
+how the same validation rule behaves in strict and GNU BRE and ERE.
+
 Strict BRE assigns literal meanings to escaped plus, question mark and bar.
 GNU Basic configurations can give those escapes operator meanings. A bare
 plus matches a literal plus in strict BRE. Strict ERE accepts `a+` and uses
@@ -72,7 +75,8 @@ strict ERE returns both.
 
 `Minimal` affects only strict ERE. The GNU profile names containing
 `Minimal` identify restricted syntax. They do not set the strict ERE
-option. For nested cases, consult [mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions).
+option. Try [extracting a delimited field](../samples/README.md#choose-the-end-of-a-field).
+For nested cases, consult [mixed repetitions](POSIX-SHORTEST.md#mixed-repetitions).
 
 Equal whole matches can have different group assignments. On `aaa`,
 strict ERE `(a|aa)(a*)` captures `aa` and `a`. GNU `PosixExtended`
@@ -121,7 +125,8 @@ supply a reference inside another branch. See [backreference scope](GNU-BACKREFE
 A search starting partway through a line retains the text before the
 requested offset. Use the [execution flags](POSIX-EXECUTION.md) to suppress
 outer boundaries. Record splitting, stripping CR from CRLF and advancing
-after an empty match are application decisions.
+after an empty match are application decisions. See [filter complete lines](HOWTO-RECORDS.md#filter-complete-lines)
+for a buffer with an incomplete record at each end.
 
 ## 6. Select character behavior
 

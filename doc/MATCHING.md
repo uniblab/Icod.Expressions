@@ -50,7 +50,8 @@ Offsets are relative to the **memory passed to the call**. If the input
 is a slice starting at file byte 8,192 and a capture reports byte index 7,
 its file position is 8,199. Keep the backing buffer intact while reading
 ordinary byte results, including captures. Copy the needed slices before
-returning a rented buffer to its pool.
+returning a rented buffer to its pool. The [redaction example](HOWTO-RECORDS.md#replace-only-the-captured-bytes)
+copies unchanged spans directly from the source, including malformed bytes.
 
 ### Repeated searches
 
@@ -115,10 +116,11 @@ the first of these.
 | `ab` | 1 | True | Match at 1 |
 | `^ab` | 1 | True | No match, because the subject still starts at 0 |
 
-An exact start is useful for tokenization. For a whole-input check, also
-check the end or use appropriate anchors. Slicing the input changes its
-outer boundaries and re-bases offsets. Passing a start position retains
-preceding context, including word and line boundaries.
+An exact start lets a parser [stop at the first invalid field](HOWTO-RECORDS.md#stop-at-the-first-invalid-field).
+To validate a whole input, also verify the end or use appropriate anchors.
+Slicing the input changes its outer boundaries and resets the offset to
+zero. Passing a start position retains the preceding context, including
+word and line boundaries.
 
 `NotBeginningOfLine` and `NotEndOfLine` suppress the outer boundary
 for `^` and `$` respectively. Enabled internal line boundaries remain
@@ -127,8 +129,9 @@ available. These flags do not consume a character.
 To iterate, choose an overlap policy. For non-overlapping results continue
 at the end of a positive-length match. After an empty match, advance from
 its actual start to the next decoded boundary or stop at end of input.
-The [complete loop](../samples/README.md#find-successive-matches) handles
-a supplementary scalar and a final empty result.
+The [string loop](../samples/README.md#find-successive-matches) handles
+a supplementary scalar and a final empty result. The [byte loop](HOWTO-RECORDS.md#advance-after-an-empty-byte-match)
+also handles an invalid byte and a truncated UTF-8 sequence.
 
 ## 5. Distinguish a missing group from an empty one
 
@@ -136,6 +139,7 @@ Groups are numbered in opening-parenthesis order. Group 1 is
 `match.Captures[0]`. `match.Value` holds the whole span. With
 `SuppressCaptures = true` the collection is empty even if `CaptureCount`
 is positive. Internal grouping, selection and references still operate.
+Try [using a backreference without returning groups](../samples/README.md#use-a-backreference-without-returning-groups).
 
 | Group state | `Success` | Index | Length | String value | Byte value |
 | --- | --- | ---: | ---: | --- | --- |
@@ -172,7 +176,7 @@ representative cases, and pass a cancellation token.
 
 `CompileAsync` and `MatchAsync` return `ValueTask` results. The current
 implementation performs CPU work inline and can throw before returning.
-Put the call and `await` inside the same `try` when handling cancellation.
+Put the call and `await` inside the same `try` when [handling cancellation](../samples/README.md#cancel-one-search-and-reuse-the-expression).
 An observed cancellation throws `OperationCanceledException`. A malformed
 byte under `Throw` raises `DecoderFallbackException`. Invalid arguments
 and unsupported profile capabilities also raise exceptions.
