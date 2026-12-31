@@ -73,9 +73,10 @@ The bracket matrix combines [136 common cases](../tools/GnuLocaleBrackets/cases.
 and [72 C.UTF-8 cases](../tools/GnuCUtf8/cases.tsv), including the twelve
 standard classes and their complements with folding on and off. glibc
 reports 1,105 matches, 558 misses and 1,041 rejections. The two builds
-differ in eight range cases across all thirteen syntaxes, or 104 results.
+differ in eight range cases across all thirteen profile names, or 104 results.
 For example, glibc rejects `[À-ÿ]` with `REG_ECOLLATE` while included Gnulib
-matches the two bytes of `é`. Managed GNU follows glibc for these endpoints.
+matches the two bytes of `é`. Managed GNU follows glibc for these endpoints
+under [policy A15](POSIX-GNU-CONFORMANCE-MATRIX.md#accepted-policies-and-deviations).
 
 For the other three corpora, the two builds agree byte for byte within
 each mode. The [managed policies](POSIX-GNU-CONFORMANCE-MATRIX.md#accepted-policies-and-deviations)

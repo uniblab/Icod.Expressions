@@ -104,7 +104,7 @@ matrix. Counts include syntax aliases and repeated flag combinations.
 - For `^(i)$` on `I\ni\nİ\nı`, a forward search from byte 0 or 1 returns
   [4, 6) in both native builds. An exact search at byte 2 succeeds at
   [2, 3). With `RE_NO_SUB` the forward result also becomes [2, 3).
-  Managed matching returns [2, 3) in both modes. All thirteen masks and
+  Managed matching returns [2, 3) in both modes. All thirteen names and
   all four outer line flag combinations exhibit the difference. Replacing
   the initial `I` with `😀` moves the first match to [5, 6) and the later
   one to [7, 9). The two subjects account for 104 later matches each.

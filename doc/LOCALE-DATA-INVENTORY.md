@@ -17,7 +17,7 @@ unchanged evidence for that work; it does not qualify language-profile matching.
 | Locale compiler and libc runtime | Debian glibc `2.41-12+deb13u6`, Linux x64 |
 | C compiler | Debian GCC `14.2.0-19`, version 14.2.0 |
 | Included regex implementation | Gnulib `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`, configured with `--with-included-regex` |
-| GNU syntax selection | All thirteen masks from the [pinned inventory](../tests/Gnu/canonical-profiles.json), passed explicitly to each implementation |
+| GNU syntax selection | All thirteen names from the [pinned inventory](../tests/Gnu/canonical-profiles.json), including aliases, with ten distinct masks passed explicitly to each implementation |
 | Locale compilation | Private files from `localedef --no-archive --no-warnings=ascii`, explicit pinned UTF-8 charmap and locale input, with `I18NPATH` pointing at that checkout |
 
 The **locale inputs** are pinned to the upstream commit. The **executables**
@@ -126,7 +126,7 @@ The [native report](../tools/LocaleInventory/reference/native-capabilities.json)
 contains **16,544 observations**, separately identified by locale and engine:
 
 - **2,640 feature observations:** 22 probes through two POSIX interfaces and
-  thirteen GNU syntax masks, on four locales and two implementations.
+  thirteen GNU profile names, on four locales and two implementations.
 - **13,904 collating-symbol observations:** every declared element tested with
   its source identifier and actual sequence, through GNU PosixBasic on both
   builds. Four locales contribute 3,476 element occurrences per spelling/build.
