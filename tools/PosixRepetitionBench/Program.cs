@@ -14,6 +14,10 @@ if ( args is ["--required-literal"] ) {
 	RequiredLiteralSearch.Run();
 	return;
 }
+if ( args is ["--successive-matches"] ) {
+	SuccessiveMatches.Run();
+	return;
+}
 if ( args is ["--locale-initialization"] ) {
 	Console.WriteLine( "runtime,profile,elapsed_us,allocated_bytes,retained_delta_bytes" );
 	foreach ( var profile in new[] { Profiles.EnUsUtf8, Profiles.DeDeUtf8, Profiles.TrTrUtf8, Profiles.CsCzUtf8 } ) {
