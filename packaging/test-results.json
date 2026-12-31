@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17867,
+  "minimumTests": 17931,
   "subsets": [
     {
       "name": "frozen",
@@ -1179,6 +1179,24 @@
         "Icod.Expressions.Tests.Regression.AnchoredSearchTests.ShortSuffixKeepsLongerRequiredRun": 1,
         "Icod.Expressions.Tests.Regression.AnchoredSearchTests.SuffixHitStillRequiresTheBodyAndRespectsExactStartAndCancellation": 1,
         "Icod.Expressions.Tests.Regression.AnchoredSearchTests.ValidationAndOpaqueByteHandlingPrecedeRejection": 1
+      }
+    },
+    {
+      "name": "leading-bracket-search",
+      "classPrefix": "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests",
+      "expectedTests": 64,
+      "methods": {
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.BoundedSearchRetainsWorkAccounting": 4,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.CustomProvidersSeeEachComparisonOnlyOnce": 1,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.FoldedBracketsPreserveScalarAndSourceOffsets": 1,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.LateDigitRunAllocatesOnlyForTheWinningAttempt": 1,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.LaterCandidatesRetainOffsetsAndCaptures": 15,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.LocaleElementsCanConsumeMoreThanOneScalar": 1,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.MissingFirstMemberAvoidsRetryAllocationsAcrossInputs": 15,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.NegationRespectsLinePolicyAndOpaqueBytes": 1,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.RequiredFirstBracketCanBeRepeatedOrNested": 8,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.SearchAgreesWithUnfilteredAttemptsAtEveryStart": 16,
+        "Icod.Expressions.Tests.Regression.LeadingBracketSearchTests.ValidationAndCancellationPrecedeScanning": 1
       }
     },
     {

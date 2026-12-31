@@ -1,7 +1,6 @@
 using System.Text;
 using Icod.CommandFramework.RegularExpressions;
 using Icod.CommandFramework.Text;
-using Icod.Expressions.Conformance;
 using Icod.Expressions.Gnu;
 using Icod.Expressions.Locales;
 using Xunit;
@@ -11,21 +10,15 @@ using static Icod.Expressions.Tests.Regression.SearchAssertions;
 namespace Icod.Expressions.Tests.Regression;
 
 public sealed class AnchoredSearchTests {
-	public static IEnumerable<object[]> Syntaxes() {
-		yield return ["BRE", false];
-		yield return ["ERE", true];
-		foreach ( var profile in CByteDomainCases.Profiles ) { yield return [profile.Name, profile.BareGroups]; }
-	}
-
 	[Theory]
-	[MemberData( nameof( Syntaxes ) )]
+	[MemberData( nameof( Syntaxes ), MemberType = typeof( SearchAssertions ) )]
 	public void FailedLeadingAnchorStopsAfterTheOnlyPossibleStart( string syntax, bool bare ) {
 		var expression = Compile( syntax, bare ? "(^[0-9][0-9]*$)" : @"\(^[0-9][0-9]*$\)" );
 		AssertCheapAcrossInputs( expression, new string( 'x', 512 ) );
 	}
 
 	[Theory]
-	[MemberData( nameof( Syntaxes ) )]
+	[MemberData( nameof( Syntaxes ), MemberType = typeof( SearchAssertions ) )]
 	public async Task MisplacedSuffixRejectsEarlierOccurrencesAndPreservesCapturesOnHit( string syntax, bool bare ) {
 		var expression = Compile( syntax, bare ? ".*(ER)(ROR)$" : @".*\(ER\)\(ROR\)$" );
 		AssertCheapAcrossInputs( expression, String.Concat( "ERROR", new string( 'x', 64 ) ) );
@@ -33,19 +26,6 @@ public sealed class AnchoredSearchTests {
 		await AssertSurfaces( expression, "ERRORxERROR", [[2, 11], [6, 8], [8, 11]], 2 );
 		await AssertSurfaces( expression, "ERRORxERROR", [[6, 11], [6, 8], [8, 11]], 6, true );
 		await AssertSurfaces( expression, "ERRORxERROR", [], 7 );
-	}
-
-	private static void AssertCheapAcrossInputs( ICompiledRegularExpression expression, string text ) {
-		var prepared = RegularExpressionPreparedStringInput.Prepare( text );
-		var bytes = Encoding.UTF8.GetBytes( text );
-		AssertCheapMiss( () => expression.Match( text ) is { IsSuccess: true, IsMatch: false }, 64 * 1024 );
-		AssertCheapMiss( () => expression.Match( prepared ) is { IsSuccess: true, IsMatch: false }, 8192 );
-		foreach ( var mode in new[] { TextDecodingMode.Bytes, TextDecodingMode.Utf8 } ) {
-			var options = new RegularExpressionInputOptions { DecodingMode = mode };
-			var owned = RegularExpressionPreparedByteInput.Prepare( bytes, options );
-			AssertCheapMiss( () => expression.Match( bytes, options ) is { IsSuccess: true, IsMatch: false }, 64 * 1024 );
-			AssertCheapMiss( () => expression.Match( owned ) is { IsSuccess: true, IsMatch: false }, 8192 );
-		}
 	}
 
 	[Theory]

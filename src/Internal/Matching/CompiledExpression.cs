@@ -180,9 +180,11 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 		// Finite budgets use one context for the entire search. Prefix retries retain fresh contexts.
 		SearchResult SearchStarts( int first, int last ) {
 			var context = new RegexMatchContext( input, options, classes, notBeginningOfLine, notEndOfLine, cancellationToken );
+			var bracket = requireMatchAtStart ? null : constraints.LeadingBracket;
 			try {
 				for ( var start = first; start <= last; start++ ) {
 					cancellationToken.ThrowIfCancellationRequested();
+					if ( bracket is not null && !bracket.MatchesAt( context, start ) ) { continue; }
 					context.BeginAttempt( start );
 					var initial = new RegexMatchState( start, CaptureCount );
 					var best = Strict.CaptureSelection.Select( expression.Match( context, initial ), context );
