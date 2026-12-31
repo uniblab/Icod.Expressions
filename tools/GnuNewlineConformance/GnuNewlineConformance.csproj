@@ -14,6 +14,7 @@
 		<Compile Include="../../tests/Gnu/GnuRepeatedCaptureCases.cs" Link="GnuRepeatedCaptureCases.cs" />
 		<Compile Include="../../tests/Gnu/GnuCompleteSpanCases.cs" Link="GnuCompleteSpanCases.cs" />
 		<Compile Include="../../tests/Gnu/GnuProfileCaptureCases.cs" Link="GnuProfileCaptureCases.cs" />
+		<Compile Include="../../tests/Gnu/GnuIncompleteRegisterCases.cs" Link="GnuIncompleteRegisterCases.cs" />
 		<Compile Include="../../tests/Conformance/CByteDomainCases.cs" Link="CByteDomainCases.cs" />
 		<Compile Include="../../tests/Conformance/WordDomainCases.cs" Link="WordDomainCases.cs" />
 		<Compile Include="../../tests/Conformance/AnchorSearchCases.cs" Link="AnchorSearchCases.cs" />

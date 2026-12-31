@@ -4,7 +4,7 @@ namespace Icod.Expressions.Internal.Gnu;
 
 /// <summary>Replays the registers for a structural empty backreference in an unbounded interval tail.</summary>
 internal sealed partial class IntervalTail {
-	private enum Operation { Atom, Choice, Open, Close, Reference }
+	private enum Operation { Atom, Choice, Open, Close, Reference, OpenInner, CloseInner }
 	private sealed class Step( Operation operation, Step? next = null, Step? alternative = null, RegexNode? atom = null ) {
 		internal readonly Operation Operation = operation;
 		internal Step? Next = next;
@@ -19,24 +19,30 @@ internal sealed partial class IntervalTail {
 	private bool nestedLoop;
 	private bool hasAlternation;
 	private bool registerIndependentAtoms = true;
+	internal bool Independent => registerIndependentAtoms;
+	private readonly bool reportOnly;
 	// Only an inner loop can revisit an epsilon node while this group is open.
 	internal bool CanReplayWith( int captureNumber ) => nestedLoop && registerIndependentAtoms && Array.IndexOf( groups, captureNumber ) >= 0;
 
-	private IntervalTail( GroupRegexNode group, RegexNode body, int[] groups ) {
+	private IntervalTail( GroupRegexNode group, RegexNode body, int[] groups, bool reportOnly, bool bounded ) {
+		this.reportOnly = reportOnly;
 		this.group = group;
 		this.groups = groups;
 		loop = new( Operation.Choice, alternative: exit );
-		loop.Next = new( Operation.Open, Build( body, new( Operation.Close, loop ) ) );
+		loop.Next = new( Operation.Open, Build( body, new( Operation.Close, bounded ? exit : loop ) ) );
 	}
 
-	internal static IntervalTail? Create( GroupRegexNode group ) {
+	internal static IntervalTail? CreateRegisterProgram( GroupRegexNode group, bool bounded ) =>
+		Create( group, true, bounded ) is { Independent: true } program ? program : null;
+
+	internal static IntervalTail? Create( GroupRegexNode group, bool reportOnly = false, bool bounded = false ) {
 		var aliases = new List<int>();
 		RegexNode body = group;
 		while ( body is GroupRegexNode capture ) {
 			aliases.Add( capture.CaptureNumber );
 			body = capture.Expression;
 		}
-		return MayBeEmpty( body ) ? new( group, body, aliases.ToArray() ) : null;
+		return MayBeEmpty( body ) ? new( group, body, aliases.ToArray(), reportOnly, bounded ) : null;
 	}
 
 	internal static bool MayBeEmpty( RegexNode node ) => node switch {
@@ -52,6 +58,8 @@ internal sealed partial class IntervalTail {
 	// Keep bounded intervals compact and delegate consuming operations to the normal matcher.
 	private Step Build( RegexNode node, Step next ) {
 		switch ( node ) {
+			case GroupRegexNode inner when reportOnly:
+				return new( Operation.OpenInner, Build( inner.Expression, new( Operation.CloseInner, next, atom: inner ) ), atom: inner );
 			case SequenceRegexNode sequence:
 				for ( var i = sequence.Nodes.Count - 1; i >= 0; i-- ) { next = Build( sequence.Nodes[i], next ); }
 				return next;
@@ -220,10 +228,14 @@ internal sealed partial class IntervalTail {
 		}
 
 		private void UpdateGroup( Step step, ref RegexMatchState state, ref RegexMatchState? open ) {
-			if ( step.Operation == Operation.Open ) {
+			if ( step.Operation is Operation.OpenInner or Operation.CloseInner ) {
+				var capture = ( (GroupRegexNode)step.Atom! ).CaptureNumber;
+				var start = step.Operation == Operation.OpenInner ? state.Position : state.Captures[capture - 1]?.Start ?? state.Position;
+				state = state.WithCapture( capture, new( start, state.Position ) );
+			} else if ( step.Operation == Operation.Open ) {
 				open = state;
 			} else if ( step.Operation == Operation.Close && open is not null ) {
-				if ( state.Position == open.Position ) {
+				if ( state.Position == open.Position && open.Captures[program.groups[0] - 1] is not null ) {
 					state = open;
 				} else {
 					var span = new RegexCaptureSpan( open.Position, state.Position );

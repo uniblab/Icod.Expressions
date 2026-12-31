@@ -10,6 +10,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 	private RegexNode Continuation { get; init; } = reference;
 	private RegexNode? SkippedPrefix { get; init; }
 	private int OptionalParent { get; init; }
+	private IntervalTail? RegisterProgram { get; init; }
 
 	// Bind while the parser still owns the sequence. The reference may follow
 	// deterministic atoms, but no alternative or intervening capture can be moved.
@@ -37,6 +38,12 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			if ( repeat.Minimum == repeat.Maximum || repeat.Maximum == 1 ) { return reference; }
 			if ( repeat.Minimum == 0 && repeat.Maximum is null && !IntervalTail.MayBeEmpty( group.Expression ) ) { return reference; }
 			if ( repeat.Minimum >= 2 && repeat.Maximum is null && count == 0 ) { tail = IntervalTail.Create( outer ); }
+		} else if ( group.Expression is RepeatRegexNode { Minimum: 0, Maximum: null, Expression: GroupRegexNode inner } &&
+			inner.CaptureNumber == target && ( repeat.Maximum > 1 || ( repeat.Minimum > 0 && repeat.Maximum is null ) ) ) {
+			// The referenced inner iteration must be reachable from the final
+			// copy of the outer group. Keep other paths for later references.
+			repeat.PreferGnuIteration( target );
+			return reference;
 		} else if ( group.Expression is SequenceRegexNode sequence ) {
 			var nodesInGroup = sequence.Nodes;
 			var nested = nodesInGroup.OfType<GroupRegexNode>().FirstOrDefault( node => node.CaptureNumber == target );
@@ -56,7 +63,11 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 		} else {
 			return reference;
 		}
+		var bounded = group.CaptureNumber != target && repeat.Minimum >= 2 && repeat.Maximum == repeat.Minimum + 1;
 		var pair = new IntervalBackReference( repeat, reference, tail, null ) {
+			RegisterProgram = bounded || ( repeat.Maximum is null && tail?.Independent != true )
+				? IntervalTail.CreateRegisterProgram( outer, bounded )
+				: null,
 			OptionalParent = parent,
 			Continuation = count == 0 ? reference : new SequenceRegexNode( [..nodes.GetRange( index + 1, count ), reference] ),
 			SkippedPrefix = prefix
@@ -92,7 +103,12 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 		if ( SkippedPrefix is not null && context.TryInitialIntervalReference( state.Position ) ) {
 			if ( SkippedPrefix.Match( context, state ).Any( result => result.Position == state.Position ) ) { return [state]; }
 		}
+		if ( RegisterProgram is not null ) {
+			selection.Registers = new( RegisterProgram, reference );
+			if ( interval.Minimum == 0 ) { selection.Registers.ObserveEntry( state, null ); }
+		}
 		var first = interval.MatchInterval( context, state, selection );
+		if ( selection.Registers is { } registers ) { return registers.ReportResults( context, first, Continuation ); }
 		return replayRegisters ? selection.Tail!.SelectReferenceResults( context, first, branchSuffix ?? following ) : first;
 	}
 
@@ -130,6 +146,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 		internal RegexNode Continuation => continuation;
 		internal int ReferenceMask => 1 << reference.CaptureNumber;
 		internal IntervalTail.Search? Tail { get; } = tail is null ? null : new( tail, reference );
+		internal IntervalTail.Search? Registers { get; set; }
 		internal int? Close( RegexMatchState state ) => state.Captures[reference.CaptureNumber - 1]?.End;
 		internal bool Retained( RegexMatchState state ) => optionalParent != 0 && Close( state ) <= state.Captures[optionalParent - 1]?.Start;
 
@@ -142,7 +159,10 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			copies[ span ] = copies.TryGetValue( span, out var range )
 				? (Math.Min( range.First, copy ), range.Optional || !requiredExit)
 				: (copy, !requiredExit);
-			if ( requiredExit ) { Tail?.ObserveEntry( state, registers ); }
+			if ( requiredExit ) {
+				Tail?.ObserveEntry( state, registers );
+				Registers?.ObserveEntry( state, registers );
+			}
 		}
 
 		internal bool CanReference( RegexMatchState state, int first ) {

@@ -548,9 +548,24 @@ internal sealed class RepeatRegexNode : RegexNode {
 	private readonly int minimum;
 	private readonly int? maximum;
 	private int referencedGnuGroups;
+	private enum CaptureOrder { Default, RestoreNonempty, CloseDuplicate, NestedOptions }
+	private CaptureOrder captureOrder;
+	private int preferredIteration;
 
 	// The parser registers visible references before the compiled tree is published.
 	internal void TrackGnuBackReference( int captureNumber ) => referencedGnuGroups |= 1 << captureNumber;
+	internal void PreferGnuIteration( int target ) => preferredIteration = target;
+
+	internal void OrderGnuCaptures() {
+		// Gnulib marks the first optional copy. A later duplicate has an
+		// ordinary close, even when it consumes nothing.
+		var duplicated = maximum > minimum + 1;
+		if ( IntervalTail.MayBeEmpty( expression ) ) {
+			captureOrder = duplicated ? CaptureOrder.CloseDuplicate : CaptureOrder.RestoreNonempty;
+		} else if ( duplicated && expression is GroupRegexNode { Expression.IsSingleSuccessorNonCapturing: false } ) {
+			captureOrder = CaptureOrder.NestedOptions;
+		}
+	}
 
 	/// <summary>
 	/// Initializes a new instance of the RepeatRegexNode class.
@@ -564,7 +579,20 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) =>
-		MatchInterval( context, state, null );
+		preferredIteration == 0 ? MatchInterval( context, state, null ) : PreferFinalIteration( context, state );
+
+	private IEnumerable<RegexMatchState> PreferFinalIteration( RegexMatchContext context, RegexMatchState state ) {
+		var outer = ( (GroupRegexNode)expression ).CaptureNumber;
+		var other = new List<RegexMatchState>();
+		foreach ( var result in MatchInterval( context, state, null ) ) {
+			if ( result.Captures[outer - 1] == result.Captures[preferredIteration - 1] ) { yield return result; }
+			else { other.Add( result ); }
+		}
+		foreach ( var result in other ) {
+			context.CancellationToken.ThrowIfCancellationRequested();
+			yield return result;
+		}
+	}
 
 	internal IEnumerable<RegexMatchState> MatchInterval( RegexMatchContext context, RegexMatchState state, IntervalBackReference.Selection? variable ) {
 		var closes = referencedGnuGroups == 0 && variable is null ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups, variable );
@@ -574,6 +602,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 			? new HashSet<RegexMatchState>( RegexMatchStateComparer.Instance )
 			: null;
 		var stack = new Stack<RepeatTraversalFrame>();
+		var optional = captureOrder == CaptureOrder.NestedOptions ? new SortedDictionary<int, List<RegexMatchState>>() : null;
 		stack.Push( new( state, 0 ) );
 		try {
 			while ( 0 < stack.Count ) {
@@ -599,6 +628,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 							&& 0 != frame.Count
 						) {
 							closes?.ObserveEmptyTail( child, frame.State, childCount, context );
+							if ( captureOrder == CaptureOrder.CloseDuplicate ) { frame.Registers ??= child; }
 							continue;
 						}
 						// Consuming steps cannot revisit a position. Required empty
@@ -608,7 +638,15 @@ internal sealed class RepeatRegexNode : RegexNode {
 							RegexMatchStateComparer.CapturesOnly.Equals( state, child ) ) {
 							continue;
 						}
-						var registers = childCount <= minimum ? variable?.Tail?.RequiredRegisters( child, frame.Registers ) : null;
+						RegexMatchState? registers = null;
+						if ( childCount <= minimum ) {
+							if ( variable?.Registers is not null || captureOrder == CaptureOrder.RestoreNonempty ) {
+								// An empty close does not replace the last consuming register image.
+								registers = child.Position == frame.State.Position ? frame.Registers ?? child : child;
+							} else {
+								registers = variable?.Tail?.RequiredRegisters( child, frame.Registers );
+							}
+						}
 						stack.Push( new( child, childCount, registers ) );
 						descended = true;
 						break;
@@ -622,9 +660,28 @@ internal sealed class RepeatRegexNode : RegexNode {
 				stack.Pop();
 				if ( closes is not null ) {
 					closes.Observe( frame.State, frame.Count, context, frame.Registers );
-				} else if ( frame.Count >= minimum && ( yielded is null || yielded.Add( frame.State ) ) ) {
-					context.RegisterState();
-					yield return frame.State;
+				} else if ( frame.Count >= minimum ) {
+					// Bounded optionals are nested. After each required prefix the
+					// branch with more optional copies is tried first.
+					if ( optional is not null && frame.Count == minimum ) {
+						foreach ( var bucket in optional.Values ) {
+							foreach ( var item in bucket ) {
+								context.CancellationToken.ThrowIfCancellationRequested();
+								yield return item;
+							}
+						}
+						optional.Clear();
+					}
+					var result = frame.Registers ?? frame.State;
+					if ( yielded is null || yielded.Add( result ) ) {
+						context.RegisterState();
+						if ( optional is not null && frame.Count > minimum ) {
+							if ( !optional.TryGetValue( -frame.Count, out var bucket ) ) { optional.Add( -frame.Count, bucket = [] ); }
+							bucket.Add( result );
+						} else {
+							yield return result;
+						}
+					}
 				}
 			}
 		} finally {
@@ -648,7 +705,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 		/// Gets the state value.
 		/// </summary>
 		internal RegexMatchState State { get; } = state;
-		internal RegexMatchState? Registers { get; } = registers;
+		internal RegexMatchState? Registers { get; set; } = registers;
 
 		/// <summary>
 		/// Gets the count value.

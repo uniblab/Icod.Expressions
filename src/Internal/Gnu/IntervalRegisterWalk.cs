@@ -16,6 +16,40 @@ internal sealed partial class IntervalTail {
 			internal HashSet<RegexMatchState>? Targets;
 		}
 
+		private readonly Dictionary<int, ReferenceEnd> accepted = [];
+		internal void ObserveExit( int start, int end, bool cycle ) {
+			if ( !accepted.TryGetValue( end, out var item ) ) { accepted.Add( end, item = new( false ) ); }
+			item.FirstStarts.Add( start );
+			item.HasCycle |= cycle;
+		}
+
+		// Resolve the report only when a later capture or the selected match
+		// needs it. Replaying every possible end of a long run is quadratic.
+		internal IEnumerable<RegexMatchState> ReportResults( RegexMatchContext context, IEnumerable<RegexMatchState> matches, RegexNode continuation ) {
+			var results = matches.ToList();
+			RegisterGraph? graph = null;
+			foreach ( var result in results ) {
+				context.CancellationToken.ThrowIfCancellationRequested();
+				var end = accepted[result.Position];
+				var outer = result.Captures[program.group.CaptureNumber - 1];
+				var empty = outer is { } span && span.Start == span.End;
+				if ( !end.HasCycle && !empty && continuation == reference ) {
+					yield return result;
+					continue;
+				}
+				yield return result.WithIntervalRegisters( IntervalRegisters.Deferred( result, Select ) );
+				(RegexCaptureSpan?[] Spans, bool Cycle) Select() {
+					if ( !end.Replayed ) {
+						graph ??= new( program, context, entries, accepted.Keys.Max() );
+						var viable = graph.Prune( context, end.FirstStarts );
+						end.Report = SelectRegisters( context, graph, viable, null, result.Position, null, null, continuation );
+						end.Replayed = true;
+					}
+					return end.Report is { } report ? (report.State.ReportedCaptures, report.AtCycle) : (result.ReportedCaptures, result.IntervalRegisters is not null);
+				}
+			}
+		}
+
 		// A reference can be empty or consuming. Collect its viable starts for each
 		// endpoint, including following references and the branch suffix.
 		internal IEnumerable<RegexMatchState> SelectReferenceResults( RegexMatchContext context, IEnumerable<RegexMatchState> firstMatches, RegexNode? following ) {
@@ -290,7 +324,7 @@ internal sealed partial class IntervalTail {
 			}
 		}
 
-		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, RegexNode? following, HashSet<RegexMatchState>? eligible ) {
+		private Report? SelectRegisters( RegexMatchContext context, RegisterGraph graph, HashSet<Cursor> viable, HashSet<int>? seconds, int end, RegexNode? following, HashSet<RegexMatchState>? eligible, RegexNode? continuation = null ) {
 			foreach ( var entry in entries ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				if ( eligible is not null && !eligible.Contains( entry ) || !viable.Contains( new( program.loop, entry.Position ) ) ) { continue; }
@@ -309,7 +343,7 @@ internal sealed partial class IntervalTail {
 						(step, state, open, visited) = path;
 					}
 					if ( step.Operation == Operation.Reference ) {
-						foreach ( var first in reference.Match( context, state ) ) {
+						foreach ( var first in ( continuation ?? reference ).Match( context, state ) ) {
 							if ( following is null ) {
 								if ( first.Position == end ) { return new( first, false ); }
 							} else if ( seconds!.Contains( first.Position ) ) {
