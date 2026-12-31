@@ -33,13 +33,14 @@ constraint. This preserves alternatives that a pairwise streaming comparison
 could discard prematurely. Empty and absent captures remain distinct and the
 existing repeated-parent capture scope remains in effect.
 
-Only expressions containing shortest repetitions buffer completed candidates.
-Their [child histories share immutable trace segments](CAPTURE-HISTORY.md).
-The shortest-occurrence traversal skips subtrees known to contain no shortest
-repetition while preserving chronological occurrence order and state charges.
-Greedy POSIX captures and GNU matching retain their streaming selection path.
-History traversal and qualification count against `MaximumMatchStates` and
-observe cancellation. Ordinary and prepared matching share the same selector.
+With one shortest operator, the matcher [streams completed candidates](REPETITION-STORAGE.md)
+and keeps a winner for each eligible occurrence count, including zero.
+With several shortest operators, a path can skip one and later participate
+in another. These expressions still buffer candidates for the ordered
+qualification passes. Both paths [share child histories](CAPTURE-HISTORY.md),
+skip subtrees without shortest operators, preserve the same
+`MaximumMatchStates` charges and observe cancellation. Ordinary and prepared
+matching share the same selector.
 The matcher remains exhaustive, with potentially exponential time and memory
 use for ambiguous expressions. Finite work limits remain the caller's control.
 The [nested repetition measurements](POSIX-REPETITION-COSTS.md) compare an inner

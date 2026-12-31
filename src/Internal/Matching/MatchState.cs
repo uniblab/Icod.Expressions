@@ -204,9 +204,11 @@ internal sealed class RegexMatchContext {
 	/// <summary>
 	/// Performs the register state operation.
 	/// </summary>
-	internal void RegisterState() {
+	internal void RegisterState() => RegisterStates( 1 );
+
+	internal void RegisterStates( long count ) {
 		CancellationToken.ThrowIfCancellationRequested();
-		stateCount++;
+		stateCount += count;
 		if ( Options.MaximumMatchStates < stateCount ) {
 			throw new RegexMatchResourceLimitException();
 		}

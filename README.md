@@ -43,7 +43,10 @@ and [restored package checks](doc/LOCALE-PACKAGE.md) exercise the public API.
 Qualification covers C-locale ranges and captures, UTF-8 captures and BRE
 backreferences, and mixed shortest and greedy ERE repetitions. The recorded
 repetition measurements include elapsed time, sampled peak live managed memory
-and cancellation latency on .NET 8, 9 and 10. See the [benchmark results](doc/POSIX-REPETITION-COSTS.md).
+and cancellation latency on .NET 8, 9 and 10. The matcher now streams
+POSIX capture histories through sequences. With a single shortest operator,
+it keeps the best eligible match for each occurrence count. See the
+[repetition benchmarks and limits](doc/REPETITION-STORAGE.md).
 
 The copied public types retain their original
 `Icod.CommandFramework.RegularExpressions` and `Icod.CommandFramework.Text`
@@ -242,7 +245,7 @@ The [compatibility workflow](https://github.com/uniblab/Icod.Expressions/actions
 runs the frozen comparison and old-client probes after main pushes and on
 manual dispatch. Only a reviewed version tag can publish a package.
 
-Each framework must pass all [17,688 tests](tests/README.md) across 58 subsets.
+Each framework must pass all [17,724 tests](tests/README.md) across 59 subsets.
 The original 15,969 outcomes include the 214 focused
 cases, 32 prefix regressions, 80 [anchor outcomes](doc/POSIX-CONFORMANCE.md) and
 49 POSIX provider cases, plus 114 [capture outcomes](doc/POSIX-CAPTURES.md),

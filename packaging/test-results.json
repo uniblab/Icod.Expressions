@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17688,
+  "minimumTests": 17724,
   "subsets": [
     {
       "name": "frozen",
@@ -1121,6 +1121,17 @@
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.OverlappingOccurrencesPreserveTheFirstStartAndLongestMatch": 15,
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.RequiredRunsSurviveGroupsRepetitionAndEscaping": 9,
         "Icod.Expressions.Tests.Regression.RequiredLiteralSearchTests.UnboundedSearchAgreesWithUnfilteredSearchAtEveryStart": 16
+      }
+    },
+    {
+      "name": "repetition-storage",
+      "classPrefix": "Icod.Expressions.Tests.History.RepetitionStorageTests",
+      "expectedTests": 36,
+      "methods": {
+        "Icod.Expressions.Tests.History.RepetitionStorageTests.AmbiguousGroupsStayWithinAllocationBound": 6,
+        "Icod.Expressions.Tests.History.RepetitionStorageTests.CapturedPrefixesStayWithinAllocationBound": 2,
+        "Icod.Expressions.Tests.History.RepetitionStorageTests.LongConsumingRunsAvoidPerPositionSets": 3,
+        "Icod.Expressions.Tests.History.RepetitionStorageTests.SelectionAndStateChargesSurviveStreaming": 25
       }
     }
   ]

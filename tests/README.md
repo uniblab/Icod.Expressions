@@ -44,8 +44,8 @@ and strict grammar controls. Its 146,432 four-language and 36,608 C.UTF-8 native
 from the C word-domain and named-locale execution inventories.
 The [public provider subset](Locales/LocaleProviderTests.cs) adds 64
 outcomes for four pairs of policy IDs and 60 combinations of locale
-and syntax. The current required total is 17,688 outcomes per runtime
-across 58 subsets.
+and syntax. The current required total is 17,724 outcomes per runtime
+across 59 subsets.
 Earlier counts below retain their qualification-era scope.
 
 The eleven C# files in `RegularExpressions/` are byte-identical to the
@@ -98,6 +98,10 @@ cancellation, concurrency, finite budgets and byte-result ownership.
 The [capture-history suite](../doc/CAPTURE-HISTORY.md) adds 92 outcomes covering
 allocation growth, selection fingerprints, exact work budgets, coordinates,
 cancellation and concurrent reuse of immutable history views.
+The [repetition storage suite](History/RepetitionStorageTests.cs) adds 11
+allocation checks and 25 exact work-budget cases. See the
+[before-and-after measurements](../doc/REPETITION-STORAGE.md) for the nested
+ERE workloads.
 The [case-folding suite](../doc/POSIX-CASE-FOLDING.md) adds 279 outcomes over
 98 paired fixtures and additional tests, including case-insensitive BRE
 references, original source values and the managed locale boundary.

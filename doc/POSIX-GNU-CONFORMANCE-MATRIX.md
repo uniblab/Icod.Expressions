@@ -130,7 +130,9 @@ The [public provider subset](../tests/Locales/LocaleProviderTests.cs) adds 64
 outcomes for four policy transitions and all 60 locale and syntax combinations.
 The [required literal search subset](REQUIRED-LITERAL-SEARCH.md) adds 77
 managed checks for failed searches and preservation of match semantics.
-The current suite requires 17,688 outcomes over 58 subsets per runtime.
+The [repetition storage subset](REPETITION-STORAGE.md) adds 36 checks for
+allocation, capture selection and exact work limits across POSIX and GNU.
+The current suite requires 17,724 outcomes over 59 subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 
