@@ -73,6 +73,12 @@ variable part of the pattern. The compilers identify such a run in the
 parsed tree. After offset validation, its absence can rule out all remaining
 starts at once. Its presence leaves the existing search order intact.
 
+[Fixed boundaries](REQUIRED-LITERAL-SEARCH.md#anchored-searches) can
+limit a search to position zero or require a literal at the end of the
+decoded subject. For `(ERROR)$` the entire body has a known position.
+For `.*ERROR$` a suffix hit leaves the start to the matcher. Both
+use the ordinary capture and selection rules.
+
 [SearchResult](../src/Internal/Matching/SearchResult.cs) maps matches and
 participating captures back to the original source. Unmatched groups retain
 their nonparticipating state. Ordinary byte results refer to the supplied
