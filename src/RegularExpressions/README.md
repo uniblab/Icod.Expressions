@@ -143,7 +143,11 @@ Two fully managed providers are included. Both expose only the 12 standard POSIX
 - `UnicodeRegularExpressionCharacterClassProvider` uses `Rune` categories and a supplied `CultureInfo.CompareInfo`.
 - `PosixCLocaleRegularExpressionCharacterClassProvider` implements deterministic ASCII classification and ordinal collation.
 
-The BCL does not expose a locale's complete collating-element inventory. Single-scalar collating symbols and equivalence classes are supported. Multi-scalar collating elements produce `UnsupportedCollatingElement` rather than silently changing semantics.
+These two providers support single-scalar collating symbols and equivalence
+classes. They report `UnsupportedCollatingElement` for multi-scalar elements.
+For the elements declared by a [pinned language profile](../../doc/LOCALE-PROFILES.md),
+use `GnuRegularExpressionProvider.ForLocale`. For example, `Profiles.CsCzUtf8`
+allows `[[.ch.]]` to consume both letters of the Czech element.
 
 ## Differences from `System.Text.RegularExpressions`
 

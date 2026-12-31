@@ -43,6 +43,8 @@ public sealed class Profile {
 	public IReadOnlyList<string> CharacterClassNames { get; }
 
 	/// <summary>Tests an exact class name without culture-based normalization.</summary>
+	/// <param name="className">The lowercase class name, such as <c>alpha</c>, without delimiters.</param>
+	/// <returns>True if the name appears in <see cref="CharacterClassNames"/>.</returns>
 	public bool IsSupportedClass( string className ) {
 		ArgumentNullException.ThrowIfNull( className );
 		return ClassBit( className ) != 0;
@@ -53,7 +55,11 @@ public sealed class Profile {
 		}
 		return 0;
 	}
-	/// <summary>Tests raw class membership, optionally extended through the managed symmetric case family. Unknown names return false.</summary>
+	/// <summary>Tests a character against a named class using the profile's pinned data.</summary>
+	/// <param name="value">The Unicode scalar to test.</param>
+	/// <param name="className">The lowercase class name without delimiters.</param>
+	/// <param name="ignoreCase">Also test characters in the same managed case family.</param>
+	/// <returns>True for membership. Unknown class names return false.</returns>
 	public bool IsCharacterClass( Rune value, string className, bool ignoreCase = false ) {
 		ArgumentNullException.ThrowIfNull( className );
 		var bit = ClassBit( className );
@@ -67,11 +73,18 @@ public sealed class Profile {
 		}
 		return false;
 	}
-	/// <summary>Returns the raw locale upper mapping; it never expands a scalar into a string.</summary>
+	/// <summary>Applies the locale's simple uppercase mapping.</summary>
+	/// <param name="value">The Unicode scalar to map.</param>
+	/// <returns>One uppercase scalar, or the original scalar if it has no mapping.</returns>
 	public Rune ToUpper( Rune value ) => new( Read( value ).Upper );
-	/// <summary>Returns the raw locale lower mapping; it is not transitive case closure.</summary>
+	/// <summary>Applies the locale's simple lowercase mapping.</summary>
+	/// <param name="value">The Unicode scalar to map.</param>
+	/// <returns>One lowercase scalar, or the original scalar if it has no mapping.</returns>
 	public Rune ToLower( Rune value ) => new( Read( value ).Lower );
-	/// <summary>Tests the managed symmetric transitive family. This does not assert native GNU case parity.</summary>
+	/// <summary>Tests membership in the same managed case family. GNU matching has its own case rules.</summary>
+	/// <param name="left">The first scalar.</param>
+	/// <param name="right">The second scalar.</param>
+	/// <returns>True for identical scalars or scalars connected by the locale's simple case mappings in either direction.</returns>
 	public bool AreCaseEquivalent( Rune left, Rune right ) => CaseKey( left.Value ) == CaseKey( right.Value );
 	internal int CaseKey( int scalar ) {
 		var current = scalar;

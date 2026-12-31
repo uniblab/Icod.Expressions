@@ -22,7 +22,12 @@ public sealed class GnuEmacsRegularExpressionProvider : IRegularExpressionProvid
 	/// <summary>Gets a provider backed by the culture current when the property is read.</summary>
 	public static GnuEmacsRegularExpressionProvider Default => new();
 
-	/// <inheritdoc/>
+	/// <summary>Compiles a GNU Emacs regular expression.</summary>
+	/// <param name="pattern">The pattern text.</param>
+	/// <param name="options">Matching flags and limits. This provider selects Emacs syntax.</param>
+	/// <param name="cancellationToken">A token that can cancel compilation.</param>
+	/// <returns>A reusable expression on success or a diagnostic for an invalid pattern.</returns>
+	/// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
 	public RegularExpressionCompileResult Compile(
 		string pattern,
 		RegularExpressionOptions? options = null,
@@ -38,7 +43,12 @@ public sealed class GnuEmacsRegularExpressionProvider : IRegularExpressionProvid
 		return Compiler.Compile( pattern, effective, characterClassProvider, cancellationToken );
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Compiles a GNU Emacs regular expression without offloading work to the thread pool.</summary>
+	/// <param name="pattern">The pattern text.</param>
+	/// <param name="options">Matching flags and limits. This provider selects Emacs syntax.</param>
+	/// <param name="cancellationToken">A token that can cancel compilation.</param>
+	/// <returns>A reusable expression on success or a diagnostic for an invalid pattern.</returns>
+	/// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
 	public ValueTask<RegularExpressionCompileResult> CompileAsync(
 		string pattern,
 		RegularExpressionOptions? options = null,

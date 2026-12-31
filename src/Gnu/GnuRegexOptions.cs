@@ -83,7 +83,8 @@ public sealed record GnuRegexOptions {
 	/// <summary>Gets or initializes the maximum group and adjacent-repetition nesting depth. Defaults to 256.</summary>
 	public int MaximumNestingDepth { get; init; } = 256;
 
-	/// <summary>Gets or initializes the per-search work limit. Int32.MaxValue retains the existing practically unlimited search path.</summary>
+	/// <summary>Gets or initializes the positive GNU work budget shared across one search. The default is <see cref="int.MaxValue"/>.</summary>
+	/// <remarks>GNU counts matching work across retries. A failed literal comparison incurs no separate charge for the attempted start.</remarks>
 	public int MaximumMatchStates { get; init; } = int.MaxValue;
 
 	internal RegularExpressionOptions ToCompilationOptions() => new() {

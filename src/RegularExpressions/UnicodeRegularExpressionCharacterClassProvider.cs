@@ -42,13 +42,19 @@ public sealed class UnicodeRegularExpressionCharacterClassProvider : IRegularExp
 	/// <summary>Gets the culture used for collation.</summary>
 	public CultureInfo Culture { get; }
 
-	/// <inheritdoc/>
+	/// <summary>Checks a class name using an ordinal, case-sensitive comparison.</summary>
+	/// <param name="className">The invariant lower-case class name.</param>
+	/// <returns><see langword="true"/> when the class is supported.</returns>
 	public bool IsSupportedClass( string className ) {
 		ArgumentNullException.ThrowIfNull( className );
 		return SupportedClasses.Contains( className );
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Tests a named class using .NET Unicode character data.</summary>
+	/// <param name="value">The Unicode scalar.</param>
+	/// <param name="className">The invariant lower-case class name.</param>
+	/// <param name="ignoreCase">Whether case distinctions are ignored.</param>
+	/// <returns><see langword="true"/> when the scalar belongs to the class.</returns>
 	public bool IsCharacterClass( Rune value, string className, bool ignoreCase ) {
 		ArgumentNullException.ThrowIfNull( className );
 		var category = Rune.GetUnicodeCategory( value );
@@ -69,22 +75,36 @@ public sealed class UnicodeRegularExpressionCharacterClassProvider : IRegularExp
 		};
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Tests for a Unicode letter, decimal digit or underscore.</summary>
+	/// <param name="value">The Unicode scalar.</param>
+	/// <returns><see langword="true"/> for alphanumeric scalars and underscore.</returns>
 	public bool IsWordCharacter( Rune value ) => value.Value is '_' || Rune.IsLetterOrDigit( value );
 
-	/// <inheritdoc/>
+	/// <summary>Orders the scalars using the provider's culture.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns>A negative value if left sorts first, zero for a tie, or a positive value if right sorts first.</returns>
 	public int Compare( Rune left, Rune right, bool ignoreCase ) => compareInfo.Compare(
 		left.ToString(),
 		right.ToString(),
 		ignoreCase ? CompareOptions.IgnoreCase : CompareOptions.None
 	);
 
-	/// <inheritdoc/>
+	/// <summary>Tests exact scalar equality or, when ignoring case, equality under the provider's culture.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns><see langword="true"/> when the characters are equal.</returns>
 	public bool AreCharactersEqual( Rune left, Rune right, bool ignoreCase ) => ignoreCase
 		? 0 == compareInfo.Compare( left.ToString(), right.ToString(), CompareOptions.IgnoreCase )
 		: left == right;
 
-	/// <inheritdoc/>
+	/// <summary>Tests equivalence using the provider's culture while ignoring nonspacing marks.</summary>
+	/// <param name="left">The left scalar.</param>
+	/// <param name="right">The right scalar.</param>
+	/// <param name="ignoreCase">Whether comparison ignores case.</param>
+	/// <returns><see langword="true"/> when the collating elements are equivalent.</returns>
 	public bool AreCollatingElementsEquivalent( Rune left, Rune right, bool ignoreCase ) {
 		var compareOptions = CompareOptions.IgnoreNonSpace;
 		if ( ignoreCase ) {
