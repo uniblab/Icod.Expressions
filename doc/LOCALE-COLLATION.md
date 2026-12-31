@@ -130,9 +130,9 @@ private locales. These are native results, not successful managed matches.
 | `^[[=ch=]]$` on CH in Czech | No match; no universal case-expanded equivalence claim. |
 | `^[[.é.]]$` on é | `REG_ECOLLATE` for all four; the strict scalar-symbol choice is not GNU parity. |
 
-Native comparisons for new language-specific matching and the thirteen
-canonical GNU profiles remain separate later work. In particular, included
-Gnulib's lack of collation support is not silently treated as agreement.
+The subsequent [strict qualification](LOCALE-QUALIFICATION.md) and
+[GNU comparisons](GNU-LOCALE-BRACKETS.md) cover matching with the four
+language profiles. They record included Gnulib and glibc separately.
 Thirty managed outcomes check every declared spelling and representative in both
 grammars, reject source identifiers, validate semantic/resource digests,
 and exercise order, primary groups, missing names, mixed endpoints,

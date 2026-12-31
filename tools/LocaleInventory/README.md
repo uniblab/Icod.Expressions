@@ -1,7 +1,8 @@
 # Locale reference inventory
 
-Maintenance tooling for the planned language locales. It does not reference
-the managed matcher or add runtime locale support.
+This tool inventories the sources and native behavior of the language
+profiles independently of the managed matcher. Start with the
+[locale HOWTO](../../doc/HOWTO-LOCALES.md) when extending the catalog.
 
 See the [inventory record](../../doc/LOCALE-DATA-INVENTORY.md) for source pins,
 data/notice provenance, result formats, native build boundaries and commands.

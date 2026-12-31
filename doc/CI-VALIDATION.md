@@ -17,6 +17,10 @@ package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.m
 verify six current profiles, five earlier IDs and three collation tables on each
 runtime. Linux x64 also tests 30 damaged package copies covering the README,
 locale files, dependency declarations and extra assemblies.
+On that host the [example runner](../samples/RunExamples.ps1) also compiles
+each program from the [examples guide](../samples/README.md) against the
+local package on .NET 10 and compares the actual output with the adjacent
+text block. These checks are separate from the xUnit inventory.
 
 | Trigger | Configuration | Additional checks |
 |---|---|---|

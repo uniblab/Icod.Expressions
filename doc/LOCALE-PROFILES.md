@@ -4,7 +4,8 @@
 character-class queries, directed simple upper/lower mappings and managed
 symmetric case closure. `Profiles` supplies a finite catalog. These APIs are
 part of current development; they do not describe every previously published
-alpha package.
+alpha package. For maintenance, see [how to extend a policy or add a
+language](HOWTO-LOCALES.md).
 
 | Profile | Scalar data | Strict BRE/ERE compilation | GNU factory compilation |
 | --- | --- | --- | --- |

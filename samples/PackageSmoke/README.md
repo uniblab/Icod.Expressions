@@ -1,5 +1,8 @@
 # GNU/POSIX package consumer
 
+For small, runnable programs see [the examples](../README.md). For a
+full three-runtime restore see [build and test](../../doc/BUILD-AND-TEST.md#restore-a-fresh-consumer).
+
 The consumer restores `Icod.Expressions` from an isolated local feed. It checks
 the assembly identity, leftmost-longest matching on strings and source-byte
 offsets on byte input. [Locale checks](LocaleChecks.cs) exercise the

@@ -81,6 +81,10 @@ runs:
       if: runner.os == 'Linux' && runner.arch == 'X64'
       shell: pwsh
       run: ./tests/Build/PackageArtifact.Tests.ps1 -ArtifactDirectory artifacts -Configuration ${{ inputs.configuration }}
+    - name: Compile the documented examples and check their output
+      if: runner.os == 'Linux' && runner.arch == 'X64'
+      shell: pwsh
+      run: ./samples/RunExamples.ps1 -ArtifactDirectory artifacts
     - uses: ./.github/actions/package-consumer
       with:
         configuration: ${{ inputs.configuration }}

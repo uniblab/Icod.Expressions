@@ -3,6 +3,8 @@
 Dependency-free, managed GNU and POSIX regular expressions for .NET 8, 9 and 10.
 Compile a basic (BRE) or extended (ERE) expression once and search strings or
 byte buffers. Byte matches and captures retain offsets into the original input.
+The package includes its character and collation tables and runs without a
+native regex library or an installed system locale.
 
 ## Match a string and a UTF-8 buffer
 
@@ -41,6 +43,14 @@ Check `IsSuccess` on a result before using it. A successful search can have
 | `Icod.Expressions.Ere.Provider.Default` | Strict POSIX ERE, including alternation, unescaped groups and Issue 8 shortest repetitions |
 | `Icod.Expressions.Gnu.GnuRegularExpressionProvider` | GNU syntax selected by a named `GnuRegexProfiles` configuration or explicit `GnuRegexOptions` |
 
+On `aaa+`, the pattern `a+` finds the last `a` and the literal plus under
+strict BRE. Under strict ERE it finds the first three letters. ERE `a+?`
+finds only the first letter. Select the dialect before compiling.
+
+The GNU configurations named `PosixBasic` and `PosixExtended` follow GNU
+rules. For instance, GNU `PosixExtended` permits numeric references while
+the strict ERE provider rejects them.
+
 For example, a GNU basic pattern can match a repeated word with a backreference.
 
 ```csharp
@@ -63,10 +73,21 @@ Console.WriteLine( result.Match?.Captures[0].Value );  // café
 ## Choose a locale and input policy
 
 The strict providers and parameterless GNU provider default to invariant C.
-Select C.UTF-8, en_US.UTF-8, de_DE.UTF-8, tr_TR.UTF-8 or cs_CZ.UTF-8 using
-`PosixRegularExpressionOptions.LocaleProfile` or `GnuRegularExpressionProvider.ForLocale`.
-The package includes the locale data. Matching preserves the original spelling
-without normalization or multi-character case expansion.
+Pass a profile to `PosixRegularExpressionOptions.LocaleProfile` or to
+`GnuRegularExpressionProvider.ForLocale`.
+
+| Profile under `Icod.Expressions.Locales.Profiles` | Behavior to consider |
+| --- | --- |
+| `C` | ASCII classes and case pairs |
+| `CUtf8` | Wider classes, with different strict and GNU case and range rules |
+| `EnUsUtf8`, `DeDeUtf8` | Language collation, including equivalence classes |
+| `TrTrUtf8` | Separate dotted and dotless I families |
+| `CsCzUtf8` | A bracket such as `[[.ch.]]` can consume two scalars |
+
+`Profiles.Get(name)` selects the current version. Store the complete
+`Profile.Id` and use `Profiles.GetById(id)` when you need a specific policy.
+Matching preserves the original spelling without normalization or
+multi-character case expansion.
 
 Locale and decoding are independent. Byte input defaults to UTF-8 with
 `InvalidEncodingPolicy.PreserveBytes`. Use `RegularExpressionInputOptions`
@@ -74,10 +95,27 @@ with `TextDecodingMode.Bytes` for one unit per byte. The shared options and
 results live in `Icod.CommandFramework.RegularExpressions` and the two decoding
 enums in `Icod.CommandFramework.Text`, all in this package.
 
-For expensive expressions, set `MaximumNestingDepth` and `MaximumMatchStates`
-on the compile options and pass a cancellation token to searches.
+## Search safely and reuse inputs
 
-[Provider examples](https://github.com/uniblab/Icod.Expressions/blob/main/README.md#synopsis)
-· [GNU profiles](https://github.com/uniblab/Icod.Expressions/blob/main/doc/GNU-REGEX-CONTRACT.md)
+- Ordinary results retain slices of the supplied byte memory. Copy what
+  you need before reusing the underlying buffer. For repeated searches
+  `RegularExpressionPreparedByteInput.Prepare` copies and decodes it once.
+- `StartIndex` and `StartByteOffset` must land on decoded boundaries.
+  `RequireMatchAtStart` restricts the start without changing the subject's
+  anchors. Advance past empty matches when iterating.
+- Use `Diagnostic.Code` to distinguish a malformed pattern from an invalid
+  offset or an exhausted work budget. UTF-8 `Throw` raises
+  `DecoderFallbackException` even if a match could precede the damaged byte.
+- For expensive expressions, set `MaximumNestingDepth` and `MaximumMatchStates`
+  on the compile options and pass a cancellation token to searches.
+  Cancellation can throw `OperationCanceledException`. Async calls can
+  perform the search inline.
+
+## Further reading
+
+[Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/main/samples/README.md)
+· [Dialect guide](https://github.com/uniblab/Icod.Expressions/blob/main/doc/DIALECTS.md)
+· [Matching and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/main/doc/MATCHING.md)
+· [Locale HOWTO](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md)
 · [Conformance and limitations](https://github.com/uniblab/Icod.Expressions/blob/main/doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
 · [LGPL-3.0-or-later](https://github.com/uniblab/Icod.Expressions/blob/main/LICENSE)

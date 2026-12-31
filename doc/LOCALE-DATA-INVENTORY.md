@@ -1,10 +1,9 @@
 # Pinned locale data and native capabilities
 
-This completes the reference-inventory step of the
-[locale-support plan](LOCALE-SUPPORT-PLAN.md#delivery-order). It records inputs
-and native observations for the four planned UTF-8 profiles. It does not add
-a selectable locale, runtime table or managed conformance claim. The shipped
-[C/C.UTF-8 milestone](POSIX-GNU-CONFORMANCE-MATRIX.md) retains its scope and counts.
+This record covers the reference-inventory step of the
+[locale-support plan](LOCALE-SUPPORT-PLAN.md#delivery-order). It describes
+inputs and native observations for the four language profiles. See the
+[locale HOWTO](HOWTO-LOCALES.md) to reproduce the inventory or add a language.
 
 The subsequent [immutable profile foundation](LOCALE-PROFILES.md) packages
 pinned scalar data and its Unicode notice. This reference inventory remains
@@ -79,7 +78,7 @@ contains each source identifier, UTF-8 sequence, scalar count and declaration
 location. These are source declarations; accepted regex spellings are measured
 separately below.
 
-| Planned profile | Declared multi-scalar elements | Maximum scalars | Additional tailoring |
+| Profile | Declared multi-scalar elements | Maximum scalars | Additional tailoring |
 | --- | ---: | ---: | --- |
 | `en_US.UTF-8` | 868 | 3 | Shared common-template elements |
 | `tr_TR.UTF-8` | 868 | 3 | Turkish case mappings and ordering |
@@ -204,10 +203,7 @@ reference build needs an explicitly reviewed record, not a silent update.
 `oracle-binaries.sha256` identifies each run's executables separately; temporary
 debug/build paths may change those binary hashes without changing capabilities.
 
-The next step after this inventory was the plan's [scalar-data/profile work](LOCALE-PROFILES.md):
-generate and independently verify immutable class/simple-case data, preserve
-distinct strict and GNU comparison policies, and design the typed profile
-selection surface. Collation weight interpretation and multi-scalar parsing
-are now recorded in the [collation foundation](LOCALE-COLLATION.md); matcher
-changes, broader selection matrices and release qualification remain later
-steps. All four language profiles remain unsupported until their full gates pass.
+The [scalar generator](LOCALE-PROFILES.md) and [collation generator](LOCALE-COLLATION.md)
+consume this inventory. All four language profiles now support [strict
+matching](LOCALE-MATCHING.md) and [canonical GNU matching](GNU-LOCALE-BRACKETS.md).
+See the [package checks](LOCALE-PACKAGE.md) for the current and historical IDs.
