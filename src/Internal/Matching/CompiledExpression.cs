@@ -11,16 +11,18 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 	private readonly RegularExpressionOptions options;
 	private readonly IRegularExpressionCharacterClassProvider classes;
 	private readonly LiteralPrefix? prefix;
+	private readonly RequiredLiteral? requiredLiteral;
 
 	internal CompiledExpression(
 		string pattern, RegexNode expression, int captureCount,
-		RegularExpressionOptions options, IRegularExpressionCharacterClassProvider classes
+		RegularExpressionOptions options, IRegularExpressionCharacterClassProvider classes, RequiredLiteral? requiredLiteral
 	) {
 		Pattern = pattern;
 		CaptureCount = captureCount;
 		this.expression = expression;
 		this.options = options;
 		this.classes = classes;
+		this.requiredLiteral = requiredLiteral;
 		prefix = LiteralPrefix.Create( pattern, captureCount, options, classes );
 	}
 
@@ -130,6 +132,12 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 		DecodedInput input, int firstStart, bool requireMatchAtStart,
 		bool notBeginningOfLine, bool notEndOfLine, CancellationToken cancellationToken
 	) {
+		// A missing literal rules out every remaining start. Its position on a hit
+		// says nothing about the start, extent or captures of the winning match.
+		if ( !requireMatchAtStart && requiredLiteral is not null &&
+			!requiredLiteral.IsPresent( input, firstStart, cancellationToken ) ) {
+			return default;
+		}
 		if ( prefix is null || ( requireMatchAtStart && !prefix.IsComplete ) ) {
 			return SearchStarts( firstStart, requireMatchAtStart ? firstStart : input.Length );
 		}

@@ -29,6 +29,11 @@ starts, each with its own match context. Finite work limits disable prefix
 acceleration so every attempted start draws from the same budget. A pattern
 containing LF also bypasses the optimization when LF separates GNU alternatives.
 
+A [required literal](REQUIRED-LITERAL-SEARCH.md) can also occur after a
+variable part of the pattern. The compilers identify such a run in the
+parsed tree. After offset validation, its absence can rule out all remaining
+starts at once. Its presence leaves the existing search order intact.
+
 [SearchResult](../src/Internal/Matching/SearchResult.cs) maps matches and
 participating captures back to the original source. Unmatched groups retain
 their nonparticipating state. Ordinary byte results refer to the supplied
@@ -45,11 +50,11 @@ and prepared APIs across the five grammars.
 
 The [original manifest](Icod.Expressions-A05-Source-Blobs.txt) still identifies
 all 35 extracted files. The [correction ledger](Icod.Expressions-Source-Corrections.json)
-records 25 changed entries, including documentation-only changes to the
-shared public types. Ten original files remain byte-identical.
+records 27 changed entries, including documentation-only changes to the
+shared public types. Eight original files remain byte-identical.
 An in-place correction records a single hash. A move or split lists each
 destination and its hash, including any portion retained at the original path.
-The [verifier](../tools/VerifySourceManifest.ps1) checks 40 current files and
+The [verifier](../tools/VerifySourceManifest.ps1) checks 46 current files and
 rejects stale originals, unsafe paths, duplicate destinations and source drift.
 The historical comparison still checks the original 35 paths and hashes.
 
