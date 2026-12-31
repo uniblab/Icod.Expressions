@@ -1,11 +1,11 @@
 # Shared POSIX and GNU engine
 
-The public providers choose the grammar and matching rules. The implementation lives under
-`Icod.Expressions.Internal`. The library exposes the same compiled-expression
-interfaces, results and diagnostics as before the refactor. Strict compile
-options now also select [C or C.UTF-8](POSIX-C-UTF8.md). For example,
-strict ERE `a+?` on `aaa` selects the first `a`. The shared matcher preserves
-that shortest choice when it converts the result to UTF-16 or byte offsets.
+The [public providers](DIALECTS.md) choose the grammar and matching rules.
+All of them compile to `ICompiledRegularExpression`. The implementation
+under `Icod.Expressions.Internal` keeps syntax, character policy and subject
+decoding separate. Strict ERE `a+?` on `aaa` selects the first `a`. The
+shared matcher preserves that shortest choice when converting the result
+to UTF-16 or byte offsets.
 
 | Namespace | Responsibility |
 |---|---|
@@ -14,6 +14,41 @@ that shortest choice when it converts the result to UTF-16 or byte offsets.
 | [Parsing](../src/Internal/Parsing) | Parse the pattern once. Return executable nodes or a diagnostic. Identify a required literal prefix conservatively. |
 | [Matching](../src/Internal/Matching) | Search the nodes, enforce the work limit and convert the selected spans to public results. |
 | [Text](../src/Internal/Text) | Decode subjects, map source boundaries, own prepared snapshots and provide ASCII character operations. |
+| [Locales](../src/Internal/Locales) | Read generated scalar tables and bind language profiles to embedded collation resources. |
+
+## What belongs to a compiled expression?
+
+Compilation resolves the provider's options and character policy, checks
+the pattern and builds executable nodes. Strict providers validate the
+`Locale` enum before applying an optional `LocaleProfile`. The GNU factory
+selects its locale before the caller supplies syntax flags. Both paths
+use the same versioned [catalog](LOCALE-PROFILES.md) and apply different
+case and range rules where required.
+
+The expression can retain literal search information and capture metadata.
+It does not retain the caller's subject. Start offsets, execution flags,
+work counters, cancellation and capture histories belong to individual
+searches. Prepared input can outlive a search and serve several expressions.
+
+### A Czech bracket from pattern to result
+
+Consider strict ERE `([[.ch.]])` on `écha` with `Profiles.CsCzUtf8`.
+
+1. The parser resolves the bracket's element name against the profile's
+   [collation data](LOCALE-COLLATION.md). The compiled group contains one
+   bracket atom. A literal list `[ch]` would have two alternative members.
+2. The decoder records each scalar boundary in source units. The first
+   eligible start for `ch` follows `é`. Its UTF-16 index is 1 and its UTF-8
+   byte offset is 2.
+3. The bracket consumes two scalars. The group covers the complete sequence.
+   A bracket that also accepts `c` can leave both widths available for
+   [suffix and capture selection](LOCALE-MATCHING.md).
+4. The selected group maps back to `ch` with length 2 in both representations.
+   Only the start differs. The locale changes the consuming atom, while the
+   input type determines the coordinate system.
+
+See the [locale HOWTO](HOWTO-LOCALES.md) before changing data bindings or
+the maximum element width.
 
 ## One search path
 
