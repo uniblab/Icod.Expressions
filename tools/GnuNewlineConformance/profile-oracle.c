@@ -76,8 +76,9 @@ int main(int argc, char **argv) {
     }
     int all_starts = argc == 8 && !strcmp(argv[7], "--all-starts");
     int execution_matrix = argc == 8 && !strcmp(argv[7], "--execution-matrix");
+    int subjects = argc == 8 && !strcmp(argv[7], "--subjects");
     int byte_domain = argc == 9 && !strcmp(argv[8], "--byte-domain");
-    if (argc != 7 && argc != 9 && !all_starts && !execution_matrix) { return 2; }
+    if (argc != 7 && argc != 9 && !all_starts && !execution_matrix && !subjects) { return 2; }
     for (int index = 2; index <= 4; index++) {
         if (strcmp(argv[index], "0") && strcmp(argv[index], "1")) { return 2; }
     }
@@ -86,7 +87,7 @@ int main(int argc, char **argv) {
     if (selected == sizeof(profiles) / sizeof(profiles[0])) { return 2; }
     size_t pattern_length, input_length;
     char *pattern = decode(argv[5], &pattern_length);
-    char *input = decode(execution_matrix ? "" : argv[6], &input_length);
+    char *input = decode(execution_matrix || subjects ? "" : argv[6], &input_length);
     if (!pattern || !input) { free(pattern); free(input); return 2; }
     /* One fixed-length template, observed for every byte value. Selector zero
        retains a literal, one inserts the value, and two inserts value XOR 0x20. */
@@ -127,7 +128,7 @@ int main(int argc, char **argv) {
     struct re_registers *output = suppressed ? NULL : &registers;
     regoff_t size = (regoff_t)input_length;
     int result = 0;
-    if (execution_matrix) {
+    if (execution_matrix || subjects) {
         /* Comma-separated hex subjects, including empty ones. Each search keeps
            the complete subject. Flags, start and exact/forward order are fixed. */
         const char *cursor = argv[6];
@@ -136,7 +137,10 @@ int main(int argc, char **argv) {
             size_t length;
             char *subject = decode_n(cursor, end ? (size_t)(end - cursor) : strlen(cursor), &length);
             if (!subject) { result = 2; break; }
-            for (int flags = 0; flags < 4 && result == 0; flags++) {
+            if (subjects) {
+                result = observe(&compiled, subject, (regoff_t)length, 0, (regoff_t)length, output);
+            }
+            for (int flags = 0; execution_matrix && flags < 4 && result == 0; flags++) {
                 compiled.not_bol = !!(flags & 1);
                 compiled.not_eol = !!(flags & 2);
                 for (size_t offset = 0; offset <= length && result == 0; offset++) {

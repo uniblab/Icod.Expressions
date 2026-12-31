@@ -13,6 +13,16 @@ internal static class GnuProfileCaptureCases {
 	// Explicit inventory, including aliases. Awk and PosixMinimalExtended have literal digits.
 	internal static readonly string[] ReferenceProfiles = ["Emacs", "GnuAwk", "PosixAwk", "Grep", "Egrep", "PosixEgrep", "Ed", "Sed", "PosixBasic", "PosixMinimalBasic", "PosixExtended"];
 	internal static GnuRegexOptions Profile( string name ) => (GnuRegexOptions)typeof(GnuRegexProfiles).GetProperty( name )!.GetValue( null )!;
+	// Interval spellings also work in profiles without the + and ? operators.
+	internal static IEnumerable<(string Pattern, string Input, int[][] Expected)> RepeatedSpans( GnuRegexOptions profile ) {
+		var bare = profile.BareGroupParentheses;
+		yield return (bare ? @"(a{1,}){1,}\1" : @"\(a\{1,\}\)\{1,\}\1", "aaa", [[0, 2], [0, 1]]);
+		yield return (bare ? @"(a{0,1}){2,}b\1" : @"\(a\{0,1\}\)\{2,\}b\1", "aaab", [[0, 4], [2, 3]]);
+		yield return (bare ? @"(a{0,1}){2}\1" : @"\(a\{0,1\}\)\{2\}\1", "baaa", []);
+		yield return (bare ? @"((a*)b){0,1}\2" : @"\(\(a*\)b\)\{0,1\}\2", "ab", []);
+		yield return (bare ? @"((a{0,1})(b{0,1})){1,}\1" : @"\(\(a\{0,1\}\)\(b\{0,1\}\)\)\{1,\}\1", "bb", [[0, 2], [0, 1], [0, 0], [0, 1]]);
+	}
+
 	internal static readonly GnuProfileCaptureCase[] All = [
 		new( "fixed-empty", @"\(a*\)\{2\}\1", @"(a*){2}\1", "aaa", [], [], [[0, 0]] ),
 		new( "empty-input", @"\(a*\)\{2\}\1", @"(a*){2}\1", "", [], [], [[0, 0]] ),

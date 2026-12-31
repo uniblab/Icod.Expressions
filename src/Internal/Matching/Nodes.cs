@@ -551,8 +551,6 @@ internal sealed class RepeatRegexNode : RegexNode {
 
 	// The parser registers visible references before the compiled tree is published.
 	internal void TrackGnuBackReference( int captureNumber ) => referencedGnuGroups |= 1 << captureNumber;
-	internal bool HasVariableGnuReference( int captureNumber ) =>
-		maximum != minimum && ( referencedGnuGroups & ( 1 << captureNumber ) ) != 0;
 
 	/// <summary>
 	/// Initializes a new instance of the RepeatRegexNode class.
@@ -569,7 +567,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 		MatchInterval( context, state, null );
 
 	internal IEnumerable<RegexMatchState> MatchInterval( RegexMatchContext context, RegexMatchState state, IntervalBackReference.Selection? variable ) {
-		var closes = referencedGnuGroups == 0 ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups, variable );
+		var closes = referencedGnuGroups == 0 && variable is null ? null : new IntervalCaptureCloses( minimum, maximum, referencedGnuGroups, variable );
 		// A single-successor atom has only one path. A traced child gives every
 		// iteration its own identity. Other branches can converge on the same exit.
 		var yielded = closes is null && !expression.AppendsTrace && !expression.IsSingleSuccessorNonCapturing
@@ -600,7 +598,7 @@ internal sealed class RepeatRegexNode : RegexNode {
 							&& frame.Count >= minimum
 							&& 0 != frame.Count
 						) {
-							closes?.ObserveEmptyTail( child.Position );
+							closes?.ObserveEmptyTail( child, frame.State, childCount, context );
 							continue;
 						}
 						// Consuming steps cannot revisit a position. Required empty

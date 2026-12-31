@@ -156,13 +156,10 @@ internal sealed class Parser {
 			}
 			if ( diagnostic is null ) {
 				var node = ParseRepetition( atom );
-				if ( node is BackReferenceRegexNode reference && nodes.LastOrDefault() is RepeatRegexNode interval && interval.HasVariableGnuReference( reference.CaptureNumber ) ) {
-					nodes[^1] = new Gnu.IntervalBackReference( interval, reference );
-				} else if ( node is BackReferenceRegexNode following && nodes.LastOrDefault() is Gnu.IntervalBackReference pair && pair.WithFollowing( following ) is { } combined ) {
-					nodes[^1] = combined;
-				} else {
-					nodes.Add( node );
+				if ( !strictPosix && node is BackReferenceRegexNode reference ) {
+					node = Gnu.IntervalBackReference.Bind( nodes, reference );
 				}
+				nodes.Add( node );
 			}
 			atBranchStart = false;
 			afterIgnoredRepetition = false;

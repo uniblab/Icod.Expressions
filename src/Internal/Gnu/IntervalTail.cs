@@ -39,7 +39,7 @@ internal sealed partial class IntervalTail {
 		return MayBeEmpty( body ) ? new( group, body, aliases.ToArray() ) : null;
 	}
 
-	private static bool MayBeEmpty( RegexNode node ) => node switch {
+	internal static bool MayBeEmpty( RegexNode node ) => node switch {
 		RepeatRegexNode repeat => repeat.Minimum == 0 || MayBeEmpty( repeat.Expression ),
 		SequenceRegexNode sequence => sequence.Nodes.All( MayBeEmpty ),
 		AlternationRegexNode alternatives => alternatives.Alternatives.Any( MayBeEmpty ),

@@ -145,7 +145,7 @@ internal sealed class RegexMatchContext {
 	}
 
 	internal bool CanCrossInitialReference( int position, RegexCaptureSpan capture ) =>
-		checkingInitialReferences && position == searchStart && capture.Start == position && capture.End == position;
+		capture.Start == position && capture.End == position && TryInitialIntervalReference( position );
 
 	// A rejected register assignment stops later starts only if the entire
 	// expression can finish through the empty reference at this start.

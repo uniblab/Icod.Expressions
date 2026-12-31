@@ -2,15 +2,70 @@ using Icod.Expressions.Internal.Matching;
 
 namespace Icod.Expressions.Internal.Gnu;
 
-/// <summary>Resolves a GNU variable interval and consecutive references to its group.</summary>
+/// <summary>Resolves GNU repeated groups and references to their captures.</summary>
 internal sealed class IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference, IntervalTail? tail, BackReferenceRegexNode? following ) : RegexNode {
 	private bool replayRegisters = following is not null;
 	private RegexNode? branchSuffix;
 
-	internal IntervalBackReference( RepeatRegexNode interval, BackReferenceRegexNode reference )
-		: this( interval, reference, interval.Maximum is null ? IntervalTail.Create( (GroupRegexNode)interval.Expression ) : null, null ) { }
+	private RegexNode Continuation { get; init; } = reference;
+	private RegexNode? SkippedPrefix { get; init; }
+	private int OptionalParent { get; init; }
 
-	internal IntervalBackReference? WithFollowing( BackReferenceRegexNode next ) =>
+	// Bind while the parser still owns the sequence. The reference may follow
+	// deterministic atoms, but no alternative or intervening capture can be moved.
+	internal static RegexNode Bind( List<RegexNode> nodes, BackReferenceRegexNode reference ) {
+		var index = nodes.Count - 1;
+		if ( index >= 0 && nodes[index] is IntervalBackReference previous && previous.WithFollowing( reference ) is { } combined ) {
+			nodes.RemoveAt( index );
+			return combined;
+		}
+		while ( index >= 0 && nodes[index].IsSingleSuccessorNonCapturing ) { index--; }
+		if ( index < 0 || nodes[index] is not RepeatRegexNode { Expression: GroupRegexNode group } repeat ||
+			repeat.Maximum == 0 || reference.CaptureNumber < group.CaptureNumber ) {
+			return reference;
+		}
+		var count = nodes.Count - index - 1;
+		var target = reference.CaptureNumber;
+		var outer = group;
+		while ( group.CaptureNumber != target && group.Expression is GroupRegexNode child ) { group = child; }
+		IntervalTail? tail = null;
+		RegexNode? prefix = null;
+		var parent = 0;
+		if ( group.CaptureNumber == target ) {
+			// Fixed copies already track unavailable registers. A nonnullable
+			// star has just one close node and no empty tail to resolve.
+			if ( repeat.Minimum == repeat.Maximum || repeat.Maximum == 1 ) { return reference; }
+			if ( repeat.Minimum == 0 && repeat.Maximum is null && !IntervalTail.MayBeEmpty( group.Expression ) ) { return reference; }
+			if ( repeat.Minimum >= 2 && repeat.Maximum is null && count == 0 ) { tail = IntervalTail.Create( outer ); }
+		} else if ( group.Expression is SequenceRegexNode sequence ) {
+			var nodesInGroup = sequence.Nodes;
+			var nested = nodesInGroup.OfType<GroupRegexNode>().FirstOrDefault( node => node.CaptureNumber == target );
+			if ( nested is not null ) {
+				// A skipped outer group can expose an initial empty reference
+				// even if the rest of its body would consume input.
+				if ( repeat.Minimum == 0 && count == 0 ) {
+					var path = new SequenceRegexNode( [..nodesInGroup.TakeWhile( node => node != nested ), nested] );
+					if ( IntervalTail.MayBeEmpty( path ) ) { prefix = path; }
+				}
+			} else if ( repeat.Maximum > repeat.Minimum + 1 && nodesInGroup.Any( node =>
+				node is RepeatRegexNode { Minimum: 0, Maximum: 1, Expression: GroupRegexNode optional } && optional.CaptureNumber == target ) ) {
+				parent = group.CaptureNumber;
+			} else {
+				return reference;
+			}
+		} else {
+			return reference;
+		}
+		var pair = new IntervalBackReference( repeat, reference, tail, null ) {
+			OptionalParent = parent,
+			Continuation = count == 0 ? reference : new SequenceRegexNode( [..nodes.GetRange( index + 1, count ), reference] ),
+			SkippedPrefix = prefix
+		};
+		nodes.RemoveRange( index, count + 1 );
+		return pair;
+	}
+
+	private IntervalBackReference? WithFollowing( BackReferenceRegexNode next ) =>
 		following is null && tail?.CanReplayWith( next.CaptureNumber ) == true ? new( interval, reference, tail, next ) : null;
 
 	internal void UseBranchEnd() => replayRegisters |= tail?.CanReplayWith( reference.CaptureNumber ) == true;
@@ -30,10 +85,13 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 	}
 
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
-		return MatchFrom( context, state, new Selection( reference, tail ) );
+		return MatchFrom( context, state, new Selection( reference, tail, Continuation, OptionalParent ) );
 	}
 
 	private IEnumerable<RegexMatchState> MatchFrom( RegexMatchContext context, RegexMatchState state, Selection selection ) {
+		if ( SkippedPrefix is not null && context.TryInitialIntervalReference( state.Position ) ) {
+			if ( SkippedPrefix.Match( context, state ).Any( result => result.Position == state.Position ) ) { return [state]; }
+		}
 		var first = interval.MatchInterval( context, state, selection );
 		return replayRegisters ? selection.Tail!.SelectReferenceResults( context, first, branchSuffix ?? following ) : first;
 	}
@@ -50,7 +108,7 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			foreach ( var state in frontier ) {
 				context.CancellationToken.ThrowIfCancellationRequested();
 				foreach ( var result in interval.Expression.Match( context, state ) ) {
-					firstCloses.TryAdd( result.Position, copy );
+					if ( result.Captures[reference.CaptureNumber - 1] is { } span ) { firstCloses.TryAdd( span.End, copy ); }
 					if ( copy + 1 < lastDistinctCopy && visited.Add( result ) ) {
 						context.RegisterState();
 						next.Add( result );
@@ -60,38 +118,40 @@ internal sealed class IntervalBackReference( RepeatRegexNode interval, BackRefer
 			frontier = next;
 		}
 		foreach ( var start in starts ) {
-			foreach ( var result in MatchFrom( context, start, new Selection( reference, tail, firstCloses ) ) ) {
+			foreach ( var result in MatchFrom( context, start, new Selection( reference, tail, Continuation, OptionalParent, firstCloses ) ) ) {
 				yield return result;
 			}
 		}
 	}
 
-	internal sealed class Selection( BackReferenceRegexNode reference, IntervalTail? tail, Dictionary<int, int>? prefixCloses = null ) {
-		private readonly Dictionary<int, int> lastCloseAt = [];
-		private readonly Dictionary<RegexCaptureSpan, (int First, int Last)> copies = [];
-		internal BackReferenceRegexNode Reference => reference;
+	internal sealed class Selection( BackReferenceRegexNode reference, IntervalTail? tail, RegexNode continuation, int optionalParent, Dictionary<int, int>? prefixCloses = null ) {
+		private readonly HashSet<int> optionalCloses = [];
+		private readonly Dictionary<RegexCaptureSpan, (int First, bool Optional)> copies = [];
+		internal RegexNode Continuation => continuation;
+		internal int ReferenceMask => 1 << reference.CaptureNumber;
 		internal IntervalTail.Search? Tail { get; } = tail is null ? null : new( tail, reference );
+		internal int? Close( RegexMatchState state ) => state.Captures[reference.CaptureNumber - 1]?.End;
+		internal bool Retained( RegexMatchState state ) => optionalParent != 0 && Close( state ) <= state.Captures[optionalParent - 1]?.Start;
 
 		internal int FirstClose( int position, int copy ) =>
 			prefixCloses is not null && prefixCloses.TryGetValue( position, out var first ) ? Math.Min( copy, first ) : copy;
 
 		internal void Observe( RegexMatchState state, int copy, bool requiredExit, RegexMatchState? registers ) {
 			var span = state.Captures[ reference.CaptureNumber - 1 ]!.Value;
-			if ( !lastCloseAt.TryGetValue( span.End, out var last ) || last < copy ) {
-				lastCloseAt[ span.End ] = copy;
-			}
+			if ( !requiredExit ) { optionalCloses.Add( span.End ); }
 			copies[ span ] = copies.TryGetValue( span, out var range )
-				? (Math.Min( range.First, copy ), Math.Max( range.Last, copy ))
-				: (copy, copy);
+				? (Math.Min( range.First, copy ), range.Optional || !requiredExit)
+				: (copy, !requiredExit);
 			if ( requiredExit ) { Tail?.ObserveEntry( state, registers ); }
 		}
 
 		internal bool CanReference( RegexMatchState state, int first ) {
-			// Forward discovery binds the first close at this offset. Backward pruning
-			// retains the last exit close. Both copies must admit the same span.
+			// Forward discovery binds the first close at this offset. Backward
+			// pruning of a consuming reference prefers an optional exit when
+			// available. Both must be able to supply the same span.
 			var span = state.Captures[ reference.CaptureNumber - 1 ]!.Value;
 			var range = copies[ span ];
-			return range.First == first && range.Last == lastCloseAt[ span.End ];
+			return range.First == first && ( span.Start == span.End || range.Optional || !optionalCloses.Contains( span.End ) );
 		}
 	}
 }
