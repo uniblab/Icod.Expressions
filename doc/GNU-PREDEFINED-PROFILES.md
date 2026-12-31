@@ -100,6 +100,9 @@ repeated intervals and backreferences to all eleven profiles that enable them.
 It adds 272 managed outcomes, 498 raw native observations and 28,248 searches,
 with separate complete-span and native-suppression expectations. The other
 two profiles have explicit literal-syntax controls.
+The [repeated-group supplement](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
+adds 40 managed outcomes, 55 cross-profile register checks and 192,786
+GNU PosixExtended checks of acceptance and whole-match boundaries.
 
 The [profile oracle](../tools/GnuNewlineConformance/profile-oracle.c) selects
 actual named macros without clearing constituent bits. `--describe` reports
@@ -139,8 +142,9 @@ CI uses its actual header without that adjustment. The
 [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) builds both
 harnesses against the same included regex library and verifies source revision
 and link symbols. The frozen original runner is unchanged. Its additional
-checks now cover nineteen GNU corpora / 9,743,050 observations, plus thirteen
-independent macro-composition comparisons. Changed observations fail for review.
+checks now cover nineteen GNU corpora and supplemental matrices with 9,935,891
+observations, plus thirteen independent macro-composition comparisons.
+The repeated-group matrices report subgroup differences separately.
 The [anchor-search matrix](ANCHOR-SEARCH-QUALIFICATION.md) adds every boundary
 flag pair and forward/exact start in fourteen supplied raw-byte subjects.
 The [bracket-domain matrix](BRACKET-DOMAIN-QUALIFICATION.md) adds all bytes

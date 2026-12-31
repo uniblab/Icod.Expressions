@@ -101,6 +101,6 @@ The complete `--profiles-oracle` path includes the byte extension after the
 existing capture matrices. The [pinned runner](../tools/GnuNewlineConformance/run-pinned.sh)
 therefore executes it against included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec`. The nineteen GNU corpora and
-supplemental matrices total 9,743,050 observations, plus thirteen macro checks.
+supplemental matrices total 9,935,891 observations, plus thirteen macro checks.
 General locale/collation and Unicode case-folding parity remain outside this
 bounded C-locale native qualification.

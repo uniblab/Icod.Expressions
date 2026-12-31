@@ -68,7 +68,7 @@ final `0`/`1` argument after the negated-bracket override to clear/set
 dot/bracket overrides and actual suppression checks. The
 [runner](../tools/GnuNewlineConformance/Program.cs) adds `--classes-oracle`.
 The [pinned wrapper](../tools/GnuNewlineConformance/run-pinned.sh) reuses one
-included Gnulib build for all nineteen GNU corpora, totaling 9,743,050 observations.
+included Gnulib build for all nineteen GNU corpora, totaling 9,935,891 observations.
 Local qualification uses glibc; CI verifies included Gnulib at
 `fb7312fa8d3df29f0ca0678f669b9a5b88a078ec` with revision and link-symbol checks.
 

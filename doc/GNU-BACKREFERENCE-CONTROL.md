@@ -62,7 +62,7 @@ copies can close the same register at the same input offset, its backreference
 search checks the first such closing node. In this pattern the first copy can
 close wherever the second can. That first close cannot reach the reference
 without passing through another copy of the group. The managed matcher tracks
-these competing closes for a referenced group with two or more required copies.
+these competing closes for required and optional copies of a referenced group.
 A path can still report the capture or take a branch that skips the reference.
 See the pinned [interval compiler](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regcomp.c#L2566-L2598)
 and [backreference search](https://github.com/coreutils/gnulib/blob/fb7312fa8d3df29f0ca0678f669b9a5b88a078ec/lib/regexec.c#L2800-L2887).
@@ -85,11 +85,24 @@ them against the included Gnulib engine.
 
 ### Variable intervals followed by a reference
 
-When an interval with at least two required copies is followed immediately
-by its group's numeric reference, several copies can close at the same
-offset. The first close considered by forward matching and the last close
-retained during backward pruning must admit the same captured span. This
-explains why an extra optional copy can change which subjects match.
+Several copies can close at the same offset. For a consuming reference,
+the first close considered by forward matching and the exit retained during
+backward pruning must admit the same captured span. This can shorten the
+whole match even when the pattern uses standard GNU operators such as `+`.
+For a nested reference, the inner capture can close before the repeated
+group ends. A later copy can also skip an optional inner capture and retain
+its earlier value.
+
+| GNU PosixExtended pattern | Input | Result with captures enabled |
+| --- | --- | --- |
+| `(a+)+\1` | `aaa` | Whole `[0,2)`. Adding `^` and `$` makes the match fail. |
+| `(a?){2,}b\1` | `aaab` | Whole `[0,4)`. The literal `b` precedes an empty reference. |
+| `(a(b)?){0,2}\2` | `abab` | Whole `[0,4)`. The second copy skips group 2 and the reference uses the first `b`. |
+| `(a?){2}\1` | `baaa` | No match from offset zero. Starting at offset one finds `[1,4)`. |
+
+The [repeated-group matrices](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
+check acceptance and both whole-match boundaries independently of
+numbered register reporting.
 
 An unbounded tail can revisit its own closing node without consuming another
 character. For an eligible empty reference, the matcher traces viable

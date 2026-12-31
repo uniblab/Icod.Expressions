@@ -132,7 +132,9 @@ The [required literal search subset](REQUIRED-LITERAL-SEARCH.md) adds 77
 managed checks for failed searches and preservation of match semantics.
 The [repetition storage subset](REPETITION-STORAGE.md) adds 36 checks for
 allocation, capture selection and exact work limits across POSIX and GNU.
-The current suite requires 17,724 outcomes over 59 subsets per runtime.
+The [GNU repeated-group subset](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
+adds 40 managed outcomes and 192,841 pinned comparisons. The current suite
+requires 17,764 outcomes over 60 subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 
@@ -165,7 +167,7 @@ after case projection.
 | Extraction and public surface | 214 frozen tests, 44 extraction cases, original 35-source manifest, reviewed source ledger and historical/current API gates | Preserve inherited identities and behavior separately from new standards qualification. [Extraction record](EXTRACTION-READINESS.md), [shared engine](SHARED-ENGINE.md). |
 | Performance and resources | Measured decoding/history improvements and nested repetition costs; cancellation and finite work budgets | Exhaustive matching can take exponential time/memory. Work units are not a deadline or heap limit; decoding/preparation is outside the matching budget. [Work limits](POSIX-WORK-LIMITS.md), [measurements](POSIX-REPETITION-COSTS.md). |
 
-The GNU observation total reconciles as follows. These categories are disjoint
+The original GNU observation total reconciles as follows. These categories are disjoint
 within the counted runner inventory; the frozen original oracle and other
 POSIX host comparisons are separate evidence.
 
@@ -178,7 +180,9 @@ POSIX host comparisons are separate evidence.
 | Anchor searches and execution flags | 605,696 | [Anchor searches](ANCHOR-SEARCH-QUALIFICATION.md) |
 | Bracket quoting/ranges, including 192 compile errors | 776,384 | [Bracket domain](BRACKET-DOMAIN-QUALIFICATION.md) |
 | ASCII collating/equivalence names | 6,762,496 | [Collating names](COLLATING-NAME-QUALIFICATION.md) |
-| **Total observations** | **9,743,050** | Thirteen macro-composition checks are additional |
+| **Original observations** | **9,743,050** | Thirteen macro-composition checks are additional |
+| Repeated-group supplement | 192,841 | [55 profile cases and 192,786 whole-match searches](GNU-PROFILE-CAPTURES.md#repeated-group-searches) |
+| **Current observations** | **9,935,891** | Thirteen macro-composition checks are additional |
 
 The first category contains 6,474 fixture rows and 460,406 supplemental
 canonical-profile observations. The cross-profile category is 498 explicit

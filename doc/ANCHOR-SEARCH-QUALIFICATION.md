@@ -100,7 +100,7 @@ dotnet run --project tools/GnuNewlineConformance -c Staging -- \
 The complete `--profiles-oracle` path and the
 [pinned runner](../tools/GnuNewlineConformance/run-pinned.sh) include this
 extension. The nineteen GNU corpora and supplemental matrices now total
-9,743,050 native observations, plus thirteen macro-composition checks.
+9,935,891 native observations, plus thirteen macro-composition checks.
 The existing [quoted-lowercase case-folding differences](GNU-WORD-BOUNDARIES.md)
 remain separately classified. This bounded matrix does not settle general
 locale/collation or all ambiguous capture/repetition combinations.
