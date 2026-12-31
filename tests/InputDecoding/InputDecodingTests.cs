@@ -226,7 +226,7 @@ public sealed class InputDecodingTests {
 	[InlineData( "GNU Extended" )]
 	[InlineData( "GNU Emacs" )]
 	public void CancellationDuringRetriesDoesNotPersistBetweenCalls( string profile ) {
-		foreach ( var kind in new[] { "string", "bytes", "utf8" } ) {
+		foreach ( var kind in new[] { "string", "prepared string", "bytes", "utf8" } ) {
 			using var cancellation = new CancellationTokenSource();
 			var classes = new CancellingClasses( cancellation );
 			var expression = Compile( profile, CapturePattern( profile, "b" ), classes: classes );
@@ -238,6 +238,10 @@ public sealed class InputDecodingTests {
 			classes.RemainingComparisons = 20;
 			if ( kind == "string" ) {
 				Assert.ThrowsAny<OperationCanceledException>( () => expression.Match( input, cancellationToken: cancellation.Token ) );
+			} else if ( kind == "prepared string" ) {
+				var prepared = RegularExpressionPreparedStringInput.Prepare( input );
+				Assert.ThrowsAny<OperationCanceledException>( () => expression.Match( prepared, cancellationToken: cancellation.Token ) );
+				Assert.Equal( 63, expression.Match( prepared ).Match!.Index );
 			} else {
 				Assert.ThrowsAny<OperationCanceledException>( () => expression.Match( bytes, options, cancellationToken: cancellation.Token ) );
 			}
@@ -328,8 +332,9 @@ public sealed class InputDecodingTests {
 	) {
 		AssertSpans( expected, TextSpans( expression.Match( input, options ) ) );
 		AssertSpans( expected, TextSpans( await expression.MatchAsync( input, options ) ) );
-		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		AssertSpans( expected, TextSpans( prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), options ) ) );
+		var prepared = RegularExpressionPreparedStringInput.Prepare( input );
+		AssertSpans( expected, TextSpans( expression.Match( prepared, options ) ) );
+		AssertSpans( expected, TextSpans( await expression.MatchAsync( prepared, options ) ) );
 	}
 
 	private static async Task AssertByteSurfaces(

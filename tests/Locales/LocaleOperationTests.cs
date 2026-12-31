@@ -41,7 +41,7 @@ public sealed class LocaleOperationTests {
 	// These probes use only Latin-1 scalars, so the raw and text coordinates coincide.
 	private sealed class Subject {
 		private readonly string text;
-		private readonly PreparedInput prepared;
+		private readonly RegularExpressionPreparedStringInput prepared;
 		private readonly byte[] utf8;
 		private readonly byte[] raw;
 		private readonly RegularExpressionPreparedByteInput preparedRaw;
@@ -49,7 +49,7 @@ public sealed class LocaleOperationTests {
 
 		internal Subject( string text ) {
 			this.text = text;
-			prepared = PreparedInput.Prepare( text );
+			prepared = RegularExpressionPreparedStringInput.Prepare( text );
 			utf8 = Encoding.UTF8.GetBytes( text );
 			raw = Encoding.Latin1.GetBytes( text );
 			Assert.Equal( text, Encoding.Latin1.GetString( raw ) );
@@ -61,7 +61,8 @@ public sealed class LocaleOperationTests {
 			var search = new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = exact };
 			CheckText( expression.Match( text, search ), expected );
 			CheckText( await expression.MatchAsync( text, search ), expected );
-			CheckText( ((IPreparedCompiledRegularExpression)expression).MatchPrepared( prepared, search ), expected );
+			CheckText( expression.Match( prepared, search ), expected );
+			CheckText( await expression.MatchAsync( prepared, search ), expected );
 			await Bytes( raw, preparedRaw, start, expected );
 			await Bytes( utf8, PreparedUtf8, Offset( start ), expected?.Select( span => span.Select( Offset ).ToArray() ).ToArray() );
 
@@ -159,17 +160,17 @@ public sealed class LocaleOperationTests {
 		var expression = dialect.Compile( Symbol, limit: 1 );
 		var input = "L·"u8.ToArray();
 		var prepared = RegularExpressionPreparedByteInput.Prepare( input );
-		var text = PreparedInput.Prepare( "L·" );
+		var text = RegularExpressionPreparedStringInput.Prepare( "L·" );
 		var split = new RegularExpressionByteMatchOptions { StartByteOffset = 2 };
 		var throwing = new RegularExpressionInputOptions { InvalidEncodingPolicy = InvalidEncodingPolicy.Throw };
 		byte[] malformed = [0xff];
 		Cancelled( () => dialect.TryCompile( "[", token: token ) );
 		Cancelled( () => expression.Match( "L·", cancellationToken: token ) );
-		Cancelled( () => ((IPreparedCompiledRegularExpression)expression).MatchPrepared(
-			text, new RegularExpressionMatchOptions { StartIndex = -1 }, token ) );
+		Cancelled( () => expression.Match( text, new RegularExpressionMatchOptions { StartIndex = -1 }, token ) );
 		Cancelled( () => expression.Match( malformed, throwing, cancellationToken: token ) );
 		Cancelled( () => expression.Match( prepared, split, token ) );
 		await CancelledAsync( async () => { _ = await expression.MatchAsync( "L·", cancellationToken: token ); } );
+		await CancelledAsync( async () => { _ = await expression.MatchAsync( text, cancellationToken: token ); } );
 		await CancelledAsync( async () => { _ = await expression.MatchAsync( input, Raw, cancellationToken: token ); } );
 		await CancelledAsync( async () => { _ = await expression.MatchAsync( malformed, throwing, cancellationToken: token ); } );
 		await CancelledAsync( async () => { _ = await expression.MatchAsync( prepared, cancellationToken: token ); } );

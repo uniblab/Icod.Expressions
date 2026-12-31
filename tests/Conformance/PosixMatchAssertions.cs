@@ -12,8 +12,9 @@ internal static class PosixMatchAssertions {
 		var byteSearch = start == 0 && !atStart ? null : new RegularExpressionByteMatchOptions { StartByteOffset = start, RequireMatchAtStart = atStart };
 		AssertSpans( expected, TextSpans( expression.Match( input, textSearch ) ) );
 		AssertSpans( expected, TextSpans( await expression.MatchAsync( input, textSearch ) ) );
-		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		AssertSpans( expected, TextSpans( prepared.MatchPrepared( PreparedRegexInput.Prepare( input ), textSearch ?? new() ) ) );
+		var prepared = RegularExpressionPreparedStringInput.Prepare( input );
+		AssertSpans( expected, TextSpans( expression.Match( prepared, textSearch ) ) );
+		AssertSpans( expected, TextSpans( await expression.MatchAsync( prepared, textSearch ) ) );
 		var bytes = Encoding.ASCII.GetBytes( input );
 		foreach ( var mode in new[] { TextDecodingMode.Bytes, TextDecodingMode.Utf8 } ) {
 			var options = new RegularExpressionInputOptions { DecodingMode = mode };

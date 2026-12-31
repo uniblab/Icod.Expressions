@@ -25,6 +25,16 @@ if ( !text.IsSuccess || !text.IsMatch || text.Match!.Index != 1 || text.Match.Le
 	throw new InvalidOperationException( "String leftmost-longest matching failed." );
 }
 
+var preparedString = RegularExpressionPreparedStringInput.Prepare( "😀aa😀a" );
+var firstText = expression.Expression.Match( preparedString ).Match;
+var nextText = await Ere.Provider.Default.Compile( "(a)" ).Expression!.MatchAsync(
+	preparedString, new RegularExpressionMatchOptions { StartIndex = 4 } );
+if ( preparedString.Length != 7 || firstText is not { Index: 2, Length: 2, Value: "aa" } ||
+	nextText.Match is not { Index: 6, Length: 1 } || nextText.Match.Captures[0].Value != "a" ||
+	expression.Expression.Match( preparedString, new() { StartIndex = 1 } ).Diagnostic?.Code != RegularExpressionDiagnosticCode.InvalidStartIndex ) {
+	throw new InvalidOperationException( "Prepared string reuse or UTF-16 coordinates failed." );
+}
+
 var bytes = provider.Compile( "a+" ).Expression!.Match(
 	Encoding.ASCII.GetBytes( "xxaaa" ),
 	new RegularExpressionInputOptions { DecodingMode = TextDecodingMode.Bytes }

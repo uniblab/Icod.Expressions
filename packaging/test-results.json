@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17796,
+  "minimumTests": 17807,
   "subsets": [
     {
       "name": "frozen",
@@ -283,6 +283,21 @@
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CancellationAndFiniteBudgetsStillApply": 2,
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.InvalidOffsetsKeepPositioningDiagnostics": 2,
         "Icod.Expressions.Tests.Conformance.PosixExecutionTests.CorpusRejectsMalformedEvidence": 8
+      }
+    },
+    {
+      "name": "prepared-string",
+      "classPrefix": "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests",
+      "expectedTests": 11,
+      "methods": {
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.SuccessiveLiteralMatchesAllocateInProportionToMatchCount": 2,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.SuccessiveSearchesKeepOriginalUtf16Coordinates": 1,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.InvalidStartsKeepTheStringDiagnostic": 3,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.UnpairedSurrogatesKeepTheirSourceValues": 1,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.OneSubjectSupportsConcurrentExpressionsAndLocales": 1,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.CancellationDoesNotInvalidateThePreparedSubject": 1,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.NullArgumentsFailAtThePublicBoundary": 1,
+        "Icod.Expressions.Tests.InputDecoding.PreparedStringInputTests.ExternalImplementationsReceiveTheOriginalStringOptionsAndToken": 1
       }
     },
     {

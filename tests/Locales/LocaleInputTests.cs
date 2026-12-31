@@ -235,15 +235,14 @@ public sealed class LocaleInputTests {
 		const string input = "😀\ud800é\udc00\0\ufffd\ud800";
 		var dialect = new LocaleDialect( syntax, language );
 		var expression = dialect.Compile( "(\ufffd)" );
-		var prepared = Assert.IsAssignableFrom<IPreparedCompiledRegularExpression>( expression );
-		var subject = PreparedRegexInput.Prepare( input );
+		var subject = RegularExpressionPreparedStringInput.Prepare( input );
 		int[] hits = [2, 4, 6, 7];
 		for ( var start = -1; start <= input.Length + 1; start++ ) {
 			foreach ( var exact in new[] { false, true } ) {
 				var search = new RegularExpressionMatchOptions { StartIndex = start, RequireMatchAtStart = exact };
 				var hit = hits.FirstOrDefault( i => exact ? i == start : i >= start, -1 );
 				foreach ( var result in new[] { expression.Match( input, search ), await expression.MatchAsync( input, search ),
-					prepared.MatchPrepared( subject, search ) } ) {
+					expression.Match( subject, search ), await expression.MatchAsync( subject, search ) } ) {
 					if ( start < 0 || start == 1 || start > input.Length ) {
 						Assert.False( result.IsSuccess );
 						Assert.Null( result.Match );
