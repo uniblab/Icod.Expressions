@@ -11,19 +11,21 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 	private readonly RegularExpressionOptions options;
 	private readonly IRegularExpressionCharacterClassProvider classes;
 	private readonly LiteralPrefix? prefix;
-	private readonly RequiredLiteral? requiredLiteral;
+	private readonly SearchConstraints constraints;
 
 	internal CompiledExpression(
 		string pattern, RegexNode expression, int captureCount,
-		RegularExpressionOptions options, IRegularExpressionCharacterClassProvider classes, RequiredLiteral? requiredLiteral
+		RegularExpressionOptions options, IRegularExpressionCharacterClassProvider classes, SearchConstraints constraints
 	) {
 		Pattern = pattern;
 		CaptureCount = captureCount;
 		this.expression = expression;
 		this.options = options;
 		this.classes = classes;
-		this.requiredLiteral = requiredLiteral;
-		prefix = LiteralPrefix.Create( pattern, captureCount, options, classes );
+		this.constraints = constraints;
+		if ( constraints.Start is null && !constraints.SuffixIsWhole ) {
+			prefix = LiteralPrefix.Create( pattern, captureCount, options, classes );
+		}
 	}
 
 	/// <inheritdoc/>
@@ -132,14 +134,30 @@ internal sealed class CompiledExpression : ICompiledRegularExpression, IPrepared
 		DecodedInput input, int firstStart, bool requireMatchAtStart,
 		bool notBeginningOfLine, bool notEndOfLine, CancellationToken cancellationToken
 	) {
-		// A missing literal rules out every remaining start. Its position on a hit
-		// says nothing about the start, extent or captures of the winning match.
-		if ( !requireMatchAtStart && requiredLiteral is not null &&
-			!requiredLiteral.IsPresent( input, firstStart, cancellationToken ) ) {
-			return default;
+		if ( !requireMatchAtStart ) {
+			if ( ( constraints.Start is not null && firstStart != 0 ) ||
+				( constraints.Start == RegexAssertionKind.BeginLine && notBeginningOfLine ) ||
+				( constraints.End == RegexAssertionKind.EndLine && notEndOfLine ) ) {
+				return default;
+			}
+			if ( constraints.Suffix is { } suffix ) {
+				var position = input.Length - suffix.Length;
+				if ( position < firstStart || ( constraints.SuffixIsWhole && constraints.Start is not null && position != 0 ) ) {
+					return default;
+				}
+				if ( !LiteralPrefix.MatchesAt( input, position, suffix, classes, options.IgnoreCase, cancellationToken ) ) {
+					return default;
+				}
+				// When the suffix is the entire body, it fixes the start.
+				// The matcher still determines participation and capture positions.
+				if ( constraints.SuffixIsWhole ) { return SearchStarts( position, position ); }
+			}
+			if ( constraints.Literal is { } literal && !literal.IsPresent( input, firstStart, cancellationToken ) ) {
+				return default;
+			}
 		}
 		if ( prefix is null || ( requireMatchAtStart && !prefix.IsComplete ) ) {
-			return SearchStarts( firstStart, requireMatchAtStart ? firstStart : input.Length );
+			return SearchStarts( firstStart, requireMatchAtStart || constraints.Start is not null ? firstStart : input.Length );
 		}
 
 		// Work in decoded units throughout retries. A complete literal has no captures or assertions.

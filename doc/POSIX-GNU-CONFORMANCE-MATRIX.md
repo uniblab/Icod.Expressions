@@ -4,7 +4,7 @@ This is the [1.0.0](1.0.0-RELEASE.md) contract for strict POSIX basic and
 extended regular expressions and the canonical GNU configurations. It
 covers six built-in locale profiles on .NET 8, 9 and 10. The current
 [test contract](../packaging/test-results.json) requires at least
-**17,807 outcomes per runtime across 62 required subsets**.
+**17,867 outcomes per runtime across 63 required subsets**.
 
 Start with the [feature matrix](#implemented-feature-matrix) to choose a
 grammar. Check the [locale rules](#locale-and-collation-rules) before
@@ -160,7 +160,10 @@ The [original C/C.UTF-8 milestone](https://github.com/uniblab/Icod.Expressions/b
 had 15,969 outcomes in 45 subsets. The 17 additions through #511 account
 for 1,838 outcomes. They cover the twelve locale subsets above, two
 search and storage improvements, two GNU repeated-group subsets and
-prepared strings.
+prepared strings. The subsequent [anchored search regressions](../tests/Regression/AnchoredSearchTests.cs)
+add 60 outcomes in one shared-engine subset. They check [fixed start and
+suffix conditions](REQUIRED-LITERAL-SEARCH.md#anchored-searches) against
+captures, execution flags, source offsets and work limits.
 
 ### Strict POSIX comparisons
 

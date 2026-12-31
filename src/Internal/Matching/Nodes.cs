@@ -139,6 +139,8 @@ internal enum RegexAssertionKind {
 /// </summary>
 /// <param name="kind">The kind value.</param>
 internal sealed class AssertionRegexNode( RegexAssertionKind kind ) : RegexNode {
+	internal RegexAssertionKind Kind => kind;
+
 	/// <inheritdoc/>
 	internal override IEnumerable<RegexMatchState> Match( RegexMatchContext context, RegexMatchState state ) {
 		context.CancellationToken.ThrowIfCancellationRequested();

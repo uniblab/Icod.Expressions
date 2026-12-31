@@ -38,14 +38,17 @@ internal sealed class LiteralPrefix(
 		}
 		for ( var start = firstStart; start <= lastStart; start++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
-			if ( MatchesAt( input, start, cancellationToken ) ) {
+			if ( MatchesAt( input, start, values, classes, ignoreCase, cancellationToken ) ) {
 				return start;
 			}
 		}
 		return -1;
 	}
 
-	private bool MatchesAt( DecodedInput input, int start, CancellationToken cancellationToken ) {
+	internal static bool MatchesAt(
+		DecodedInput input, int start, Rune[] values, IRegularExpressionCharacterClassProvider classes,
+		bool ignoreCase, CancellationToken cancellationToken
+	) {
 		for ( var offset = 0; offset < values.Length; offset++ ) {
 			cancellationToken.ThrowIfCancellationRequested();
 			var position = start + offset;

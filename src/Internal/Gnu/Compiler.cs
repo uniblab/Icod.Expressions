@@ -15,9 +15,9 @@ internal static class Compiler {
 		if ( parsed.Expression is not { } expression ) {
 			return RegularExpressionCompileResult.Failed( parsed.Diagnostic! );
 		}
-		var requiredLiteral = RequiredLiteral.Create( expression, options, classes, cancellationToken );
+		var constraints = SearchConstraints.Create( expression, options, classes, cancellationToken );
 		return RegularExpressionCompileResult.Succeeded( new CompiledExpression(
-			pattern, expression, parsed.CaptureCount, options, classes, requiredLiteral
+			pattern, expression, parsed.CaptureCount, options, classes, constraints
 		) );
 	}
 }
