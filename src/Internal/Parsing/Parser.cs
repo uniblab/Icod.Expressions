@@ -27,6 +27,8 @@ internal sealed class Parser {
 	// Only \1 through \9 are numeric references. Bit n marks a visible, closed group n.
 	private int closedCaptureMask;
 	private RepeatRegexNode?[]? duplicatedGnuGroups;
+	private List<(RepeatRegexNode Repeat, int Mask)>? gnuIntervals;
+	private int referencedGroups;
 	private int index;
 	private int ordinaryIntervalOpenerIndex = -1;
 	private int captureCount;
@@ -78,6 +80,14 @@ internal sealed class Parser {
 			}
 		}
 		var expression = ParseAlternation( false, 0 );
+		// A reported register can differ from the structural span consumed by
+		// a later reference. Leave referenced groups to the reference resolver.
+		if ( gnuIntervals is not null ) {
+			foreach ( var (repeat, mask) in gnuIntervals ) {
+				cancellationToken.ThrowIfCancellationRequested();
+				if ( ( mask & referencedGroups ) == 0 ) { repeat.OrderGnuCaptures(); }
+			}
+		}
 		if ( diagnostic is null && pattern.Length != index ) {
 			if ( IsClosingSubexpressionOperator( index ) ) {
 				Fail(
@@ -327,6 +337,7 @@ internal sealed class Parser {
 						);
 					}
 					duplicatedGnuGroups?[ referencedCapture ]?.TrackGnuBackReference( referencedCapture );
+					referencedGroups |= 1 << referencedCapture;
 					return new( new BackReferenceRegexNode( referencedCapture ), true );
 				}
 				index++;
@@ -433,6 +444,12 @@ internal sealed class Parser {
 				index++;
 			}
 			var repeat = new RepeatRegexNode( node, minimum, maximum, minimal );
+			if ( !strictPosix && node is GroupRegexNode capture && maximum != minimum &&
+				( minimum >= 2 || maximum > minimum + 1 ) ) {
+				// Include nested groups. Only the first nine have reference bits.
+				var mask = ( 1 << Math.Min( 10, captureCount + 1 ) ) - ( 1 << Math.Min( 10, capture.CaptureNumber ) );
+				( gnuIntervals ??= [] ).Add( (repeat, mask) );
+			}
 			if ( !strictPosix && !options.DisableBackReferences && minimum >= 2 ) {
 				// Directly nested groups share their opening and closing positions.
 				for ( var group = node as GroupRegexNode; group is not null && group.CaptureNumber <= 9; group = group.Expression as GroupRegexNode ) {

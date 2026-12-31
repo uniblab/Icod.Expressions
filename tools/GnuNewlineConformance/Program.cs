@@ -444,15 +444,21 @@ static async Task VerifyProfileCaptures( string executable ) {
 	Console.WriteLine( $"{repeated}/{repeated} repeated-group span and register checks verified across eleven reference-enabled profiles." );
 
 	// Keep register reporting enabled. RE_NO_SUB changes native acceptance for some
-	// empty references. Qualify group zero separately from subexpression selection.
+	// empty references. Only explicitly listed incomplete native pairs use a
+	// separate managed contract. All other registers must match exactly.
 	var subjects = BinarySubjects( 6 ).ToArray();
 	var encoded = String.Join( ",", subjects.Select( Hex ) );
+	var incomplete = GnuIncompleteRegisterCases.All
+		.SelectMany( item => item.Inputs.Select( input => (item, input) ) )
+		.ToDictionary( row => (row.item.Pattern, row.input), row => row.item );
+	if ( incomplete.Count != 542 ) { throw new InvalidDataException( "Changed GNU incomplete-register inventory." ); }
 	await CheckRepeatedSpans( "audit", ["*", "+", "?", "{2}", "{1,2}", "{2,3}", "{2,}"], 122_682 );
+	if ( incomplete.Count != 0 ) { throw new InvalidDataException( "Unused GNU incomplete-register fixtures." ); }
 	await CheckRepeatedSpans( "wider intervals", ["{0,2}", "{0,3}", "{1,3}", "{2,4}"], 70_104 );
 
 	async Task CheckRepeatedSpans( string name, string[] repetitions, int expected ) {
 		var comparisons = 0;
-		var captureDifferences = 0;
+		var separate = 0;
 		foreach ( var pattern in RepeatedPatterns( repetitions ) ) {
 			var expression = Compile( pattern, GnuRegexProfiles.PosixExtended );
 			var output = await Invoke( executable, ["PosixExtended", "0", "0", "0", Hex( pattern ), encoded, "--subjects"] );
@@ -461,13 +467,20 @@ static async Task VerifyProfileCaptures( string executable ) {
 			for ( var i = 0; i < subjects.Length; i++ ) {
 				var managed = Spans( expression, subjects[i] );
 				var native = Read( lines[i] );
-				Check( $"PosixExtended/{pattern} on '{subjects[i]}'", managed.Take( 1 ).ToArray(), native.Take( 1 ).ToArray() );
-				if ( !PosixAnchorCorpus.SameSpans( native, managed ) ) { captureDifferences++; }
+				var id = $"PosixExtended/{pattern} on '{subjects[i]}'";
+				if ( incomplete.Remove( (pattern, subjects[i]), out var fixture ) ) {
+					Check( $"{id} native", native, fixture.Native );
+					Check( $"{id} managed", managed, fixture.Managed );
+					Check( $"{id} whole", [managed[0]], [native[0]] );
+					separate++;
+				} else {
+					Check( id, managed, native );
+				}
 				comparisons++;
 			}
 		}
 		if ( comparisons != expected ) { throw new InvalidDataException( $"Expected {expected} GNU {name} searches, observed {comparisons}." ); }
-		Console.WriteLine( $"{comparisons}/{expected} GNU PosixExtended {name} acceptance and whole spans verified. Separate raw register differences: {captureDifferences}." );
+		Console.WriteLine( $"{comparisons}/{expected} GNU PosixExtended {name} searches verified. All registers agree in {comparisons - separate}. Separate native and managed contracts verified in {separate}." );
 	}
 
 	static IEnumerable<string> RepeatedPatterns( string[] repetitions ) {

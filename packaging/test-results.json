@@ -4,7 +4,7 @@
     "net9.0",
     "net10.0"
   ],
-  "minimumTests": 17764,
+  "minimumTests": 17796,
   "subsets": [
     {
       "name": "frozen",
@@ -885,6 +885,20 @@
         "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedReferencePreservesOriginalOffsetsAfterFolding": 1,
         "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedReferenceChecksStateBudgetAndCancellation": 1,
         "Icod.Expressions.Tests.Gnu.GnuRepeatedSpanTests.RepeatedGroupsSelectTheNativeWholeSpan": 27
+      }
+    },
+    {
+      "name": "gnu-repeated-registers",
+      "classPrefix": "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests",
+      "expectedTests": 32,
+      "methods": {
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.NestedOptionsPreferMoreCopiesOnlyAfterTheRequiredPrefix": 2,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.RegisterSelectionStaysLocalToEachSearch": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.IncompleteNativeRegistersHaveIndependentCompleteSpans": 14,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.LaterGroupsDependOnWhetherTheRegisterWalkReachedThem": 2,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.RestoredRegistersRetainOriginalUtf16AndUtf8Offsets": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.SuppressionRetainsTheRegisterWalkBudgetAndCancellation": 1,
+        "Icod.Expressions.Tests.Gnu.GnuRepeatedRegisterTests.OptionalCopiesAndReferencesSelectCompleteRegisters": 11
       }
     },
     {

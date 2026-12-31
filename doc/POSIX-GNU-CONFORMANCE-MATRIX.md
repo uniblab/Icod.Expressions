@@ -132,9 +132,9 @@ The [required literal search subset](REQUIRED-LITERAL-SEARCH.md) adds 77
 managed checks for failed searches and preservation of match semantics.
 The [repetition storage subset](REPETITION-STORAGE.md) adds 36 checks for
 allocation, capture selection and exact work limits across POSIX and GNU.
-The [GNU repeated-group subset](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
-adds 40 managed outcomes and 192,841 pinned comparisons. The current suite
-requires 17,764 outcomes over 60 subsets per runtime.
+The [GNU repeated-group subsets](GNU-PROFILE-CAPTURES.md#repeated-group-searches)
+add 40 whole-match and 32 register outcomes, with 192,841 pinned comparisons.
+The current suite requires 17,796 outcomes over 61 subsets per runtime.
 The [package checks](LOCALE-PACKAGE.md) run separately on each target.
 The historical 15,969 inventory below remains the closed milestone's count.
 
@@ -181,7 +181,7 @@ POSIX host comparisons are separate evidence.
 | Bracket quoting/ranges, including 192 compile errors | 776,384 | [Bracket domain](BRACKET-DOMAIN-QUALIFICATION.md) |
 | ASCII collating/equivalence names | 6,762,496 | [Collating names](COLLATING-NAME-QUALIFICATION.md) |
 | **Original observations** | **9,743,050** | Thirteen macro-composition checks are additional |
-| Repeated-group supplement | 192,841 | [55 profile cases and 192,786 whole-match searches](GNU-PROFILE-CAPTURES.md#repeated-group-searches) |
+| Repeated-group supplement | 192,841 | [55 profile cases and 192,786 full-register searches](GNU-PROFILE-CAPTURES.md#repeated-group-searches) |
 | **Current observations** | **9,935,891** | Thirteen macro-composition checks are additional |
 
 The first category contains 6,474 fixture rows and 460,406 supplemental

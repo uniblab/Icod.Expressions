@@ -86,21 +86,46 @@ reference to the inner group. Bodies without group 2 omit the last form.
 Each valid pattern searches all 127 strings over `a` and `b` of length zero
 through six, starting at offset zero with captures enabled.
 
-| Repetitions | Patterns | Searches | Acceptance or whole-span differences | Separate raw register differences |
+| Repetitions | Patterns | Searches | All registers agree | Incomplete native registers |
 | --- | ---: | ---: | ---: | ---: |
-| `*`, `+`, `?`, `{2}`, `{1,2}`, `{2,3}`, `{2,}` | 966 | 122,682 | 0 | 4,248 |
-| `{0,2}`, `{0,3}`, `{1,3}`, `{2,4}` | 552 | 70,104 | 0 | 4,290 |
+| `*`, `+`, `?`, `{2}`, `{1,2}`, `{2,3}`, `{2,}` | 966 | 122,682 | 122,140 | 542 |
+| `{0,2}`, `{0,3}`, `{1,3}`, `{2,4}` | 552 | 70,104 | 70,104 | 0 |
 
-The runner fails on a missing result, a change in acceptance or either
-whole-match boundary. It counts differences in numbered registers separately
-for review. These counts include raw native pairs that may be incomplete.
-They do not establish that every difference is intentional or that all
-registers agree. The independent register checks above still require their
-specified results.
+All 192,786 searches must agree on acceptance and both whole-match boundaries.
+The runner also compares every numbered register directly in 192,244 of
+those searches, including the distinction between absent and empty captures.
+The [remaining 542 cases](../tests/Gnu/GnuIncompleteRegisterCases.cs) cover
+14 patterns. Each has a raw register with a start but no end. The runner
+checks both the exact native array and a separately specified managed array.
+A new difference, an unused fixture or a changed result fails verification.
+These comparisons reuse the same searches and add no observations to the total.
+
+The [register tests](../tests/Gnu/GnuRepeatedRegisterTests.cs) add 32 managed
+outcomes. They check all 542 cases across the input surfaces, eleven profile
+spellings, later captures, concurrent searches and work limits.
 
 The [original inventory](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-boundaries-and-inventory)
 covered 9,743,050 native observations. The new 192,841 comparisons bring the
 C-locale total to 9,935,891 plus thirteen macro-composition checks.
+
+### Which iteration supplies the capture?
+
+For a GNU `PosixExtended` search on `aaa`, each of the following patterns
+matches `[0,3)`. The first capture depends on how the interval ends.
+
+| Pattern | Group 1 | Reason |
+| --- | --- | --- |
+| `(a*){2}` | `[3,3)` | The second required copy closes empty. |
+| `(a*){2,3}` | `[0,3)` | An empty optional copy restores the last consuming capture. |
+| `(a*){2,}` | `[0,3)` | The unbounded tail also restores that capture. |
+| `(a*){2,4}` | `[3,3)` | The final duplicate has an ordinary close and can report an empty capture. |
+
+When a reference follows the interval, the span used to match more input
+can differ from the register returned to the caller. For example, `(a?)*\1`
+on `aa` matches both characters and reports group 1 at `[1,2)`. The final
+empty iteration lets the reference match empty, while the register retains
+the second `a`. See [complete-span normalization](GNU-CAPTURE-RESULTS.md#complete-span-normalization)
+for how incomplete native results are handled.
 
 ## Bounds
 

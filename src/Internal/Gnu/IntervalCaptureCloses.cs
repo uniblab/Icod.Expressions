@@ -42,6 +42,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 	internal IEnumerable<RegexMatchState> Results( RegexMatchContext context ) {
 		if ( variable?.Tail is { } tail ) {
 			foreach ( var state in tail.Resolve( context, firstCloseAt, minimum + 1 ) ) {
+				variable.Registers?.ObserveExit( state.Position, state.Position, true );
 				yield return state;
 			}
 		}
@@ -67,6 +68,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 				continue;
 			}
 			foreach ( var result in variable.Continuation.Match( context, candidate ) ) {
+				variable.Registers?.ObserveExit( state.Position, result.Position, false );
 				yield return result;
 			}
 		}
@@ -75,6 +77,7 @@ internal sealed class IntervalCaptureCloses( int minimum, int? maximum, int refe
 				context.CancellationToken.ThrowIfCancellationRequested();
 				if ( firstCloseAt.TryGetValue( state.Position, out var first ) && first <= minimum ) { continue; }
 				foreach ( var result in variable.Continuation.Match( context, state ) ) {
+					variable.Registers?.ObserveExit( state.Position, result.Position, true );
 					yield return result.WithIntervalRegisters( IntervalRegisters.WithReportedCaptures( result, previous ) );
 				}
 			}
