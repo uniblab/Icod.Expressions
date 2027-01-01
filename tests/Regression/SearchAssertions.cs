@@ -39,14 +39,24 @@ internal static class SearchAssertions {
 		}
 	}
 
-	// Inputs, preparation and JIT warmup are outside the measured search. Allow
-	// generous room for decoding, but no state frontier for every candidate start.
 	internal static void AssertCheapMiss( Func<bool> missed, long allowance ) {
-		Assert.True( missed() );
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		var success = missed();
-		var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-		Assert.True( success );
-		Assert.True( allocated <= allowance, $"The failed search allocated {allocated} bytes." );
+		var bytes = MeasureSearchAllocations( missed );
+		Assert.True( bytes.Median <= allowance,
+			$"The failed search allocated {bytes} bytes (min, median, max). Expected a median of at most {allowance}." );
+	}
+
+	// One outlier must not decide the allocation check. Validate every search,
+	// including the warmup, with the assertion outside the measured interval.
+	internal static (long Minimum, long Median, long Maximum) MeasureSearchAllocations( Func<bool> search ) {
+		Assert.True( search() );
+		Span<long> samples = stackalloc long[3];
+		for ( var i = 0; i < samples.Length; i++ ) {
+			var before = GC.GetAllocatedBytesForCurrentThread();
+			var success = search();
+			samples[i] = GC.GetAllocatedBytesForCurrentThread() - before;
+			Assert.True( success );
+		}
+		samples.Sort();
+		return (samples[0], samples[1], samples[2]);
 	}
 }

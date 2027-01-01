@@ -100,6 +100,12 @@ and [leading bracket](../doc/LEADING-BRACKET-SEARCH.md#measurements) benchmarks
 include both hits and misses. Timing is separate from the test suite.
 CI requires these identities as well as the original 214 cases on each runtime.
 
+The [search allocation checks](Regression/SearchAssertions.cs) warm each
+search once and compare the median of three current-thread allocation
+measurements with the case's byte limit. Two readings over the limit fail
+the check. The warmup and every measured call must return the expected
+result. The assertions run outside the measurements.
+
 The separate `Conformance/` directory holds 40 POSIX anchor fixtures checked against both providers, plus
 49 provider grammar and operational cases. The separate 49-fixture capture
 corpus supplies 98 strict and GNU outcomes, with 16 additional operational,

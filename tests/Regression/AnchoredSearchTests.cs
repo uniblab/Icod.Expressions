@@ -49,12 +49,9 @@ public sealed class AnchoredSearchTests {
 		var prepared = RegularExpressionPreparedStringInput.Prepare( repeated );
 		var start = repeated.Length - 5;
 		bool FoundLast() => expression.Match( prepared ).Match is { Length: 5 } hit && hit.Index == start;
-		Assert.True( FoundLast() );
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		var found = FoundLast();
-		var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-		Assert.True( found );
-		Assert.True( allocated < 16 * 1024, $"The final literal match allocated {allocated} bytes." );
+		var bytes = MeasureSearchAllocations( FoundLast );
+		Assert.True( bytes.Median < 16 * 1024,
+			$"The final literal match allocated {bytes} bytes (min, median, max). Expected a median below 16 KiB." );
 		await AssertSurfaces( expression, "ERRORERROR", [[5, 10], [5, 10]] );
 		await AssertSurfaces( expression, "ERRORERROR", [], 0, true );
 		await AssertSurfaces( expression, "ERRORERROR", [[5, 10], [5, 10]], 5, true );

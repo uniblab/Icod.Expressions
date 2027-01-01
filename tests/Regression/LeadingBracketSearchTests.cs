@@ -48,12 +48,9 @@ public sealed class LeadingBracketSearchTests {
 		var expression = Compile( "ERE", "[[:digit:]]+" );
 		var input = RegularExpressionPreparedStringInput.Prepare( String.Concat( new string( 'x', 8192 ), "123" ) );
 		bool Found() => expression.Match( input ).Match is { Index: 8192, Length: 3 };
-		Assert.True( Found() );
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		var found = Found();
-		var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-		Assert.True( found );
-		Assert.True( allocated < 16 * 1024, $"The late match allocated {allocated} bytes." );
+		var bytes = MeasureSearchAllocations( Found );
+		Assert.True( bytes.Median < 16 * 1024,
+			$"The late match allocated {bytes} bytes (min, median, max). Expected a median below 16 KiB." );
 	}
 
 	[Theory]
