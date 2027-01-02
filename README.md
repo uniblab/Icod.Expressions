@@ -13,26 +13,26 @@ Byte matches and captures preserve the original bytes and their offsets.
 The package includes its character and collation tables. It runs without
 a native regex library or an installed system locale.
 
-[User guides](https://github.com/uniblab/Icod.Expressions/blob/main/doc/README.md) · [Examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md) · [Conformance](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/POSIX-GNU-CONFORMANCE-MATRIX.md) · [Adding locales](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md) · [Build and test](https://github.com/uniblab/Icod.Expressions/blob/main/doc/BUILD-AND-TEST.md)
+[User guides](https://github.com/uniblab/Icod.Expressions/blob/main/doc/README.md) · [Examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md) · [Conformance](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/POSIX-GNU-CONFORMANCE-MATRIX.md) · [Adding locales](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md) · [Build and test](https://github.com/uniblab/Icod.Expressions/blob/main/doc/BUILD-AND-TEST.md)
 
 ## Status and installation
 
-Install [Icod.Expressions 1.0.0](https://www.nuget.org/packages/Icod.Expressions/1.0.0)
+Install [Icod.Expressions 1.0.1](https://www.nuget.org/packages/Icod.Expressions/1.0.1)
 from your project directory.
 
 ```sh
-dotnet add package Icod.Expressions --version 1.0.0
+dotnet add package Icod.Expressions --version 1.0.1
 ```
 
 The package includes XML documentation for IntelliSense on all three
 frameworks. For example, hover over `StartIndex` or `StartByteOffset`
 to check which input coordinates a search expects.
 
-See the [1.0.0 release notes](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/1.0.0-RELEASE.md) or
+See the [1.0.1 release notes](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/1.0.1-RELEASE.md) or
 [build and restore a local package](https://github.com/uniblab/Icod.Expressions/blob/main/doc/BUILD-AND-TEST.md#test-the-package).
 
 Upgrading from [0.1.0-alpha.4](https://github.com/uniblab/Icod.Expressions/releases/tag/v0.1.0-alpha.4)?
-The [upgrade guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/COMPATIBILITY.md) explains the assembly version
+The [upgrade guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/COMPATIBILITY.md) explains the assembly version
 change and how to keep a saved locale policy.
 
 ## Support the Project
@@ -75,7 +75,7 @@ if ( text.Match is { } message && bytes.Match is { } buffer ) {
 If `IsSuccess` is false, inspect `Diagnostic.Code`. A successful search can
 still find no match. Check `IsMatch` or `Match` for the outcome. In this
 example, `Match.Value` is `ERROR 42` and `Match.Captures[0].Value` is `42`.
-See [results and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/MATCHING.md).
+See [results and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/MATCHING.md).
 
 ## Choose a grammar
 
@@ -84,7 +84,7 @@ See [results and diagnostics](https://github.com/uniblab/Icod.Expressions/blob/v
 | POSIX basic groups and backreferences | `Icod.Expressions.Bre.Provider.Default` | `^\(ab\)\1$` accepts `abab` |
 | POSIX extended groups, alternatives or shortest repetitions | `Icod.Expressions.Ere.Provider.Default` | `(a\|aa)` on `aa` takes both letters |
 | A particular GNU language configuration | `Icod.Expressions.Gnu.GnuRegularExpressionProvider.Default` and a `GnuRegexProfiles` entry | `GnuRegexProfiles.PosixExtended` recognizes `(ab)\1` |
-| An existing compatibility provider | Keep the original Basic, Extended or Emacs provider and `RegularExpressionOptions` | See [compatibility and defaults](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/COMPATIBILITY.md) |
+| An existing compatibility provider | Keep the original Basic, Extended or Emacs provider and `RegularExpressionOptions` | See [compatibility and defaults](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/COMPATIBILITY.md) |
 
 ### Strict POSIX
 
@@ -109,8 +109,8 @@ Console.WriteLine( twice.Match( "abab" ).IsMatch );          // True
 Both providers default to the invariant C locale. Strict ERE rejects
 numeric backreferences. It supports the `Minimal` compile option and
 Issue 8 shortest modifiers. For example, `a+?` matches just the first `a`
-in `aaa+`. See the [grammar comparison](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/DIALECTS.md)
-and [strict provider reference](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/POSIX-PROVIDERS.md).
+in `aaa+`. See the [grammar comparison](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/DIALECTS.md)
+and [strict provider reference](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/POSIX-PROVIDERS.md).
 
 ### GNU syntax
 
@@ -129,7 +129,7 @@ Console.WriteLine( match.Value );              // Abab
 Console.WriteLine( match.Captures[0].Value );  // Ab
 ```
 
-The [13 GNU configurations](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/GNU-PREDEFINED-PROFILES.md) include
+The [13 GNU configurations](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/GNU-PREDEFINED-PROFILES.md) include
 `Grep`, `Egrep`, `Sed`, `Emacs` and the Awk variants. The names select
 syntax. Applications handle record splitting, iteration, replacement
 and utility-specific diagnostics.
@@ -203,7 +203,7 @@ Console.WriteLine( extended.Match( "ach"u8.ToArray() ).Match?.ByteLength );  // 
 
 Use `Profiles.Get(name)` for the current policy. Persist `Profile.Id` and
 call `Profiles.GetById(id)` to retain an exact policy.
-[Profile selection](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/LOCALE-PROFILES.md) explains aliases,
+[Profile selection](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/LOCALE-PROFILES.md) explains aliases,
 capabilities and earlier IDs. The [locale HOWTO](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md)
 walks maintainers through a capability upgrade and a new-language trial.
 
@@ -221,28 +221,28 @@ for the decoding enums. Both namespaces ship in `Icod.Expressions`.
   `InvalidEncodingPolicy.PreserveBytes`. Under `Throw`, a malformed byte
   raises `DecoderFallbackException` even after a potential match. Choose
   `TextDecodingMode.Bytes` to treat each byte as a separate unit. See the
-  [decoding examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md#choose-a-decoding-policy).
-- **Repeated searches.** [Prepare a string once](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md#find-successive-matches)
+  [decoding examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md#choose-a-decoding-policy).
+- **Repeated searches.** [Prepare a string once](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md#find-successive-matches)
   with `RegularExpressionPreparedStringInput.Prepare` to reuse its decoded
   text and UTF-16 offsets with `Match` or `MatchAsync`.
 - **Byte ownership.** Ordinary byte results refer to the supplied memory.
   Copy any slices you need before reusing the buffer.
-  [Preparing a byte buffer](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md#prepare-a-byte-buffer) with
+  [Preparing a byte buffer](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md#prepare-a-byte-buffer) with
   `RegularExpressionPreparedByteInput.Prepare` copies and decodes it once.
 
 ## Architecture and guarantees
 
 - **Compilation.** A provider selects syntax and locale. The [shared parser
-  and matcher](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/SHARED-ENGINE.md) produce a reusable expression. Concurrent
+  and matcher](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/SHARED-ENGINE.md) produce a reusable expression. Concurrent
   searches have independent match state.
 - **Selection.** The earliest eligible start wins. Greedy whole-match length,
   shortest modifiers and capture priorities depend on the dialect.
-  [POSIX and GNU can agree on the whole match and return different captures](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md#compare-capture-selection).
+  [POSIX and GNU can agree on the whole match and return different captures](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md#compare-capture-selection).
 - **Work limits.** Use `MaximumNestingDepth`, `MaximumMatchStates` and
   a cancellation token for expensive searches. Async methods can complete
   inline. Cancellation can throw `OperationCanceledException`.
-  [Ambiguous repetitions](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/REPETITION-STORAGE.md) can require exponential work.
-- **Scope.** The [conformance matrix](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
+  [Ambiguous repetitions](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/REPETITION-STORAGE.md) can require exponential work.
+- **Scope.** The [conformance matrix](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/POSIX-GNU-CONFORMANCE-MATRIX.md)
   records the qualified behavior and accepted differences. Arbitrary system
   locales, Unicode normalization and multi-character case expansion are outside
   this contract. PCRE development lives in [Icod.Expressions.Pcre](https://github.com/uniblab/Icod.Expressions.Pcre).
@@ -251,11 +251,11 @@ for the decoding enums. Both namespaces ship in `Icod.Expressions`.
 
 | Task | Start here |
 | --- | --- |
-| Filter complete lines, validate fields or replace captured bytes | [Search and edit records](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/HOWTO-RECORDS.md) |
-| Interpret a pattern from a utility or a configuration file | [Dialect and flag reference](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/DIALECTS.md) |
-| Read matches, scan from offsets, handle malformed data or diagnose a failure | [Matching guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/MATCHING.md) · [Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/samples/README.md) |
-| Upgrade from alpha.4 or recognize original provider names | [Compatibility](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/COMPATIBILITY.md) |
-| Trace a result to the parser, matcher or native evidence | [Documentation index](https://github.com/uniblab/Icod.Expressions/blob/main/doc/README.md) · [Conformance matrix](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/POSIX-GNU-CONFORMANCE-MATRIX.md) |
+| Filter complete lines, validate fields or replace captured bytes | [Search and edit records](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/HOWTO-RECORDS.md) |
+| Interpret a pattern from a utility or a configuration file | [Dialect and flag reference](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/DIALECTS.md) |
+| Read matches, scan from offsets, handle malformed data or diagnose a failure | [Matching guide](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/MATCHING.md) · [Runnable examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/samples/README.md) |
+| Upgrade from alpha.4 or recognize original provider names | [Compatibility](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/COMPATIBILITY.md) |
+| Trace a result to the parser, matcher or native evidence | [Documentation index](https://github.com/uniblab/Icod.Expressions/blob/main/doc/README.md) · [Conformance matrix](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/doc/POSIX-GNU-CONFORMANCE-MATRIX.md) |
 | Add or extend a locale | [Maintainer HOWTO](https://github.com/uniblab/Icod.Expressions/blob/main/doc/HOWTO-LOCALES.md) |
 
 ## Build and test
@@ -289,7 +289,7 @@ Copyright (c) 2026 Timothy J. Bruce
 ## License
 
 `Icod.Expressions` is licensed under the
-[GNU Lesser General Public License, version 3 or later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/LICENSE)
+[GNU Lesser General Public License, version 3 or later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/LICENSE)
 (`LGPL-3.0-or-later`). The package includes the
-[locale data notices](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/licenses/Locale-Data.txt) and the
-[Unicode License](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/licenses/Unicode-3.0.txt).
+[locale data notices](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/licenses/Locale-Data.txt) and the
+[Unicode License](https://github.com/uniblab/Icod.Expressions/blob/v1.0.1/licenses/Unicode-3.0.txt).

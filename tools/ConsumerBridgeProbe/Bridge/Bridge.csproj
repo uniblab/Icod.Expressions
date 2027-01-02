@@ -11,7 +11,7 @@
   <ItemGroup>
     <Compile Include="$(CommandFrameworkRoot)/src/**/*.cs"
              Exclude="$(CommandFrameworkRoot)/src/RegularExpressions/**/*.cs;$(CommandFrameworkRoot)/src/Text/InvalidEncodingPolicy.cs;$(CommandFrameworkRoot)/src/Text/TextDecodingMode.cs" />
-    <PackageReference Include="Icod.Expressions" Version="[1.0.0]" />
+    <PackageReference Include="Icod.Expressions" Version="[1.0.1]" />
     <PackageReference Include="Icod.Path" Version="1.1.0" />
   </ItemGroup>
 </Project>

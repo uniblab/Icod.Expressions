@@ -1,8 +1,9 @@
 # POSIX/GNU BRE/ERE conformance matrix
 
-This is the [1.0.0](1.0.0-RELEASE.md) contract for strict POSIX basic and
-extended regular expressions and the canonical GNU configurations. It
-covers six built-in locale profiles on .NET 8, 9 and 10. The current
+[1.0.1](1.0.1-RELEASE.md) preserves the [1.0.0](1.0.0-RELEASE.md) contract
+for strict POSIX basic and extended regular expressions and the canonical
+GNU configurations. It covers six built-in locale profiles on .NET 8, 9
+and 10. The current
 [test contract](../packaging/test-results.json) requires at least
 **17,967 outcomes per runtime across 65 required subsets**.
 
@@ -257,6 +258,6 @@ apply to specific paths. A finite work limit gives neither a deadline
 nor a heap bound. Decoding and preparation occur outside that budget.
 
 For the reviewed package surface see the [1.0 audit](BRE-ERE-1.0-AUDIT.md).
-Use the [CI policy](CI-VALIDATION.md) and [publication checklist](1.0.0-PUBLISH.md)
+Use the [CI policy](CI-VALIDATION.md) and [publication checklist](1.0.1-PUBLISH.md)
 to verify a specific commit. This inventory describes the coverage and
 its limits independently of any particular run's status.

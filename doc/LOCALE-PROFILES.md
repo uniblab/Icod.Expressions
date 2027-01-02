@@ -3,7 +3,7 @@
 `Icod.Expressions.Locales.Profile` is an immutable, versioned descriptor with
 character-class queries, directed simple upper/lower mappings and managed
 symmetric case closure. `Profiles` supplies a finite catalog. The table
-below describes 1.0.0. See [upgrading from alpha.4](COMPATIBILITY.md) for
+below applies to 1.0.0 and 1.0.1. See [upgrading from alpha.4](COMPATIBILITY.md) for
 earlier IDs and [how to extend a policy or add a language](HOWTO-LOCALES.md)
 for maintenance.
 

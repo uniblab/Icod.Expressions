@@ -9,6 +9,6 @@
     <Reference Include="Icod.CommandFramework">
       <HintPath>$(OriginalConsumerOutput)/Icod.CommandFramework.dll</HintPath>
     </Reference>
-    <PackageReference Include="Icod.Expressions" Version="[1.0.0]" Aliases="expr" />
+    <PackageReference Include="Icod.Expressions" Version="[1.0.1]" Aliases="expr" />
   </ItemGroup>
 </Project>

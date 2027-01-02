@@ -6,6 +6,9 @@ to `1.0.0.0` on all three targets. Update any explicit version checks and
 review assembly-qualified names stored by your application. The
 [1.0 review](BRE-ERE-1.0-AUDIT.md) records the scope of the binary checks.
 
+[Version 1.0.1](1.0.1-RELEASE.md) keeps the 1.0.0 assembly identity, public
+API and matching behavior. The same upgrade guidance applies to both packages.
+
 ## What changes when you upgrade
 
 All three target frameworks retain the alpha.4 public declarations.
