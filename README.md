@@ -266,6 +266,18 @@ From the repository root run `build.cmd` on Windows or `sh build.sh` on Unix.
 native comparisons and compatibility probes. [CI](https://github.com/uniblab/Icod.Expressions/blob/main/doc/CI-VALIDATION.md)
 covers Windows, Linux and macOS on x64 and ARM64.
 
+## Acknowledgements
+
+[Stephen Cole Kleene](https://en.wikipedia.org/wiki/Stephen_Cole_Kleene)
+formalized regular expressions in his work on finite automata in the 1950s.
+The `*` in `a*` is the *Kleene star*. It matches zero or more occurrences
+of `a`.
+
+[Ken Thompson](https://en.wikipedia.org/wiki/Ken_Thompson) first implemented
+regular expression search and substitution in
+[his version of the QED text editor](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/qed.html).
+He later brought regular expressions to Unix through `ed` and `grep`.
+
 ## License
 
 [LGPL-3.0-or-later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/LICENSE). The package includes the
