@@ -192,7 +192,7 @@ foreach ($package in $packages) {
 
         if ($metadata.Id -ceq 'Icod.Expressions') {
             $requiredFiles = @{
-                'README.md' = 'doc/nuget/README.md'
+                'README.md' = 'README.md'
                 'locale-data/character-data.json' = 'src/Internal/Locales/character-data.json'
                 'locale-data/collation-data.json' = 'src/Internal/Locales/Collation/collation-data.json'
                 'locale-data/source-inventory.json' = 'tools/LocaleInventory/reference/source-inventory.json'

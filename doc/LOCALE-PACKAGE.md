@@ -33,7 +33,7 @@ It checks parameter descriptions and return values for each overload.
 The nuspec must name `README.md` exactly once. The verifier compares six
 files with the checkout byte for byte using SHA-256.
 
-- [Package README](nuget/README.md) at the archive root
+- [Repository README](../README.md) at the archive root, shared by GitHub and NuGet
 - [Character data](../src/Internal/Locales/character-data.json), [collation data](../src/Internal/Locales/Collation/collation-data.json) and [source inventory](../tools/LocaleInventory/reference/source-inventory.json) in `locale-data/`
 - [Locale notice](../licenses/Locale-Data.txt) and [Unicode notice](../licenses/Unicode-3.0.txt) in `licenses/`
 
