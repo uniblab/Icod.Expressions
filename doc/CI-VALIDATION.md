@@ -15,7 +15,7 @@ SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
 verify six current profiles, five earlier IDs and three collation tables on each
-runtime. Linux x64 also tests 69 damaged package copies covering nuspec
+runtime. Linux x64 also tests 70 damaged package copies covering nuspec
 metadata, repository identity, dependency groups, XML documentation,
 bundled files and extra assemblies.
 On that host the [example runner](../samples/RunExamples.ps1) also compiles
@@ -50,7 +50,7 @@ including actual `REG_NOSUB` calls and sentinel-register checks.
 The separate [Gnulib oracle](CI-GNULIB-ORACLE-HOST.md) stays on
 Ubuntu 24.04 because its frozen source requires `S_TYPEISTMO`. The release
 workflow requires all seven main jobs and the three compatibility jobs to
-succeed at the release commit. The [1.0.0 publishing checklist](1.0.0-PUBLISH.md)
+succeed at the release commit. The [1.0.1 publishing checklist](1.0.1-PUBLISH.md)
 explains how to verify the non-publishing run before tagging.
 
 All six jobs run the compact [C-locale checks](POSIX-C-LOCALE.md).

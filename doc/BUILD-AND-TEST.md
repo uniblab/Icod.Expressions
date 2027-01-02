@@ -72,7 +72,7 @@ program. It compares output after normalizing line endings.
 
 ### Restore a fresh consumer
 
-The package smoke project requires exactly `[1.0.0]`. Use a fresh cache and
+The package smoke project requires exactly `[1.0.1]`. Use a fresh cache and
 an isolated source to ensure the consumer loads the file you just built.
 The following PowerShell commands use a temporary cache. They assume all
 framework and apphost packs are installed locally. The [CI consumer](../.github/actions/package-consumer/action.yml)

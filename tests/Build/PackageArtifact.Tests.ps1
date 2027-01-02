@@ -34,6 +34,7 @@ function Edit-Nuspec($Entry, [string]$Change) {
     $readme = $metadata.SelectSingleNode("*[local-name()='readme']")
     switch -Wildcard ($Change) {
         'authors'     { $metadata.authors = 'Unknown' }
+        'copyright'   { $metadata.copyright = 'Incorrect copyright notice' }
         'description' { $metadata.description = 'Old package description' }
         'tags'        { $metadata.tags = 'regex' }
         'license'     { $metadata.license.InnerText = 'MIT' }
@@ -143,7 +144,7 @@ try {
             Assert-Rejected "lib/$framework/Icod.Expressions.xml" $change
         }
     }
-    foreach ($field in 'authors', 'description', 'tags', 'license', 'releaseNotes') {
+    foreach ($field in 'authors', 'copyright', 'description', 'tags', 'license', 'releaseNotes') {
         Assert-Rejected 'Icod.Expressions.nuspec' $field $field
     }
     Assert-Rejected 'Icod.Expressions.nuspec' 'license-type' 'license'

@@ -96,7 +96,7 @@ run](https://github.com/uniblab/Icod.Expressions/actions/runs/52872677558)
 passed on all three platforms.
 
 Both Staging and Release candidates passed [archive checks](LOCALE-PACKAGE.md)
-and isolated consumer tests. Both [NuGet examples](nuget/README.md) ran
+and isolated consumer tests. Both [NuGet examples](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/doc/nuget/README.md) ran
 against each target in each package. To repeat the artifact checks from the
 repository root with a single packed candidate, use the matching configuration.
 

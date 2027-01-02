@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $feed = (Resolve-Path $PackageFeed).Path
-$candidateVersion = '1.0.0'
+$candidateVersion = '1.0.1'
 $package = Join-Path $feed "Icod.Expressions.$candidateVersion.nupkg"
 if (-not (Test-Path $package)) { throw "Candidate package missing: $package" }
 

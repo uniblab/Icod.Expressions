@@ -11,6 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../ConsumerBridgeProbe/Bridge/Forwarders.cs" Link="Forwarders.cs" />
-    <PackageReference Include="Icod.Expressions" Version="[1.0.0]" />
+    <PackageReference Include="Icod.Expressions" Version="[1.0.1]" />
   </ItemGroup>
 </Project>

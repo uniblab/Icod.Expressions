@@ -15,7 +15,7 @@ permissions:
 
 env:
   CONFIGURATION: Release
-  RELEASE_VERSION: 1.0.0
+  RELEASE_VERSION: 1.0.1
 
 jobs:
   metadata:

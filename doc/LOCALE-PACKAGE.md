@@ -1,6 +1,6 @@
 # Locale qualification in the NuGet package
 
-The 1.0.0 package exposes the following [profiles](LOCALE-PROFILES.md).
+The 1.0.1 package exposes the following [profiles](LOCALE-PROFILES.md).
 Each target DLL embeds the character and collation tables. Name lookup
 selects a current profile. Exact ID lookup also accepts the earlier identities.
 
@@ -18,8 +18,8 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 ## Before restoration
 
 The [package verifier](../packaging/VerifyPackageArtifact.ps1) checks the
-package ID, version, authors, description, license expression, tags,
-release notes and repository against the [library project](../Icod.Expressions.csproj).
+package ID, version, authors, copyright, description, license expression,
+tags, release notes and repository against the [library project](../Icod.Expressions.csproj).
 Each target framework must have one empty dependency group, one library
 DLL and a matching XML file. The release job passes `-ExpectedCommit` to check the repository commit
 in the nuspec. The [API comparison](CI-VALIDATION.md) checks the assembly
@@ -33,7 +33,7 @@ It checks parameter descriptions and return values for each overload.
 The nuspec must name `README.md` exactly once. The verifier compares six
 files with the checkout byte for byte using SHA-256.
 
-- [Package README](nuget/README.md) at the archive root
+- [Repository README](../README.md) at the archive root, shared by GitHub and NuGet
 - [Character data](../src/Internal/Locales/character-data.json), [collation data](../src/Internal/Locales/Collation/collation-data.json) and [source inventory](../tools/LocaleInventory/reference/source-inventory.json) in `locale-data/`
 - [Locale notice](../licenses/Locale-Data.txt) and [Unicode notice](../licenses/Unicode-3.0.txt) in `licenses/`
 
@@ -46,7 +46,7 @@ and adds a case variant. The three XML files get those four checks plus
 two more each for an incorrect assembly name and an empty member list.
 Other copies change or duplicate metadata, remove
 the notes, redirect the README, change dependency groups, or add DLLs under
-`ref/` or `runtimes/`. In CI, the original must pass and all 69 copies must
+`ref/` or `runtimes/`. In CI, the original must pass and all 70 copies must
 fail for the expected reason. A local build from a source archive can lack
 Git metadata. In that case the two repository commit cases are omitted.
 

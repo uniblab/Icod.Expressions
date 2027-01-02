@@ -2,7 +2,7 @@
 
 Start with the [quick start](../README.md#quick-start) to see a single
 pattern search a string and a UTF-8 buffer. These guides cover
-[Icod.Expressions 1.0.0](1.0.0-RELEASE.md). For changes since
+[Icod.Expressions 1.0.1](1.0.1-RELEASE.md). For changes since
 [alpha.4](https://github.com/uniblab/Icod.Expressions/tree/v0.1.0-alpha.4),
 see the [upgrade guide](COMPATIBILITY.md).
 
@@ -85,8 +85,8 @@ and the [scope of the comparison](POSIX-GNU-CONFORMANCE-MATRIX.md#qualification-
 | Follow a pattern from compilation to returned spans | [Architecture](SHARED-ENGINE.md) · [capture histories](CAPTURE-HISTORY.md) |
 | Understand search and storage tradeoffs | [Literal prefixes](PREFIX-OPTIMIZATION-FIX.md) · [required literals](REQUIRED-LITERAL-SEARCH.md) · [repetition costs](POSIX-REPETITION-COSTS.md) · [storage measurements](REPETITION-STORAGE.md) |
 | Add a language or extend an existing policy | [Locale HOWTO](HOWTO-LOCALES.md) · [generator inputs](../tools/LocaleInventory/README.md) |
-| Run tests and verify a package | [Build and test](BUILD-AND-TEST.md) · [test inventory](../tests/README.md) · [CI matrix](CI-VALIDATION.md) · [NuGet guide](nuget/README.md) |
-| Prepare and verify a release | [1.0.0 publishing checklist](1.0.0-PUBLISH.md) · [1.0 review](BRE-ERE-1.0-AUDIT.md) · [source ledger](Icod.Expressions-Source-Corrections.json) · [test result checks](CI-TEST-RESULTS-DESIGN.md) |
+| Run tests and verify a package | [Build and test](BUILD-AND-TEST.md) · [test inventory](../tests/README.md) · [CI matrix](CI-VALIDATION.md) · [Package README](../README.md) |
+| Prepare and verify a release | [1.0.1 publishing checklist](1.0.1-PUBLISH.md) · [1.0 review](BRE-ERE-1.0-AUDIT.md) · [source ledger](Icod.Expressions-Source-Corrections.json) · [test result checks](CI-TEST-RESULTS-DESIGN.md) |
 
 ## Historical records
 
@@ -95,4 +95,5 @@ The [extraction review](EXTRACTION-READINESS.md), [A05 candidate](Icod.Expressio
 describe the origin of the shared types and frozen fixtures. Older test
 counts in milestone records refer to those checkpoints. See the respective
 release notes for [alpha.1](ALPHA-RELEASE.md), [alpha.2](ALPHA-2-RELEASE.md),
-[alpha.3](ALPHA-3-RELEASE.md) and [alpha.4](ALPHA-4-RELEASE.md).
+[alpha.3](ALPHA-3-RELEASE.md), [alpha.4](ALPHA-4-RELEASE.md) and
+[1.0.0](1.0.0-RELEASE.md).
