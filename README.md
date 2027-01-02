@@ -278,8 +278,18 @@ regular expression search and substitution in
 [his version of the QED text editor](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/qed.html).
 He later brought regular expressions to Unix through `ed` and `grep`.
 
+## Authors
+
+Managed .NET implementation by Timothy J. Bruce <uniblab@hotmail.com>.
+
+## Copyright
+
+Copyright (c) 2026 Timothy J. Bruce
+
 ## License
 
-[LGPL-3.0-or-later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/LICENSE). The package includes the
+`Icod.Expressions` is licensed under the
+[GNU Lesser General Public License, version 3 or later](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/LICENSE)
+(`LGPL-3.0-or-later`). The package includes the
 [locale data notices](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/licenses/Locale-Data.txt) and the
 [Unicode License](https://github.com/uniblab/Icod.Expressions/blob/v1.0.0/licenses/Unicode-3.0.txt).

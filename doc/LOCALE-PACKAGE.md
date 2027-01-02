@@ -18,8 +18,8 @@ selects a current profile. Exact ID lookup also accepts the earlier identities.
 ## Before restoration
 
 The [package verifier](../packaging/VerifyPackageArtifact.ps1) checks the
-package ID, version, authors, description, license expression, tags,
-release notes and repository against the [library project](../Icod.Expressions.csproj).
+package ID, version, authors, copyright, description, license expression,
+tags, release notes and repository against the [library project](../Icod.Expressions.csproj).
 Each target framework must have one empty dependency group, one library
 DLL and a matching XML file. The release job passes `-ExpectedCommit` to check the repository commit
 in the nuspec. The [API comparison](CI-VALIDATION.md) checks the assembly
@@ -46,7 +46,7 @@ and adds a case variant. The three XML files get those four checks plus
 two more each for an incorrect assembly name and an empty member list.
 Other copies change or duplicate metadata, remove
 the notes, redirect the README, change dependency groups, or add DLLs under
-`ref/` or `runtimes/`. In CI, the original must pass and all 69 copies must
+`ref/` or `runtimes/`. In CI, the original must pass and all 70 copies must
 fail for the expected reason. A local build from a source archive can lack
 Git metadata. In that case the two repository commit cases are omitted.
 

@@ -71,6 +71,7 @@ function Assert-ExpressionsMetadata([Xml.XmlElement]$Metadata) {
         id = $properties.AssemblyName
         version = $properties.Version
         authors = $properties.Authors
+        copyright = $properties.Copyright
         description = $properties.Description
         license = $properties.PackageLicenseExpression
         readme = $properties.PackageReadmeFile

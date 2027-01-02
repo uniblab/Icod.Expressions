@@ -15,7 +15,7 @@ SDKs so that the tests, the 44-case parity runner and the package consumer
 can execute on each matching runtime. The consumer restores the verified
 package from a local feed in a fresh cache. The [locale checks](LOCALE-PACKAGE.md)
 verify six current profiles, five earlier IDs and three collation tables on each
-runtime. Linux x64 also tests 69 damaged package copies covering nuspec
+runtime. Linux x64 also tests 70 damaged package copies covering nuspec
 metadata, repository identity, dependency groups, XML documentation,
 bundled files and extra assemblies.
 On that host the [example runner](../samples/RunExamples.ps1) also compiles

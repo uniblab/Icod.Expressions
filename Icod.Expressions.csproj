@@ -9,6 +9,7 @@
 		<RootNamespace>Icod.Expressions</RootNamespace>
 		<Version>1.0.0</Version>
 		<Authors>Timothy J. Bruce</Authors>
+		<Copyright>Copyright (c) 2026 Timothy J. Bruce</Copyright>
 		<Description>Dependency-free, managed GNU and POSIX (BRE/ERE) regular expression engine for .NET strings and authoritative byte input. Captures report UTF-16 offsets for strings and source-byte offsets for raw or UTF-8 input.</Description>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageReleaseNotes>First stable release of POSIX and GNU BRE/ERE for .NET 8, 9 and 10. GNU now supports C.UTF-8. Strict POSIX and GNU matching add English, German, Turkish and Czech profiles. Prepare strings once for repeated searches. Searches can fail early when a required literal is absent. Repeated captures can use less memory. https://github.com/uniblab/Icod.Expressions/blob/v$(Version)/doc/$(Version)-RELEASE.md</PackageReleaseNotes>
